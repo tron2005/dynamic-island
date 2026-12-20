@@ -81,7 +81,7 @@ APK vznikne v `app/build/outputs/apk/debug/app-debug.apk`.
 
 1. V `app/build.gradle` zvyš `versionCode` (o 1) a `versionName` (např. `1.0.1`).
 2. Spusť `./release.sh` – sestaví podepsané APK, vytvoří tag `v<versionName>` a GitHub Release s APK
-   (potřebuje přihlášené [GitHub CLI](https://cli.github.com) – `gh auth login`).
+   (potřebuje přihlášené [GitHub CLI](https://cli.github.com) – na tomhle Macu je v `~/.local/bin/gh`).
 
 Podpisový klíč je v `signing/` a **není v gitu**. Zálohuj si celou složku `signing/` (např. do správce hesel) –
 bez ní už nepůjde vydat aktualizaci, kterou by telefon nainstaloval přes stávající verzi.

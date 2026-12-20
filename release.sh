@@ -7,6 +7,7 @@ if [ ! -f signing/keystore.properties ]; then
   echo "Chybí signing/keystore.properties – bez podpisového klíče nelze vydat aktualizaci." >&2
   exit 1
 fi
+export PATH="$HOME/.local/bin:$PATH"
 command -v gh >/dev/null || { echo "Chybí GitHub CLI (gh). Nainstaluj ho a přihlas se: gh auth login" >&2; exit 1; }
 
 VERSION=$(sed -nE "s/^ *versionName '([^']+)'.*/\1/p" app/build.gradle)
