@@ -15,5 +15,8 @@
 
     <color name="island_green">#3DDC84</color>
     <color name="island_red">#F2564B</color>
+    <color name="island_orange">#FFB340</color>
+    <color name="island_blue">#8AB4F8</color>
+    <color name="island_yellow">#FFD60A</color>
     <color name="launcher_bg">#E6ECF5</color>
 </resources>

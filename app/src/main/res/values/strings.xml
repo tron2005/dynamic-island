@@ -36,6 +36,10 @@
     <string name="opt_notifications_sub">Nová oznámení vyjedou z kamery (respektuje režim Nerušit)</string>
     <string name="opt_calls">Hovory</string>
     <string name="opt_calls_sub">Příchozí hovor s přijetím a odmítnutím, délka probíhajícího hovoru</string>
+    <string name="opt_live">Živé aktivity</string>
+    <string name="opt_live_sub">Minutka, stopky, navigace, stahování, doručení a další probíhající činnosti</string>
+    <string name="opt_system">Systémové události</string>
+    <string name="opt_system_sub">Zapnutá svítilna, změna režimu zvonění a slabá baterie</string>
     <string name="opt_charging">Nabíjení</string>
     <string name="opt_charging_sub">Stav baterie po připojení nabíječky</string>
 
@@ -50,7 +54,7 @@
     <string name="opt_haptics_sub">Jemné cvaknutí při rozbalení a podržení</string>
 
     <string name="section_calibration">Kalibrace kolem kamery</string>
-    <string name="calibration_hint">Polohu a velikost průstřelu kamery čte aplikace přímo ze systému. Pokud ostrůvek nesedí přesně, dolaď ho tady. Dokud máš tuhle obrazovku otevřenou, je kroužek kolem kamery vidět.</string>
+    <string name="calibration_hint">Polohu a velikost průstřelu kamery čte aplikace přímo ze systému. Pokud ostrůvek nesedí přesně, dolaď ho tady. Dokud máš tuhle obrazovku otevřenou, je ostrůvek zvýrazněný barvou a kamera jím prosvítá – posouvej, dokud není kamera přesně uprostřed kroužku. Při tažení šířky se ukáže kompaktní náhled.</string>
     <string name="cal_x">Posun vodorovně</string>
     <string name="cal_y">Posun svisle</string>
     <string name="cal_size">Okraj kolem kamery</string>
@@ -63,6 +67,20 @@
     <string name="test_media">Hudba</string>
     <string name="test_call">Hovor</string>
     <string name="test_charging">Nabíjení</string>
+    <string name="test_timer">Minutka</string>
+    <string name="test_download">Stahování</string>
+    <string name="test_timer_title">Minutka</string>
+    <string name="test_timer_text">Testovací odpočet 30 sekund</string>
+    <string name="test_download_title">Stahování souboru</string>
+    <string name="test_download_text">dynamic-island.apk</string>
+    <string name="test_cancel">Zrušit</string>
+    <string name="torch_title">Svítilna</string>
+    <string name="torch_on">Zapnuto</string>
+    <string name="torch_text">Klepnutím ji vypneš</string>
+    <string name="ringer_normal">Zvonění</string>
+    <string name="ringer_vibrate">Vibrace</string>
+    <string name="ringer_silent">Tichý režim</string>
+    <string name="battery_low">Slabá baterie</string>
     <string name="need_service">Nejdřív zapni službu přístupnosti.</string>
 
     <string name="device_info">%1$s · Android %2$s\nKamera: střed %3$d × %4$d px · průměr %5$d px · zdroj: %6$s</string>
@@ -81,7 +99,8 @@
     <string name="test_artist">Dynamic Island</string>
 
     <string name="section_diagnostics">Diagnostika</string>
-    <string name="diag_status">Ostrůvek: %1$s\nMédia: %2$s\nAplikace v popředí: %3$s\nCelá obrazovka: %4$s</string>
+    <string name="diag_status">Ostrůvek: %1$s\nMédia: %2$s\nŽivé aktivity: %5$s\nAplikace v popředí: %3$s\nCelá obrazovka: %4$s</string>
+    <string name="diag_none">žádné</string>
     <string name="diag_service_off">Služba přístupnosti neběží.</string>
     <string name="diag_media_no_access">bez přístupu k oznámením</string>
     <string name="diag_media_none">nic nehraje</string>
@@ -98,6 +117,10 @@
     <string name="mode_charging">nabíjení</string>
     <string name="mode_call">probíhající hovor</string>
     <string name="mode_call_incoming">příchozí hovor</string>
+    <string name="mode_live">živá aktivita</string>
+    <string name="mode_live_expanded">živá aktivita (rozbaleno)</string>
+    <string name="mode_status">systémová událost</string>
+    <string name="mode_calibrate">náhled kalibrace</string>
 
     <string name="cd_prev">Předchozí</string>
     <string name="cd_play_pause">Přehrát / pozastavit</string>

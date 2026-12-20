@@ -14,7 +14,9 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
 import android.graphics.PixelFormat;
+import android.hardware.camera2.CameraManager;
 import android.hardware.display.DisplayManager;
+import android.media.AudioManager;
 import android.media.session.MediaController;
 import android.os.BatteryManager;
 import android.os.Handler;
@@ -32,7 +34,10 @@ import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 import static cz.dynamicisland.IslandView.Mode;
 
@@ -65,6 +70,10 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;
 
     private static final long MEDIA_EXPANDED_TIMEOUT = 8000;
+
+    /** Náhled při posouvání jezdců kalibrace. */
+    static final int PREVIEW_NONE = 0, PREVIEW_CIRCLE = 1, PREVIEW_COMPACT = 2;
+    private static final String TORCH_KEY = "system-torch";
     private static final long PAUSE_GRACE = 1800;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -81,7 +90,14 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private MediaInfo media, testMedia;
     private long lastPlayingAt;
     private NotifInfo popup, incomingCall, ongoingCall;
-    private boolean charging, mediaExpanded, fullscreen, calibrating;
+    private boolean charging, mediaExpanded, liveExpanded, statusShowing, fullscreen, calibrating;
+    private int calibrationPreview = PREVIEW_NONE;
+    /** Živé aktivity podle klíče oznámení, v pořadí, v jakém začaly. */
+    private final Map<String, NotifInfo> live = new LinkedHashMap<>();
+    private NotifInfo boundLive;
+    private CameraManager cameraManager;
+    private final Set<String> torchesOn = new HashSet<>();
+    private int lastBatteryLevel = -1;
     private boolean screenOn = true;
     private String foregroundPkg, homePkg;
     private final Map<String, Boolean> activityCache = new HashMap<>();
@@ -98,6 +114,15 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     };
     private final Runnable collapseTimeout = () -> {
         mediaExpanded = false;
+        liveExpanded = false;
+        updateState();
+    };
+    private final Runnable statusTimeout = () -> {
+        statusShowing = false;
+        updateState();
+    };
+    private final Runnable clearPreview = () -> {
+        calibrationPreview = PREVIEW_NONE;
         updateState();
     };
     private final Runnable recheck = this::updateState;
@@ -150,6 +175,15 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                     charging = false;
                     updateState();
                     break;
+                case AudioManager.RINGER_MODE_CHANGED_ACTION:
+                    // Při registraci přijde „lepkavý“ aktuální stav – ten není změna.
+                    if (!isInitialStickyBroadcast()) {
+                        showRingerMode(intent.getIntExtra(AudioManager.EXTRA_RINGER_MODE, AudioManager.RINGER_MODE_NORMAL));
+                    }
+                    break;
+                case Intent.ACTION_BATTERY_CHANGED:
+                    onBattery(intent, isInitialStickyBroadcast());
+                    break;
                 default:
                     break;
             }
@@ -191,8 +225,18 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         f.addAction(Intent.ACTION_USER_PRESENT);
         f.addAction(Intent.ACTION_POWER_CONNECTED);
         f.addAction(Intent.ACTION_POWER_DISCONNECTED);
+        f.addAction(AudioManager.RINGER_MODE_CHANGED_ACTION);
+        f.addAction(Intent.ACTION_BATTERY_CHANGED);
         registerReceiver(receiver, f, Context.RECEIVER_NOT_EXPORTED);
         receiverRegistered = true;
+        cameraManager = getSystemService(CameraManager.class);
+        if (cameraManager != null) {
+            try {
+                cameraManager.registerTorchCallback(torchCallback, handler);
+            } catch (RuntimeException e) {
+                cameraManager = null;
+            }
+        }
         getSystemService(DisplayManager.class).registerDisplayListener(displayListener, handler);
         displayListenerRegistered = true;
         Prefs.sp(this).registerOnSharedPreferenceChangeListener(this);
@@ -200,7 +244,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         mediaTracker = new MediaTracker(this, this);
         mediaTracker.start();
         NotificationListener l = NotificationListener.get();
-        if (l != null) l.rescanCalls();
+        if (l != null) l.rescanOngoing();
         updateState();
     }
 
@@ -290,6 +334,13 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (displayListenerRegistered) {
             getSystemService(DisplayManager.class).unregisterDisplayListener(displayListener);
             displayListenerRegistered = false;
+        }
+        if (cameraManager != null) {
+            try {
+                cameraManager.unregisterTorchCallback(torchCallback);
+            } catch (RuntimeException ignored) {
+            }
+            cameraManager = null;
         }
         Prefs.sp(this).unregisterOnSharedPreferenceChangeListener(this);
         if (touchAttached) {
@@ -394,18 +445,40 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         return true;
     }
 
+    /** Nejdůležitější živá aktivita (navigace > odpočet > stopky > průběh), při shodě ta novější. */
+    private NotifInfo currentLive() {
+        NotifInfo best = null;
+        for (NotifInfo n : live.values()) {
+            if (n.system ? !prefs.system : !prefs.live) continue;
+            if (best == null || n.liveScore() >= best.liveScore()) best = n;
+        }
+        return best;
+    }
+
+    private boolean liveVisible(NotifInfo n) {
+        if (n == null) return false;
+        if (n.system || n.test || liveExpanded) return true;
+        return !(prefs.hideInApp && n.packageName.equals(foregroundPkg));
+    }
+
     private Mode computeMode() {
         if (!prefs.enabled || !screenOn || cutout == null || !cutout.portrait) return Mode.HIDDEN;
+        if (calibrating && calibrationPreview == PREVIEW_COMPACT) return Mode.CALIBRATE;
+        if (calibrating && calibrationPreview == PREVIEW_CIRCLE) return Mode.IDLE;
         if (incomingCall != null && prefs.calls) return Mode.CALL_INCOMING;
         if (fullscreen && prefs.hideFullscreen && !calibrating) return Mode.HIDDEN;
         if (popup != null) return Mode.NOTIFICATION;
+        if (statusShowing) return Mode.STATUS;
         if (charging) return Mode.CHARGING;
+        NotifInfo lv = currentLive();
+        if (liveExpanded && lv != null) return Mode.LIVE_EXPANDED;
         MediaInfo mi = currentMedia();
         if (mediaExpanded && mediaVisible(mi)) return Mode.MEDIA_EXPANDED;
         if (ongoingCall != null && prefs.calls
                 && (ongoingCall.test || !ongoingCall.packageName.equals(foregroundPkg))) {
             return Mode.CALL_COMPACT;
         }
+        if (liveVisible(lv)) return Mode.LIVE_COMPACT;
         if (mediaVisible(mi)) return Mode.MEDIA_COMPACT;
         if (prefs.alwaysShow || calibrating) return Mode.IDLE;
         return Mode.HIDDEN;
@@ -413,16 +486,39 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     private void updateState() {
         if (island == null) return;
+        NotifInfo lv = currentLive();
+        if (lv == null) liveExpanded = false;
+        if (lv != boundLive) {
+            boundLive = lv;
+            if (lv != null) island.bindLive(lv);
+        }
         Mode m = computeMode();
         if (m != Mode.MEDIA_EXPANDED && mediaExpanded && !mediaVisible(currentMedia())) mediaExpanded = false;
+        island.setCalibrationTint(calibrating);
         island.setMode(m);
+        if (m == Mode.LIVE_EXPANDED) island.refreshSize();
         handler.removeCallbacks(progressTick);
         if (m == Mode.MEDIA_EXPANDED) handler.post(progressTick);
     }
 
     void setCalibrating(boolean on) {
         calibrating = on;
+        if (!on) {
+            handler.removeCallbacks(clearPreview);
+            calibrationPreview = PREVIEW_NONE;
+        }
         updateState();
+    }
+
+    /** Volá nastavení při tažení jezdce kalibrace; náhled zmizí chvíli po puštění. */
+    void setCalibrationPreview(int preview, boolean dragging) {
+        handler.removeCallbacks(clearPreview);
+        if (dragging) {
+            calibrationPreview = preview;
+            updateState();
+        } else {
+            handler.postDelayed(clearPreview, 1500);
+        }
     }
 
     private boolean isKeyguardLocked() {
@@ -476,7 +572,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     void onNotificationAccessReady() {
         if (mediaTracker != null) mediaTracker.start();
         NotificationListener l = NotificationListener.get();
-        if (l != null) l.rescanCalls();
+        if (l != null) l.rescanOngoing();
     }
 
     @Override
@@ -529,8 +625,18 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         }
     }
 
+    void onLiveNotification(NotifInfo n) {
+        if (island == null) return;
+        live.put(n.key, n);   // u existujícího klíče zůstává původní pořadí
+        updateState();
+    }
+
+    void onLiveEnded(String key) {
+        if (live.remove(key) != null) updateState();
+    }
+
     void onNotificationRemoved(String key) {
-        boolean changed = false;
+        boolean changed = live.remove(key) != null;
         if (incomingCall != null && key.equals(incomingCall.key)) {
             incomingCall = null;
             changed = true;
@@ -545,6 +651,100 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             changed = true;
         }
         if (changed) updateState();
+    }
+
+    private final CameraManager.TorchCallback torchCallback = new CameraManager.TorchCallback() {
+        @Override
+        public void onTorchModeChanged(String cameraId, boolean enabled) {
+            boolean wasOn = !torchesOn.isEmpty();
+            if (enabled) torchesOn.add(cameraId);
+            else torchesOn.remove(cameraId);
+            boolean on = !torchesOn.isEmpty();
+            if (on == wasOn) return;
+            if (on) {
+                NotifInfo t = new NotifInfo();
+                t.system = true;
+                t.key = TORCH_KEY;
+                t.packageName = getPackageName();
+                t.appName = getString(R.string.torch_title);
+                t.appIcon = getDrawable(R.drawable.ic_flashlight);
+                t.smallIcon = getDrawable(R.drawable.ic_flashlight);
+                t.title = getString(R.string.torch_on);
+                t.text = getString(R.string.torch_text);
+                live.put(TORCH_KEY, t);
+            } else {
+                live.remove(TORCH_KEY);
+            }
+            updateState();
+        }
+
+        @Override
+        public void onTorchModeUnavailable(String cameraId) {
+            if (torchesOn.remove(cameraId) && torchesOn.isEmpty() && live.remove(TORCH_KEY) != null) updateState();
+        }
+    };
+
+    private void turnTorchOff() {
+        if (cameraManager == null) return;
+        for (String id : new HashSet<>(torchesOn)) {
+            try {
+                cameraManager.setTorchMode(id, false);
+            } catch (Exception e) {
+                Log.w(TAG, "Svítilnu nelze vypnout", e);
+            }
+        }
+    }
+
+    private void showStatus(int iconRes, int iconTint, CharSequence label, CharSequence value, int valueColor,
+                            long durationMs) {
+        if (island == null || !prefs.system || !screenOn) return;
+        island.bindStatus(iconRes, iconTint, label, value, valueColor);
+        boolean replacing = statusShowing && island.getMode() == Mode.STATUS;
+        statusShowing = true;
+        handler.removeCallbacks(statusTimeout);
+        handler.postDelayed(statusTimeout, durationMs);
+        updateState();
+        if (replacing) island.replayContent();
+    }
+
+    private void showRingerMode(int mode) {
+        int icon, color;
+        String value;
+        if (mode == AudioManager.RINGER_MODE_SILENT) {
+            icon = R.drawable.ic_bell_off;
+            color = getColor(R.color.island_red);
+            value = getString(R.string.ringer_silent);
+        } else if (mode == AudioManager.RINGER_MODE_VIBRATE) {
+            icon = R.drawable.ic_vibrate;
+            color = getColor(R.color.island_orange);
+            value = getString(R.string.ringer_vibrate);
+        } else {
+            icon = R.drawable.ic_bell;
+            color = 0xFFFFFFFF;
+            value = getString(R.string.ringer_normal);
+        }
+        showStatus(icon, color, null, value, color, 2200);
+        haptic(HapticFeedbackConstants.CLOCK_TICK);
+    }
+
+    private void onBattery(Intent intent, boolean initial) {
+        int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+        int raw = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+        if (raw < 0 || scale <= 0) return;
+        int level = Math.round(raw * 100f / scale);
+        boolean plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
+        int prev = lastBatteryLevel;
+        lastBatteryLevel = level;
+        if (initial || plugged || prev < 0 || level >= prev) return;
+        for (int threshold : new int[]{20, 10, 5}) {
+            if (prev > threshold && level <= threshold) {
+                int red = getColor(R.color.island_red);
+                showStatus(R.drawable.ic_battery_alert, red, getString(R.string.battery_low),
+                        getString(R.string.battery_level, level), red, 4000);
+                haptic(HapticFeedbackConstants.REJECT);
+                break;
+            }
+        }
     }
 
     private void showCharging(boolean test) {
@@ -593,6 +793,29 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             case CALL_INCOMING:
                 if (incomingCall != null) sendPending(incomingCall.contentIntent);
                 break;
+            case LIVE_COMPACT: {
+                NotifInfo lv = currentLive();
+                if (lv != null && TORCH_KEY.equals(lv.key)) {
+                    turnTorchOff();
+                    haptic(HapticFeedbackConstants.CONFIRM);
+                } else {
+                    liveExpanded = true;
+                    scheduleCollapse();
+                    haptic(HapticFeedbackConstants.CONTEXT_CLICK);
+                    updateState();
+                }
+                break;
+            }
+            case LIVE_EXPANDED: {
+                NotifInfo lv = currentLive();
+                if (lv != null && !lv.test && !lv.system) sendPending(lv.contentIntent);
+                if (lv != null && TORCH_KEY.equals(lv.key)) turnTorchOff();
+                collapseLive();
+                break;
+            }
+            case STATUS:
+                dismissStatus();
+                break;
             default:
                 break;
         }
@@ -609,6 +832,13 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             case NOTIFICATION:
                 handler.removeCallbacks(popupTimeout);   // připnout, dokud ho uživatel nezavře
                 break;
+            case LIVE_COMPACT:
+            case LIVE_EXPANDED: {
+                NotifInfo lv = currentLive();
+                if (lv != null && !lv.test && !lv.system) sendPending(lv.contentIntent);
+                collapseLive();
+                break;
+            }
             default:
                 break;
         }
@@ -637,19 +867,36 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                     updateState();
                 }
                 break;
+            case LIVE_COMPACT:
+                if (!up) onIslandTap(mode);
+                break;
+            case LIVE_EXPANDED:
+                if (up) collapseLive();
+                break;
+            case STATUS:
+                if (up) dismissStatus();
+                break;
             default:
                 break;
         }
     }
 
     @Override
+    public void onIslandSwipeSide(Mode mode, boolean toLeft) {
+        if (mode != Mode.MEDIA_COMPACT && mode != Mode.MEDIA_EXPANDED) return;
+        onMediaCommand(toLeft ? IslandView.CMD_NEXT : IslandView.CMD_PREV);
+        haptic(HapticFeedbackConstants.GESTURE_END);
+    }
+
+    @Override
     public void onOutsideTouch(Mode mode) {
         if (mode == Mode.MEDIA_EXPANDED) collapseMedia();
+        if (mode == Mode.LIVE_EXPANDED) collapseLive();
     }
 
     @Override
     public void onUserInteraction(Mode mode) {
-        if (mode == Mode.MEDIA_EXPANDED) scheduleCollapse();
+        if (mode == Mode.MEDIA_EXPANDED || mode == Mode.LIVE_EXPANDED) scheduleCollapse();
         if (mode == Mode.NOTIFICATION && handler.hasCallbacks(popupTimeout)) {
             handler.removeCallbacks(popupTimeout);
             handler.postDelayed(popupTimeout, prefs.notifSeconds * 1000L);
@@ -713,6 +960,19 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     @Override
+    public void onLiveAction(int index) {
+        NotifInfo lv = currentLive();
+        if (lv == null) return;
+        if (lv.test) {
+            live.remove(lv.key);
+            handler.removeCallbacks(testDownloadTick);
+        } else if (index < lv.actions.size()) {
+            sendPending(lv.actions.get(index).intent);
+        }
+        collapseLive();
+    }
+
+    @Override
     public void onCallAction(boolean answer) {
         NotifInfo c = incomingCall;
         if (c == null) return;
@@ -744,6 +1004,18 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private void collapseMedia() {
         handler.removeCallbacks(collapseTimeout);
         mediaExpanded = false;
+        updateState();
+    }
+
+    private void collapseLive() {
+        handler.removeCallbacks(collapseTimeout);
+        liveExpanded = false;
+        updateState();
+    }
+
+    private void dismissStatus() {
+        handler.removeCallbacks(statusTimeout);
+        statusShowing = false;
         updateState();
     }
 
@@ -806,6 +1078,10 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             case CHARGING: return getString(R.string.mode_charging);
             case CALL_COMPACT: return getString(R.string.mode_call);
             case CALL_INCOMING: return getString(R.string.mode_call_incoming);
+            case LIVE_COMPACT: return getString(R.string.mode_live);
+            case LIVE_EXPANDED: return getString(R.string.mode_live_expanded);
+            case STATUS: return getString(R.string.mode_status);
+            case CALIBRATE: return getString(R.string.mode_calibrate);
             default: return getString(R.string.mode_hidden);
         }
     }
@@ -823,11 +1099,17 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 mediaText += " " + getString(R.string.diag_hidden_in_app);
             }
         }
+        StringBuilder liveText = new StringBuilder();
+        for (NotifInfo n : live.values()) {
+            if (liveText.length() > 0) liveText.append(", ");
+            liveText.append(n.appName);
+        }
         return getString(R.string.diag_status,
                 modeLabel(island != null ? island.getMode() : Mode.HIDDEN),
                 mediaText,
                 appLabel(foregroundPkg),
-                getString(fullscreen ? R.string.diag_yes : R.string.diag_no));
+                getString(fullscreen ? R.string.diag_yes : R.string.diag_no),
+                liveText.length() > 0 ? liveText : getString(R.string.diag_none));
     }
 
     // ------------------------------------------------------------------ ukázky z nastavení
@@ -884,5 +1166,57 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     void testCharging() {
         showCharging(true);
+    }
+
+    private NotifInfo testLive(String key, int icon, int title, int text) {
+        NotifInfo n = new NotifInfo();
+        n.test = true;
+        n.key = key;
+        n.packageName = getPackageName();
+        n.appName = getString(R.string.app_name);
+        n.appIcon = getApplicationInfo().loadIcon(getPackageManager());
+        n.smallIcon = getDrawable(icon);
+        n.title = getString(title);
+        n.text = getString(text);
+        n.actions.add(new NotifInfo.Action(getString(R.string.test_cancel), null));
+        return n;
+    }
+
+    private final Runnable clearTestTimer = () -> onLiveEnded("test-timer");
+
+    void testTimer() {
+        NotifInfo n = testLive("test-timer", R.drawable.ic_timer, R.string.test_timer_title, R.string.test_timer_text);
+        n.category = android.app.Notification.CATEGORY_ALARM;
+        n.chrono = true;
+        n.chronoCountDown = true;
+        n.when = System.currentTimeMillis() + 30_000;
+        onLiveNotification(n);
+        handler.removeCallbacks(clearTestTimer);
+        handler.postDelayed(clearTestTimer, 30_500);
+    }
+
+    private int testDownloadProgress;
+    private final Runnable testDownloadTick = new Runnable() {
+        @Override
+        public void run() {
+            testDownloadProgress += 4;
+            if (testDownloadProgress > 100) {
+                onLiveEnded("test-download");
+                return;
+            }
+            NotifInfo n = testLive("test-download", R.drawable.ic_download,
+                    R.string.test_download_title, R.string.test_download_text);
+            n.category = android.app.Notification.CATEGORY_PROGRESS;
+            n.progressMax = 100;
+            n.progress = testDownloadProgress;
+            onLiveNotification(n);
+            handler.postDelayed(this, 400);
+        }
+    };
+
+    void testDownload() {
+        handler.removeCallbacks(testDownloadTick);
+        testDownloadProgress = -4;
+        testDownloadTick.run();
     }
 }

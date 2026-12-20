@@ -38,20 +38,21 @@ import java.util.Map;
  * Samotný ostrůvek: černá „pilulka“ soustředná s kamerou, která se pružinou přetváří
  * mezi stavy (kruh kolem kamery → kompaktní → rozbalený) a odhaluje obsah.
  *
- * Okno je vždy vodorovně vycentrované na kameru a nahoře zarovnané s displejem,
- * takže pilulka je v souřadnicích view vždy na (šířka/2, topY).
+ * Vykreslovací okno začíná v levém horním rohu displeje, takže souřadnice view jsou
+ * souřadnice displeje a pilulka je vždy na (centerX, topY).
  */
 public class IslandView extends ViewGroup {
 
     public enum Mode {
-        HIDDEN, IDLE, MEDIA_COMPACT, CALL_COMPACT, CHARGING, MEDIA_EXPANDED, NOTIFICATION, CALL_INCOMING;
+        HIDDEN, IDLE, CALIBRATE, MEDIA_COMPACT, CALL_COMPACT, LIVE_COMPACT, CHARGING, STATUS,
+        MEDIA_EXPANDED, LIVE_EXPANDED, NOTIFICATION, CALL_INCOMING;
 
         boolean isExpanded() {
-            return this == MEDIA_EXPANDED || this == NOTIFICATION || this == CALL_INCOMING;
+            return this == MEDIA_EXPANDED || this == LIVE_EXPANDED || this == NOTIFICATION || this == CALL_INCOMING;
         }
 
         boolean isTouchable() {
-            return this != HIDDEN && this != IDLE;
+            return this != HIDDEN && this != IDLE && this != CALIBRATE;
         }
     }
 
@@ -68,6 +69,9 @@ public class IslandView extends ViewGroup {
 
         void onIslandSwipe(Mode mode, boolean up);
 
+        /** Švih do strany (doleva = další skladba). */
+        void onIslandSwipeSide(Mode mode, boolean toLeft);
+
         void onOutsideTouch(Mode mode);
 
         void onUserInteraction(Mode mode);
@@ -78,6 +82,8 @@ public class IslandView extends ViewGroup {
 
         void onNotificationAction(int index);
 
+        void onLiveAction(int index);
+
         void onCallAction(boolean answer);
     }
 
@@ -85,6 +91,9 @@ public class IslandView extends ViewGroup {
 
     private final Host host;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint calFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint calStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private boolean calibrationTint, seekGesture;
     private final RectF pill = new RectF();
     private final DecelerateInterpolator decel = new DecelerateInterpolator(1.6f);
     private final SpringInterpolator springBouncy = new SpringInterpolator(0.7f);
@@ -109,6 +118,21 @@ public class IslandView extends ViewGroup {
 
     // Obsah jednotlivých stavů.
     private final View mediaCompact, mediaExpanded, notification, charging, callCompact, callIncoming;
+    private final View calibrate, liveCompact, liveExpanded, status;
+    private final ImageView calArt;
+    private final EqualizerView calEq;
+    private final ImageView lcIcon;
+    private final android.widget.Chronometer lcChrono;
+    private final TextView lcValue;
+    private final RingView lcRing;
+    private final View leHeader;
+    private final ImageView leHeaderIcon, leIcon;
+    private final android.widget.Chronometer leHeaderChrono;
+    private final TextView leHeaderLeft, leHeaderRight, leTitle, leText;
+    private final ProgressView leProgress;
+    private final LinearLayout leActions;
+    private final ImageView stIcon;
+    private final TextView stLabel, stValue;
     private final ImageView mcArt;
     private final EqualizerView mcEq;
     private final View meHeader;
@@ -135,6 +159,11 @@ public class IslandView extends ViewGroup {
         this.host = host;
         margin = dp(12);
         paint.setColor(Color.BLACK);
+        int accent = context.getColor(android.R.color.system_accent1_300);
+        calFill.setColor((accent & 0x00FFFFFF) | 0x4D000000);
+        calStroke.setColor(accent);
+        calStroke.setStyle(Paint.Style.STROKE);
+        calStroke.setStrokeWidth(dp(2));
         setWillNotDraw(false);
         setClipChildren(true);
 
@@ -146,6 +175,35 @@ public class IslandView extends ViewGroup {
         charging = add(inf, R.layout.island_charging, Mode.CHARGING);
         callCompact = add(inf, R.layout.island_call_compact, Mode.CALL_COMPACT);
         callIncoming = add(inf, R.layout.island_call_incoming, Mode.CALL_INCOMING);
+        calibrate = add(inf, R.layout.island_media_compact, Mode.CALIBRATE);
+        liveCompact = add(inf, R.layout.island_live_compact, Mode.LIVE_COMPACT);
+        liveExpanded = add(inf, R.layout.island_live_expanded, Mode.LIVE_EXPANDED);
+        status = add(inf, R.layout.island_status, Mode.STATUS);
+
+        calArt = calibrate.findViewById(R.id.art);
+        calEq = calibrate.findViewById(R.id.eq);
+        calEq.setPlaying(true);
+
+        lcIcon = liveCompact.findViewById(R.id.icon);
+        lcChrono = liveCompact.findViewById(R.id.chrono);
+        lcValue = liveCompact.findViewById(R.id.value);
+        lcRing = liveCompact.findViewById(R.id.ring);
+
+        leHeader = liveExpanded.findViewById(R.id.header);
+        leHeaderIcon = liveExpanded.findViewById(R.id.header_icon);
+        leHeaderLeft = liveExpanded.findViewById(R.id.header_left);
+        leHeaderRight = liveExpanded.findViewById(R.id.header_right);
+        leHeaderChrono = liveExpanded.findViewById(R.id.header_chrono);
+        leIcon = liveExpanded.findViewById(R.id.icon);
+        leTitle = liveExpanded.findViewById(R.id.title);
+        leText = liveExpanded.findViewById(R.id.text);
+        leProgress = liveExpanded.findViewById(R.id.progress);
+        leProgress.setSeekEnabled(false);
+        leActions = liveExpanded.findViewById(R.id.actions);
+
+        stIcon = status.findViewById(R.id.icon);
+        stLabel = status.findViewById(R.id.label);
+        stValue = status.findViewById(R.id.value);
 
         mcArt = mediaCompact.findViewById(R.id.art);
         mcEq = mediaCompact.findViewById(R.id.eq);
@@ -166,6 +224,7 @@ public class IslandView extends ViewGroup {
         mediaExpanded.findViewById(R.id.next).setOnClickListener(v -> host.onMediaCommand(CMD_NEXT));
         mePlay.setOnClickListener(v -> host.onMediaCommand(CMD_TOGGLE));
         meProgress.setOnSeekListener(host::onMediaSeek);
+        meProgress.setWavy(true);
 
         nHeader = notification.findViewById(R.id.header);
         nHeaderIcon = notification.findViewById(R.id.header_icon);
@@ -232,6 +291,10 @@ public class IslandView extends ViewGroup {
                     host.onIslandSwipe(mode, vy < 0);
                     return true;
                 }
+                if (Math.abs(vx) > Math.abs(vy) * 1.5f && Math.abs(vx) > minFling) {
+                    host.onIslandSwipeSide(mode, vx < 0);
+                    return true;
+                }
                 return false;
             }
         });
@@ -252,6 +315,13 @@ public class IslandView extends ViewGroup {
 
     public Mode getMode() {
         return mode;
+    }
+
+    /** Při kalibraci je klidový/náhledový ostrůvek průhledný a obtažený, aby byla vidět kamera. */
+    public void setCalibrationTint(boolean on) {
+        if (calibrationTint == on) return;
+        calibrationTint = on;
+        invalidate();
     }
 
     public void haptic(int constant) {
@@ -307,21 +377,34 @@ public class IslandView extends ViewGroup {
         int eqH = Math.max(dp(8), Math.round(art * 0.6f));
         Ui.size(mcEq, Math.round(eqH * 1.3f), eqH);
         mediaCompact.setPadding(inset, 0, inset + dp(3), 0);
+        Ui.size(calArt, art, art);
+        Ui.round(calArt, art * 0.28f);
+        setArt(calArt, null);
+        Ui.size(calEq, Math.round(eqH * 1.3f), eqH);
+        calibrate.setPadding(inset, 0, inset + dp(3), 0);
 
         int icon = Math.max(dp(12), Math.round(art * 0.78f));
         Ui.size(ccIcon, icon, icon);
         callCompact.setPadding(inset + dp(4), 0, inset + dp(6), 0);
         Ui.size(chBolt, icon, icon);
         charging.setPadding(inset + dp(3), 0, inset + dp(6), 0);
+        Ui.size(lcIcon, icon, icon);
+        Ui.size(lcRing, icon, icon);
+        liveCompact.setPadding(inset + dp(4), 0, inset + dp(6), 0);
+        lcValue.setMaxWidth(Math.max(dp(24), compactSide - inset - dp(8)));
+        Ui.size(stIcon, icon, icon);
+        status.setPadding(inset + dp(3), 0, inset + dp(6), 0);
 
         // Horní pás rozbalených stavů je ve výšce kamery; texty se jí musí vyhnout.
         int side = expandedW / 2 - bh / 2 - dp(20) - dp(8);
-        for (View header : new View[]{meHeader, nHeader, ciHeader}) {
+        for (View header : new View[]{meHeader, nHeader, ciHeader, leHeader}) {
             Ui.size(header, ViewGroup.LayoutParams.MATCH_PARENT, bh);
         }
         int leftMax = Math.max(dp(40), side - dp(22));
         meHeaderLeft.setMaxWidth(leftMax);
         nHeaderLeft.setMaxWidth(leftMax);
+        leHeaderLeft.setMaxWidth(leftMax);
+        leHeaderRight.setMaxWidth(Math.max(dp(40), side));
         ciHeaderLeft.setMaxWidth(leftMax);
         nHeaderRight.setMaxWidth(Math.max(dp(40), side));
         ciHeaderRight.setMaxWidth(Math.max(dp(40), side));
@@ -332,14 +415,18 @@ public class IslandView extends ViewGroup {
         switch (m) {
             case MEDIA_COMPACT:
             case CALL_COMPACT:
+            case LIVE_COMPACT:
+            case CALIBRATE:
                 w = even(baseH + 2 * compactSide);
                 h = Math.round(baseH);
                 break;
             case CHARGING:
+            case STATUS:
                 w = even(baseH + 2 * chargingSide);
                 h = Math.round(baseH);
                 break;
             case MEDIA_EXPANDED:
+            case LIVE_EXPANDED:
             case NOTIFICATION:
             case CALL_INCOMING: {
                 View v = content.get(m);
@@ -602,7 +689,15 @@ public class IslandView extends ViewGroup {
         float cx = centerX;
         pill.set(cx - curW / 2f, topY, cx + curW / 2f, topY + curH);
         float r = currentRadius();
-        canvas.drawRoundRect(pill, r, r, paint);
+        if (calibrationTint && (mode == Mode.IDLE || mode == Mode.CALIBRATE)) {
+            // Kalibrace: průhledná barevná pilulka, kterou prosvítá skutečná kamera.
+            canvas.drawRoundRect(pill, r, r, calFill);
+            float in = calStroke.getStrokeWidth() / 2f;
+            pill.inset(in, in);
+            canvas.drawRoundRect(pill, r - in, r - in, calStroke);
+        } else {
+            canvas.drawRoundRect(pill, r, r, paint);
+        }
         super.dispatchDraw(canvas);
     }
 
@@ -615,9 +710,26 @@ public class IslandView extends ViewGroup {
             host.onOutsideTouch(mode);
             return true;
         }
-        if (action == MotionEvent.ACTION_DOWN) host.onUserInteraction(mode);
-        flingDetector.onTouchEvent(ev);
+        if (action == MotionEvent.ACTION_DOWN) {
+            host.onUserInteraction(mode);
+            // Tah po časové ose je přetáčení, ne švih (jinak by rychlý posun přeskočil skladbu).
+            seekGesture = mode == Mode.MEDIA_EXPANDED && hits(meProgress, ev, dp(10));
+        }
+        if (!seekGesture) flingDetector.onTouchEvent(ev);
         return super.dispatchTouchEvent(ev);
+    }
+
+    /** Leží dotyk na view (souřadnice ostrůvku), s rezervou {@code slop}? */
+    private boolean hits(View v, MotionEvent ev, int slop) {
+        if (v.getVisibility() != VISIBLE) return false;
+        float x = v.getLeft(), y = v.getTop();
+        for (android.view.ViewParent par = v.getParent(); par instanceof View && par != this; par = par.getParent()) {
+            View pv = (View) par;
+            x += pv.getLeft() - pv.getScrollX();
+            y += pv.getTop() - pv.getScrollY();
+        }
+        return ev.getX() >= x - slop && ev.getX() <= x + v.getWidth() + slop
+                && ev.getY() >= y - slop && ev.getY() <= y + v.getHeight() + slop;
     }
 
     @Override
@@ -641,6 +753,8 @@ public class IslandView extends ViewGroup {
         mcEq.setPlaying(mi.playing);
         meEq.setColor(mi.accent);
         meEq.setPlaying(mi.playing);
+        meProgress.setColor(mi.accent);
+        meProgress.setPlaying(mi.playing);
         meHeaderIcon.setImageDrawable(mi.appIcon);
         meHeaderLeft.setText(mi.appName);
         meTitle.setText(!TextUtils.isEmpty(mi.title) ? mi.title : mi.appName);
@@ -693,10 +807,14 @@ public class IslandView extends ViewGroup {
         nText.setText(n.text);
         nText.setVisibility(TextUtils.isEmpty(n.text) ? GONE : VISIBLE);
 
-        nActions.removeAllViews();
+        fillActions(nActions, n, host::onNotificationAction);
+    }
+
+    private void fillActions(LinearLayout container, NotifInfo n, java.util.function.IntConsumer onClick) {
+        container.removeAllViews();
         for (int i = 0; i < n.actions.size(); i++) {
             final int index = i;
-            TextView chip = new TextView(nActions.getContext());
+            TextView chip = new TextView(container.getContext());
             chip.setText(n.actions.get(i).title);
             chip.setTextColor(Color.WHITE);
             chip.setTextSize(14);
@@ -706,12 +824,12 @@ public class IslandView extends ViewGroup {
             chip.setTypeface(android.graphics.Typeface.create("google-sans-medium", android.graphics.Typeface.NORMAL));
             chip.setBackgroundResource(R.drawable.bg_island_chip);
             chip.setPadding(dp(12), 0, dp(12), 0);
-            chip.setOnClickListener(v -> host.onNotificationAction(index));
+            chip.setOnClickListener(v -> onClick.accept(index));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(40), 1f);
             if (i > 0) lp.setMarginStart(dp(8));
-            nActions.addView(chip, lp);
+            container.addView(chip, lp);
         }
-        nActions.setVisibility(n.actions.isEmpty() ? GONE : VISIBLE);
+        container.setVisibility(n.actions.isEmpty() ? GONE : VISIBLE);
     }
 
     public void bindIncomingCall(NotifInfo c) {
@@ -727,6 +845,91 @@ public class IslandView extends ViewGroup {
         long started = c.when > 0 ? c.when : System.currentTimeMillis();
         ccChrono.setBase(SystemClock.elapsedRealtime() - (System.currentTimeMillis() - started));
         ccChrono.start();
+    }
+
+    // ------------------------------------------------------------------ živé aktivity a události
+
+    /** Chronometr notifikace: base je v obou směrech (odpočet i stopky) „when“ přepočtené na elapsedRealtime. */
+    private static void setChrono(android.widget.Chronometer ch, NotifInfo n) {
+        ch.setBase(SystemClock.elapsedRealtime() + (n.when - System.currentTimeMillis()));
+        ch.setCountDown(n.chronoCountDown);
+        ch.start();
+    }
+
+    private Drawable liveIcon(NotifInfo n) {
+        if (n.isNavigation() && n.icon != null) return n.icon;   // šipka odbočení z navigace
+        if (n.smallIcon != null) {
+            Drawable d = n.smallIcon.mutate();
+            d.setTint(Color.WHITE);
+            return d;
+        }
+        return n.appIcon;
+    }
+
+    public void bindLive(NotifInfo n) {
+        int timerColor = getContext().getColor(R.color.island_orange);
+        int progressColor = getContext().getColor(R.color.island_blue);
+
+        // Kompaktní: ikona vlevo, čas / průběh / krátký text vpravo.
+        lcIcon.setImageDrawable(liveIcon(n));
+        if (n.system) lcIcon.setColorFilter(getContext().getColor(R.color.island_yellow));
+        else lcIcon.clearColorFilter();
+        lcChrono.setVisibility(GONE);
+        lcValue.setVisibility(GONE);
+        lcRing.setVisibility(GONE);
+        if (n.chrono) {
+            setChrono(lcChrono, n);
+            lcChrono.setTextColor(timerColor);
+            lcChrono.setVisibility(VISIBLE);
+        } else if (n.hasProgress()) {
+            lcRing.setColor(progressColor);
+            lcRing.setProgress(n.progressFraction());
+            lcRing.setVisibility(VISIBLE);
+        } else {
+            CharSequence v = !TextUtils.isEmpty(n.title) ? n.title : n.text;
+            lcValue.setText(v);
+            int c = n.system ? getContext().getColor(R.color.island_yellow)
+                    : n.isNavigation() ? getContext().getColor(R.color.island_green) : Color.WHITE;
+            lcValue.setTextColor(c);
+            lcValue.setVisibility(TextUtils.isEmpty(v) ? GONE : VISIBLE);
+        }
+
+        // Rozbalená: hlavička, ikona s textem, průběh a tlačítka.
+        leHeaderIcon.setImageDrawable(n.appIcon);
+        leHeaderLeft.setText(n.appName);
+        leHeaderChrono.setVisibility(GONE);
+        leHeaderRight.setText("");
+        if (n.chrono) {
+            setChrono(leHeaderChrono, n);
+            leHeaderChrono.setVisibility(VISIBLE);
+        } else if (n.hasProgress()) {
+            leHeaderRight.setText(getContext().getString(R.string.battery_level, Math.round(n.progressFraction() * 100)));
+        }
+        Drawable big = n.icon != null ? n.icon : liveIcon(n);
+        leIcon.setImageDrawable(big);
+        Ui.round(leIcon, dp(12));
+        leTitle.setText(n.title);
+        leTitle.setVisibility(TextUtils.isEmpty(n.title) ? GONE : VISIBLE);
+        leText.setText(n.text);
+        leText.setVisibility(TextUtils.isEmpty(n.text) ? GONE : VISIBLE);
+        if (n.hasProgress()) {
+            leProgress.setColor(progressColor);
+            leProgress.setProgress(n.progressFraction());
+            leProgress.setVisibility(VISIBLE);
+        } else {
+            leProgress.setVisibility(GONE);
+        }
+        fillActions(leActions, n, host::onLiveAction);
+    }
+
+    /** Krátká systémová událost: ikona, popisek a barevná hodnota (režim zvonění, slabá baterie…). */
+    public void bindStatus(int iconRes, int iconTint, CharSequence label, CharSequence value, int valueColor) {
+        stIcon.setImageResource(iconRes);
+        stIcon.setColorFilter(iconTint);
+        stLabel.setText(label);
+        stLabel.setVisibility(TextUtils.isEmpty(label) ? GONE : VISIBLE);
+        stValue.setText(value);
+        stValue.setTextColor(valueColor);
     }
 
     public void bindCharging(int level) {

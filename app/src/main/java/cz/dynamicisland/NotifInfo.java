@@ -30,4 +30,33 @@ final class NotifInfo {
     int callType = CALL_NONE;
     PendingIntent answerIntent, declineIntent, hangUpIntent;
     long when;
+
+    // Živé aktivity (minutka, stopky, navigace, stahování…).
+    String category;
+    Drawable smallIcon;
+    int progress, progressMax;
+    boolean indeterminate, chrono, chronoCountDown;
+    /** Vytvořené ostrůvkem samotným (svítilna) – nejsou z žádné aplikace. */
+    boolean system;
+
+    boolean hasProgress() {
+        return progressMax > 0 && !indeterminate;
+    }
+
+    float progressFraction() {
+        return progressMax > 0 ? Math.max(0f, Math.min(1f, progress / (float) progressMax)) : 0f;
+    }
+
+    boolean isNavigation() {
+        return android.app.Notification.CATEGORY_NAVIGATION.equals(category);
+    }
+
+    /** Čím vyšší, tím důležitější pro kompaktní ostrůvek, když běží víc aktivit naráz. */
+    int liveScore() {
+        if (isNavigation()) return 4;
+        if (chrono && chronoCountDown) return 3;
+        if (chrono) return 2;
+        if (hasProgress()) return 1;
+        return 0;
+    }
 }

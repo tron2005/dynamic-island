@@ -52,8 +52,8 @@ public class NotificationListener extends NotificationListenerService {
         super.onDestroy();
     }
 
-    /** Najde už probíhající hovory (např. po restartu služby). */
-    void rescanCalls() {
+    /** Najde už probíhající hovory a živé aktivity (např. po restartu služby). */
+    void rescanOngoing() {
         IslandService s = IslandService.get();
         if (s == null) return;
         StatusBarNotification[] all;
@@ -67,7 +67,40 @@ public class NotificationListener extends NotificationListenerService {
             if (getPackageName().equals(sbn.getPackageName())) continue;
             NotifInfo info = parse(this, sbn);
             if (info.callType != NotifInfo.CALL_NONE) s.onCallNotification(info);
+            else if (isLive(sbn, info, null)) s.onLiveNotification(info);
         }
+    }
+
+    /**
+     * Probíhající činnost vhodná pro ostrůvek: odpočet/stopky (chronometr), navigace,
+     * stahování s průběhem, nebo oznámení, které si o zvýraznění řeklo samo (Android 16 Live Updates).
+     */
+    private static boolean isLive(StatusBarNotification sbn, NotifInfo info, RankingMap rankingMap) {
+        Notification n = sbn.getNotification();
+        if ("android".equals(sbn.getPackageName())) return false;
+        if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return false;
+        if (n.extras.containsKey(Notification.EXTRA_MEDIA_SESSION)) return false;
+        String template = n.extras.getString(Notification.EXTRA_TEMPLATE);
+        boolean promoted = n.extras.getBoolean("android.requestPromotedOngoing")
+                || (template != null && template.endsWith("ProgressStyle"));
+        boolean ongoing = sbn.isOngoing() || (n.flags & Notification.FLAG_FOREGROUND_SERVICE) != 0;
+        if (!ongoing && !promoted) return false;
+        if (rankingMap != null) {
+            Ranking r = new Ranking();
+            if (rankingMap.getRanking(sbn.getKey(), r)) {
+                if (r.getImportance() <= NotificationManager.IMPORTANCE_MIN || r.isSuspended()) return false;
+            }
+        }
+        if (TextUtils.isEmpty(info.title) && TextUtils.isEmpty(info.text) && !info.chrono) return false;
+        if (promoted) return true;
+        // Služby na pozadí (VPN, synchronizace…) často ukazují běžící čas, ale živá aktivita to není.
+        String cat = n.category;
+        if (Notification.CATEGORY_SERVICE.equals(cat) || Notification.CATEGORY_SYSTEM.equals(cat)
+                || Notification.CATEGORY_STATUS.equals(cat) || Notification.CATEGORY_TRANSPORT.equals(cat)) {
+            return false;
+        }
+        return promoted || info.chrono || info.hasProgress() || info.isNavigation()
+                || Notification.CATEGORY_STOPWATCH.equals(n.category);
     }
 
     @Override
@@ -81,6 +114,11 @@ public class NotificationListener extends NotificationListenerService {
             s.onCallNotification(info);
             return;
         }
+        if (isLive(sbn, info, rankingMap)) {
+            s.onLiveNotification(info);
+            return;
+        }
+        s.onLiveEnded(sbn.getKey());   // např. dokončené stahování už není „živé“
         if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
         if (sbn.isOngoing() || (n.flags & Notification.FLAG_FOREGROUND_SERVICE) != 0) return;
         if (n.extras.containsKey(Notification.EXTRA_MEDIA_SESSION)) return;
@@ -136,6 +174,13 @@ public class NotificationListener extends NotificationListenerService {
         i.packageName = sbn.getPackageName();
         i.when = n.when != 0 ? n.when : sbn.getPostTime();
         i.contentIntent = n.contentIntent;
+        i.category = n.category;
+        i.progressMax = e.getInt(Notification.EXTRA_PROGRESS_MAX, 0);
+        i.progress = e.getInt(Notification.EXTRA_PROGRESS, 0);
+        i.indeterminate = e.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE);
+        i.chrono = e.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) && n.when != 0;
+        i.chronoCountDown = e.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN);
+        if (n.getSmallIcon() != null) i.smallIcon = load(ctx, n.getSmallIcon());
         i.autoCancel = (n.flags & Notification.FLAG_AUTO_CANCEL) != 0;
 
         PackageManager pm = ctx.getPackageManager();

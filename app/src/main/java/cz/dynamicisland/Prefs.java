@@ -13,6 +13,8 @@ final class Prefs {
     static final String NOTIFICATIONS = "show_notifications";
     static final String CALLS = "show_calls";
     static final String CHARGING = "show_charging";
+    static final String LIVE = "show_live";
+    static final String SYSTEM = "show_system";
     static final String HIDE_FULLSCREEN = "hide_fullscreen";
     static final String HIDE_IN_APP = "hide_in_app";
     static final String ALWAYS_SHOW = "always_show";
@@ -32,7 +34,7 @@ final class Prefs {
     static final int DEF_COMPACT_WIDTH = 62;
     static final int DEF_NOTIF_SECONDS = 5;
 
-    boolean enabled, media, notifications, calls, charging, hideFullscreen, hideInApp, alwaysShow, haptics;
+    boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
     int offsetX, offsetY, sizeAdjust, compactWidthDp, notifSeconds;
 
     static SharedPreferences sp(Context c) {
@@ -51,6 +53,8 @@ final class Prefs {
         p.notifications = s.getBoolean(NOTIFICATIONS, defaultBool(NOTIFICATIONS));
         p.calls = s.getBoolean(CALLS, defaultBool(CALLS));
         p.charging = s.getBoolean(CHARGING, defaultBool(CHARGING));
+        p.live = s.getBoolean(LIVE, defaultBool(LIVE));
+        p.system = s.getBoolean(SYSTEM, defaultBool(SYSTEM));
         p.hideFullscreen = s.getBoolean(HIDE_FULLSCREEN, defaultBool(HIDE_FULLSCREEN));
         p.hideInApp = s.getBoolean(HIDE_IN_APP, defaultBool(HIDE_IN_APP));
         p.alwaysShow = s.getBoolean(ALWAYS_SHOW, defaultBool(ALWAYS_SHOW));

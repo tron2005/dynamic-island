@@ -5,12 +5,15 @@
 | Stav | Co ukazuje | Gesta |
 |---|---|---|
 | **Kroužek** | černý kroužek kolem kamery (volitelně, *Vždy ukazovat kroužek*) | – |
-| **Hudba – kompaktní** | obal alba vlevo, ekvalizér v barvě obalu vpravo | klepnutí / tah dolů = rozbalit, podržení = otevřít aplikaci |
-| **Hudba – rozbalená** | aplikace, název, interpret, průběh (lze přetáčet), ⏮ ⏯ ⏭ | klepnutí = otevřít aplikaci, tah nahoru nebo dotyk mimo = sbalit |
+| **Hudba – kompaktní** | obal alba vlevo, ekvalizér v barvě obalu vpravo | klepnutí / tah dolů = rozbalit, švih doleva/doprava = další/předchozí skladba, podržení = otevřít aplikaci |
+| **Hudba – rozbalená** | aplikace, název, interpret, vlnitá časová osa (lze přetáčet), ⏮ ⏯ ⏭ | klepnutí = otevřít aplikaci, tah nahoru nebo dotyk mimo = sbalit |
 | **Oznámení** | ikona/avatar, titulek, text (u chatů poslední zpráva), akční tlačítka | klepnutí = otevřít, tah nahoru = zavřít, podržení = připnout |
 | **Příchozí hovor** | volající + červené/zelené tlačítko (CallStyle: Telefon Google, WhatsApp, Signal…) | klepnutí = obrazovka hovoru |
 | **Probíhající hovor** | zelené sluchátko + délka hovoru | klepnutí = obrazovka hovoru |
 | **Nabíjení** | ⚡ Nabíjení · 85 % s ikonou baterie | klepnutí / tah nahoru = zavřít |
+| **Živé aktivity** | minutka a stopky (odpočet vpravo), navigace (šipka + vzdálenost), stahování a doručení (kroužek průběhu); po rozbalení text, průběh a tlačítka aplikace | klepnutí / tah dolů = rozbalit, klepnutí na rozbalenou = otevřít aplikaci, podržení = otevřít aplikaci |
+| **Svítilna** | žlutá ikona + „Zapnuto“, dokud svítí | klepnutí = vypnout |
+| **Systémové události** | změna režimu zvonění (zvonění / vibrace / tichý režim), slabá baterie při 20, 10 a 5 % | klepnutí / tah nahoru = zavřít |
 
 Ostrůvek se sám schová v režimu celé obrazovky (videa, hry), na šířku, při vypnutém displeji
 a volitelně i uvnitř aplikace, ze které obsah pochází. Respektuje režim Nerušit a tichá oznámení,

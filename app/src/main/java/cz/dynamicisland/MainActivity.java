@@ -71,7 +71,9 @@ public class MainActivity extends Activity {
         addSwitch(features, Prefs.MEDIA, R.string.opt_media, R.string.opt_media_sub);
         addSwitch(features, Prefs.NOTIFICATIONS, R.string.opt_notifications, R.string.opt_notifications_sub);
         addSwitch(features, Prefs.CALLS, R.string.opt_calls, R.string.opt_calls_sub);
+        addSwitch(features, Prefs.LIVE, R.string.opt_live, R.string.opt_live_sub);
         addSwitch(features, Prefs.CHARGING, R.string.opt_charging, R.string.opt_charging_sub);
+        addSwitch(features, Prefs.SYSTEM, R.string.opt_system, R.string.opt_system_sub);
 
         ViewGroup behavior = findViewById(R.id.card_behavior);
         addSwitch(behavior, Prefs.HIDE_FULLSCREEN, R.string.opt_hide_fullscreen, R.string.opt_hide_fullscreen_sub);
@@ -81,11 +83,14 @@ public class MainActivity extends Activity {
 
         ViewGroup sliders = findViewById(R.id.calibration_sliders);
         IntFunction<String> px = v -> (v > 0 ? "+" : "") + v + " px";
-        addSlider(sliders, Prefs.OFFSET_X, 0, -60, 60, R.string.cal_x, px);
-        addSlider(sliders, Prefs.OFFSET_Y, 0, -60, 60, R.string.cal_y, px);
-        addSlider(sliders, Prefs.SIZE, 0, -24, 48, R.string.cal_size, px);
-        addSlider(sliders, Prefs.COMPACT_WIDTH, Prefs.DEF_COMPACT_WIDTH, 36, 110, R.string.cal_width, v -> v + " dp");
-        addSlider(sliders, Prefs.NOTIF_SECONDS, Prefs.DEF_NOTIF_SECONDS, 2, 12, R.string.cal_duration, v -> v + " s");
+        int circle = IslandService.PREVIEW_CIRCLE, compact = IslandService.PREVIEW_COMPACT;
+        addSlider(sliders, Prefs.OFFSET_X, 0, -60, 60, R.string.cal_x, px, circle);
+        addSlider(sliders, Prefs.OFFSET_Y, 0, -60, 60, R.string.cal_y, px, circle);
+        addSlider(sliders, Prefs.SIZE, 0, -24, 48, R.string.cal_size, px, circle);
+        addSlider(sliders, Prefs.COMPACT_WIDTH, Prefs.DEF_COMPACT_WIDTH, 36, 110, R.string.cal_width, v -> v + " dp",
+                compact);
+        addSlider(sliders, Prefs.NOTIF_SECONDS, Prefs.DEF_NOTIF_SECONDS, 2, 12, R.string.cal_duration, v -> v + " s",
+                IslandService.PREVIEW_NONE);
         findViewById(R.id.btn_reset).setOnClickListener(v -> {
             SharedPreferences.Editor e = sp.edit();
             for (String k : Prefs.CALIBRATION_KEYS) e.remove(k);
@@ -97,6 +102,8 @@ public class MainActivity extends Activity {
         findViewById(R.id.test_media).setOnClickListener(v -> withService(IslandService::testMedia));
         findViewById(R.id.test_call).setOnClickListener(v -> withService(IslandService::testCall));
         findViewById(R.id.test_charging).setOnClickListener(v -> withService(IslandService::testCharging));
+        findViewById(R.id.test_timer).setOnClickListener(v -> withService(IslandService::testTimer));
+        findViewById(R.id.test_download).setOnClickListener(v -> withService(IslandService::testDownload));
     }
 
     @Override
@@ -200,6 +207,12 @@ public class MainActivity extends Activity {
         action.accept(s);
     }
 
+    /** Během tažení jezdce ukáže zvýrazněný ostrůvek (kroužek kolem kamery nebo kompaktní šířku). */
+    private void showPreview(int preview, boolean dragging) {
+        IslandService s = IslandService.get();
+        if (s != null && preview != IslandService.PREVIEW_NONE) s.setCalibrationPreview(preview, dragging);
+    }
+
     private void addSwitch(ViewGroup parent, String key, int title, int subtitle) {
         View row = LayoutInflater.from(this).inflate(R.layout.row_switch, parent, false);
         ((TextView) row.findViewById(R.id.title)).setText(title);
@@ -215,7 +228,8 @@ public class MainActivity extends Activity {
         parent.addView(row);
     }
 
-    private void addSlider(ViewGroup parent, String key, int def, int min, int max, int title, IntFunction<String> fmt) {
+    private void addSlider(ViewGroup parent, String key, int def, int min, int max, int title, IntFunction<String> fmt,
+                           int preview) {
         View row = LayoutInflater.from(this).inflate(R.layout.row_slider, parent, false);
         ((TextView) row.findViewById(R.id.title)).setText(title);
         TextView value = row.findViewById(R.id.value);
@@ -234,10 +248,12 @@ public class MainActivity extends Activity {
 
             @Override
             public void onStartTrackingTouch(SeekBar s) {
+                showPreview(preview, true);
             }
 
             @Override
             public void onStopTrackingTouch(SeekBar s) {
+                showPreview(preview, false);
             }
         });
         sliderResets.add(() -> seek.setProgress(def));
