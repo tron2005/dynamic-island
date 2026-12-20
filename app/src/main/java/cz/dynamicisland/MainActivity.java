@@ -12,6 +12,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.BulletSpan;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -23,6 +26,10 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -103,6 +110,7 @@ public class MainActivity extends Activity {
         findViewById(R.id.test_call).setOnClickListener(v -> withService(IslandService::testCall));
         findViewById(R.id.test_charging).setOnClickListener(v -> withService(IslandService::testCharging));
         findViewById(R.id.test_timer).setOnClickListener(v -> withService(IslandService::testTimer));
+        setupAbout();
         findViewById(R.id.test_download).setOnClickListener(v -> withService(IslandService::testDownload));
     }
 
@@ -205,6 +213,66 @@ public class MainActivity extends Activity {
             return;
         }
         action.accept(s);
+    }
+
+    // ------------------------------------------------------------------ O aplikaci
+
+    private void setupAbout() {
+        String version;
+        try {
+            version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            version = "?";
+        }
+        ((TextView) findViewById(R.id.about_version)).setText(getString(R.string.about_version, version));
+        String repo = getString(R.string.repo_url);
+        findViewById(R.id.btn_github).setOnClickListener(v -> openUrl(repo));
+        findViewById(R.id.btn_issue).setOnClickListener(v -> openUrl(repo + "/issues/new"));
+        renderChangelog(findViewById(R.id.changelog), version);
+    }
+
+    private void openUrl(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    /** Vykreslí CHANGELOG.md (přibalený při sestavení): „## verze — datum“ a odrážky „- …“. */
+    private void renderChangelog(ViewGroup parent, String installed) {
+        float d = getResources().getDisplayMetrics().density;
+        int bulletColor = getColor(R.color.accent);
+        try (BufferedReader r = new BufferedReader(
+                new InputStreamReader(getAssets().open("CHANGELOG.md"), StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = r.readLine()) != null) {
+                line = line.trim();
+                if (line.startsWith("## ")) {
+                    String title = line.substring(3);
+                    if (title.startsWith(installed + " ")) title += " · " + getString(R.string.about_installed);
+                    TextView h = new TextView(this, null, 0, R.style.RowTitle);
+                    h.setText(title);
+                    h.setTextSize(15);
+                    ViewGroup.MarginLayoutParams lp = new ViewGroup.MarginLayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    lp.topMargin = Math.round(14 * d);
+                    parent.addView(h, lp);
+                } else if (line.startsWith("- ")) {
+                    SpannableString s = new SpannableString(line.substring(2));
+                    s.setSpan(new BulletSpan(Math.round(10 * d), bulletColor, Math.round(2.5f * d)),
+                            0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    TextView b = new TextView(this, null, 0, R.style.RowSubtitle);
+                    b.setText(s);
+                    ViewGroup.MarginLayoutParams lp = new ViewGroup.MarginLayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    lp.topMargin = Math.round(4 * d);
+                    lp.setMarginStart(Math.round(4 * d));
+                    parent.addView(b, lp);
+                }
+            }
+        } catch (IOException e) {
+            parent.setVisibility(View.GONE);
+        }
     }
 
     /** Během tažení jezdce ukáže zvýrazněný ostrůvek (kroužek kolem kamery nebo kompaktní šířku). */

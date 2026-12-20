@@ -262,6 +262,64 @@
                 android:textIsSelectable="true" />
         </LinearLayout>
 
+        <!-- O aplikaci -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/section_about" />
+
+        <LinearLayout
+            style="@style/Card"
+            android:paddingTop="16dp">
+
+            <TextView
+                android:id="@+id/about_version"
+                style="@style/RowTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                style="@style/RowSubtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/about_text" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_github"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/about_github" />
+
+                <Button
+                    android:id="@+id/btn_issue"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="@string/about_issue" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/RowTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/about_whats_new" />
+
+            <LinearLayout
+                android:id="@+id/changelog"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+
         <TextView
             style="@style/Caption"
             android:layout_marginTop="24dp"

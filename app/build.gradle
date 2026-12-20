@@ -10,6 +10,32 @@ if (keystorePropsFile.exists()) {
     keystorePropsFile.withInputStream { keystoreProps.load(it) }
 }
 
+// CHANGELOG.md z kořene repozitáře se přibalí do aplikace (sekce O aplikaci → Co je nového).
+abstract class CopyChangelog extends DefaultTask {
+    @InputFile
+    abstract RegularFileProperty getSource()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDir()
+
+    @TaskAction
+    void run() {
+        def out = outputDir.get().asFile
+        out.mkdirs()
+        new File(out, 'CHANGELOG.md').bytes = source.get().asFile.bytes
+    }
+}
+
+def copyChangelog = tasks.register('copyChangelog', CopyChangelog) {
+    source.set(rootProject.file('CHANGELOG.md'))
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(copyChangelog) { it.outputDir }
+    }
+}
+
 android {
     namespace 'cz.dynamicisland'
     compileSdk 34
@@ -19,8 +45,8 @@ android {
         minSdk 34
         targetSdk 34
         // Při každém vydání zvýšit obojí; versionName = tag na GitHubu bez „v“.
-        versionCode 3
-        versionName '1.2.0'
+        versionCode 4
+        versionName '1.2.1'
     }
 
     signingConfigs {

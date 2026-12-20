@@ -16,6 +16,12 @@ if git rev-parse "$TAG" >/dev/null 2>&1; then
   echo "Tag $TAG už existuje – zvyš versionCode a versionName v app/build.gradle." >&2
   exit 1
 fi
+# Novinky pro GitHub (a Obtainium) se berou z CHANGELOG.md: sekce „## <verze> — datum“.
+NOTES=$(awk -v v="$VERSION" '/^## / { p = ($2 == v); next } p' CHANGELOG.md | sed '/^[[:space:]]*$/d')
+if [ -z "$NOTES" ]; then
+  echo "V CHANGELOG.md chybí sekce „## $VERSION — datum“ s novinkami." >&2
+  exit 1
+fi
 if [ -n "$(git status --porcelain)" ]; then
   echo "Máš necommitnuté změny – nejdřív commitni." >&2
   exit 1
@@ -30,5 +36,5 @@ cp app/build/outputs/apk/release/app-release.apk "$APK"
 
 git tag -a "$TAG" -m "Dynamic Island $TAG"
 git push origin HEAD "$TAG"
-gh release create "$TAG" "$APK" --title "Dynamic Island $TAG" --generate-notes
+gh release create "$TAG" "$APK" --title "Dynamic Island $TAG" --notes "$NOTES"
 echo "Hotovo: $TAG"

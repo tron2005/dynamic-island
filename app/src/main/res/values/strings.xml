@@ -99,6 +99,14 @@
     <string name="test_artist">Dynamic Island</string>
 
     <string name="section_diagnostics">Diagnostika</string>
+    <string name="section_about">O aplikaci</string>
+    <string name="about_version">Dynamic Island %1$s</string>
+    <string name="about_text">Otevřený zdrojový kód, bez reklam a bez sběru dat. Aktualizace přicházejí z GitHubu přes Obtainium.</string>
+    <string name="about_github">GitHub</string>
+    <string name="about_issue">Nahlásit chybu</string>
+    <string name="about_whats_new">Co je nového</string>
+    <string name="about_installed">nainstalováno</string>
+    <string name="repo_url" translatable="false">https://github.com/tron2005/dynamic-island</string>
     <string name="diag_status">Ostrůvek: %1$s\nMédia: %2$s\nŽivé aktivity: %5$s\nAplikace v popředí: %3$s\nCelá obrazovka: %4$s</string>
     <string name="diag_none">žádné</string>
     <string name="diag_service_off">Služba přístupnosti neběží.</string>
