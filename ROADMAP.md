@@ -9,6 +9,12 @@ Přidáváme postupně, po jedné nebo dvou funkcích na verzi. Hotové věci se
 3. **Sluchátka a Bluetooth**: po připojení název zařízení a stav baterie. Potřebuje oprávnění Bluetooth.
 4. **Výběr aplikací**: které aplikace smí do ostrůvku (oznámení i živé aktivity) a které ne.
 5. **Budík a kalendář**: zvonící budík s tlačítky Odložit a Vypnout, blížící se událost z kalendáře.
+6. **Volitelná integrace Shizuku**: jen pro toho, kdo ji chce. Základní verze funguje beze změny i bez Shizuku.
+   - Pokud je Shizuku nainstalovaná a spuštěná, odemkne se v nastavení sekce **Pokročilé (Shizuku)**. Bez ní sekce jen krátce vysvětlí, k čemu Shizuku je a kde ji získat.
+   - Hlavní funkce: vypnout systémová vyskakovací oznámení, aby se nové oznámení neukazovalo dvakrát (systém + ostrůvek). Při vypnutí ostrůvku nebo této volby se systémová oznámení zase zapnou.
+   - Přes Shizuku si aplikace jednou povolí změnu systémových nastavení. Pak volba funguje i bez běžící Shizuku a po restartu telefonu.
+   - Navíc: znovu zapnout službu přístupnosti, kdyby ji systém sám vypnul.
+   - Technicky: knihovna Shizuku API, první cizí knihovna v projektu.
 
 ## Další nápady
 
