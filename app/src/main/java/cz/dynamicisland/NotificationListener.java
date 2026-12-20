@@ -1,0 +1,251 @@
+package cz.dynamicisland;
+
+import android.app.Notification;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Person;
+import android.content.Context;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.Icon;
+import android.os.Bundle;
+import android.os.Parcelable;
+import android.service.notification.NotificationListenerService;
+import android.service.notification.StatusBarNotification;
+import android.text.TextUtils;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Přijímá oznámení a předává je ostrůvku. Zároveň slouží jako „klíč“
+ * k MediaSessionManageru (bez přístupu k oznámením Android nedovolí číst přehrávání).
+ */
+public class NotificationListener extends NotificationListenerService {
+
+    private static volatile NotificationListener instance;
+
+    static NotificationListener get() {
+        return instance;
+    }
+
+    /** Klíč oznámení → otisk naposledy zobrazeného obsahu (aby se aktualizace neopakovaly). */
+    private final Map<String, Integer> shown = new HashMap<>();
+
+    @Override
+    public void onListenerConnected() {
+        instance = this;
+        IslandService s = IslandService.get();
+        if (s != null) s.onNotificationAccessReady();
+    }
+
+    @Override
+    public void onListenerDisconnected() {
+        if (instance == this) instance = null;
+    }
+
+    @Override
+    public void onDestroy() {
+        if (instance == this) instance = null;
+        super.onDestroy();
+    }
+
+    /** Najde už probíhající hovory (např. po restartu služby). */
+    void rescanCalls() {
+        IslandService s = IslandService.get();
+        if (s == null) return;
+        StatusBarNotification[] all;
+        try {
+            all = getActiveNotifications();
+        } catch (RuntimeException e) {
+            return;
+        }
+        if (all == null) return;
+        for (StatusBarNotification sbn : all) {
+            if (getPackageName().equals(sbn.getPackageName())) continue;
+            NotifInfo info = parse(this, sbn);
+            if (info.callType != NotifInfo.CALL_NONE) s.onCallNotification(info);
+        }
+    }
+
+    @Override
+    public void onNotificationPosted(StatusBarNotification sbn, RankingMap rankingMap) {
+        IslandService s = IslandService.get();
+        if (s == null || getPackageName().equals(sbn.getPackageName())) return;
+        Notification n = sbn.getNotification();
+        NotifInfo info = parse(this, sbn);
+
+        if (info.callType != NotifInfo.CALL_NONE) {
+            s.onCallNotification(info);
+            return;
+        }
+        if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
+        if (sbn.isOngoing() || (n.flags & Notification.FLAG_FOREGROUND_SERVICE) != 0) return;
+        if (n.extras.containsKey(Notification.EXTRA_MEDIA_SESSION)) return;
+        String cat = n.category;
+        if (Notification.CATEGORY_TRANSPORT.equals(cat) || Notification.CATEGORY_PROGRESS.equals(cat)
+                || Notification.CATEGORY_SERVICE.equals(cat) || Notification.CATEGORY_SYSTEM.equals(cat)
+                || Notification.CATEGORY_STATUS.equals(cat) || Notification.CATEGORY_NAVIGATION.equals(cat)) {
+            return;
+        }
+        if (rankingMap != null) {
+            Ranking r = new Ranking();
+            if (rankingMap.getRanking(sbn.getKey(), r)) {
+                // Tichá oznámení, režim Nerušit a pozastavené aplikace ostrůvek nevyruší.
+                if (r.getImportance() < NotificationManager.IMPORTANCE_DEFAULT) return;
+                if (!r.matchesInterruptionFilter()) return;
+                if (r.isSuspended()) return;
+            }
+        }
+        if (TextUtils.isEmpty(info.title) && TextUtils.isEmpty(info.text)) return;
+
+        int hash = Objects.hash(String.valueOf(info.title), String.valueOf(info.text));
+        Integer prev = shown.put(sbn.getKey(), hash);
+        boolean alertOnce = (n.flags & Notification.FLAG_ONLY_ALERT_ONCE) != 0;
+        if (prev != null && (alertOnce || prev == hash)) return;
+
+        s.onNotificationPosted(info);
+    }
+
+    @Override
+    public void onNotificationRemoved(StatusBarNotification sbn, RankingMap rankingMap) {
+        shown.remove(sbn.getKey());
+        IslandService s = IslandService.get();
+        if (s != null) s.onNotificationRemoved(sbn.getKey());
+    }
+
+    static void cancel(String key) {
+        NotificationListener l = instance;
+        if (l == null || key == null) return;
+        try {
+            l.cancelNotification(key);
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    // ------------------------------------------------------------------ parsování
+
+    @SuppressWarnings("deprecation")
+    static NotifInfo parse(Context ctx, StatusBarNotification sbn) {
+        Notification n = sbn.getNotification();
+        Bundle e = n.extras;
+        NotifInfo i = new NotifInfo();
+        i.key = sbn.getKey();
+        i.packageName = sbn.getPackageName();
+        i.when = n.when != 0 ? n.when : sbn.getPostTime();
+        i.contentIntent = n.contentIntent;
+        i.autoCancel = (n.flags & Notification.FLAG_AUTO_CANCEL) != 0;
+
+        PackageManager pm = ctx.getPackageManager();
+        ApplicationInfo ai = null;
+        try {
+            ai = e.getParcelable("android.appInfo", ApplicationInfo.class);
+        } catch (RuntimeException ignored) {
+        }
+        if (ai == null) {
+            try {
+                ai = pm.getApplicationInfo(i.packageName, 0);
+            } catch (PackageManager.NameNotFoundException ignored) {
+            }
+        }
+        i.appName = ai != null ? pm.getApplicationLabel(ai) : i.packageName;
+        if (ai != null) {
+            try {
+                i.appIcon = pm.getApplicationIcon(ai);
+            } catch (RuntimeException ignored) {
+            }
+        }
+
+        CharSequence convTitle = e.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE);
+        CharSequence title = convTitle;
+        if (TextUtils.isEmpty(title)) title = e.getCharSequence(Notification.EXTRA_TITLE_BIG);
+        if (TextUtils.isEmpty(title)) title = e.getCharSequence(Notification.EXTRA_TITLE);
+        CharSequence text = e.getCharSequence(Notification.EXTRA_BIG_TEXT);
+        if (TextUtils.isEmpty(text)) text = e.getCharSequence(Notification.EXTRA_TEXT);
+
+        Icon personIcon = null;
+        // MessagingStyle: ukaž poslední zprávu a jejího odesílatele.
+        Parcelable[] msgs = e.getParcelableArray(Notification.EXTRA_MESSAGES);
+        if (msgs != null && msgs.length > 0 && msgs[msgs.length - 1] instanceof Bundle) {
+            Bundle last = (Bundle) msgs[msgs.length - 1];
+            CharSequence mt = last.getCharSequence("text");
+            CharSequence sender = last.getCharSequence("sender");
+            Person sp = null;
+            try {
+                sp = last.getParcelable("sender_person", Person.class);
+            } catch (RuntimeException ignored) {
+            }
+            if (sender == null && sp != null) sender = sp.getName();
+            if (!TextUtils.isEmpty(mt)) {
+                boolean group = e.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION) || !TextUtils.isEmpty(convTitle);
+                if (group && !TextUtils.isEmpty(sender)) {
+                    text = sender + ": " + mt;
+                } else {
+                    text = mt;
+                    if (!TextUtils.isEmpty(sender)) title = sender;
+                }
+                if (sp != null && sp.getIcon() != null) personIcon = sp.getIcon();
+            }
+        }
+
+        // CallStyle (Telefon od Googlu, WhatsApp, Signal…): typ hovoru a tlačítka.
+        int callType = e.getInt("android.callType", 0);
+        i.answerIntent = parcelable(e, "android.answerIntent");
+        i.declineIntent = parcelable(e, "android.declineIntent");
+        i.hangUpIntent = parcelable(e, "android.hangUpIntent");
+        if (callType == 1 || (callType == 0 && i.answerIntent != null)) {
+            i.callType = NotifInfo.CALL_INCOMING;
+        } else if (callType == 2 || callType == 3 || (callType == 0 && i.hangUpIntent != null
+                && Notification.CATEGORY_CALL.equals(n.category))) {
+            i.callType = NotifInfo.CALL_ONGOING;
+        }
+        Person caller = null;
+        try {
+            caller = e.getParcelable("android.callPerson", Person.class);
+        } catch (RuntimeException ignored) {
+        }
+        if (caller != null) {
+            if (!TextUtils.isEmpty(caller.getName())) title = caller.getName();
+            if (caller.getIcon() != null) personIcon = caller.getIcon();
+        }
+
+        Drawable big = personIcon != null ? load(ctx, personIcon) : null;
+        boolean isPerson = big != null;
+        if (big == null && n.getLargeIcon() != null) {
+            big = load(ctx, n.getLargeIcon());
+            isPerson = big != null && (caller != null || msgs != null || Notification.CATEGORY_MESSAGE.equals(n.category));
+        }
+        i.icon = big;
+        i.iconIsPerson = isPerson;
+        i.title = title;
+        i.text = text;
+
+        if (n.actions != null && i.callType == NotifInfo.CALL_NONE) {
+            for (Notification.Action a : n.actions) {
+                if (a.getRemoteInputs() != null && a.getRemoteInputs().length > 0) continue; // odpověď textem neumíme
+                if (a.actionIntent == null || TextUtils.isEmpty(a.title)) continue;
+                i.actions.add(new NotifInfo.Action(a.title, a.actionIntent));
+                if (i.actions.size() == 3) break;
+            }
+        }
+        return i;
+    }
+
+    private static PendingIntent parcelable(Bundle e, String key) {
+        try {
+            return e.getParcelable(key, PendingIntent.class);
+        } catch (RuntimeException ex) {
+            return null;
+        }
+    }
+
+    private static Drawable load(Context ctx, Icon icon) {
+        try {
+            return icon.loadDrawable(ctx);
+        } catch (RuntimeException ex) {
+            return null;
+        }
+    }
+}

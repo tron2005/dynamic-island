@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dynamic Island</string>
+    <string name="subtitle">Živý ostrůvek kolem přední kamery. Vyladěno pro Pixel 11 Pro.</string>
+
+    <string name="accessibility_summary">Zobrazuje ostrůvek kolem přední kamery</string>
+    <string name="accessibility_description">Dynamic Island používá službu přístupnosti jen ke dvěma věcem: aby mohl vykreslit ostrůvek přes stavový řádek kolem přední kamery a aby poznal, která aplikace je právě otevřená (a zbytečně ji nepřekrýval). Nečte obsah obrazovky ani to, co píšete.</string>
+
+    <string name="section_setup">Oprávnění</string>
+    <string name="step_accessibility">1 · Služba přístupnosti</string>
+    <string name="step_notifications">2 · Přístup k oznámením</string>
+    <string name="status_accessibility_on">Zapnuto – ostrůvek běží</string>
+    <string name="status_accessibility_off">Vypnuto – bez ní se ostrůvek nevykreslí</string>
+    <string name="status_notifications_on">Povoleno – hudba, oznámení a hovory</string>
+    <string name="status_notifications_off">Nepovoleno – bez hudby, oznámení a hovorů</string>
+    <string name="enable">Zapnout</string>
+    <string name="open">Otevřít</string>
+    <string name="restricted_hint">Když aplikaci instaluješ mimo Google Play, Android obě nastavení napoprvé zablokuje („Omezené nastavení“). Zkus je jednou zapnout, pak otevři Informace o aplikaci → ⋮ vpravo nahoře → Povolit omezená nastavení a zapni je znovu.</string>
+    <string name="app_info">Informace o aplikaci</string>
+
+    <string name="section_features">Co zobrazovat</string>
+    <string name="opt_media">Hudba a média</string>
+    <string name="opt_media_sub">Obal alba a ekvalizér, po klepnutí ovládání přehrávání</string>
+    <string name="opt_notifications">Oznámení</string>
+    <string name="opt_notifications_sub">Nová oznámení vyjedou z kamery (respektuje režim Nerušit)</string>
+    <string name="opt_calls">Hovory</string>
+    <string name="opt_calls_sub">Příchozí hovor s přijetím a odmítnutím, délka probíhajícího hovoru</string>
+    <string name="opt_charging">Nabíjení</string>
+    <string name="opt_charging_sub">Stav baterie po připojení nabíječky</string>
+
+    <string name="section_behavior">Chování</string>
+    <string name="opt_hide_fullscreen">Skrýt na celé obrazovce</string>
+    <string name="opt_hide_fullscreen_sub">Nebude rušit videa a hry (kromě příchozího hovoru)</string>
+    <string name="opt_hide_in_app">Skrýt ve zdrojové aplikaci</string>
+    <string name="opt_hide_in_app_sub">Třeba v otevřeném Spotify se hudební ostrůvek neukáže</string>
+    <string name="opt_always_show">Vždy ukazovat kroužek kolem kamery</string>
+    <string name="opt_always_show_sub">I když se zrovna nic neděje</string>
+    <string name="opt_haptics">Haptická odezva</string>
+    <string name="opt_haptics_sub">Jemné cvaknutí při rozbalení a podržení</string>
+
+    <string name="section_calibration">Kalibrace kolem kamery</string>
+    <string name="calibration_hint">Polohu a velikost průstřelu kamery čte aplikace přímo ze systému. Pokud ostrůvek nesedí přesně, dolaď ho tady. Dokud máš tuhle obrazovku otevřenou, je kroužek kolem kamery vidět.</string>
+    <string name="cal_x">Posun vodorovně</string>
+    <string name="cal_y">Posun svisle</string>
+    <string name="cal_size">Okraj kolem kamery</string>
+    <string name="cal_width">Šířka kompaktního režimu</string>
+    <string name="cal_duration">Doba zobrazení oznámení</string>
+    <string name="reset">Obnovit výchozí</string>
+
+    <string name="section_test">Vyzkoušet</string>
+    <string name="test_notification">Oznámení</string>
+    <string name="test_media">Hudba</string>
+    <string name="test_call">Hovor</string>
+    <string name="test_charging">Nabíjení</string>
+    <string name="need_service">Nejdřív zapni službu přístupnosti.</string>
+
+    <string name="device_info">%1$s · Android %2$s\nKamera: střed %3$d × %4$d px · průměr %5$d px · zdroj: %6$s</string>
+    <string name="device_pixel11pro">Pixel 11 Pro rozpoznán ✓</string>
+    <string name="footer">Klepnutím ostrůvek rozbalíš, podržením otevřeš aplikaci, přejetím nahoru ho zavřeš.</string>
+
+    <string name="charging">Nabíjení</string>
+    <string name="incoming_call">Příchozí hovor</string>
+    <string name="now">teď</string>
+    <string name="test_notif_title">Ahoj z ostrůvku 👋</string>
+    <string name="test_notif_text">Takhle vypadá nové oznámení. Klepnutím ho otevřeš, přejetím nahoru zavřeš, podržením připneš.</string>
+    <string name="test_action">Super</string>
+    <string name="test_caller">Testovací hovor</string>
+    <string name="test_caller_sub">Mobil</string>
+    <string name="test_song">Testovací skladba</string>
+    <string name="test_artist">Dynamic Island</string>
+
+    <string name="cd_prev">Předchozí</string>
+    <string name="cd_play_pause">Přehrát / pozastavit</string>
+    <string name="cd_next">Další</string>
+    <string name="cd_answer">Přijmout</string>
+    <string name="cd_decline">Odmítnout</string>
+    <string name="battery_level">%1$d %%</string>
+</resources>

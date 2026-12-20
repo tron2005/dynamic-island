@@ -1,0 +1,719 @@
+package cz.dynamicisland;
+
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ValueAnimator;
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Outline;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.RenderEffect;
+import android.graphics.Shader;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.os.SystemClock;
+import android.text.TextUtils;
+import android.view.ContextThemeWrapper;
+import android.view.GestureDetector;
+import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
+import android.view.LayoutInflater;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
+import android.view.animation.DecelerateInterpolator;
+import android.widget.Chronometer;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * Samotný ostrůvek: černá „pilulka“ soustředná s kamerou, která se pružinou přetváří
+ * mezi stavy (kruh kolem kamery → kompaktní → rozbalený) a odhaluje obsah.
+ *
+ * Okno je vždy vodorovně vycentrované na kameru a nahoře zarovnané s displejem,
+ * takže pilulka je v souřadnicích view vždy na (šířka/2, topY).
+ */
+public class IslandView extends ViewGroup {
+
+    public enum Mode {
+        HIDDEN, IDLE, MEDIA_COMPACT, CALL_COMPACT, CHARGING, MEDIA_EXPANDED, NOTIFICATION, CALL_INCOMING;
+
+        boolean isExpanded() {
+            return this == MEDIA_EXPANDED || this == NOTIFICATION || this == CALL_INCOMING;
+        }
+
+        boolean isTouchable() {
+            return this != HIDDEN && this != IDLE;
+        }
+    }
+
+    public interface Host {
+        void onWindowBounds(int width, int height, boolean touchable);
+
+        void onIslandTap(Mode mode);
+
+        void onIslandLongPress(Mode mode);
+
+        void onIslandSwipe(Mode mode, boolean up);
+
+        void onOutsideTouch(Mode mode);
+
+        void onUserInteraction(Mode mode);
+
+        void onMediaCommand(int command);
+
+        void onMediaSeek(float fraction);
+
+        void onNotificationAction(int index);
+
+        void onCallAction(boolean answer);
+    }
+
+    public static final int CMD_PREV = 0, CMD_TOGGLE = 1, CMD_NEXT = 2;
+
+    private final Host host;
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF pill = new RectF();
+    private final DecelerateInterpolator decel = new DecelerateInterpolator(1.6f);
+    private final SpringInterpolator springBouncy = new SpringInterpolator(0.7f);
+    private final SpringInterpolator springSoft = new SpringInterpolator(0.92f);
+    private final GestureDetector tapDetector, flingDetector;
+
+    // Geometrie (px, souřadnice okna = souřadnice displeje ve svislém směru).
+    private float topY = 0f, baseH = 1f, cornerMax = 1f;
+    private int expandedW = 1, compactSide = 1, chargingSide = 1;
+    private final int margin;
+
+    // Animovaný stav pilulky.
+    private float curW, curH, curR, curA;
+    private float fromW, fromH, fromR, fromA, toW, toH, toR, toA;
+    private ValueAnimator anim;
+    private Mode mode = Mode.HIDDEN;
+    private int lastWinW = -1, lastWinH = -1;
+    private boolean lastTouchable;
+
+    private final Map<Mode, View> content = new EnumMap<>(Mode.class);
+    private final Map<Mode, int[]> sizes = new EnumMap<>(Mode.class);
+
+    // Obsah jednotlivých stavů.
+    private final View mediaCompact, mediaExpanded, notification, charging, callCompact, callIncoming;
+    private final ImageView mcArt;
+    private final EqualizerView mcEq;
+    private final View meHeader;
+    private final ImageView meArt, meHeaderIcon;
+    private final TextView meHeaderLeft, meTitle, meArtist, meElapsed, meRemaining;
+    private final EqualizerView meEq;
+    private final ProgressView meProgress;
+    private final ImageButton mePlay;
+    private final View nHeader;
+    private final ImageView nHeaderIcon, nIcon;
+    private final TextView nHeaderLeft, nHeaderRight, nTitle, nText;
+    private final LinearLayout nActions;
+    private final ImageView ccIcon;
+    private final Chronometer ccChrono;
+    private final View ciHeader;
+    private final ImageView ciAvatar;
+    private final TextView ciHeaderLeft, ciHeaderRight, ciName, ciSub;
+    private final ImageView chBolt;
+    private final TextView chLevel;
+    private final BatteryView chBattery;
+
+    public IslandView(Context context, Host host) {
+        super(context);
+        this.host = host;
+        margin = dp(12);
+        paint.setColor(Color.BLACK);
+        setWillNotDraw(false);
+        setClipChildren(true);
+
+        LayoutInflater inf = LayoutInflater.from(
+                new ContextThemeWrapper(context, android.R.style.Theme_DeviceDefault));
+        mediaCompact = add(inf, R.layout.island_media_compact, Mode.MEDIA_COMPACT);
+        mediaExpanded = add(inf, R.layout.island_media_expanded, Mode.MEDIA_EXPANDED);
+        notification = add(inf, R.layout.island_notification, Mode.NOTIFICATION);
+        charging = add(inf, R.layout.island_charging, Mode.CHARGING);
+        callCompact = add(inf, R.layout.island_call_compact, Mode.CALL_COMPACT);
+        callIncoming = add(inf, R.layout.island_call_incoming, Mode.CALL_INCOMING);
+
+        mcArt = mediaCompact.findViewById(R.id.art);
+        mcEq = mediaCompact.findViewById(R.id.eq);
+
+        meHeader = mediaExpanded.findViewById(R.id.header);
+        meHeaderIcon = mediaExpanded.findViewById(R.id.header_icon);
+        meHeaderLeft = mediaExpanded.findViewById(R.id.header_left);
+        meEq = mediaExpanded.findViewById(R.id.eq);
+        meArt = mediaExpanded.findViewById(R.id.art);
+        meTitle = mediaExpanded.findViewById(R.id.title);
+        meArtist = mediaExpanded.findViewById(R.id.artist);
+        meElapsed = mediaExpanded.findViewById(R.id.elapsed);
+        meRemaining = mediaExpanded.findViewById(R.id.remaining);
+        meProgress = mediaExpanded.findViewById(R.id.progress);
+        mePlay = mediaExpanded.findViewById(R.id.play);
+        Ui.round(meArt, dp(12));
+        mediaExpanded.findViewById(R.id.prev).setOnClickListener(v -> host.onMediaCommand(CMD_PREV));
+        mediaExpanded.findViewById(R.id.next).setOnClickListener(v -> host.onMediaCommand(CMD_NEXT));
+        mePlay.setOnClickListener(v -> host.onMediaCommand(CMD_TOGGLE));
+        meProgress.setOnSeekListener(host::onMediaSeek);
+
+        nHeader = notification.findViewById(R.id.header);
+        nHeaderIcon = notification.findViewById(R.id.header_icon);
+        nHeaderLeft = notification.findViewById(R.id.header_left);
+        nHeaderRight = notification.findViewById(R.id.header_right);
+        nIcon = notification.findViewById(R.id.icon);
+        nTitle = notification.findViewById(R.id.title);
+        nText = notification.findViewById(R.id.text);
+        nActions = notification.findViewById(R.id.actions);
+
+        ccIcon = callCompact.findViewById(R.id.icon);
+        ccChrono = callCompact.findViewById(R.id.chrono);
+
+        ciHeader = callIncoming.findViewById(R.id.header);
+        ciHeaderLeft = callIncoming.findViewById(R.id.header_left);
+        ciHeaderRight = callIncoming.findViewById(R.id.header_right);
+        ciAvatar = callIncoming.findViewById(R.id.avatar);
+        ciName = callIncoming.findViewById(R.id.name);
+        ciSub = callIncoming.findViewById(R.id.subtitle);
+        Ui.circle(ciAvatar);
+        callIncoming.findViewById(R.id.answer).setOnClickListener(v -> host.onCallAction(true));
+        callIncoming.findViewById(R.id.decline).setOnClickListener(v -> host.onCallAction(false));
+
+        chBolt = charging.findViewById(R.id.bolt);
+        chLevel = charging.findViewById(R.id.level);
+        chBattery = charging.findViewById(R.id.battery);
+
+        // Obsah se ořezává tvarem pilulky (vyhlazené hrany díky outline clippingu).
+        setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline o) {
+                float cx = getWidth() / 2f;
+                o.setRoundRect(Math.round(cx - curW / 2f), Math.round(topY),
+                        Math.round(cx + curW / 2f), Math.round(topY + curH), currentRadius());
+            }
+        });
+        setClipToOutline(true);
+        setAlpha(0f);
+
+        tapDetector = new GestureDetector(context, new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onDown(MotionEvent e) {
+                return true;
+            }
+
+            @Override
+            public boolean onSingleTapUp(MotionEvent e) {
+                performClick();
+                host.onIslandTap(mode);
+                return true;
+            }
+
+            @Override
+            public void onLongPress(MotionEvent e) {
+                haptic(HapticFeedbackConstants.LONG_PRESS);
+                host.onIslandLongPress(mode);
+            }
+        });
+        final float minFling = dp(350);
+        flingDetector = new GestureDetector(context, new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onFling(MotionEvent e1, MotionEvent e2, float vx, float vy) {
+                if (Math.abs(vy) > Math.abs(vx) && Math.abs(vy) > minFling) {
+                    host.onIslandSwipe(mode, vy < 0);
+                    return true;
+                }
+                return false;
+            }
+        });
+        flingDetector.setIsLongpressEnabled(false);
+    }
+
+    private View add(LayoutInflater inf, int layout, Mode m) {
+        View v = inf.inflate(layout, this, false);
+        v.setVisibility(GONE);
+        addView(v);
+        content.put(m, v);
+        return v;
+    }
+
+    private int dp(float v) {
+        return Ui.dp(getContext(), v);
+    }
+
+    public Mode getMode() {
+        return mode;
+    }
+
+    public void haptic(int constant) {
+        performHapticFeedback(constant);
+    }
+
+    // ------------------------------------------------------------------ geometrie
+
+    /**
+     * @param topY       horní hrana pilulky (px od horního okraje displeje)
+     * @param baseH      výška pilulky = průměr kamery + okraj
+     * @param expandedW  šířka rozbaleného ostrůvku
+     * @param compactSide šířka jedné strany kompaktního režimu
+     * @param chargingSide šířka jedné strany režimu nabíjení
+     * @param cornerMax  maximální poloměr rohů rozbaleného ostrůvku
+     */
+    public void setGeometry(float topY, float baseH, int expandedW, int compactSide, int chargingSide, float cornerMax) {
+        this.topY = topY;
+        this.baseH = baseH;
+        this.expandedW = expandedW;
+        this.compactSide = compactSide;
+        this.chargingSide = chargingSide;
+        this.cornerMax = cornerMax;
+        applyMetrics();
+        sizes.clear();
+        if (anim != null) anim.cancel();
+        float[] t = target(mode);
+        toW = curW = t[0];
+        toH = curH = t[1];
+        toR = curR = t[2];
+        toA = curA = mode == Mode.HIDDEN ? 0f : 1f;
+        setAlpha(curA);
+        lastWinW = -1;
+        applyWindow(curW, curH, mode.isTouchable(), false);
+        requestLayout();
+        invalidateOutline();
+        invalidate();
+    }
+
+    /** Rozměry obsahu podle velikosti kamery na konkrétním displeji. */
+    private void applyMetrics() {
+        int bh = Math.round(baseH);
+        int inset = Math.max(dp(3), Math.round(bh * 0.15f));
+        int art = Math.max(dp(12), bh - 2 * inset);
+
+        Ui.size(mcArt, art, art);
+        Ui.round(mcArt, art * 0.28f);
+        int eqH = Math.max(dp(8), Math.round(art * 0.6f));
+        Ui.size(mcEq, Math.round(eqH * 1.3f), eqH);
+        mediaCompact.setPadding(inset, 0, inset + dp(3), 0);
+
+        int icon = Math.max(dp(12), Math.round(art * 0.78f));
+        Ui.size(ccIcon, icon, icon);
+        callCompact.setPadding(inset + dp(4), 0, inset + dp(6), 0);
+        Ui.size(chBolt, icon, icon);
+        charging.setPadding(inset + dp(3), 0, inset + dp(6), 0);
+
+        // Horní pás rozbalených stavů je ve výšce kamery; texty se jí musí vyhnout.
+        int side = expandedW / 2 - bh / 2 - dp(20) - dp(8);
+        for (View header : new View[]{meHeader, nHeader, ciHeader}) {
+            Ui.size(header, ViewGroup.LayoutParams.MATCH_PARENT, bh);
+        }
+        int leftMax = Math.max(dp(40), side - dp(22));
+        meHeaderLeft.setMaxWidth(leftMax);
+        nHeaderLeft.setMaxWidth(leftMax);
+        ciHeaderLeft.setMaxWidth(leftMax);
+        nHeaderRight.setMaxWidth(Math.max(dp(40), side));
+        ciHeaderRight.setMaxWidth(Math.max(dp(40), side));
+    }
+
+    private void measureFor(Mode m) {
+        int w, h;
+        switch (m) {
+            case MEDIA_COMPACT:
+            case CALL_COMPACT:
+                w = even(baseH + 2 * compactSide);
+                h = Math.round(baseH);
+                break;
+            case CHARGING:
+                w = even(baseH + 2 * chargingSide);
+                h = Math.round(baseH);
+                break;
+            case MEDIA_EXPANDED:
+            case NOTIFICATION:
+            case CALL_INCOMING: {
+                View v = content.get(m);
+                v.measure(MeasureSpec.makeMeasureSpec(expandedW, MeasureSpec.EXACTLY),
+                        MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                w = expandedW;
+                h = Math.max(Math.round(baseH * 2), v.getMeasuredHeight());
+                break;
+            }
+            default:
+                w = h = Math.round(baseH);
+        }
+        sizes.put(m, new int[]{w, h});
+    }
+
+    private float[] target(Mode m) {
+        int[] s = sizes.get(m);
+        if (s == null) {
+            measureFor(m);
+            s = sizes.get(m);
+        }
+        float r = m.isExpanded() ? Math.min(cornerMax, s[1] / 2f) : s[1] / 2f;
+        return new float[]{s[0], s[1], r};
+    }
+
+    private static int even(float v) {
+        int i = (int) Math.ceil(v);
+        return (i % 2 == 0) ? i : i + 1;
+    }
+
+    private float currentRadius() {
+        return Math.max(0f, Math.min(curR, Math.min(curW, curH) / 2f));
+    }
+
+    /**
+     * Okno je během animace o rezervu větší (překmit pružiny), v klidu přesně jako pilulka,
+     * aby kolem ostrůvku zbytečně neblokovalo dotyky na stavovém řádku.
+     */
+    private void applyWindow(float w, float h, boolean touchable, boolean animating) {
+        int pad = animating ? margin : 0;
+        int ww = even(w + 2 * pad);
+        int wh = Math.max(1, (int) Math.ceil(topY + h + pad));
+        if (ww == lastWinW && wh == lastWinH && touchable == lastTouchable) return;
+        lastWinW = ww;
+        lastWinH = wh;
+        lastTouchable = touchable;
+        host.onWindowBounds(ww, wh, touchable);
+    }
+
+    // ------------------------------------------------------------------ přechody
+
+    public void setMode(Mode m) {
+        if (m == mode) return;
+        Mode old = mode;
+        mode = m;
+        hideContent(content.get(old));
+        View nv = content.get(m);
+        if (nv != null) {
+            measureFor(m);
+            showContent(nv, m.isExpanded() ? 110 : 70);
+        }
+        if (old == Mode.HIDDEN && curA < 0.05f) {
+            // Vynoř se z kamery.
+            curW = curH = baseH;
+            curR = baseH / 2f;
+        }
+        float[] t = target(m);
+        boolean grow = t[0] * t[1] > curW * curH + 1f;
+        animateTo(t[0], t[1], t[2], m == Mode.HIDDEN ? 0f : 1f, grow);
+        requestLayout();
+    }
+
+    /** Obsah aktuálního stavu se změnil – přeměř a případně dorovnej velikost. */
+    public void refreshSize() {
+        if (mode == Mode.HIDDEN || mode == Mode.IDLE) return;
+        measureFor(mode);
+        float[] t = target(mode);
+        if (Math.abs(t[0] - toW) > 0.5f || Math.abs(t[1] - toH) > 0.5f) {
+            animateTo(t[0], t[1], t[2], 1f, t[1] > toH);
+        }
+        requestLayout();
+    }
+
+    /** Znovu přehraje odhalení obsahu (např. nové oznámení nahrazuje předchozí). */
+    public void replayContent() {
+        View v = content.get(mode);
+        if (v != null) showContent(v, 0);
+    }
+
+    private void animateTo(float w, float h, float r, float a, boolean grow) {
+        if (anim != null) anim.cancel();
+        fromW = curW;
+        fromH = curH;
+        fromR = curR;
+        fromA = curA;
+        toW = w;
+        toH = h;
+        toR = r;
+        toA = a;
+        // Během animace je okno velké jako sjednocení začátku a cíle (+ rezerva na překmit pružiny).
+        applyWindow(Math.max(fromW, toW) * 1.06f, Math.max(fromH, toH) * 1.06f, mode.isTouchable(), true);
+
+        final long duration = grow ? 640 : 460;
+        ValueAnimator va = ValueAnimator.ofFloat(0f, 1f);
+        va.setDuration(duration);
+        va.setInterpolator(grow ? springBouncy : springSoft);
+        va.addUpdateListener(x -> {
+            float v = (float) x.getAnimatedValue();
+            float lin = Math.min(1f, x.getCurrentPlayTime() / (float) duration);
+            curW = Ui.lerp(fromW, toW, v);
+            curH = Ui.lerp(fromH, toH, v);
+            curR = Ui.lerp(fromR, toR, v);
+            float at = toA >= fromA ? Math.min(1f, lin / 0.2f) : Math.max(0f, Math.min(1f, (lin - 0.4f) / 0.4f));
+            curA = Ui.lerp(fromA, toA, at);
+            setAlpha(curA);
+            invalidateOutline();
+            invalidate();
+        });
+        va.addListener(new AnimatorListenerAdapter() {
+            boolean cancelled;
+
+            @Override
+            public void onAnimationCancel(Animator animation) {
+                cancelled = true;
+            }
+
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                if (cancelled) return;
+                curW = toW;
+                curH = toH;
+                curR = toR;
+                curA = toA;
+                setAlpha(curA);
+                applyWindow(curW, curH, mode.isTouchable(), false);
+                invalidateOutline();
+                invalidate();
+            }
+        });
+        anim = va;
+        va.start();
+    }
+
+    private void showContent(View v, long delay) {
+        cancelContentAnim(v);
+        v.setVisibility(VISIBLE);
+        v.setAlpha(0f);
+        v.setScaleX(0.92f);
+        v.setScaleY(0.92f);
+        final float blurMax = dp(10);
+        ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
+        a.setStartDelay(delay);
+        a.setDuration(300);
+        a.setInterpolator(decel);
+        a.addUpdateListener(x -> {
+            float f = (float) x.getAnimatedValue();
+            v.setAlpha(f);
+            float s = 0.92f + 0.08f * f;
+            v.setScaleX(s);
+            v.setScaleY(s);
+            float blur = (1f - f) * blurMax;
+            v.setRenderEffect(blur > 0.5f ? RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP) : null);
+        });
+        v.setTag(R.id.tag_anim, a);
+        a.start();
+    }
+
+    private void hideContent(View v) {
+        if (v == null || v.getVisibility() == GONE) return;
+        cancelContentAnim(v);
+        final float startA = v.getAlpha();
+        ValueAnimator a = ValueAnimator.ofFloat(1f, 0f);
+        a.setDuration(130);
+        a.addUpdateListener(x -> {
+            float f = (float) x.getAnimatedValue();
+            v.setAlpha(startA * f);
+            float s = 0.94f + 0.06f * f;
+            v.setScaleX(s);
+            v.setScaleY(s);
+        });
+        a.addListener(new AnimatorListenerAdapter() {
+            boolean cancelled;
+
+            @Override
+            public void onAnimationCancel(Animator animation) {
+                cancelled = true;
+            }
+
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                if (cancelled) return;
+                v.setVisibility(GONE);
+                v.setRenderEffect(null);
+            }
+        });
+        v.setTag(R.id.tag_anim, a);
+        a.start();
+    }
+
+    private static void cancelContentAnim(View v) {
+        Object o = v.getTag(R.id.tag_anim);
+        if (o instanceof ValueAnimator) ((ValueAnimator) o).cancel();
+        v.setTag(R.id.tag_anim, null);
+    }
+
+    // ------------------------------------------------------------------ layout & kreslení
+
+    private int[] sizeOf(Mode m) {
+        int[] s = sizes.get(m);
+        if (s == null) {
+            measureFor(m);
+            s = sizes.get(m);
+        }
+        return s;
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        for (Map.Entry<Mode, View> e : content.entrySet()) {
+            View v = e.getValue();
+            if (v.getVisibility() == GONE) continue;
+            int[] s = sizeOf(e.getKey());
+            v.measure(MeasureSpec.makeMeasureSpec(s[0], MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(s[1], MeasureSpec.EXACTLY));
+        }
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec));
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        int width = r - l;
+        int top = Math.round(topY);
+        for (Map.Entry<Mode, View> e : content.entrySet()) {
+            View v = e.getValue();
+            if (v.getVisibility() == GONE) continue;
+            int[] s = sizeOf(e.getKey());
+            int left = (width - s[0]) / 2;
+            v.layout(left, top, left + s[0], top + s[1]);
+        }
+    }
+
+    @Override
+    protected void dispatchDraw(Canvas canvas) {
+        if (curA <= 0.003f) return;
+        float cx = getWidth() / 2f;
+        pill.set(cx - curW / 2f, topY, cx + curW / 2f, topY + curH);
+        float r = currentRadius();
+        canvas.drawRoundRect(pill, r, r, paint);
+        super.dispatchDraw(canvas);
+    }
+
+    // ------------------------------------------------------------------ dotyk
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        int action = ev.getActionMasked();
+        if (action == MotionEvent.ACTION_OUTSIDE) {
+            host.onOutsideTouch(mode);
+            return true;
+        }
+        if (action == MotionEvent.ACTION_DOWN) {
+            float slop = dp(6);
+            if (ev.getX() < pill.left - slop || ev.getX() > pill.right + slop
+                    || ev.getY() > pill.bottom + slop) {
+                return false;
+            }
+            host.onUserInteraction(mode);
+        }
+        flingDetector.onTouchEvent(ev);
+        return super.dispatchTouchEvent(ev);
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        tapDetector.onTouchEvent(event);
+        return true;
+    }
+
+    @Override
+    public boolean performClick() {
+        return super.performClick();
+    }
+
+    // ------------------------------------------------------------------ obsah
+
+    public void bindMedia(MediaInfo mi) {
+        if (mi == null) return;
+        setArt(mcArt, mi.art);
+        setArt(meArt, mi.art);
+        mcEq.setColor(mi.accent);
+        mcEq.setPlaying(mi.playing);
+        meEq.setColor(mi.accent);
+        meEq.setPlaying(mi.playing);
+        meHeaderIcon.setImageDrawable(mi.appIcon);
+        meHeaderLeft.setText(mi.appName);
+        meTitle.setText(!TextUtils.isEmpty(mi.title) ? mi.title : mi.appName);
+        meArtist.setText(mi.artist);
+        meArtist.setVisibility(TextUtils.isEmpty(mi.artist) ? GONE : VISIBLE);
+        mePlay.setImageResource(mi.playing ? R.drawable.ic_pause : R.drawable.ic_play);
+        meProgress.setSeekEnabled(mi.canSeek && mi.duration > 0);
+        updateMediaProgress(mi);
+    }
+
+    public void updateMediaProgress(MediaInfo mi) {
+        if (mi == null) return;
+        long pos = mi.currentPosition();
+        meElapsed.setText(Ui.time(pos));
+        if (mi.duration > 0) {
+            meProgress.setProgress(pos / (float) mi.duration);
+            meRemaining.setText("\u2212" + Ui.time(mi.duration - pos));
+        } else {
+            meProgress.setProgress(0f);
+            meRemaining.setText("");
+        }
+    }
+
+    private void setArt(ImageView v, android.graphics.Bitmap art) {
+        if (art != null) {
+            v.setImageDrawable(new BitmapDrawable(getResources(), art));
+            v.setBackground(null);
+            v.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            v.setPadding(0, 0, 0, 0);
+        } else {
+            v.setImageResource(R.drawable.ic_music);
+            v.setBackgroundResource(R.drawable.bg_art_placeholder);
+            v.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            int p = Math.round(v.getLayoutParams().width * 0.22f);
+            v.setPadding(p, p, p, p);
+        }
+    }
+
+    public void bindNotification(NotifInfo n) {
+        Drawable small = n.appIcon;
+        nHeaderIcon.setImageDrawable(small);
+        nHeaderLeft.setText(n.appName);
+        nHeaderRight.setText(R.string.now);
+        Drawable big = n.icon != null ? n.icon : n.appIcon;
+        nIcon.setImageDrawable(big);
+        if (n.iconIsPerson) Ui.circle(nIcon);
+        else Ui.round(nIcon, dp(12));
+        nTitle.setText(n.title);
+        nTitle.setVisibility(TextUtils.isEmpty(n.title) ? GONE : VISIBLE);
+        nText.setText(n.text);
+        nText.setVisibility(TextUtils.isEmpty(n.text) ? GONE : VISIBLE);
+
+        nActions.removeAllViews();
+        for (int i = 0; i < n.actions.size(); i++) {
+            final int index = i;
+            TextView chip = new TextView(nActions.getContext());
+            chip.setText(n.actions.get(i).title);
+            chip.setTextColor(Color.WHITE);
+            chip.setTextSize(14);
+            chip.setSingleLine(true);
+            chip.setEllipsize(TextUtils.TruncateAt.END);
+            chip.setGravity(Gravity.CENTER);
+            chip.setTypeface(android.graphics.Typeface.create("google-sans-medium", android.graphics.Typeface.NORMAL));
+            chip.setBackgroundResource(R.drawable.bg_island_chip);
+            chip.setPadding(dp(12), 0, dp(12), 0);
+            chip.setOnClickListener(v -> host.onNotificationAction(index));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(40), 1f);
+            if (i > 0) lp.setMarginStart(dp(8));
+            nActions.addView(chip, lp);
+        }
+        nActions.setVisibility(n.actions.isEmpty() ? GONE : VISIBLE);
+    }
+
+    public void bindIncomingCall(NotifInfo c) {
+        ciHeaderLeft.setText(R.string.incoming_call);
+        ciHeaderRight.setText(c.appName);
+        ciAvatar.setImageDrawable(c.icon != null ? c.icon : c.appIcon);
+        ciName.setText(c.title);
+        ciSub.setText(c.text);
+        ciSub.setVisibility(TextUtils.isEmpty(c.text) ? GONE : VISIBLE);
+    }
+
+    public void bindOngoingCall(NotifInfo c) {
+        long started = c.when > 0 ? c.when : System.currentTimeMillis();
+        ccChrono.setBase(SystemClock.elapsedRealtime() - (System.currentTimeMillis() - started));
+        ccChrono.start();
+    }
+
+    public void bindCharging(int level) {
+        chLevel.setText(getContext().getString(R.string.battery_level, level));
+        chBattery.setLevel(level);
+    }
+}

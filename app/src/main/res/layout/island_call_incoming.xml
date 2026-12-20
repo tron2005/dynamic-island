@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="16dp">
+
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="28dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/header_icon"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_call" />
+
+        <TextView
+            android:id="@+id/header_left"
+            style="@style/IslandHeader"
+            android:layout_marginStart="6dp"
+            android:text="@string/incoming_call" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/header_right"
+            style="@style/IslandHeader" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/avatar"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/name"
+                style="@style/IslandTitle"
+                android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/subtitle"
+                style="@style/IslandBody" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/decline"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="@drawable/bg_call_decline"
+            android:contentDescription="@string/cd_decline"
+            android:padding="13dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_call_end" />
+
+        <ImageButton
+            android:id="@+id/answer"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="14dp"
+            android:background="@drawable/bg_call_answer"
+            android:contentDescription="@string/cd_answer"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_call_white" />
+    </LinearLayout>
+</LinearLayout>

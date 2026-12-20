@@ -1,0 +1,206 @@
+package cz.dynamicisland;
+
+import android.app.Activity;
+import android.app.NotificationManager;
+import android.content.ComponentName;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.text.TextUtils;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.SeekBar;
+import android.widget.Switch;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.IntFunction;
+
+/** Nastavení: oprávnění, co zobrazovat, kalibrace kolem kamery a ukázky. */
+public class MainActivity extends Activity {
+
+    private SharedPreferences sp;
+    private TextView statusAccessibility, statusNotifications, deviceInfo;
+    private Button btnAccessibility, btnNotifications;
+    private final List<Runnable> sliderResets = new ArrayList<>();
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        sp = Prefs.sp(this);
+
+        statusAccessibility = findViewById(R.id.status_accessibility);
+        statusNotifications = findViewById(R.id.status_notifications);
+        deviceInfo = findViewById(R.id.device_info);
+        btnAccessibility = findViewById(R.id.btn_accessibility);
+        btnNotifications = findViewById(R.id.btn_notifications);
+
+        btnAccessibility.setOnClickListener(v -> openAccessibilitySettings());
+        btnNotifications.setOnClickListener(v -> openNotificationSettings());
+        findViewById(R.id.btn_app_info).setOnClickListener(v -> startActivity(
+                new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null))));
+
+        ViewGroup features = findViewById(R.id.card_features);
+        addSwitch(features, Prefs.MEDIA, R.string.opt_media, R.string.opt_media_sub);
+        addSwitch(features, Prefs.NOTIFICATIONS, R.string.opt_notifications, R.string.opt_notifications_sub);
+        addSwitch(features, Prefs.CALLS, R.string.opt_calls, R.string.opt_calls_sub);
+        addSwitch(features, Prefs.CHARGING, R.string.opt_charging, R.string.opt_charging_sub);
+
+        ViewGroup behavior = findViewById(R.id.card_behavior);
+        addSwitch(behavior, Prefs.HIDE_FULLSCREEN, R.string.opt_hide_fullscreen, R.string.opt_hide_fullscreen_sub);
+        addSwitch(behavior, Prefs.HIDE_IN_APP, R.string.opt_hide_in_app, R.string.opt_hide_in_app_sub);
+        addSwitch(behavior, Prefs.ALWAYS_SHOW, R.string.opt_always_show, R.string.opt_always_show_sub);
+        addSwitch(behavior, Prefs.HAPTICS, R.string.opt_haptics, R.string.opt_haptics_sub);
+
+        ViewGroup sliders = findViewById(R.id.calibration_sliders);
+        IntFunction<String> px = v -> (v > 0 ? "+" : "") + v + " px";
+        addSlider(sliders, Prefs.OFFSET_X, 0, -60, 60, R.string.cal_x, px);
+        addSlider(sliders, Prefs.OFFSET_Y, 0, -60, 60, R.string.cal_y, px);
+        addSlider(sliders, Prefs.SIZE, 0, -24, 48, R.string.cal_size, px);
+        addSlider(sliders, Prefs.COMPACT_WIDTH, Prefs.DEF_COMPACT_WIDTH, 36, 110, R.string.cal_width, v -> v + " dp");
+        addSlider(sliders, Prefs.NOTIF_SECONDS, Prefs.DEF_NOTIF_SECONDS, 2, 12, R.string.cal_duration, v -> v + " s");
+        findViewById(R.id.btn_reset).setOnClickListener(v -> {
+            SharedPreferences.Editor e = sp.edit();
+            for (String k : Prefs.CALIBRATION_KEYS) e.remove(k);
+            e.apply();
+            for (Runnable r : sliderResets) r.run();
+        });
+
+        findViewById(R.id.test_notification).setOnClickListener(v -> withService(IslandService::testNotification));
+        findViewById(R.id.test_media).setOnClickListener(v -> withService(IslandService::testMedia));
+        findViewById(R.id.test_call).setOnClickListener(v -> withService(IslandService::testCall));
+        findViewById(R.id.test_charging).setOnClickListener(v -> withService(IslandService::testCharging));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshStatus();
+        IslandService s = IslandService.get();
+        if (s != null) s.setCalibrating(true);
+    }
+
+    @Override
+    protected void onPause() {
+        IslandService s = IslandService.get();
+        if (s != null) s.setCalibrating(false);
+        super.onPause();
+    }
+
+    private void refreshStatus() {
+        boolean acc = isAccessibilityEnabled();
+        statusAccessibility.setText(acc ? R.string.status_accessibility_on : R.string.status_accessibility_off);
+        statusAccessibility.setTextColor(getColor(acc ? R.color.ok : R.color.error));
+        btnAccessibility.setText(acc ? R.string.open : R.string.enable);
+
+        boolean notif = getSystemService(NotificationManager.class)
+                .isNotificationListenerAccessGranted(new ComponentName(this, NotificationListener.class));
+        statusNotifications.setText(notif ? R.string.status_notifications_on : R.string.status_notifications_off);
+        statusNotifications.setTextColor(getColor(notif ? R.color.ok : R.color.error));
+        btnNotifications.setText(notif ? R.string.open : R.string.enable);
+
+        Cutout c = Cutout.detect(this);
+        String model = Build.MODEL;
+        String info = getString(R.string.device_info, model, Build.VERSION.RELEASE,
+                Math.round(c.cx), Math.round(c.cy), Math.round(c.radius * 2), c.source);
+        if (model != null && model.contains("Pixel 11 Pro")) {
+            info = getString(R.string.device_pixel11pro) + "\n" + info;
+        }
+        deviceInfo.setText(info);
+    }
+
+    private boolean isAccessibilityEnabled() {
+        if (IslandService.get() != null) return true;
+        String enabled = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        if (TextUtils.isEmpty(enabled)) return false;
+        ComponentName me = new ComponentName(this, IslandService.class);
+        for (String s : enabled.split(":")) {
+            ComponentName cn = ComponentName.unflattenFromString(s);
+            if (me.equals(cn)) return true;
+        }
+        return false;
+    }
+
+    private void openAccessibilitySettings() {
+        Intent detail = new Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS")
+                .putExtra(Intent.EXTRA_COMPONENT_NAME, new ComponentName(this, IslandService.class).flattenToString());
+        try {
+            startActivity(detail);
+        } catch (RuntimeException e) {
+            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+        }
+    }
+
+    private void openNotificationSettings() {
+        Intent detail = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+                        new ComponentName(this, NotificationListener.class).flattenToString());
+        try {
+            startActivity(detail);
+        } catch (RuntimeException e) {
+            startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+        }
+    }
+
+    private void withService(Consumer<IslandService> action) {
+        IslandService s = IslandService.get();
+        if (s == null) {
+            Toast.makeText(this, R.string.need_service, Toast.LENGTH_SHORT).show();
+            openAccessibilitySettings();
+            return;
+        }
+        action.accept(s);
+    }
+
+    private void addSwitch(ViewGroup parent, String key, int title, int subtitle) {
+        View row = LayoutInflater.from(this).inflate(R.layout.row_switch, parent, false);
+        ((TextView) row.findViewById(R.id.title)).setText(title);
+        ((TextView) row.findViewById(R.id.subtitle)).setText(subtitle);
+        Switch toggle = row.findViewById(R.id.toggle);
+        toggle.setChecked(sp.getBoolean(key, Prefs.defaultBool(key)));
+        row.setOnClickListener(v -> {
+            boolean on = !toggle.isChecked();
+            toggle.setChecked(on);
+            sp.edit().putBoolean(key, on).apply();
+        });
+        parent.addView(row);
+    }
+
+    private void addSlider(ViewGroup parent, String key, int def, int min, int max, int title, IntFunction<String> fmt) {
+        View row = LayoutInflater.from(this).inflate(R.layout.row_slider, parent, false);
+        ((TextView) row.findViewById(R.id.title)).setText(title);
+        TextView value = row.findViewById(R.id.value);
+        SeekBar seek = row.findViewById(R.id.seek);
+        seek.setMin(min);
+        seek.setMax(max);
+        int current = sp.getInt(key, def);
+        seek.setProgress(current);
+        value.setText(fmt.apply(current));
+        seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar s, int progress, boolean fromUser) {
+                value.setText(fmt.apply(progress));
+                if (fromUser) sp.edit().putInt(key, progress).apply();
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar s) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar s) {
+            }
+        });
+        sliderResets.add(() -> seek.setProgress(def));
+        parent.addView(row);
+    }
+}

@@ -1,0 +1,98 @@
+# Dynamic Island pro Pixel 11 Pro
+
+Živý „ostrůvek“ kolem průstřelu přední kamery. Plynule se přetváří (pružinová animace) mezi stavy:
+
+| Stav | Co ukazuje | Gesta |
+|---|---|---|
+| **Kroužek** | černý kroužek kolem kamery (volitelně, *Vždy ukazovat kroužek*) | – |
+| **Hudba – kompaktní** | obal alba vlevo, ekvalizér v barvě obalu vpravo | klepnutí / tah dolů = rozbalit, podržení = otevřít aplikaci |
+| **Hudba – rozbalená** | aplikace, název, interpret, průběh (lze přetáčet), ⏮ ⏯ ⏭ | klepnutí = otevřít aplikaci, tah nahoru nebo dotyk mimo = sbalit |
+| **Oznámení** | ikona/avatar, titulek, text (u chatů poslední zpráva), akční tlačítka | klepnutí = otevřít, tah nahoru = zavřít, podržení = připnout |
+| **Příchozí hovor** | volající + červené/zelené tlačítko (CallStyle: Telefon Google, WhatsApp, Signal…) | klepnutí = obrazovka hovoru |
+| **Probíhající hovor** | zelené sluchátko + délka hovoru | klepnutí = obrazovka hovoru |
+| **Nabíjení** | ⚡ Nabíjení · 85 % s ikonou baterie | klepnutí / tah nahoru = zavřít |
+
+Ostrůvek se sám schová v režimu celé obrazovky (videa, hry), na šířku, při vypnutém displeji
+a volitelně i uvnitř aplikace, ze které obsah pochází. Respektuje režim Nerušit a tichá oznámení,
+na zamčené obrazovce neukazuje obsah oznámení.
+
+## Proč to sedí přesně na Pixel 11 Pro
+
+Poloha ani velikost kamery nejsou v kódu natvrdo. Android zná přesný tvar průstřelu
+(`DisplayCutout.getCutoutPath()`), aplikace z něj spočítá střed a poloměr kamery a ostrůvek
+usadí soustředně kolem ní. Funguje to i po přepnutí rozlišení displeje (Vysoké / Plné).
+Pro jemné doladění je v aplikaci sekce **Kalibrace** (posun X/Y, okraj kolem kamery, šířka kompaktního režimu).
+Na úvodní obrazovce aplikace vidíš, co přesně systém nahlásil (střed a průměr kamery v px).
+
+## Instalace přes Obtainium (doporučeno – i aktualizace)
+
+APK se vydává jako příloha [GitHub Releases](https://github.com/tron2005/dynamic-island/releases).
+Repozitář je soukromý, takže Obtainium potřebuje přístupový token:
+
+1. Na GitHubu: **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**
+   - *Repository access:* **Only select repositories** → `tron2005/dynamic-island`
+   - *Permissions → Repository permissions:* **Contents: Read-only** (Metadata se přidá samo)
+2. V Obtainiu: **Nastavení → GitHub → Personal Access Token** → vlož token.
+3. V Obtainiu: **Přidat aplikaci** → URL `https://github.com/tron2005/dynamic-island` → **Přidat** → **Instalovat**.
+
+Každé nové vydání pak Obtainium nabídne jako aktualizaci.
+
+> Pokud máš nainstalovanou starší testovací verzi (podepsanou jiným klíčem), nejdřív ji odinstaluj.
+
+### Bez Obtainia
+
+- **USB / Wi-Fi ladění (adb):**
+  ```bash
+  ~/Library/Android/sdk/platform-tools/adb install -r DynamicIsland.apk
+  ```
+- **Ručně:** stáhni APK z Releases v telefonu a otevři ho.
+
+## Zapnutí (jednorázově)
+
+1. Otevři aplikaci **Dynamic Island** → **1 · Služba přístupnosti** → *Zapnout*.
+2. **2 · Přístup k oznámením** → *Zapnout* (hudba, oznámení a hovory).
+3. Pokud Android hlásí **„Omezené nastavení“** (u aplikací mimo Google Play je to normální):
+   zkus nastavení jednou zapnout, pak *Informace o aplikaci* → **⋮** vpravo nahoře →
+   **Povolit omezená nastavení** a zapni je znovu.
+4. V sekci **Vyzkoušet** si proklikej Oznámení / Hudbu / Hovor / Nabíjení.
+
+### Volitelné: ostrůvek místo systémových bublin
+
+Důležitá oznámení Android navíc zobrazuje jako vyskakovací bublinu nahoře, takže je uvidíš dvakrát
+(ostrůvek je nad ní). Pokud chceš, aby oznámení ukazoval jen ostrůvek, vypni systémové bubliny:
+
+```bash
+~/Library/Android/sdk/platform-tools/adb shell settings put global heads_up_notifications_enabled 0
+```
+
+Vrácení zpět: stejný příkaz s `1` na konci.
+
+## Sestavení ze zdrojáků
+
+Projekt nepotřebuje Android Studio ani žádné knihovny, jen Android SDK (platforma 34) a JDK 17:
+
+```bash
+./gradlew assembleDebug
+```
+
+APK vznikne v `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Vydání nové verze
+
+1. V `app/build.gradle` zvyš `versionCode` (o 1) a `versionName` (např. `1.0.1`).
+2. Spusť `./release.sh` – sestaví podepsané APK, vytvoří tag `v<versionName>` a GitHub Release s APK
+   (potřebuje přihlášené [GitHub CLI](https://cli.github.com) – `gh auth login`).
+
+Podpisový klíč je v `signing/` a **není v gitu**. Zálohuj si celou složku `signing/` (např. do správce hesel) –
+bez ní už nepůjde vydat aktualizaci, kterou by telefon nainstaloval přes stávající verzi.
+
+## Jak to funguje
+
+- `IslandService` – služba přístupnosti; jen ta smí přidat okno `TYPE_ACCESSIBILITY_OVERLAY`, které kreslí přes
+  stavový řádek a výřez kamery. Skládá stav z hudby, oznámení, hovorů a nabíjení. Obsah obrazovky nečte
+  (`canRetrieveWindowContent=false`), sleduje jen, která aplikace je v popředí.
+- `IslandView` – černá pilulka s pružinovou animací, ořez obsahu tvarem ostrůvku, odhalení obsahu s rozmazáním.
+  Okno má v klidu přesně velikost ostrůvku, takže zbytek stavového řádku zůstává normálně ovladatelný.
+- `MediaTracker` – `MediaSessionManager`: vybírá právě hrající relaci, barvu ekvalizéru bere z obalu alba.
+- `NotificationListener` – oznámení, MessagingStyle (poslední zpráva a odesílatel), CallStyle (hovory).
+- `Cutout` – detekce polohy a velikosti kamery.

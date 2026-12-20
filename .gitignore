@@ -1,0 +1,19 @@
+# Gradle / build
+.gradle/
+build/
+app/build/
+local.properties
+
+# IDE
+*.iml
+.idea/
+.DS_Store
+
+# APK patří do GitHub Releases, ne do repozitáře
+*.apk
+dist/
+
+# Podpisový klíč – NIKDY necommitovat
+signing/
+*.jks
+*.keystore
