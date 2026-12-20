@@ -27,13 +27,11 @@ Na úvodní obrazovce aplikace vidíš, co přesně systém nahlásil (střed a 
 ## Instalace přes Obtainium (doporučeno – i aktualizace)
 
 APK se vydává jako příloha [GitHub Releases](https://github.com/tron2005/dynamic-island/releases).
-Repozitář je soukromý, takže Obtainium potřebuje přístupový token:
+Repozitář je veřejný, takže žádný token ani přihlašování není potřeba:
 
-1. Na GitHubu: **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**
-   - *Repository access:* **Only select repositories** → `tron2005/dynamic-island`
-   - *Permissions → Repository permissions:* **Contents: Read-only** (Metadata se přidá samo)
-2. V Obtainiu: **Nastavení → GitHub → Personal Access Token** → vlož token.
-3. V Obtainiu: **Přidat aplikaci** → URL `https://github.com/tron2005/dynamic-island` → **Přidat** → **Instalovat**.
+1. V Obtainiu klepni na **Přidat aplikaci (Add App)**.
+2. Do pole URL vlož `https://github.com/tron2005/dynamic-island`.
+3. **Přidat** → **Instalovat**.
 
 Každé nové vydání pak Obtainium nabídne jako aktualizaci.
 
