@@ -7,6 +7,8 @@ import android.content.SharedPreferences;
 final class Prefs {
     static final String FILE = "island";
 
+    /** Hlavní vypínač ostrůvku (aplikace i dlaždice v rychlém nastavení). */
+    static final String ENABLED = "enabled";
     static final String MEDIA = "show_media";
     static final String NOTIFICATIONS = "show_notifications";
     static final String CALLS = "show_calls";
@@ -30,7 +32,7 @@ final class Prefs {
     static final int DEF_COMPACT_WIDTH = 62;
     static final int DEF_NOTIF_SECONDS = 5;
 
-    boolean media, notifications, calls, charging, hideFullscreen, hideInApp, alwaysShow, haptics;
+    boolean enabled, media, notifications, calls, charging, hideFullscreen, hideInApp, alwaysShow, haptics;
     int offsetX, offsetY, sizeAdjust, compactWidthDp, notifSeconds;
 
     static SharedPreferences sp(Context c) {
@@ -44,6 +46,7 @@ final class Prefs {
     static Prefs load(Context c) {
         SharedPreferences s = sp(c);
         Prefs p = new Prefs();
+        p.enabled = s.getBoolean(ENABLED, defaultBool(ENABLED));
         p.media = s.getBoolean(MEDIA, defaultBool(MEDIA));
         p.notifications = s.getBoolean(NOTIFICATIONS, defaultBool(NOTIFICATIONS));
         p.calls = s.getBoolean(CALLS, defaultBool(CALLS));

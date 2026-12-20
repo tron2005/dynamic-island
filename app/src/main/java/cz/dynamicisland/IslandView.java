@@ -56,7 +56,11 @@ public class IslandView extends ViewGroup {
     }
 
     public interface Host {
-        void onWindowBounds(int width, int height, boolean touchable);
+        /** Výška vykreslovacího okna (to je vždy přes celou šířku displeje a nikdy se vodorovně nehýbe). */
+        void onRenderHeight(int height);
+
+        /** Oblast neviditelného dotykového okna v souřadnicích displeje. */
+        void onTouchBounds(int left, int top, int width, int height, boolean touchable);
 
         void onIslandTap(Mode mode);
 
@@ -88,7 +92,7 @@ public class IslandView extends ViewGroup {
     private final GestureDetector tapDetector, flingDetector;
 
     // Geometrie (px, souřadnice okna = souřadnice displeje ve svislém směru).
-    private float topY = 0f, baseH = 1f, cornerMax = 1f;
+    private float centerX = 0f, topY = 0f, baseH = 1f, cornerMax = 1f;
     private int expandedW = 1, compactSide = 1, chargingSide = 1;
     private final int margin;
 
@@ -97,8 +101,8 @@ public class IslandView extends ViewGroup {
     private float fromW, fromH, fromR, fromA, toW, toH, toR, toA;
     private ValueAnimator anim;
     private Mode mode = Mode.HIDDEN;
-    private int lastWinW = -1, lastWinH = -1;
-    private boolean lastTouchable;
+    private int lastRenderH = -1;
+    private final int[] lastTouch = {Integer.MIN_VALUE, 0, 0, 0, -1};
 
     private final Map<Mode, View> content = new EnumMap<>(Mode.class);
     private final Map<Mode, int[]> sizes = new EnumMap<>(Mode.class);
@@ -193,7 +197,7 @@ public class IslandView extends ViewGroup {
         setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View view, Outline o) {
-                float cx = getWidth() / 2f;
+                float cx = centerX;
                 o.setRoundRect(Math.round(cx - curW / 2f), Math.round(topY),
                         Math.round(cx + curW / 2f), Math.round(topY + curH), currentRadius());
             }
@@ -257,6 +261,7 @@ public class IslandView extends ViewGroup {
     // ------------------------------------------------------------------ geometrie
 
     /**
+     * @param centerX    střed kamery (px od levého okraje displeje)
      * @param topY       horní hrana pilulky (px od horního okraje displeje)
      * @param baseH      výška pilulky = průměr kamery + okraj
      * @param expandedW  šířka rozbaleného ostrůvku
@@ -264,7 +269,9 @@ public class IslandView extends ViewGroup {
      * @param chargingSide šířka jedné strany režimu nabíjení
      * @param cornerMax  maximální poloměr rohů rozbaleného ostrůvku
      */
-    public void setGeometry(float topY, float baseH, int expandedW, int compactSide, int chargingSide, float cornerMax) {
+    public void setGeometry(float centerX, float topY, float baseH, int expandedW, int compactSide, int chargingSide,
+                            float cornerMax) {
+        this.centerX = centerX;
         this.topY = topY;
         this.baseH = baseH;
         this.expandedW = expandedW;
@@ -280,8 +287,10 @@ public class IslandView extends ViewGroup {
         toR = curR = t[2];
         toA = curA = mode == Mode.HIDDEN ? 0f : 1f;
         setAlpha(curA);
-        lastWinW = -1;
-        applyWindow(curW, curH, mode.isTouchable(), false);
+        lastRenderH = -1;
+        lastTouch[0] = Integer.MIN_VALUE;
+        applyRender(curH, false);
+        applyTouch(curW, curH, mode.isTouchable());
         requestLayout();
         invalidateOutline();
         invalidate();
@@ -366,18 +375,33 @@ public class IslandView extends ViewGroup {
     }
 
     /**
-     * Okno je během animace o rezervu větší (překmit pružiny), v klidu přesně jako pilulka,
-     * aby kolem ostrůvku zbytečně neblokovalo dotyky na stavovém řádku.
+     * Vykreslovací okno je přes celou šířku displeje a ukotvené nahoře, mění se jen jeho výška
+     * (dolů). Obsah se proto při změně okna nikdy neposune do strany. Během animace je o rezervu
+     * vyšší kvůli překmitu pružiny.
      */
-    private void applyWindow(float w, float h, boolean touchable, boolean animating) {
-        int pad = animating ? margin : 0;
-        int ww = even(w + 2 * pad);
+    private void applyRender(float h, boolean animating) {
+        int pad = animating ? margin : dp(2);
         int wh = Math.max(1, (int) Math.ceil(topY + h + pad));
-        if (ww == lastWinW && wh == lastWinH && touchable == lastTouchable) return;
-        lastWinW = ww;
-        lastWinH = wh;
-        lastTouchable = touchable;
-        host.onWindowBounds(ww, wh, touchable);
+        if (wh == lastRenderH) return;
+        lastRenderH = wh;
+        host.onRenderHeight(wh);
+    }
+
+    /**
+     * Dotyky chytá samostatné průhledné okno přesně velikosti cílového ostrůvku, takže zbytek
+     * stavového řádku (stažení lišty) zůstává normálně ovladatelný.
+     */
+    private void applyTouch(float w, float h, boolean touchable) {
+        int left = Math.round(centerX - w / 2f);
+        int width = Math.max(1, Math.round(w));
+        int height = Math.max(1, (int) Math.ceil(topY + h));
+        int t = touchable ? 1 : 0;
+        if (lastTouch[0] == left && lastTouch[1] == width && lastTouch[2] == height && lastTouch[4] == t) return;
+        lastTouch[0] = left;
+        lastTouch[1] = width;
+        lastTouch[2] = height;
+        lastTouch[4] = t;
+        host.onTouchBounds(left, 0, width, height, touchable);
     }
 
     // ------------------------------------------------------------------ přechody
@@ -430,8 +454,9 @@ public class IslandView extends ViewGroup {
         toH = h;
         toR = r;
         toA = a;
-        // Během animace je okno velké jako sjednocení začátku a cíle (+ rezerva na překmit pružiny).
-        applyWindow(Math.max(fromW, toW) * 1.06f, Math.max(fromH, toH) * 1.06f, mode.isTouchable(), true);
+        // Během animace je okno vysoké jako větší z obou stavů (+ rezerva na překmit pružiny).
+        applyRender(Math.max(fromH, toH) * 1.06f, true);
+        applyTouch(toW, toH, mode.isTouchable());
 
         final long duration = grow ? 640 : 460;
         ValueAnimator va = ValueAnimator.ofFloat(0f, 1f);
@@ -465,7 +490,7 @@ public class IslandView extends ViewGroup {
                 curR = toR;
                 curA = toA;
                 setAlpha(curA);
-                applyWindow(curW, curH, mode.isTouchable(), false);
+                applyRender(curH, false);
                 invalidateOutline();
                 invalidate();
             }
@@ -561,13 +586,12 @@ public class IslandView extends ViewGroup {
 
     @Override
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
-        int width = r - l;
         int top = Math.round(topY);
         for (Map.Entry<Mode, View> e : content.entrySet()) {
             View v = e.getValue();
             if (v.getVisibility() == GONE) continue;
             int[] s = sizeOf(e.getKey());
-            int left = (width - s[0]) / 2;
+            int left = Math.round(centerX - s[0] / 2f);
             v.layout(left, top, left + s[0], top + s[1]);
         }
     }
@@ -575,7 +599,7 @@ public class IslandView extends ViewGroup {
     @Override
     protected void dispatchDraw(Canvas canvas) {
         if (curA <= 0.003f) return;
-        float cx = getWidth() / 2f;
+        float cx = centerX;
         pill.set(cx - curW / 2f, topY, cx + curW / 2f, topY + curH);
         float r = currentRadius();
         canvas.drawRoundRect(pill, r, r, paint);
@@ -591,14 +615,7 @@ public class IslandView extends ViewGroup {
             host.onOutsideTouch(mode);
             return true;
         }
-        if (action == MotionEvent.ACTION_DOWN) {
-            float slop = dp(6);
-            if (ev.getX() < pill.left - slop || ev.getX() > pill.right + slop
-                    || ev.getY() > pill.bottom + slop) {
-                return false;
-            }
-            host.onUserInteraction(mode);
-        }
+        if (action == MotionEvent.ACTION_DOWN) host.onUserInteraction(mode);
         flingDetector.onTouchEvent(ev);
         return super.dispatchTouchEvent(ev);
     }

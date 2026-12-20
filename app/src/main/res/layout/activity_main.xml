@@ -38,6 +38,24 @@
             style="@style/Caption"
             android:layout_marginTop="12dp" />
 
+        <!-- Hlavní vypínač -->
+        <LinearLayout
+            style="@style/Card"
+            android:layout_marginTop="24dp">
+
+            <LinearLayout
+                android:id="@+id/master_switch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/btn_tile"
+                style="@style/TonalButton"
+                android:layout_marginTop="4dp"
+                android:text="@string/add_tile" />
+        </LinearLayout>
+
         <!-- Oprávnění -->
         <TextView
             style="@style/Section"
@@ -203,6 +221,23 @@
                     android:layout_weight="1"
                     android:text="@string/test_charging" />
             </LinearLayout>
+        </LinearLayout>
+
+        <!-- Diagnostika -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/section_diagnostics" />
+
+        <LinearLayout
+            style="@style/Card"
+            android:paddingTop="16dp">
+
+            <TextView
+                android:id="@+id/diagnostics"
+                style="@style/RowSubtitle"
+                android:layout_width="match_parent"
+                android:lineSpacingExtra="4dp"
+                android:textIsSelectable="true" />
         </LinearLayout>
 
         <TextView

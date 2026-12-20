@@ -11,6 +11,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
 import android.graphics.PixelFormat;
 import android.hardware.display.DisplayManager;
@@ -24,6 +25,8 @@ import android.util.Log;
 import android.view.Display;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
+import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
@@ -48,24 +51,31 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         return instance;
     }
 
-    private static final int BASE_FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+    /** Vykreslovací okno: přes celou šířku displeje, nikdy nepřijímá dotyky. */
+    private static final int RENDER_FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+            | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
             | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
             | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
-            | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
             | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED;
+
+    /** Neviditelné dotykové okno přesně přes ostrůvek. */
+    private static final int TOUCH_FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+            | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+            | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+            | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;
 
     private static final long MEDIA_EXPANDED_TIMEOUT = 8000;
     private static final long PAUSE_GRACE = 1800;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private WindowManager wm;
-    private WindowManager.LayoutParams lp;
+    private WindowManager.LayoutParams lp, touchLp;
     private IslandView island;
-    private boolean attached, receiverRegistered, displayListenerRegistered;
+    private View touchView;
+    private boolean attached, touchAttached, receiverRegistered, displayListenerRegistered;
     private Prefs prefs;
     private Cutout cutout;
     private String geometryKey;
-    private int centerX;
     private MediaTracker mediaTracker;
 
     private MediaInfo media, testMedia;
@@ -73,7 +83,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private NotifInfo popup, incomingCall, ongoingCall;
     private boolean charging, mediaExpanded, fullscreen, calibrating;
     private boolean screenOn = true;
-    private String foregroundPkg;
+    private String foregroundPkg, homePkg;
     private final Map<String, Boolean> activityCache = new HashMap<>();
 
     // ------------------------------------------------------------------ časovače
@@ -195,18 +205,41 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     @android.annotation.SuppressLint("RtlHardcoded")
+    private static WindowManager.LayoutParams overlayParams(int width, int flags, String title) {
+        WindowManager.LayoutParams p = new WindowManager.LayoutParams(width, 1,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, flags, PixelFormat.TRANSLUCENT);
+        // LEFT záměrně: x je absolutní pozice od levého okraje displeje (kamera se v RTL nepřesouvá).
+        p.gravity = Gravity.TOP | Gravity.LEFT;
+        p.x = 0;
+        p.y = 0;
+        p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        p.setFitInsetsTypes(0);
+        p.setFitInsetsSides(0);
+        p.setTitle(title);
+        return p;
+    }
+
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
     private void createOverlay() {
         island = new IslandView(this, this);
-        lp = new WindowManager.LayoutParams(1, 1,
-                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                BASE_FLAGS | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
-                PixelFormat.TRANSLUCENT);
-        // LEFT záměrně: x je absolutní pozice od levého okraje displeje (kamera se v RTL nepřesouvá).
-        lp.gravity = Gravity.TOP | Gravity.LEFT;
-        lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
-        lp.setFitInsetsTypes(0);
-        lp.setFitInsetsSides(0);
-        lp.setTitle("DynamicIsland");
+        lp = overlayParams(WindowManager.LayoutParams.MATCH_PARENT, RENDER_FLAGS, "DynamicIsland");
+
+        // Dotyky z neviditelného okna se přepočtou do souřadnic displeje (= vykreslovacího okna,
+        // které začíná v 0,0) a předají ostrůvku – tlačítka, gesta i „dotyk mimo“.
+        touchView = new View(this) {
+            @Override
+            public boolean dispatchTouchEvent(MotionEvent ev) {
+                if (island == null) return false;
+                MotionEvent e = MotionEvent.obtain(ev);
+                if (ev.getActionMasked() != MotionEvent.ACTION_OUTSIDE) {
+                    e.offsetLocation(ev.getRawX() - ev.getX(), ev.getRawY() - ev.getY());
+                }
+                boolean handled = island.dispatchTouchEvent(e);
+                e.recycle();
+                return handled || ev.getActionMasked() == MotionEvent.ACTION_DOWN;
+            }
+        };
+        touchLp = overlayParams(1, TOUCH_FLAGS | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, "DynamicIslandTouch");
 
         // Celá obrazovka (video, hra): stavový řádek existuje, ale je skrytý.
         island.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -221,6 +254,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         try {
             wm.addView(island, lp);
             attached = true;
+            wm.addView(touchView, touchLp);
+            touchAttached = true;
         } catch (RuntimeException e) {
             Log.e(TAG, "Overlay se nepodařilo přidat", e);
         }
@@ -257,6 +292,13 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             displayListenerRegistered = false;
         }
         Prefs.sp(this).unregisterOnSharedPreferenceChangeListener(this);
+        if (touchAttached) {
+            try {
+                wm.removeViewImmediate(touchView);
+            } catch (RuntimeException ignored) {
+            }
+            touchAttached = false;
+        }
         if (attached) {
             try {
                 wm.removeViewImmediate(island);
@@ -296,9 +338,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         float d = getResources().getDisplayMetrics().density;
         float baseH = Math.max(16 * d, 2 * c.radius + 2 * Math.round(5.5f * d) + prefs.sizeAdjust);
         float topY = c.cy - baseH / 2f + prefs.offsetY;
-        centerX = Math.round(c.cx + prefs.offsetX);
+        float centerX = c.cx + prefs.offsetX;
         int expandedW = Math.min(c.screenW - Math.round(20 * d), Math.round(440 * d));
-        island.setGeometry(topY, baseH, expandedW, Math.round(prefs.compactWidthDp * d),
+        island.setGeometry(centerX, topY, baseH, expandedW, Math.round(prefs.compactWidthDp * d),
                 Math.round(88 * d), 36 * d);
         if (portraitChanged) updateState();
     }
@@ -306,18 +348,31 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     // ------------------------------------------------------------------ okno
 
     @Override
-    public void onWindowBounds(int width, int height, boolean touchable) {
+    public void onRenderHeight(int height) {
         if (lp == null) return;
-        lp.width = width;
         lp.height = height;
-        lp.x = centerX - width / 2;
-        lp.y = 0;
-        lp.flags = touchable ? BASE_FLAGS : BASE_FLAGS | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
         if (attached) {
             try {
                 wm.updateViewLayout(island, lp);
             } catch (RuntimeException e) {
                 Log.w(TAG, "updateViewLayout", e);
+            }
+        }
+    }
+
+    @Override
+    public void onTouchBounds(int left, int top, int width, int height, boolean touchable) {
+        if (touchLp == null) return;
+        touchLp.x = left;
+        touchLp.y = top;
+        touchLp.width = width;
+        touchLp.height = height;
+        touchLp.flags = touchable ? TOUCH_FLAGS : TOUCH_FLAGS | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+        if (touchAttached) {
+            try {
+                wm.updateViewLayout(touchView, touchLp);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "updateViewLayout(touch)", e);
             }
         }
     }
@@ -340,7 +395,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     private Mode computeMode() {
-        if (!screenOn || cutout == null || !cutout.portrait) return Mode.HIDDEN;
+        if (!prefs.enabled || !screenOn || cutout == null || !cutout.portrait) return Mode.HIDDEN;
         if (incomingCall != null && prefs.calls) return Mode.CALL_INCOMING;
         if (fullscreen && prefs.hideFullscreen && !calibrating) return Mode.HIDDEN;
         if (popup != null) return Mode.NOTIFICATION;
@@ -390,7 +445,19 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         }
     }
 
+    /** Plocha (Pixel Launcher) – návrat na ni musí vždy „uvolnit“ aplikaci v popředí. */
+    private String homePackage() {
+        if (homePkg == null) {
+            Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+            ResolveInfo ri = getPackageManager().resolveActivity(home,
+                    PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY));
+            homePkg = ri != null && ri.activityInfo != null ? ri.activityInfo.packageName : "";
+        }
+        return homePkg;
+    }
+
     private boolean isActivity(String pkg, String cls) {
+        if (pkg.equals(homePackage())) return true;
         String key = pkg + "/" + cls;
         Boolean cached = activityCache.get(key);
         if (cached != null) return cached;
@@ -424,7 +491,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     void onNotificationPosted(NotifInfo n) {
-        if (island == null || !prefs.notifications || !screenOn) return;
+        if (island == null || !prefs.enabled || !prefs.notifications || !screenOn) return;
         if (isKeyguardLocked()) return;               // obsah oznámení nepatří na zamčenou obrazovku
         if (prefs.hideInApp && n.packageName.equals(foregroundPkg)) return;
         if (fullscreen && prefs.hideFullscreen) return;
@@ -716,6 +783,51 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         } catch (RuntimeException e) {
             Log.w(TAG, "Nelze otevřít " + mi.packageName, e);
         }
+    }
+
+    // ------------------------------------------------------------------ diagnostika
+
+    private CharSequence appLabel(String pkg) {
+        if (pkg == null) return "–";
+        try {
+            return getPackageManager().getApplicationLabel(
+                    getPackageManager().getApplicationInfo(pkg, PackageManager.ApplicationInfoFlags.of(0)));
+        } catch (PackageManager.NameNotFoundException e) {
+            return pkg;
+        }
+    }
+
+    private String modeLabel(Mode m) {
+        switch (m) {
+            case IDLE: return getString(R.string.mode_idle);
+            case MEDIA_COMPACT: return getString(R.string.mode_media);
+            case MEDIA_EXPANDED: return getString(R.string.mode_media_expanded);
+            case NOTIFICATION: return getString(R.string.mode_notification);
+            case CHARGING: return getString(R.string.mode_charging);
+            case CALL_COMPACT: return getString(R.string.mode_call);
+            case CALL_INCOMING: return getString(R.string.mode_call_incoming);
+            default: return getString(R.string.mode_hidden);
+        }
+    }
+
+    /** Stav pro sekci Diagnostika v nastavení – pomáhá zjistit, proč se něco (ne)zobrazuje. */
+    String debugStatus() {
+        String mediaText;
+        if (mediaTracker == null || !mediaTracker.isStarted()) {
+            mediaText = getString(R.string.diag_media_no_access);
+        } else if (media == null) {
+            mediaText = getString(R.string.diag_media_none);
+        } else {
+            mediaText = media.appName + " – " + getString(media.playing ? R.string.diag_playing : R.string.diag_paused);
+            if (prefs.hideInApp && media.packageName != null && media.packageName.equals(foregroundPkg)) {
+                mediaText += " " + getString(R.string.diag_hidden_in_app);
+            }
+        }
+        return getString(R.string.diag_status,
+                modeLabel(island != null ? island.getMode() : Mode.HIDDEN),
+                mediaText,
+                appLabel(foregroundPkg),
+                getString(fullscreen ? R.string.diag_yes : R.string.diag_no));
     }
 
     // ------------------------------------------------------------------ ukázky z nastavení

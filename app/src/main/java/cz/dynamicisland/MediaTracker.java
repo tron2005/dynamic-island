@@ -89,6 +89,10 @@ final class MediaTracker implements MediaSessionManager.OnActiveSessionsChangedL
         }
     }
 
+    boolean isStarted() {
+        return started;
+    }
+
     void stop() {
         if (started) {
             try {

@@ -6,6 +6,17 @@
     <string name="accessibility_summary">Zobrazuje ostrůvek kolem přední kamery</string>
     <string name="accessibility_description">Dynamic Island používá službu přístupnosti jen ke dvěma věcem: aby mohl vykreslit ostrůvek přes stavový řádek kolem přední kamery a aby poznal, která aplikace je právě otevřená (a zbytečně ji nepřekrýval). Nečte obsah obrazovky ani to, co píšete.</string>
 
+    <string name="opt_enabled">Ostrůvek zapnutý</string>
+    <string name="opt_enabled_sub">Vypne nebo zapne celý ostrůvek. Jde to i dlaždicí v rychlém nastavení.</string>
+    <string name="add_tile">Přidat dlaždici do rychlého nastavení</string>
+    <string name="tile_label">Ostrůvek</string>
+    <string name="tile_on">Zapnuto</string>
+    <string name="tile_off">Vypnuto</string>
+    <string name="tile_added">Dlaždice přidána – najdeš ji po stažení horní lišty.</string>
+    <string name="tile_already">Dlaždice už v rychlém nastavení je.</string>
+    <string name="tile_failed">Dlaždici se nepodařilo přidat. Přidej ji ručně: stáhni lištu → tužka → Ostrůvek.</string>
+    <string name="island_off">Ostrůvek je vypnutý – zapni ho nahoře.</string>
+
     <string name="section_setup">Oprávnění</string>
     <string name="step_accessibility">1 · Služba přístupnosti</string>
     <string name="step_notifications">2 · Přístup k oznámením</string>
@@ -68,6 +79,25 @@
     <string name="test_caller_sub">Mobil</string>
     <string name="test_song">Testovací skladba</string>
     <string name="test_artist">Dynamic Island</string>
+
+    <string name="section_diagnostics">Diagnostika</string>
+    <string name="diag_status">Ostrůvek: %1$s\nMédia: %2$s\nAplikace v popředí: %3$s\nCelá obrazovka: %4$s</string>
+    <string name="diag_service_off">Služba přístupnosti neběží.</string>
+    <string name="diag_media_no_access">bez přístupu k oznámením</string>
+    <string name="diag_media_none">nic nehraje</string>
+    <string name="diag_playing">hraje</string>
+    <string name="diag_paused">pozastaveno</string>
+    <string name="diag_hidden_in_app">(skryto – aplikace je otevřená)</string>
+    <string name="diag_yes">ano</string>
+    <string name="diag_no">ne</string>
+    <string name="mode_hidden">skrytý</string>
+    <string name="mode_idle">kroužek kolem kamery</string>
+    <string name="mode_media">hudba</string>
+    <string name="mode_media_expanded">hudba (rozbaleno)</string>
+    <string name="mode_notification">oznámení</string>
+    <string name="mode_charging">nabíjení</string>
+    <string name="mode_call">probíhající hovor</string>
+    <string name="mode_call_incoming">příchozí hovor</string>
 
     <string name="cd_prev">Předchozí</string>
     <string name="cd_play_pause">Přehrát / pozastavit</string>

@@ -2,12 +2,16 @@ package cz.dynamicisland;
 
 import android.app.Activity;
 import android.app.NotificationManager;
+import android.app.StatusBarManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -28,9 +32,19 @@ import java.util.function.IntFunction;
 public class MainActivity extends Activity {
 
     private SharedPreferences sp;
-    private TextView statusAccessibility, statusNotifications, deviceInfo;
+    private TextView statusAccessibility, statusNotifications, deviceInfo, diagnostics;
     private Button btnAccessibility, btnNotifications;
     private final List<Runnable> sliderResets = new ArrayList<>();
+    private final List<Runnable> switchRefreshers = new ArrayList<>();
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable diagnosticsTick = new Runnable() {
+        @Override
+        public void run() {
+            IslandService s = IslandService.get();
+            diagnostics.setText(s != null ? s.debugStatus() : getString(R.string.diag_service_off));
+            handler.postDelayed(this, 1000);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,6 +55,10 @@ public class MainActivity extends Activity {
         statusAccessibility = findViewById(R.id.status_accessibility);
         statusNotifications = findViewById(R.id.status_notifications);
         deviceInfo = findViewById(R.id.device_info);
+        diagnostics = findViewById(R.id.diagnostics);
+
+        addSwitch(findViewById(R.id.master_switch), Prefs.ENABLED, R.string.opt_enabled, R.string.opt_enabled_sub);
+        findViewById(R.id.btn_tile).setOnClickListener(v -> requestTile());
         btnAccessibility = findViewById(R.id.btn_accessibility);
         btnNotifications = findViewById(R.id.btn_notifications);
 
@@ -85,12 +103,15 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refreshStatus();
+        for (Runnable r : switchRefreshers) r.run();   // mohlo se přepnout dlaždicí
         IslandService s = IslandService.get();
         if (s != null) s.setCalibrating(true);
+        handler.post(diagnosticsTick);
     }
 
     @Override
     protected void onPause() {
+        handler.removeCallbacks(diagnosticsTick);
         IslandService s = IslandService.get();
         if (s != null) s.setCalibrating(false);
         super.onPause();
@@ -151,7 +172,25 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void requestTile() {
+        StatusBarManager sbm = getSystemService(StatusBarManager.class);
+        sbm.requestAddTileService(new ComponentName(this, IslandTileService.class),
+                getString(R.string.tile_label), Icon.createWithResource(this, R.drawable.ic_tile),
+                getMainExecutor(), result -> {
+                    int msg;
+                    if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED) msg = R.string.tile_added;
+                    else if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) msg = R.string.tile_already;
+                    else if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED) return;
+                    else msg = R.string.tile_failed;
+                    Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+                });
+    }
+
     private void withService(Consumer<IslandService> action) {
+        if (!sp.getBoolean(Prefs.ENABLED, true)) {
+            Toast.makeText(this, R.string.island_off, Toast.LENGTH_SHORT).show();
+            return;
+        }
         IslandService s = IslandService.get();
         if (s == null) {
             Toast.makeText(this, R.string.need_service, Toast.LENGTH_SHORT).show();
@@ -167,6 +206,7 @@ public class MainActivity extends Activity {
         ((TextView) row.findViewById(R.id.subtitle)).setText(subtitle);
         Switch toggle = row.findViewById(R.id.toggle);
         toggle.setChecked(sp.getBoolean(key, Prefs.defaultBool(key)));
+        switchRefreshers.add(() -> toggle.setChecked(sp.getBoolean(key, Prefs.defaultBool(key))));
         row.setOnClickListener(v -> {
             boolean on = !toggle.isChecked();
             toggle.setChecked(on);
