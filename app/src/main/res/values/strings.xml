@@ -203,6 +203,8 @@
     <string name="art_logo">Logo aplikace na obalu</string>
     <string name="art_logo_sub">Malá ikona hudební aplikace (Spotify, YouTube Music…) v rohu obalu alba.</string>
     <string name="player_preview">Ukázat náhled</string>
+    <string name="player_reset">Obnovit původní vzhled</string>
+    <string name="player_reset_done">Přehrávač má zase původní vzhled</string>
     <string name="gestures_intro">Vyber si, co udělá klepnutí nebo přejetí na prázdném ostrůvku kolem kamery, když zrovna nic neukazuje. Funguje to, i když ostrůvek není vidět. U hudby, oznámení a dalšího obsahu zůstává ovládání stejné.</string>
     <string name="gestures_note">Přejetí dolů ve výchozím stavu stáhne lištu oznámení jako obvykle. Na zamčené obrazovce, ve hrách a ve videu přes celou obrazovku gesta nefungují.</string>
     <string name="gestures_try">Vyzkoušej to rovnou na ostrůvku nahoře kolem kamery.</string>

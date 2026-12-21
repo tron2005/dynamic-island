@@ -45,7 +45,10 @@ public class MainActivity extends Activity {
     private View calendarLead;
     private final SharedPreferences.OnSharedPreferenceChangeListener prefListener = (p, key) -> {
         if (Prefs.CALENDAR.equals(key)) refreshCalendarLead();
-        if (Prefs.ART_LOGO.equals(key) && p.getBoolean(key, false)) withService(IslandService::previewPlayer);
+        if (Prefs.ART_LOGO.equals(key)) {
+            if (p.getBoolean(key, false)) withService(IslandService::previewPlayer);
+            if (this.playerReset != null) refreshPlayer();   // „this.“: posluchač je deklarovaný dřív než pole
+        }
         if (Prefs.USE_SHIZUKU.equals(key) || Prefs.SHIZUKU_OTP.equals(key)) {
             ShizukuSupport.syncOtpAsync(this, this::refreshShizuku);
         }
@@ -348,7 +351,8 @@ public class MainActivity extends Activity {
     private static final int[] SKIN_DESC = {R.string.player_desc_default, R.string.player_desc_retro,
             R.string.player_desc_cassette, R.string.player_desc_vinyl};
     private TextView playerDesc;
-    private View playerDefaultOpts;
+    private View playerDefaultOpts, playerReset;
+    private Runnable logoRefresher;
     private final List<Runnable> playerRefreshers = new ArrayList<>();
 
     private void setupPlayer() {
@@ -366,16 +370,52 @@ public class MainActivity extends Activity {
                 new int[]{R.string.shape_rounded, R.string.shape_circle}));
         playerRefreshers.add(addChoiceRow(opts, R.string.player_bg, Prefs.PLAYER_BG,
                 new int[]{R.string.bg_black, R.string.bg_blur, R.string.bg_color}));
-        switchRefreshers.add(Rows.addSwitch(this, sp, opts, Prefs.ART_LOGO, R.string.art_logo, R.string.art_logo_sub));
+        logoRefresher = Rows.addSwitch(this, sp, opts, Prefs.ART_LOGO, R.string.art_logo, R.string.art_logo_sub);
+        switchRefreshers.add(logoRefresher);
 
-        Button preview = new Button(this, null, 0, R.style.TonalButton);
-        preview.setText(R.string.player_preview);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+        // Náhled a vedle něj „Obnovit původní vzhled“ (jen když je něco změněné).
+        LinearLayout buttons = new LinearLayout(this);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        buttons.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = Ui.dp(this, 12);
-        card.addView(preview, lp);
+        card.addView(buttons, lp);
+        Button preview = new Button(this, null, 0, R.style.TonalButton);
+        preview.setText(R.string.player_preview);
+        buttons.addView(preview);
         preview.setOnClickListener(v -> withService(IslandService::previewPlayer));
+        Button reset = new Button(this, null, 0, R.style.LinkButton);
+        reset.setText(R.string.player_reset);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        rlp.setMarginStart(Ui.dp(this, 12));
+        buttons.addView(reset, rlp);
+        reset.setOnClickListener(v -> resetPlayer());
+        playerReset = reset;
         refreshPlayer();
+    }
+
+    /** Vrátí přehrávač do původního vzhledu (jako po instalaci) a hned ho ukáže. */
+    private void resetPlayer() {
+        sp.edit()
+                .putInt(Prefs.PLAYER_SKIN, IslandView.SKIN_DEFAULT)
+                .putInt(Prefs.ART_SHAPE, IslandView.SHAPE_ROUNDED)
+                .putInt(Prefs.PLAYER_BG, IslandView.BG_BLACK)
+                .putBoolean(Prefs.ART_LOGO, false)
+                .apply();
+        logoRefresher.run();
+        refreshPlayer();
+        withService(IslandService::previewPlayer);
+        Toast.makeText(this, R.string.player_reset_done, Toast.LENGTH_SHORT).show();
+    }
+
+    /** Liší se vzhled přehrávače od původního? */
+    private boolean playerChanged() {
+        return sp.getInt(Prefs.PLAYER_SKIN, IslandView.SKIN_DEFAULT) != IslandView.SKIN_DEFAULT
+                || sp.getInt(Prefs.ART_SHAPE, IslandView.SHAPE_ROUNDED) != IslandView.SHAPE_ROUNDED
+                || sp.getInt(Prefs.PLAYER_BG, IslandView.BG_BLACK) != IslandView.BG_BLACK
+                || sp.getBoolean(Prefs.ART_LOGO, false);
     }
 
     private void refreshPlayer() {
@@ -384,6 +424,7 @@ public class MainActivity extends Activity {
         if (skin < 0 || skin >= SKIN_NAMES.length) skin = IslandView.SKIN_DEFAULT;
         playerDesc.setText(SKIN_DESC[skin]);
         playerDefaultOpts.setVisibility(skin == IslandView.SKIN_DEFAULT ? View.VISIBLE : View.GONE);
+        playerReset.setVisibility(playerChanged() ? View.VISIBLE : View.GONE);
     }
 
     /**

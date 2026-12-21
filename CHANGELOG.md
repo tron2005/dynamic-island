@@ -2,6 +2,9 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.17.1 — 21. 12. 2026
+- Nové tlačítko Obnovit původní vzhled v kartě Přehrávač hudby: jedním klepnutím vrátí skin, tvar obalu, pozadí i logo do původního stavu. Ukáže se, jen když je něco změněné. → Vzhled
+
 ## 1.17.0 — 21. 12. 2026
 - Vzhled přehrávače hudby si vybereš v nové kartě Přehrávač hudby. Každá změna se hned ukáže v ostrůvku, tlačítkem Ukázat náhled si ho kdykoli otevřeš. → Vzhled
 - Tři nové skiny: Retro (zelený displej s časem, běžící název skladby, sloupcový vizualizér a vystouplá tlačítka jako přehrávače z 90. let), Kazeta (cívky se při hraní točí a pásek se během skladby převíjí) a Deska (gramofon, deska s obalem alba uprostřed se točí a přenoska jede ke středu). U Desky se při hraní točí i obal v malém ostrůvku. → Vzhled
