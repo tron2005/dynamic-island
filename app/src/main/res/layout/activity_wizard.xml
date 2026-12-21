@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Průvodce prvním spuštěním: jeden krok na obrazovku, nahoře průběh, dole hlavní tlačítko. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingTop="40dp"
+    android:paddingEnd="24dp"
+    android:paddingBottom="20dp">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp">
+
+        <LinearLayout
+            android:id="@+id/dots"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start|center_vertical"
+            android:orientation="horizontal" />
+
+        <TextView
+            android:id="@+id/skip"
+            style="@style/LinkButton"
+            android:layout_height="48dp"
+            android:layout_gravity="end|center_vertical"
+            android:text="@string/wizard_skip" />
+    </FrameLayout>
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingTop="24dp"
+            android:paddingBottom="16dp">
+
+            <ImageView
+                android:id="@+id/hero"
+                android:layout_width="176dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/hero_pill" />
+
+            <FrameLayout
+                android:id="@+id/icon_circle"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:background="@drawable/bg_circle_tonal">
+
+                <ImageView
+                    android:id="@+id/icon"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:tint="@color/on_tonal" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:accessibilityHeading="true"
+                android:fontFamily="google-sans"
+                android:gravity="center_horizontal"
+                android:textColor="@color/text_primary"
+                android:textSize="28sp" />
+
+            <TextView
+                android:id="@+id/body"
+                style="@style/Body"
+                android:layout_marginTop="12dp"
+                android:lineSpacingExtra="3dp" />
+
+            <TextView
+                android:id="@+id/status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:fontFamily="google-sans-medium"
+                android:textSize="16sp" />
+
+            <!-- Doplňky kroku: rada k omezeným nastavením, jezdce kalibrace, vyzkoušení. -->
+            <LinearLayout
+                android:id="@+id/extra"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+
+    <Button
+        android:id="@+id/primary"
+        style="@style/FilledButton"
+        android:layout_width="match_parent"
+        android:layout_marginTop="12dp"
+        android:minHeight="52dp" />
+
+    <Button
+        android:id="@+id/secondary"
+        style="@style/FilledButton"
+        android:layout_width="match_parent"
+        android:layout_marginTop="4dp"
+        android:background="?android:attr/selectableItemBackground"
+        android:textColor="@color/accent" />
+</LinearLayout>

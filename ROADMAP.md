@@ -4,13 +4,11 @@ Přidáváme postupně, po jedné nebo dvou funkcích na verzi. Hotové věci se
 
 ## Další na řadě (navržené pořadí)
 
-1. **Průvodce prvním spuštěním**: oprávnění (přístupnost, oznámení) a kalibrace kolem kamery krok za krokem, aby nový uživatel nemusel hledat v záložkách.
-2. **Zvýraznění novinek po aktualizaci**: při prvním otevření nové verze okno „Co je nového“ s novinkami z CHANGELOG.md a odkazem na nové přepínače. Tečka u záložky O aplikaci, dokud si novinky nepřečteš.
-3. **Pixel 8 až 10 a Samsung Galaxy S22 až S26**: přednastavení pro jednotlivé modely a návody pro Samsung, podrobně v části [Rozšíření na další telefony](#rozšíření-na-další-telefony).
-4. **Sluchátka a Bluetooth**: po připojení název zařízení a stav baterie. Potřebuje oprávnění Bluetooth.
-5. **Výběr aplikací**: které aplikace smí do ostrůvku (oznámení i živé aktivity) a které ne. U každé aplikace navíc volba „rozbalit oznámení hned“ a vlastní barva.
-6. **Budík a kalendář**: zvonící budík s tlačítky Odložit a Vypnout, blížící se událost z kalendáře. U schůzky s odkazem na hovor (Meet, Teams, Zoom) tlačítko Připojit.
-7. **Volitelná integrace Shizuku**: jen pro toho, kdo ji chce. Základní verze funguje beze změny i bez Shizuku.
+1. **Pixel 8 až 10 a Samsung Galaxy S22 až S26**: přednastavení pro jednotlivé modely a návody pro Samsung, podrobně v části [Rozšíření na další telefony](#rozšíření-na-další-telefony).
+2. **Sluchátka a Bluetooth**: po připojení název zařízení a stav baterie. Potřebuje oprávnění Bluetooth.
+3. **Výběr aplikací**: které aplikace smí do ostrůvku (oznámení i živé aktivity) a které ne. U každé aplikace navíc volba „rozbalit oznámení hned“ a vlastní barva.
+4. **Budík a kalendář**: zvonící budík s tlačítky Odložit a Vypnout, blížící se událost z kalendáře. U schůzky s odkazem na hovor (Meet, Teams, Zoom) tlačítko Připojit.
+5. **Volitelná integrace Shizuku**: jen pro toho, kdo ji chce. Základní verze funguje beze změny i bez Shizuku.
    - **Jak to uvidí uživatel**: v nastavení jedna sekce **Pokročilé (Shizuku)**, úplně dole, aby nepletla běžné uživatele.
      - Nahoře hlavní přepínač **Používat Shizuku** s krátkým vysvětlením jednou větou: „Shizuku dovolí ostrůvku pár věcí navíc, které Android běžným aplikacím nedovolí.“
      - Pod ním jasný stav s jedním tlačítkem, které vede k dalšímu kroku:

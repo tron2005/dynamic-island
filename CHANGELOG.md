@@ -1,18 +1,24 @@
 # Co je nového
 
+<!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
+
+## 1.5.0 — 21. 12. 2026
+- Průvodce prvním spuštěním: krok za krokem povolí, co ostrůvek potřebuje, a pomůže ho usadit kolem kamery. Kdykoli ho spustíš znovu tlačítkem Spustit průvodce znovu. → O aplikaci
+- Po aktualizaci se ukáže okno Co je nového. Odkaz u novinky otevře záložku, kde ji najdeš, a záložka s novinkou má tečku, dokud ji neotevřeš.
+
 ## 1.4.0 — 21. 12. 2026
 - Nastavení je rozdělené do čtyř záložek dole: Přehled, Funkce, Vzhled a O aplikaci, takže se nemusí dlouho posouvat. Tlačítko Zpět vrací na Přehled.
-- Nezhasínat displej: v záložce Funkce si vybereš délku (5 min, 15 min, 30 min, 1 h nebo bez omezení) a vidíš, kolik času zbývá. Tlačítko Vypnout ho hned ukončí.
-- Barevně zvýrazněný ostrůvek pro kalibraci se ukazuje jen v záložce Vzhled, jinde se ostrůvek chová normálně.
+- Nezhasínat displej: v záložce Funkce si vybereš délku (5 min, 15 min, 30 min, 1 h nebo bez omezení) a vidíš, kolik času zbývá. Tlačítko Vypnout ho hned ukončí. → Funkce
+- Barevně zvýrazněný ostrůvek pro kalibraci se ukazuje jen v záložce Vzhled, jinde se ostrůvek chová normálně. → Vzhled
 - Rada k omezeným nastavením se schová, jakmile je všechno povolené.
 
 ## 1.3.0 — 21. 12. 2026
-- Systémové události mají vlastní obrazovku: vybereš si, které chceš vidět, a tlačítkem si je všechny ukážeš v ostrůvku.
+- Systémové události mají vlastní obrazovku: vybereš si, které chceš vidět, a tlačítkem si je všechny ukážeš v ostrůvku. → Funkce
 - Nové události: Nerušit, režim letadlo, baterie nabitá, odpojení nabíječky, Wi-Fi, VPN a hotová instalace nebo aktualizace aplikace (hodí se k Obtainiu). Wi-Fi, VPN a aplikace jsou ze začátku vypnuté, ať ostrůvek zbytečně neruší.
-- Nezhasínat displej: nová dlaždice v rychlém nastavení drží displej rozsvícený. Každé klepnutí prodlouží čas (5 min, 15 min, 30 min, 1 h, bez omezení), ostrůvek ukazuje odpočet a klepnutím na něj se vypne.
+- Nezhasínat displej: nová dlaždice v rychlém nastavení drží displej rozsvícený. Každé klepnutí prodlouží čas (5 min, 15 min, 30 min, 1 h, bez omezení), ostrůvek ukazuje odpočet a klepnutím na něj se vypne. → Funkce
 - Nabíjení ukáže, v kolik bude baterie nabitá, pokud to telefon umí odhadnout.
-- Nová volba Na zamčené obrazovce: ostrůvek s hudbou a minutkou i před odemknutím, nebo až po něm.
-- Nová sekce Časování: jak dlouho zůstane vidět oznámení a za jak dlouho se rozbalený ostrůvek sám zavře (nebo vůbec).
+- Nová volba Na zamčené obrazovce: ostrůvek s hudbou a minutkou i před odemknutím, nebo až po něm. → Vzhled
+- Nová sekce Časování: jak dlouho zůstane vidět oznámení a za jak dlouho se rozbalený ostrůvek sám zavře (nebo vůbec). → Vzhled
 - Delší texty u systémových událostí už nezajedou pod kameru, ostrůvek se podle nich rozšíří.
 
 ## 1.2.1 — 20. 12. 2026

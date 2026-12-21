@@ -49,6 +49,13 @@
                     android:layout_weight="1"
                     android:text="@string/about_issue" />
             </LinearLayout>
+
+            <Button
+                android:id="@+id/btn_wizard"
+                style="@style/TonalButton"
+                android:layout_width="match_parent"
+                android:layout_marginTop="8dp"
+                android:text="@string/wizard_rerun" />
         </LinearLayout>
 
         <TextView
@@ -57,7 +64,7 @@
 
         <LinearLayout
             style="@style/Card"
-            android:paddingTop="2dp">
+            android:paddingTop="16dp">
 
             <LinearLayout
                 android:id="@+id/changelog"

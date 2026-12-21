@@ -53,6 +53,13 @@ final class Prefs {
 
     static final String[] CALIBRATION_KEYS = {OFFSET_X, OFFSET_Y, SIZE, COMPACT_WIDTH};
 
+    /** Průvodce prvním spuštěním byl dokončen nebo přeskočen. */
+    static final String ONBOARDING_DONE = "onboarding_done";
+    /** Verze (versionName), jejíž novinky už uživatel viděl. */
+    static final String LAST_SEEN_VERSION = "last_seen_version";
+    /** Záložky s novinkou, které uživatel ještě neotevřel (indexy jako text). */
+    static final String NEW_TABS = "new_tabs";
+
     static final int DEF_COMPACT_WIDTH = 62;
     static final int DEF_NOTIF_SECONDS = 5;
     static final int DEF_EXPANDED_SECONDS = 8;

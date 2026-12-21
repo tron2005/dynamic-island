@@ -1,11 +1,13 @@
 package cz.dynamicisland;
 
 import android.app.Activity;
-import android.app.NotificationManager;
+import android.app.AlertDialog;
 import android.app.StatusBarManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.Icon;
 import android.net.Uri;
@@ -13,31 +15,23 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.SpannableString;
-import android.text.Spanned;
-import android.text.style.BulletSpan;
-import android.provider.Settings;
-import android.text.TextUtils;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.window.OnBackInvokedCallback;
-import android.window.OnBackInvokedDispatcher;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
-import java.util.function.IntFunction;
 
 /** Nastavení ve čtyřech záložkách: Přehled, Funkce, Vzhled a O aplikaci. */
 public class MainActivity extends Activity {
@@ -54,6 +48,7 @@ public class MainActivity extends Activity {
 
     private final View[] pages = new View[TAB_PAGES.length];
     private final View[] navItems = new View[TAB_PAGES.length];
+    private String[] tabNames;
     private int tab = -1;
     private boolean resumed, backRegistered;
     /** Zpět z jiné záložky vrací na Přehled, teprve z Přehledu se aplikace zavře. */
@@ -67,7 +62,6 @@ public class MainActivity extends Activity {
     private SharedPreferences sp;
     private TextView statusAccessibility, statusNotifications, deviceInfo, diagnostics;
     private Button btnAccessibility, btnNotifications;
-    private final List<Runnable> calibrationResets = new ArrayList<>();
     private TextView eventsSummary;
     private final List<Runnable> switchRefreshers = new ArrayList<>();
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -98,10 +92,9 @@ public class MainActivity extends Activity {
         btnAccessibility = findViewById(R.id.btn_accessibility);
         btnNotifications = findViewById(R.id.btn_notifications);
 
-        btnAccessibility.setOnClickListener(v -> openAccessibilitySettings());
-        btnNotifications.setOnClickListener(v -> openNotificationSettings());
-        findViewById(R.id.btn_app_info).setOnClickListener(v -> startActivity(
-                new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null))));
+        btnAccessibility.setOnClickListener(v -> Permissions.openAccessibility(this));
+        btnNotifications.setOnClickListener(v -> Permissions.openNotifications(this));
+        findViewById(R.id.btn_app_info).setOnClickListener(v -> Permissions.openAppInfo(this));
 
         ViewGroup features = findViewById(R.id.card_features);
         addSwitch(features, Prefs.MEDIA, R.string.opt_media, R.string.opt_media_sub);
@@ -124,26 +117,15 @@ public class MainActivity extends Activity {
         addSwitch(behavior, Prefs.HAPTICS, R.string.opt_haptics, R.string.opt_haptics_sub);
 
         ViewGroup timing = findViewById(R.id.timing_sliders);
-        addSlider(timing, Prefs.NOTIF_SECONDS, Prefs.DEF_NOTIF_SECONDS, 2, 12, R.string.timing_notification,
-                v -> v + " s", IslandService.PREVIEW_NONE);
-        addSlider(timing, Prefs.EXPANDED_SECONDS, Prefs.DEF_EXPANDED_SECONDS, 3, Prefs.EXPANDED_NEVER,
+        Rows.addSlider(this, sp, timing, Prefs.NOTIF_SECONDS, Prefs.DEF_NOTIF_SECONDS, 2, 12,
+                R.string.timing_notification, v -> v + " s", IslandService.PREVIEW_NONE);
+        Rows.addSlider(this, sp, timing, Prefs.EXPANDED_SECONDS, Prefs.DEF_EXPANDED_SECONDS, 3, Prefs.EXPANDED_NEVER,
                 R.string.timing_expanded,
                 v -> v >= Prefs.EXPANDED_NEVER ? getString(R.string.timing_never) : v + " s", IslandService.PREVIEW_NONE);
 
-        ViewGroup sliders = findViewById(R.id.calibration_sliders);
-        IntFunction<String> px = v -> (v > 0 ? "+" : "") + v + " px";
-        int circle = IslandService.PREVIEW_CIRCLE, compact = IslandService.PREVIEW_COMPACT;
-        calibrationResets.add(addSlider(sliders, Prefs.OFFSET_X, 0, -60, 60, R.string.cal_x, px, circle));
-        calibrationResets.add(addSlider(sliders, Prefs.OFFSET_Y, 0, -60, 60, R.string.cal_y, px, circle));
-        calibrationResets.add(addSlider(sliders, Prefs.SIZE, 0, -24, 48, R.string.cal_size, px, circle));
-        calibrationResets.add(addSlider(sliders, Prefs.COMPACT_WIDTH, Prefs.DEF_COMPACT_WIDTH, 36, 110, R.string.cal_width, v -> v + " dp",
-                compact));
-        findViewById(R.id.btn_reset).setOnClickListener(v -> {
-            SharedPreferences.Editor e = sp.edit();
-            for (String k : Prefs.CALIBRATION_KEYS) e.remove(k);
-            e.apply();
-            for (Runnable r : calibrationResets) r.run();
-        });
+        List<Runnable> calibrationResets = Rows.addCalibrationSliders(this, sp,
+                findViewById(R.id.calibration_sliders), true);
+        findViewById(R.id.btn_reset).setOnClickListener(v -> Rows.resetCalibration(sp, calibrationResets));
 
         findViewById(R.id.test_notification).setOnClickListener(v -> withService(IslandService::testNotification));
         findViewById(R.id.test_media).setOnClickListener(v -> withService(IslandService::testMedia));
@@ -151,8 +133,92 @@ public class MainActivity extends Activity {
         findViewById(R.id.test_charging).setOnClickListener(v -> withService(IslandService::testCharging));
         findViewById(R.id.test_timer).setOnClickListener(v -> withService(IslandService::testTimer));
         findViewById(R.id.test_download).setOnClickListener(v -> withService(IslandService::testDownload));
+        tabNames = new String[TAB_LABELS.length];
+        for (int i = 0; i < tabNames.length; i++) tabNames[i] = getString(TAB_LABELS[i]);
         setupAbout();
         setupTabs(savedInstanceState);
+        if (savedInstanceState == null) onLaunch();
+    }
+
+    // ------------------------------------------------------------------ průvodce a novinky
+
+    /** Při prvním spuštění průvodce, po aktualizaci okno Co je nového. */
+    private void onLaunch() {
+        String current = versionName();
+        if (!sp.getBoolean(Prefs.ONBOARDING_DONE, false)) {
+            if (Permissions.all(this)) {
+                // Stávající uživatel, který má vše povolené – průvodce nepotřebuje.
+                sp.edit().putBoolean(Prefs.ONBOARDING_DONE, true).apply();
+            } else {
+                sp.edit().putString(Prefs.LAST_SEEN_VERSION, current).apply();
+                startActivity(new Intent(this, WizardActivity.class));
+                return;
+            }
+        }
+        String last = sp.getString(Prefs.LAST_SEEN_VERSION, null);
+        if (current.equals(last)) return;
+        sp.edit().putString(Prefs.LAST_SEEN_VERSION, current).apply();
+        if (last == null && !isUpdate()) return;   // čerstvá instalace (třeba ze zálohy) – novinky nejsou potřeba
+        List<Changelog.Section> sections = Changelog.newerThan(Changelog.load(this, tabNames), last, 3);
+        if (sections.isEmpty()) return;
+
+        Set<String> newTabs = new HashSet<>(sp.getStringSet(Prefs.NEW_TABS, Collections.emptySet()));
+        for (Changelog.Section sec : sections) {
+            for (Changelog.Item item : sec.items) {
+                if (item.tab >= 0 && item.tab != tab) newTabs.add(String.valueOf(item.tab));
+            }
+        }
+        sp.edit().putStringSet(Prefs.NEW_TABS, newTabs).apply();
+        updateNavDots();
+        showWhatsNew(sections);
+    }
+
+    private void showWhatsNew(List<Changelog.Section> sections) {
+        int pad = Math.round(24 * getResources().getDisplayMetrics().density);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(pad, pad / 3, pad, pad / 3);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(list);
+        AlertDialog[] dialog = new AlertDialog[1];
+        Changelog.render(this, list, sections, null, tabNames, -1, t -> {
+            dialog[0].dismiss();
+            selectTab(t);
+        });
+        dialog[0] = new AlertDialog.Builder(this)
+                .setTitle(R.string.whats_new_title)
+                .setView(scroll)
+                .setPositiveButton(R.string.whats_new_ok, null)
+                .create();
+        dialog[0].show();
+    }
+
+    private boolean isUpdate() {
+        try {
+            PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return pi.lastUpdateTime > pi.firstInstallTime;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    private String versionName() {
+        try {
+            String v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            return v != null ? v : "?";
+        } catch (PackageManager.NameNotFoundException e) {
+            return "?";
+        }
+    }
+
+    /** Tečka u záložky, ve které je novinka a kterou uživatel ještě neotevřel. */
+    private void updateNavDots() {
+        Set<String> newTabs = sp.getStringSet(Prefs.NEW_TABS, Collections.emptySet());
+        for (int i = 0; i < navItems.length; i++) {
+            boolean dot = newTabs.contains(String.valueOf(i));
+            navItems[i].findViewById(R.id.dot).setVisibility(dot ? View.VISIBLE : View.GONE);
+            navItems[i].setContentDescription(dot ? getString(R.string.tab_new, tabNames[i]) : tabNames[i]);
+        }
     }
 
     @Override
@@ -206,6 +272,12 @@ public class MainActivity extends Activity {
         }
         boolean animate = tab >= 0;
         tab = index;
+        Set<String> newTabs = sp.getStringSet(Prefs.NEW_TABS, Collections.emptySet());
+        if (newTabs.contains(String.valueOf(index))) {
+            Set<String> rest = new HashSet<>(newTabs);
+            rest.remove(String.valueOf(index));
+            sp.edit().putStringSet(Prefs.NEW_TABS, rest).apply();
+        }
         for (int i = 0; i < pages.length; i++) {
             boolean on = i == index;
             pages[i].setVisibility(on ? View.VISIBLE : View.GONE);
@@ -221,6 +293,7 @@ public class MainActivity extends Activity {
             pages[index].setAlpha(0f);
             pages[index].animate().alpha(1f).setDuration(160).start();
         }
+        updateNavDots();
         updateBackHandling();
         updateCalibrating();
         if (resumed) {
@@ -293,13 +366,12 @@ public class MainActivity extends Activity {
     }
 
     private void refreshStatus() {
-        boolean acc = isAccessibilityEnabled();
+        boolean acc = Permissions.accessibility(this);
         statusAccessibility.setText(acc ? R.string.status_accessibility_on : R.string.status_accessibility_off);
         statusAccessibility.setTextColor(getColor(acc ? R.color.ok : R.color.error));
         btnAccessibility.setText(acc ? R.string.open : R.string.enable);
 
-        boolean notif = getSystemService(NotificationManager.class)
-                .isNotificationListenerAccessGranted(new ComponentName(this, NotificationListener.class));
+        boolean notif = Permissions.notifications(this);
         statusNotifications.setText(notif ? R.string.status_notifications_on : R.string.status_notifications_off);
         statusNotifications.setTextColor(getColor(notif ? R.color.ok : R.color.error));
         btnNotifications.setText(notif ? R.string.open : R.string.enable);
@@ -314,39 +386,6 @@ public class MainActivity extends Activity {
             info = getString(R.string.device_pixel11pro) + "\n" + info;
         }
         deviceInfo.setText(info);
-    }
-
-    private boolean isAccessibilityEnabled() {
-        if (IslandService.get() != null) return true;
-        String enabled = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        if (TextUtils.isEmpty(enabled)) return false;
-        ComponentName me = new ComponentName(this, IslandService.class);
-        for (String s : enabled.split(":")) {
-            ComponentName cn = ComponentName.unflattenFromString(s);
-            if (me.equals(cn)) return true;
-        }
-        return false;
-    }
-
-    private void openAccessibilitySettings() {
-        Intent detail = new Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS")
-                .putExtra(Intent.EXTRA_COMPONENT_NAME, new ComponentName(this, IslandService.class).flattenToString());
-        try {
-            startActivity(detail);
-        } catch (RuntimeException e) {
-            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-        }
-    }
-
-    private void openNotificationSettings() {
-        Intent detail = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
-                .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
-                        new ComponentName(this, NotificationListener.class).flattenToString());
-        try {
-            startActivity(detail);
-        } catch (RuntimeException e) {
-            startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
-        }
     }
 
     private void requestTile(Class<?> service, int label, int icon) {
@@ -371,7 +410,7 @@ public class MainActivity extends Activity {
         IslandService s = IslandService.get();
         if (s == null) {
             Toast.makeText(this, R.string.need_service, Toast.LENGTH_SHORT).show();
-            openAccessibilitySettings();
+            Permissions.openAccessibility(this);
             return;
         }
         action.accept(s);
@@ -380,17 +419,14 @@ public class MainActivity extends Activity {
     // ------------------------------------------------------------------ O aplikaci
 
     private void setupAbout() {
-        String version;
-        try {
-            version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
-        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
-            version = "?";
-        }
+        String version = versionName();
         ((TextView) findViewById(R.id.about_version)).setText(getString(R.string.about_version, version));
         String repo = getString(R.string.repo_url);
         findViewById(R.id.btn_github).setOnClickListener(v -> openUrl(repo));
         findViewById(R.id.btn_issue).setOnClickListener(v -> openUrl(repo + "/issues/new"));
-        renderChangelog(findViewById(R.id.changelog), version);
+        findViewById(R.id.btn_wizard).setOnClickListener(v -> startActivity(new Intent(this, WizardActivity.class)));
+        Changelog.render(this, findViewById(R.id.changelog), Changelog.load(this, tabNames), version, tabNames,
+                TAB_ABOUT, this::selectTab);
     }
 
     private void openUrl(String url) {
@@ -400,83 +436,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Vykreslí CHANGELOG.md (přibalený při sestavení): „## verze — datum“ a odrážky „- …“. */
-    private void renderChangelog(ViewGroup parent, String installed) {
-        float d = getResources().getDisplayMetrics().density;
-        int bulletColor = getColor(R.color.accent);
-        try (BufferedReader r = new BufferedReader(
-                new InputStreamReader(getAssets().open("CHANGELOG.md"), StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = r.readLine()) != null) {
-                line = line.trim();
-                if (line.startsWith("## ")) {
-                    String title = line.substring(3);
-                    if (title.startsWith(installed + " ")) title += " · " + getString(R.string.about_installed);
-                    TextView h = new TextView(this, null, 0, R.style.RowTitle);
-                    h.setText(title);
-                    h.setTextSize(15);
-                    ViewGroup.MarginLayoutParams lp = new ViewGroup.MarginLayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                    lp.topMargin = Math.round(14 * d);
-                    parent.addView(h, lp);
-                } else if (line.startsWith("- ")) {
-                    SpannableString s = new SpannableString(line.substring(2));
-                    s.setSpan(new BulletSpan(Math.round(10 * d), bulletColor, Math.round(2.5f * d)),
-                            0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                    TextView b = new TextView(this, null, 0, R.style.RowSubtitle);
-                    b.setText(s);
-                    ViewGroup.MarginLayoutParams lp = new ViewGroup.MarginLayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                    lp.topMargin = Math.round(4 * d);
-                    lp.setMarginStart(Math.round(4 * d));
-                    parent.addView(b, lp);
-                }
-            }
-        } catch (IOException e) {
-            parent.setVisibility(View.GONE);
-        }
-    }
-
-    /** Během tažení jezdce ukáže zvýrazněný ostrůvek (kroužek kolem kamery nebo kompaktní šířku). */
-    private void showPreview(int preview, boolean dragging) {
-        IslandService s = IslandService.get();
-        if (s != null && preview != IslandService.PREVIEW_NONE) s.setCalibrationPreview(preview, dragging);
-    }
-
     private void addSwitch(ViewGroup parent, String key, int title, int subtitle) {
         switchRefreshers.add(Rows.addSwitch(this, sp, parent, key, title, subtitle));
-    }
-
-    /** @return návrat jezdce na výchozí hodnotu */
-    private Runnable addSlider(ViewGroup parent, String key, int def, int min, int max, int title,
-                               IntFunction<String> fmt, int preview) {
-        View row = LayoutInflater.from(this).inflate(R.layout.row_slider, parent, false);
-        ((TextView) row.findViewById(R.id.title)).setText(title);
-        TextView value = row.findViewById(R.id.value);
-        SeekBar seek = row.findViewById(R.id.seek);
-        seek.setMin(min);
-        seek.setMax(max);
-        int current = sp.getInt(key, def);
-        seek.setProgress(current);
-        value.setText(fmt.apply(current));
-        seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar s, int progress, boolean fromUser) {
-                value.setText(fmt.apply(progress));
-                if (fromUser) sp.edit().putInt(key, progress).apply();
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar s) {
-                showPreview(preview, true);
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar s) {
-                showPreview(preview, false);
-            }
-        });
-        parent.addView(row);
-        return () -> seek.setProgress(def);
     }
 }

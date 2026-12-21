@@ -172,6 +172,46 @@
     <string name="test_artist">Dynamic Island</string>
 
     <string name="section_diagnostics">Diagnostika</string>
+    <string name="tab_new">%1$s, novinka</string>
+    <string name="whats_new_title">Co je nového</string>
+    <string name="whats_new_ok">Rozumím</string>
+    <string name="changelog_show">Ukázat v záložce %1$s</string>
+
+    <string name="wizard_rerun">Spustit průvodce znovu</string>
+    <string name="wizard_skip">Přeskočit</string>
+    <string name="wizard_step">Krok %1$d z %2$d</string>
+    <string name="wizard_welcome_title">Vítej!</string>
+    <string name="wizard_welcome_text">Ostrůvek kolem přední kamery ti ukáže hudbu, hovory, minutku, nabíjení i nová oznámení. Nastavení zabere asi minutu a všechno jde později změnit.</string>
+    <string name="wizard_start">Začít</string>
+    <string name="wizard_next">Další</string>
+    <string name="wizard_not_now">Teď ne</string>
+    <string name="wizard_open_settings">Otevřít nastavení</string>
+    <string name="wizard_granted">✓ Povoleno</string>
+    <string name="wizard_not_granted">Zatím nepovoleno</string>
+    <string name="wizard_acc_title">Povol zobrazení ostrůvku</string>
+    <string name="wizard_acc_text">Kreslit přes horní lištu dovolí Android jen službě přístupnosti. Ostrůvek ji používá jen k tomu, aby se ukázal kolem kamery a reagoval na dotyk. Nic nečte a nikam nic neposílá.
+
+V nastavení zapni přepínač a potvrď Povolit.</string>
+    <string name="wizard_notif_title">Povol přístup k oznámením</string>
+    <string name="wizard_notif_text">Díky tomu ostrůvek ví, co právě hraje, kdo volá a co ti přišlo. Oznámení zůstávají jen v telefonu.
+
+V nastavení zapni přepínač a potvrď Povolit.</string>
+    <string name="wizard_restricted">Je přepínač šedý nebo Android píše „Omezené nastavení“? U aplikací mimo Google Play je to normální. Otevři Informace o aplikaci, vpravo nahoře klepni na ⋮ a vyber Povolit omezená nastavení. Pak to zkus znovu.</string>
+    <string name="wizard_cal_title">Sedí ostrůvek kolem kamery?</string>
+    <string name="wizard_cal_text">Ostrůvek je teď zvýrazněný barvou a kamera jím prosvítá. Měla by být přesně uprostřed kroužku. Když není, posuň ho jezdci níže.</string>
+    <string name="wizard_cal_no_service">Tohle půjde, až povolíš zobrazení ostrůvku. Polohu pak doladíš v nastavení v záložce Vzhled.</string>
+    <string name="wizard_cal_off">Ostrůvek je teď vypnutý. Zapni ho v nastavení v záložce Přehled a polohu dolaď v záložce Vzhled.</string>
+    <string name="wizard_cal_ok">Sedí, pokračovat</string>
+    <string name="wizard_done_title">Hotovo!</string>
+    <string name="wizard_done_text">Ostrůvek je připravený. Klepnutím ho rozbalíš, podržením otevřeš aplikaci a přejetím nahoru ho zavřeš.
+
+Co má ostrůvek ukazovat a jak má vypadat, najdeš v nastavení v záložkách dole.</string>
+    <string name="wizard_done_missing">Ještě chybí některé povolení a bez něj ostrůvek neukáže všechno. Najdeš ho v nastavení v záložce Přehled.
+
+Klepnutím ostrůvek rozbalíš, podržením otevřeš aplikaci a přejetím nahoru ho zavřeš.</string>
+    <string name="wizard_try">Vyzkoušej si to:</string>
+    <string name="wizard_finish">Do nastavení</string>
+
     <string name="tab_home">Přehled</string>
     <string name="tab_features">Funkce</string>
     <string name="tab_look">Vzhled</string>
