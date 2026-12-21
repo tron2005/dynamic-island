@@ -857,13 +857,13 @@ public class IslandView extends ViewGroup {
             pill.inset(in, in);
             canvas.drawRoundRect(pill, r - in, r - in, calStroke);
         } else {
-            drawArtGlow(canvas, r);
             // Průhlednost jen u rozbaleného ostrůvku; malá pilulka kolem kamery zůstává plná.
             float open = Math.max(0f, Math.min(1f, (curH - baseH * 1.2f) / (baseH * 0.8f)));
             paint.setAlpha(Math.round(255 * (1f - (1f - opacity) * open)));
             canvas.drawRoundRect(pill, r, r, paint);
             paint.setAlpha(255);
             drawPlayerBackground(canvas, r);
+            drawArtGlow(canvas, r);
         }
         super.dispatchDraw(canvas);
         // Ve Vzhledu je ostrůvek v kalibraci – lem se kreslí všude kromě průhledného náhledu kamery.
@@ -877,6 +877,7 @@ public class IslandView extends ViewGroup {
     private float cornerScale = 1f, speedScale = 1f, opacity = 1f, textScale = 1f;
     private boolean artGlow;
     private final Paint artGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF artGlowRect = new RectF();
     private android.graphics.BlurMaskFilter artGlowBlur;
 
     /**
@@ -914,19 +915,32 @@ public class IslandView extends ViewGroup {
         }
     }
 
-    /** Měkká záře v barvě obalu pod rozbaleným přehrávačem. */
+    /**
+     * Měkká záře v barvě obalu podél okraje rozbaleného přehrávače. Kreslí se dovnitř:
+     * okno ostrůvku je jen o málo větší než ostrůvek, záře vně by se ořízla.
+     */
     private void drawArtGlow(Canvas canvas, float r) {
         if (!artGlow || mode != Mode.MEDIA_EXPANDED || boundMedia == null) return;
         View v = content.get(Mode.MEDIA_EXPANDED);
         float a = v == null || v.getVisibility() != VISIBLE ? 0f : v.getAlpha();
         if (a <= 0.01f) return;
         if (artGlowBlur == null) {
-            artGlowBlur = new android.graphics.BlurMaskFilter(dp(10), android.graphics.BlurMaskFilter.Blur.OUTER);
+            artGlowBlur = new android.graphics.BlurMaskFilter(dp(7), android.graphics.BlurMaskFilter.Blur.NORMAL);
+            artGlowPaint.setStyle(Paint.Style.STROKE);
         }
+        float w = dp(5);
+        artGlowRect.set(pill);
+        artGlowRect.inset(w / 2f, w / 2f);
+        float rr = Math.max(0f, r - w / 2f);
+        artGlowPaint.setStrokeWidth(w);
         artGlowPaint.setMaskFilter(artGlowBlur);
         artGlowPaint.setColor(playerAccent(boundMedia.accent));
-        artGlowPaint.setAlpha(Math.round(a * 200));
-        canvas.drawRoundRect(pill, r, r, artGlowPaint);
+        artGlowPaint.setAlpha(Math.round(a * 230));
+        canvas.drawRoundRect(artGlowRect, rr, rr, artGlowPaint);
+        artGlowPaint.setMaskFilter(null);
+        artGlowPaint.setStrokeWidth(dp(1.5f));
+        artGlowPaint.setAlpha(Math.round(a * 150));
+        canvas.drawRoundRect(artGlowRect, rr, rr, artGlowPaint);
     }
 
     /** Pozadí rozbaleného přehrávače podle skinu a volby; prolíná se spolu s obsahem. */
