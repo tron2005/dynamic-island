@@ -25,6 +25,8 @@ final class Prefs {
     static final String ALWAYS_SHOW = "always_show";
     static final String HAPTICS = "haptics";
     static final String SHOW_ON_LOCK = "show_on_lock";
+    /** Sluchátka a Bluetooth – vypnuto, dokud uživatel nepovolí Bluetooth. */
+    static final String BLUETOOTH = "show_bluetooth";
 
     // Systémové události (obrazovka Systémové události).
     static final String EV_TORCH = "ev_torch";
@@ -67,10 +69,10 @@ final class Prefs {
 
     /** Přepínače, které jsou po instalaci vypnuté: buď ruší často, nebo jsou jen pro někoho. */
     private static final Set<String> OFF_BY_DEFAULT = new HashSet<>(Arrays.asList(
-            ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS));
+            ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS, BLUETOOTH));
 
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
-    boolean showOnLock;
+    boolean showOnLock, bluetooth;
     boolean evTorch, evRinger, evDnd, evAirplane, evBatteryLow, evBatteryFull, evUnplugged, evWifi, evVpn, evApps;
     int offsetX, offsetY, sizeAdjust, compactWidthDp, notifSeconds, expandedSeconds;
 
@@ -101,6 +103,7 @@ final class Prefs {
         p.alwaysShow = b(s, ALWAYS_SHOW);
         p.haptics = b(s, HAPTICS);
         p.showOnLock = b(s, SHOW_ON_LOCK);
+        p.bluetooth = b(s, BLUETOOTH);
         p.evTorch = b(s, EV_TORCH);
         p.evRinger = b(s, EV_RINGER);
         p.evDnd = b(s, EV_DND);

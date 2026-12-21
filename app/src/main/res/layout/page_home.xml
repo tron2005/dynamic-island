@@ -228,6 +228,8 @@
                     style="@style/TonalButton"
                     android:layout_width="0dp"
                     android:layout_weight="1"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
                     android:text="@string/test_timer" />
 
                 <Button
@@ -236,7 +238,19 @@
                     android:layout_width="0dp"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
                     android:text="@string/test_download" />
+
+                <Button
+                    android:id="@+id/test_bluetooth"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:text="@string/test_bluetooth" />
             </LinearLayout>
         </LinearLayout>
 

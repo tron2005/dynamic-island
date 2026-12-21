@@ -14,6 +14,7 @@ Vyladěno pro Pixel 11 Pro, podporuje i Pixel 8 až 10 a Samsung Galaxy S22 až 
 | **Probíhající hovor** | zelené sluchátko + délka hovoru | klepnutí = obrazovka hovoru |
 | **Nabíjení** | ⚡ Nabíjení · 85 % s ikonou baterie, po chvíli „Nabito v 15:40“ (když to telefon umí odhadnout) | klepnutí / tah nahoru = zavřít |
 | **Živé aktivity** | minutka a stopky (odpočet vpravo), navigace (šipka + vzdálenost), stahování a doručení (kroužek průběhu); po rozbalení text, průběh a tlačítka aplikace | klepnutí / tah dolů = rozbalit, klepnutí na rozbalenou = otevřít aplikaci, podržení = otevřít aplikaci |
+| **Sluchátka a Bluetooth** | ikona sluchátek, reproduktoru nebo auta, název a baterie; upozornění na slabou baterii sluchátek (zapíná se v *Funkce*, zeptá se na povolení Bluetooth) | klepnutí / tah nahoru = zavřít |
 | **Svítilna** | žlutá ikona + „Zapnuto“, dokud svítí | klepnutí = vypnout |
 | **Systémové události** | režim zvonění, Nerušit, režim letadlo, slabá baterie, nabito, odpojení nabíječky, Wi-Fi, VPN, instalace a aktualizace aplikací; každou jde zapnout zvlášť | klepnutí / tah nahoru = zavřít |
 | **Nezhasínat displej** | ☕ s odpočtem; zapíná se dlaždicí v rychlém nastavení (5 min → 15 min → 30 min → 1 h → bez omezení) | klepnutí = vypnout |

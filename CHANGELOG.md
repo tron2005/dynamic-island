@@ -2,6 +2,11 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.7.0 — 21. 12. 2026
+- Sluchátka a Bluetooth: po připojení sluchátek, reproduktoru nebo auta ukáže ostrůvek jeho název a hned i baterii, pokud ji zařízení hlásí. Při odpojení krátce ukáže Odpojeno. Hodinky, myš a klávesnici vynechá. Zapneš v záložce Funkce, aplikace se přitom zeptá na povolení Bluetooth. → Funkce
+- Když baterie sluchátek klesne na 20 % a pak na 10 %, ostrůvek na to upozorní. → Funkce
+- V části Vyzkoušet přibylo tlačítko Sluchátka, které připojení předvede. → Přehled
+
 ## 1.6.0 — 21. 12. 2026
 - Aplikace pozná, na jakém telefonu běží: Pixel 8 až 11 a Samsung Galaxy S22 až S26. Na Přehledu uvidíš, jestli už je telefon vyzkoušený. → Přehled
 - Údaje o telefonu: v Diagnostice je jedním tlačítkem zkopíruješ nebo pošleš. Podle nich doladíme ostrůvek pro další modely. → O aplikaci

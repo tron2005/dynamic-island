@@ -39,6 +39,15 @@
     <string name="opt_live">Živé aktivity</string>
     <string name="opt_live_sub">Minutka, stopky, navigace, stahování, doručení a další probíhající činnosti</string>
     <string name="opt_system">Systémové události</string>
+    <string name="opt_bluetooth">Sluchátka a Bluetooth</string>
+    <string name="opt_bluetooth_sub">Připojení sluchátek, reproduktoru nebo auta a baterie sluchátek. Zeptá se na povolení Bluetooth.</string>
+    <string name="bt_denied">Bez povolení Bluetooth ostrůvek nepozná, co se připojilo.</string>
+    <string name="bt_denied_title">Povolení Bluetooth</string>
+    <string name="bt_denied_forever">Bez povolení Bluetooth ostrůvek nepozná, co se připojilo. Zapneš ho v Informacích o aplikaci → Oprávnění → Zařízení v okolí.</string>
+    <string name="bt_open_settings">Otevřít nastavení</string>
+    <string name="bt_low">Slabá %1$d %%</string>
+    <string name="test_bluetooth">Sluchátka</string>
+    <string name="test_bt_name">Pixel Buds Pro</string>
     <string name="opt_system_summary">Zapnuto %1$d z %2$d · klepni a vyber, které</string>
     <string name="opt_charging">Nabíjení</string>
     <string name="opt_charging_sub">Stav baterie po připojení nabíječky a kdy bude nabito</string>

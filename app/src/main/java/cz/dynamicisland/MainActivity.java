@@ -1,5 +1,6 @@
 package cz.dynamicisland;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.StatusBarManager;
@@ -37,6 +38,7 @@ import java.util.function.Consumer;
 public class MainActivity extends Activity {
 
     private static final String STATE_TAB = "tab";
+    private static final int REQ_BLUETOOTH = 1;
     private static final int TAB_HOME = 0, TAB_FEATURES = 1, TAB_LOOK = 2, TAB_ABOUT = 3;
     private static final int[] TAB_PAGES = {R.id.page_home, R.id.page_features, R.id.page_look, R.id.page_about};
     private static final int[] TAB_LABELS = {R.string.tab_home, R.string.tab_features, R.string.tab_look,
@@ -119,6 +121,13 @@ public class MainActivity extends Activity {
         addSwitch(features, Prefs.CALLS, R.string.opt_calls, R.string.opt_calls_sub);
         addSwitch(features, Prefs.LIVE, R.string.opt_live, R.string.opt_live_sub);
         addSwitch(features, Prefs.CHARGING, R.string.opt_charging, R.string.opt_charging_sub);
+        // Sluchátka a Bluetooth: zapnout jde, až když uživatel povolí Bluetooth.
+        switchRefreshers.add(Rows.addSwitch(this, sp, features, Prefs.BLUETOOTH, R.string.opt_bluetooth,
+                R.string.opt_bluetooth_sub, on -> {
+                    if (!on || Permissions.bluetooth(this)) return true;
+                    requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, REQ_BLUETOOTH);
+                    return false;
+                }));
         TextView[] systemSub = new TextView[1];
         switchRefreshers.add(Rows.addSwitchWithMore(this, sp, features, Prefs.SYSTEM, R.string.opt_system, systemSub,
                 v -> startActivity(new Intent(this, EventsActivity.class))));
@@ -150,6 +159,7 @@ public class MainActivity extends Activity {
         findViewById(R.id.test_charging).setOnClickListener(v -> withService(IslandService::testCharging));
         findViewById(R.id.test_timer).setOnClickListener(v -> withService(IslandService::testTimer));
         findViewById(R.id.test_download).setOnClickListener(v -> withService(IslandService::testDownload));
+        findViewById(R.id.test_bluetooth).setOnClickListener(v -> withService(IslandService::testBluetooth));
         tabNames = new String[TAB_LABELS.length];
         for (int i = 0; i < tabNames.length; i++) tabNames[i] = getString(TAB_LABELS[i]);
         setupAbout();
@@ -239,6 +249,27 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode != REQ_BLUETOOTH) return;
+        boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+        if (granted) {
+            sp.edit().putBoolean(Prefs.BLUETOOTH, true).apply();
+            for (Runnable r : switchRefreshers) r.run();
+        } else if (shouldShowRequestPermissionRationale(Manifest.permission.BLUETOOTH_CONNECT)) {
+            Toast.makeText(this, R.string.bt_denied, Toast.LENGTH_LONG).show();
+        } else {
+            // Systém se už znovu nezeptá – poradíme, kde povolení najít.
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.bt_denied_title)
+                    .setMessage(R.string.bt_denied_forever)
+                    .setPositiveButton(R.string.bt_open_settings, (d, w) -> Permissions.openAppInfo(this))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }
+    }
+
+    @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putInt(STATE_TAB, tab);
@@ -248,6 +279,10 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refreshStatus();
+        // Povolení Bluetooth šlo mezitím odebrat v nastavení systému – pak funkci vypneme.
+        if (sp.getBoolean(Prefs.BLUETOOTH, false) && !Permissions.bluetooth(this)) {
+            sp.edit().putBoolean(Prefs.BLUETOOTH, false).apply();
+        }
         for (Runnable r : switchRefreshers) r.run();   // mohlo se přepnout dlaždicí
         eventsSummary.setText(getString(R.string.opt_system_summary, Prefs.enabledEvents(this), Prefs.EVENT_KEYS.length));
         resumed = true;

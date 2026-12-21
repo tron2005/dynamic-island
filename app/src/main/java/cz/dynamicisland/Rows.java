@@ -17,11 +17,21 @@ import java.util.function.IntFunction;
 final class Rows {
     private Rows() {}
 
+    /** Rozhodne, jestli se přepínač smí přepnout hned (false = třeba nejdřív požádat o povolení). */
+    interface Guard {
+        boolean allow(boolean on);
+    }
+
+    static Runnable addSwitch(Context c, SharedPreferences sp, ViewGroup parent, String key, int title, int subtitle) {
+        return addSwitch(c, sp, parent, key, title, subtitle, null);
+    }
+
     /**
      * Řádek s přepínačem; klepnutí kamkoli na řádek přepne.
      * @return obnovení stavu přepínače (po návratu na obrazovku se mohl změnit jinde)
      */
-    static Runnable addSwitch(Context c, SharedPreferences sp, ViewGroup parent, String key, int title, int subtitle) {
+    static Runnable addSwitch(Context c, SharedPreferences sp, ViewGroup parent, String key, int title, int subtitle,
+                              Guard guard) {
         View row = LayoutInflater.from(c).inflate(R.layout.row_switch, parent, false);
         ((TextView) row.findViewById(R.id.title)).setText(title);
         ((TextView) row.findViewById(R.id.subtitle)).setText(subtitle);
@@ -30,6 +40,7 @@ final class Rows {
         refresh.run();
         row.setOnClickListener(v -> {
             boolean on = !toggle.isChecked();
+            if (guard != null && !guard.allow(on)) return;
             toggle.setChecked(on);
             sp.edit().putBoolean(key, on).apply();
         });

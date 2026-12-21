@@ -57,6 +57,12 @@ final class Permissions {
         }
     }
 
+    /** Bluetooth („Zařízení v okolí“): kvůli názvu a baterii připojených sluchátek. */
+    static boolean bluetooth(Context c) {
+        return c.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED;
+    }
+
     /** Běh na pozadí bez omezení (aplikace je vyjmutá z úspory baterie). */
     static boolean background(Context c) {
         PowerManager pm = c.getSystemService(PowerManager.class);

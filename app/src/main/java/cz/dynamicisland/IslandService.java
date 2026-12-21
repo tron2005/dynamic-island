@@ -126,6 +126,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private final Set<Network> wifiNets = new HashSet<>(), vpnNets = new HashSet<>();
     private boolean wifiShown, vpnShown;
     private final List<Runnable> demoSteps = new ArrayList<>();
+    private BluetoothWatcher bluetooth;
+    /** Adresa zařízení, jehož připojení právě ukazuje pilulka (aby se do ní doplnila baterie). */
+    private String btShowing;
     private boolean screenOn = true;
     private String foregroundPkg, homePkg;
     private final Map<String, Boolean> activityCache = new HashMap<>();
@@ -279,6 +282,13 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         receiverRegistered = true;
         lastDnd = dndState();
         registerNetworkCallbacks();
+        bluetooth = new BluetoothWatcher(this, handler, btListener);
+        try {
+            bluetooth.start();
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Nelze sledovat Bluetooth", e);
+            bluetooth = null;
+        }
         cameraManager = getSystemService(CameraManager.class);
         if (cameraManager != null) {
             try {
@@ -374,6 +384,10 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             awakeStep = -1;
             refreshAwakeTile();
         }
+        if (bluetooth != null) {
+            bluetooth.stop();
+            bluetooth = null;
+        }
         if (networkCallbacksRegistered) {
             try {
                 connectivity.unregisterNetworkCallback(wifiCallback);
@@ -433,7 +447,10 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sp, String key) {
+        boolean hadBluetooth = prefs != null && prefs.bluetooth;
         prefs = Prefs.load(this);
+        // Povolení Bluetooth je čerstvě udělené – zapamatovat si, co už je připojené.
+        if (prefs.bluetooth && !hadBluetooth && bluetooth != null) bluetooth.seedConnected();
         relayout(true);
         updateState();
     }
@@ -998,6 +1015,61 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         int icon = wifi ? (up ? R.drawable.ic_wifi : R.drawable.ic_wifi_off) : R.drawable.ic_vpn;
         showStatus(icon, up ? on : GREY, getString(wifi ? R.string.st_wifi : R.string.st_vpn),
                 getString(up ? R.string.st_connected : R.string.st_disconnected), up ? on : GREY, STATUS_MS);
+    }
+
+    // ------------------------------------------------------------------ sluchátka a Bluetooth
+
+    private final BluetoothWatcher.Listener btListener = new BluetoothWatcher.Listener() {
+        @Override
+        public void onConnected(BluetoothWatcher.Info d) {
+            if (prefs.bluetooth) presentBluetooth(d, true, false, 3200);
+        }
+
+        @Override
+        public void onDisconnected(BluetoothWatcher.Info d) {
+            if (prefs.bluetooth) presentBluetooth(d, false, false, STATUS_MS);
+        }
+
+        @Override
+        public void onBattery(BluetoothWatcher.Info d, int level, boolean low) {
+            if (!prefs.bluetooth) return;
+            // Baterie většinou přijde chvíli po připojení – doplní se do právě ukázané pilulky.
+            boolean showing = statusShowing && island != null && island.getMode() == Mode.STATUS
+                    && d.address.equals(btShowing);
+            if (showing || low) presentBluetooth(d, true, low && !showing, low ? 3200 : STATUS_MS);
+        }
+    };
+
+    /** @param low upozornění na slabou baterii sluchátek („Slabá 20 %“) */
+    private void presentBluetooth(BluetoothWatcher.Info d, boolean connected, boolean low, long durationMs) {
+        if (island == null || !screenOn) return;
+        int blue = getColor(R.color.island_blue);
+        CharSequence value;
+        int color;
+        if (!connected) {
+            value = getString(R.string.st_disconnected);
+            color = GREY;
+        } else if (d.battery >= 0) {
+            value = getString(low ? R.string.bt_low : R.string.battery_level, d.battery);
+            color = getColor(d.battery <= 20 ? R.color.island_orange : R.color.island_green);
+        } else {
+            value = getString(R.string.st_connected);
+            color = blue;
+        }
+        island.bindStatus(d.icon, connected ? blue : GREY, d.name, value, color);
+        presentStatus(durationMs);
+        btShowing = connected ? d.address : null;
+    }
+
+    /** Ukázka: připojení sluchátek a za chvíli jejich baterie. */
+    void testBluetooth() {
+        BluetoothWatcher.Info d = new BluetoothWatcher.Info("test", getString(R.string.test_bt_name),
+                R.drawable.ic_headphones);
+        presentBluetooth(d, true, false, 3200);
+        handler.postDelayed(() -> {
+            d.battery = 85;
+            if (statusShowing && "test".equals(btShowing)) presentBluetooth(d, true, false, STATUS_MS);
+        }, 1300);
     }
 
     // ------------------------------------------------------------------ nabíjení
