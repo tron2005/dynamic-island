@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Skin Retro rozbaleného přehrávače: vlastní kresba ve stylu přehrávačů z 90. let
+     (zelený displej, běžící název, sloupcový vizualizér, vystouplá tlačítka). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="18dp"
+    android:paddingEnd="18dp"
+    android:paddingBottom="14dp">
+
+    <!-- Horní pás v úrovni kamery. -->
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="28dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/header_left"
+            style="@style/RetroSmall"
+            android:ellipsize="end"
+            android:singleLine="true" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/header_right"
+            style="@style/RetroSmall"
+            android:textColor="#FFFFC84A" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_retro_lcd"
+        android:orientation="vertical"
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/time"
+                style="@style/RetroLcd"
+                android:textSize="32sp" />
+
+            <cz.dynamicisland.SpectrumView
+                android:id="@+id/spectrum"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/RetroLcd"
+            android:layout_width="match_parent"
+            android:layout_marginTop="6dp"
+            android:ellipsize="marquee"
+            android:marqueeRepeatLimit="marquee_forever"
+            android:singleLine="true"
+            android:textSize="15sp" />
+    </LinearLayout>
+
+    <cz.dynamicisland.ProgressView
+        android:id="@+id/progress"
+        android:layout_width="match_parent"
+        android:layout_height="24dp"
+        android:layout_marginTop="6dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/prev"
+            style="@style/RetroButton"
+            android:contentDescription="@string/cd_prev"
+            android:src="@drawable/ic_skip_previous" />
+
+        <ImageButton
+            android:id="@+id/play"
+            style="@style/RetroButton"
+            android:layout_width="84dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="@string/cd_play_pause"
+            android:src="@drawable/ic_play" />
+
+        <ImageButton
+            android:id="@+id/next"
+            style="@style/RetroButton"
+            android:contentDescription="@string/cd_next"
+            android:src="@drawable/ic_skip_next" />
+    </LinearLayout>
+</LinearLayout>

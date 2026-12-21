@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Retro: vystouplé tlačítko – světlá hrana nahoře, tmavá dole; po stisku se „zamáčkne“. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <layer-list>
+            <item>
+                <shape><solid android:color="#FF5A5F66" /><corners android:radius="5dp" /></shape>
+            </item>
+            <item android:top="2dp">
+                <shape><solid android:color="#FF26292D" /><corners android:radius="5dp" /></shape>
+            </item>
+        </layer-list>
+    </item>
+    <item>
+        <layer-list>
+            <item>
+                <shape><solid android:color="#FF15171A" /><corners android:radius="5dp" /></shape>
+            </item>
+            <item android:bottom="2dp">
+                <shape><solid android:color="#FF6E747C" /><corners android:radius="5dp" /></shape>
+            </item>
+            <item android:bottom="2dp" android:top="1dp">
+                <shape>
+                    <gradient android:angle="270" android:endColor="#FF2E3236" android:startColor="#FF4A4F56" />
+                    <corners android:radius="5dp" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</selector>

@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
     private View calendarLead;
     private final SharedPreferences.OnSharedPreferenceChangeListener prefListener = (p, key) -> {
         if (Prefs.CALENDAR.equals(key)) refreshCalendarLead();
+        if (Prefs.ART_LOGO.equals(key) && p.getBoolean(key, false)) withService(IslandService::previewPlayer);
         if (Prefs.USE_SHIZUKU.equals(key) || Prefs.SHIZUKU_OTP.equals(key)) {
             ShizukuSupport.syncOtpAsync(this, this::refreshShizuku);
         }
@@ -191,6 +192,7 @@ public class MainActivity extends Activity {
 
         setupAwake();
         setupGestures();
+        setupPlayer();
         setupShizuku();
         setupEdge();
 
@@ -339,6 +341,91 @@ public class MainActivity extends Activity {
     private TextView edgeDesc;
 
     /** Animace lemu: výběr stylu, popis, Vyzkoušet a kdy se má spouštět. */
+    // ------------------------------------------------------------------ přehrávač hudby
+
+    private static final int[] SKIN_NAMES = {R.string.player_skin_default, R.string.player_skin_retro,
+            R.string.player_skin_cassette, R.string.player_skin_vinyl};
+    private static final int[] SKIN_DESC = {R.string.player_desc_default, R.string.player_desc_retro,
+            R.string.player_desc_cassette, R.string.player_desc_vinyl};
+    private TextView playerDesc;
+    private View playerDefaultOpts;
+    private final List<Runnable> playerRefreshers = new ArrayList<>();
+
+    private void setupPlayer() {
+        ViewGroup card = findViewById(R.id.card_player);
+        playerRefreshers.add(addChoiceRow(card, R.string.player_style, Prefs.PLAYER_SKIN, SKIN_NAMES));
+        playerDesc = new TextView(this, null, 0, R.style.RowSubtitle);
+        playerDesc.setPadding(0, Ui.dp(this, 10), 0, 0);
+        card.addView(playerDesc);
+
+        LinearLayout opts = new LinearLayout(this);
+        opts.setOrientation(LinearLayout.VERTICAL);
+        card.addView(opts);
+        playerDefaultOpts = opts;
+        playerRefreshers.add(addChoiceRow(opts, R.string.player_shape, Prefs.ART_SHAPE,
+                new int[]{R.string.shape_rounded, R.string.shape_circle}));
+        playerRefreshers.add(addChoiceRow(opts, R.string.player_bg, Prefs.PLAYER_BG,
+                new int[]{R.string.bg_black, R.string.bg_blur, R.string.bg_color}));
+        switchRefreshers.add(Rows.addSwitch(this, sp, opts, Prefs.ART_LOGO, R.string.art_logo, R.string.art_logo_sub));
+
+        Button preview = new Button(this, null, 0, R.style.TonalButton);
+        preview.setText(R.string.player_preview);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Ui.dp(this, 12);
+        card.addView(preview, lp);
+        preview.setOnClickListener(v -> withService(IslandService::previewPlayer));
+        refreshPlayer();
+    }
+
+    private void refreshPlayer() {
+        for (Runnable r : playerRefreshers) r.run();
+        int skin = sp.getInt(Prefs.PLAYER_SKIN, IslandView.SKIN_DEFAULT);
+        if (skin < 0 || skin >= SKIN_NAMES.length) skin = IslandView.SKIN_DEFAULT;
+        playerDesc.setText(SKIN_DESC[skin]);
+        playerDefaultOpts.setVisibility(skin == IslandView.SKIN_DEFAULT ? View.VISIBLE : View.GONE);
+    }
+
+    /**
+     * Popisek a řada tlačítek, z nichž je vybrané jedno (uložené jako číslo pod {@code key}).
+     * Výběr hned ukáže náhled přehrávače.
+     * @return obnovení zvýraznění vybraného tlačítka
+     */
+    private Runnable addChoiceRow(ViewGroup parent, int label, String key, int[] names) {
+        TextView title = new TextView(this, null, 0, R.style.RowSubtitle);
+        title.setText(label);
+        title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+        title.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 8));
+        parent.addView(title);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        parent.addView(row);
+        Button[] buttons = new Button[names.length];
+        for (int i = 0; i < names.length; i++) {
+            int value = i;
+            Button b = new Button(this, null, 0, R.style.ChoiceButton);
+            b.setText(names[i]);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i > 0) lp.setMarginStart(Ui.dp(this, 8));
+            row.addView(b, lp);
+            buttons[i] = b;
+            b.setOnClickListener(v -> {
+                sp.edit().putInt(key, value).apply();
+                refreshPlayer();
+                withService(IslandService::previewPlayer);
+            });
+        }
+        return () -> {
+            int sel = sp.getInt(key, 0);
+            for (int i = 0; i < buttons.length; i++) {
+                boolean selected = i == sel;
+                buttons[i].setSelected(selected);
+                buttons[i].setBackgroundResource(selected ? R.drawable.bg_button : R.drawable.bg_button_tonal);
+                buttons[i].setTextColor(getColor(selected ? R.color.on_accent : R.color.on_tonal));
+            }
+        };
+    }
+
     private void setupEdge() {
         edgeDesc = findViewById(R.id.edge_desc);
         edgeTest = findViewById(R.id.edge_test);

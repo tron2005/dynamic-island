@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kazeta: stříbrné tlačítko magnetofonu; po stisku se zamáčkne. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <layer-list>
+            <item>
+                <shape><solid android:color="#FF8C9096" /><corners android:radius="4dp" /></shape>
+            </item>
+            <item android:top="2dp">
+                <shape><solid android:color="#FFA9ADB3" /><corners android:radius="4dp" /></shape>
+            </item>
+        </layer-list>
+    </item>
+    <item>
+        <layer-list>
+            <item>
+                <shape><solid android:color="#FF55595F" /><corners android:radius="4dp" /></shape>
+            </item>
+            <item android:bottom="3dp">
+                <shape>
+                    <gradient android:angle="270" android:endColor="#FFB4B8BE" android:startColor="#FFE9EBEE" />
+                    <corners android:radius="4dp" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</selector>

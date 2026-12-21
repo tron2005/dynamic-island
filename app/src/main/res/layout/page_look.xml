@@ -79,6 +79,23 @@
                 android:orientation="vertical" />
         </LinearLayout>
 
+        <!-- Přehrávač hudby: skin a úpravy výchozího vzhledu; řádky doplní MainActivity.setupPlayer(). -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/player_title" />
+
+        <LinearLayout
+            android:id="@+id/card_player"
+            style="@style/Card"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp">
+
+            <TextView
+                style="@style/RowSubtitle"
+                android:layout_width="match_parent"
+                android:text="@string/player_hint" />
+        </LinearLayout>
+
         <!-- Animace lemu: kolem ostrůvku na chvíli proběhne animovaný okraj. -->
         <TextView
             style="@style/Section"

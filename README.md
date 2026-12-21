@@ -9,6 +9,7 @@ Vyladěno pro Pixel 11 Pro, podporuje i Pixel 8 až 10 a Samsung Galaxy S22 až 
 | **Kroužek** | černý kroužek kolem kamery (volitelně, *Vždy ukazovat kroužek*) | – |
 | **Hudba – kompaktní** | obal alba vlevo, ekvalizér v barvě obalu vpravo | klepnutí / tah dolů = rozbalit, švih doleva/doprava = další/předchozí skladba, podržení = otevřít aplikaci |
 | **Hudba – rozbalená** | aplikace, název, interpret, vlnitá časová osa (lze přetáčet), ⏮ ⏯ ⏭ | klepnutí = otevřít aplikaci, tah nahoru nebo dotyk mimo = sbalit |
+| **Vzhled přehrávače** | skiny Výchozí, Retro (zelený displej, vizualizér), Kazeta (točící se cívky) a Deska (gramofon); u Výchozího kulatý obal, pozadí z rozmazaného obalu nebo v jeho barvě a logo aplikace na obalu | *Vzhled* → Přehrávač hudby, tlačítko Ukázat náhled |
 | **Oznámení** | ikona/avatar, titulek, text (u chatů poslední zpráva), akční tlačítka | klepnutí = otevřít, tah nahoru (rychlý i pomalý) = zavřít, podržení = připnout |
 | **Příchozí hovor** | volající + červené/zelené tlačítko (CallStyle: Telefon Google, WhatsApp, Signal…) | klepnutí = obrazovka hovoru |
 | **Probíhající hovor** | zelené sluchátko + délka hovoru | klepnutí = obrazovka hovoru |

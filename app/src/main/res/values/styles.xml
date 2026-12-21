@@ -163,6 +163,38 @@
     </style>
 
     <!-- ===== Ostrůvek (vždy tmavý) ===== -->
+    <!-- Skin Retro: zelený displej a vystouplá tlačítka. -->
+    <style name="RetroLcd">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#FF46FF6E</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:shadowColor">#9946FF6E</item>
+        <item name="android:shadowRadius">8</item>
+    </style>
+
+    <style name="RetroSmall" parent="RetroLcd">
+        <item name="android:textSize">11sp</item>
+        <item name="android:shadowRadius">4</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+
+    <style name="DeckButton" parent="RetroButton">
+        <item name="android:background">@drawable/bg_deck_button</item>
+        <item name="android:tint">#FF2A2B30</item>
+    </style>
+
+    <style name="RetroButton">
+        <item name="android:layout_width">64dp</item>
+        <item name="android:layout_height">42dp</item>
+        <item name="android:background">@drawable/bg_retro_button</item>
+        <item name="android:padding">10dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:tint">#FFD8DCE0</item>
+    </style>
+
     <style name="IslandHeader">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>

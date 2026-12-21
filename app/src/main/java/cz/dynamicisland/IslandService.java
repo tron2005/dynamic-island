@@ -682,6 +682,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     private void updateState() {
         if (island == null) return;
+        island.setPlayerStyle(prefs.playerSkin, prefs.artShape, prefs.playerBg, prefs.artLogo);
         NotifInfo lv = currentLive();
         if (lv == null) liveExpanded = false;
         if (lv != boundLive) {
@@ -2000,11 +2001,43 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         mi.duration = 3 * 60_000 + 24_000;
         mi.position = 42_000;
         mi.positionUpdateTime = SystemClock.elapsedRealtime();
-        mi.accent = 0xFF8AB4F8;
+        mi.accent = 0xFFB98CFF;
+        mi.art = sampleArt();
         testMedia = mi;
         island.bindMedia(mi);
         handler.removeCallbacks(clearTestMedia);
         handler.postDelayed(clearTestMedia, 25_000);
+        updateState();
+    }
+
+    private android.graphics.Bitmap sampleArt;
+
+    /** Obal ukázkové skladby: barevný přechod s notou, ať je v náhledu vidět pozadí i tvar obalu. */
+    private android.graphics.Bitmap sampleArt() {
+        if (sampleArt != null) return sampleArt;
+        int size = 256;
+        android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas c = new android.graphics.Canvas(b);
+        android.graphics.Paint p = new android.graphics.Paint();
+        p.setShader(new android.graphics.LinearGradient(0, 0, size, size, 0xFF4F7BFF, 0xFFFF5FA2,
+                android.graphics.Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, size, size, p);
+        android.graphics.drawable.Drawable note = getDrawable(R.drawable.ic_music);
+        if (note != null) {
+            note.setTint(0xCCFFFFFF);
+            note.setBounds(size / 4, size / 4, size * 3 / 4, size * 3 / 4);
+            note.draw(c);
+        }
+        sampleArt = b;
+        return b;
+    }
+
+    /** Náhled přehrávače ve Vzhledu: ukázková skladba rovnou v rozbaleném přehrávači na pár vteřin. */
+    void previewPlayer() {
+        testMedia();
+        mediaExpanded = true;
+        handler.removeCallbacks(collapseTimeout);
+        handler.postDelayed(collapseTimeout, 10_000);
         updateState();
     }
 

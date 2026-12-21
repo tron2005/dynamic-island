@@ -41,6 +41,11 @@ final class Prefs {
     static final String SHIZUKU_OTP = "shizuku_otp";
     /** Animace lemu: styl (IslandGlow.OFF…) a kdy se spouští. */
     static final String EDGE_STYLE = "edge_style";
+    /** Vzhled rozbaleného přehrávače: skin, tvar obalu, pozadí a logo aplikace na obalu. */
+    static final String PLAYER_SKIN = "player_skin";
+    static final String ART_SHAPE = "art_shape";
+    static final String PLAYER_BG = "player_bg";
+    static final String ART_LOGO = "art_logo";
     static final String EDGE_ON_NOTIF = "edge_on_notif";
     static final String EDGE_ON_CHARGING = "edge_on_charging";
     static final String EDGE_ON_MUSIC = "edge_on_music";
@@ -103,11 +108,12 @@ final class Prefs {
 
     /** Přepínače, které jsou po instalaci vypnuté: buď ruší často, nebo jsou jen pro někoho. */
     private static final Set<String> OFF_BY_DEFAULT = new HashSet<>(Arrays.asList(
-            ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS, BLUETOOTH, CALENDAR, USE_SHIZUKU));
+            ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS, BLUETOOTH, CALENDAR, USE_SHIZUKU, ART_LOGO));
 
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
     boolean showOnLock, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService, shizukuOtp;
-    int calendarLead, edgeStyle;
+    int calendarLead, edgeStyle, playerSkin, artShape, playerBg;
+    boolean artLogo;
     boolean edgeOnNotif, edgeOnCharging, edgeOnMusic;
     /** Vlastní gesta prázdného ostrůvku v pořadí {@link Gestures#KEYS}. */
     String[] gestures;
@@ -187,6 +193,10 @@ final class Prefs {
         p.calendarLead = s.getInt(CALENDAR_LEAD, DEF_CALENDAR_LEAD);
         p.useShizuku = b(s, USE_SHIZUKU);
         p.edgeStyle = s.getInt(EDGE_STYLE, IslandGlow.OFF);
+        p.playerSkin = s.getInt(PLAYER_SKIN, IslandView.SKIN_DEFAULT);
+        p.artShape = s.getInt(ART_SHAPE, IslandView.SHAPE_ROUNDED);
+        p.playerBg = s.getInt(PLAYER_BG, IslandView.BG_BLACK);
+        p.artLogo = b(s, ART_LOGO);
         p.edgeOnNotif = b(s, EDGE_ON_NOTIF);
         p.edgeOnCharging = b(s, EDGE_ON_CHARGING);
         p.edgeOnMusic = b(s, EDGE_ON_MUSIC);

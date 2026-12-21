@@ -25,10 +25,8 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 ### Střední
 
 - **Tlačítka hudební aplikace** v rozbaleném přehrávači: oblíbit, náhodně, opakovat, podle toho, co aplikace nabízí.
-- **Vzhled přehrávače podle sebe**, s živým náhledem v nastavení:
-  - Tvar obalu alba: kruh, zaoblený čtverec, „sušenka“ nebo květ. Volitelně se kruh při přehrávání pomalu otáčí jako deska.
-  - Malé logo hudební aplikace v rohu obalu, zapnout nebo vypnout.
-  - Pozadí rozbaleného přehrávače: černé, rozmazaný obal alba, nebo přechod v barvě obalu.
+- **Další úpravy přehrávače** (skiny Retro, Kazeta a Deska, tvar obalu, pozadí a logo jsou ve verzi 1.17.0):
+  - Další tvary obalu: „sušenka“ nebo květ.
   - Vizualizér: sloupce, vlna, tečky, nebo vypnutý. Normálně jen animace v rytmu přehrávání. Skutečný vizualizér, který reaguje na hudbu, by byl volitelný a potřebuje oprávnění k mikrofonu (Android to tak vyžaduje, i když se nic nenahrává). Na Pixelu je potřeba vyzkoušet, jestli dostane zvuk.
   - Časová osa: vlnitá, nebo rovná.
   - Barvy: podle obalu alba, podle tapety, nebo vlastní.

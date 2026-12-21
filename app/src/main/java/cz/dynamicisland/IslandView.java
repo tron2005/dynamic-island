@@ -146,6 +146,25 @@ public class IslandView extends ViewGroup {
     private final EqualizerView meEq;
     private final ProgressView meProgress;
     private final ImageButton mePlay;
+    private final ImageView meArtLogo;
+
+    // Skiny rozbaleného přehrávače a úpravy výchozího vzhledu.
+    public static final int SKIN_DEFAULT = 0, SKIN_RETRO = 1, SKIN_CASSETTE = 2, SKIN_VINYL = 3, SKIN_COUNT = 4;
+    public static final int SHAPE_ROUNDED = 0, SHAPE_CIRCLE = 1;
+    public static final int BG_BLACK = 0, BG_BLUR = 1, BG_COLOR = 2;
+    private static final int RETRO_GREEN = 0xFF46FF6E, CASSETTE_ORANGE = 0xFFF08A2C;
+    /** Rozbalený přehrávač pro každý skin kromě výchozího (index = číslo skinu). */
+    private final SkinPanel[] skinPanels = new SkinPanel[SKIN_COUNT];
+    /** Malý obal se u skinu Deska točí jako deska. */
+    private android.animation.ObjectAnimator mcSpin;
+    private int skin = SKIN_DEFAULT, artShape = SHAPE_ROUNDED, playerBg = BG_BLACK;
+    private boolean artLogo;
+    private MediaInfo boundMedia;
+    /** Zmenšený obal alba – roztažený přes ostrůvek dává měkké rozmazané pozadí. */
+    private android.graphics.Bitmap blurArt;
+    private android.graphics.Bitmap blurSource;
+    private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final android.graphics.Matrix bgMatrix = new android.graphics.Matrix();
     private final View nHeader;
     private final ImageView nHeaderIcon, nIcon;
     private final TextView nHeaderLeft, nHeaderRight, nTitle, nText;
@@ -177,6 +196,9 @@ public class IslandView extends ViewGroup {
                 new ContextThemeWrapper(context, android.R.style.Theme_DeviceDefault));
         mediaCompact = add(inf, R.layout.island_media_compact, Mode.MEDIA_COMPACT);
         mediaExpanded = add(inf, R.layout.island_media_expanded, Mode.MEDIA_EXPANDED);
+        skinPanels[SKIN_RETRO] = new SkinPanel(inf, R.layout.island_media_retro, SKIN_RETRO);
+        skinPanels[SKIN_CASSETTE] = new SkinPanel(inf, R.layout.island_media_cassette, SKIN_CASSETTE);
+        skinPanels[SKIN_VINYL] = new SkinPanel(inf, R.layout.island_media_vinyl, SKIN_VINYL);
         notification = add(inf, R.layout.island_notification, Mode.NOTIFICATION);
         charging = add(inf, R.layout.island_charging, Mode.CHARGING);
         callCompact = add(inf, R.layout.island_call_compact, Mode.CALL_COMPACT);
@@ -225,6 +247,9 @@ public class IslandView extends ViewGroup {
         meRemaining = mediaExpanded.findViewById(R.id.remaining);
         meProgress = mediaExpanded.findViewById(R.id.progress);
         mePlay = mediaExpanded.findViewById(R.id.play);
+        meArtLogo = mediaExpanded.findViewById(R.id.art_logo);
+        Ui.circle(meArtLogo);
+
         Ui.round(meArt, dp(12));
         mediaExpanded.findViewById(R.id.prev).setOnClickListener(v -> host.onMediaCommand(CMD_PREV));
         mediaExpanded.findViewById(R.id.next).setOnClickListener(v -> host.onMediaCommand(CMD_NEXT));
@@ -397,7 +422,7 @@ public class IslandView extends ViewGroup {
         int art = Math.max(dp(12), bh - 2 * inset);
 
         Ui.size(mcArt, art, art);
-        Ui.round(mcArt, art * 0.28f);
+        applyCompactArtShape();
         int eqH = Math.max(dp(8), Math.round(art * 0.6f));
         Ui.size(mcEq, Math.round(eqH * 1.3f), eqH);
         mediaCompact.setPadding(inset, 0, inset + dp(3), 0);
@@ -426,6 +451,12 @@ public class IslandView extends ViewGroup {
         }
         int leftMax = Math.max(dp(40), side - dp(22));
         meHeaderLeft.setMaxWidth(leftMax);
+        for (SkinPanel sp : skinPanels) {
+            if (sp == null) continue;
+            Ui.size(sp.header, ViewGroup.LayoutParams.MATCH_PARENT, bh);
+            sp.headerLeft.setMaxWidth(leftMax);
+            sp.headerRight.setMaxWidth(Math.max(dp(40), side));
+        }
         nHeaderLeft.setMaxWidth(leftMax);
         leHeaderLeft.setMaxWidth(leftMax);
         leHeaderRight.setMaxWidth(Math.max(dp(40), side));
@@ -571,6 +602,9 @@ public class IslandView extends ViewGroup {
         if (m == mode) return;
         Mode old = mode;
         mode = m;
+        if (old == Mode.MEDIA_COMPACT || m == Mode.MEDIA_COMPACT) {
+            updateCompactSpin(boundMedia != null && boundMedia.playing);
+        }
         hideContent(content.get(old));
         View nv = content.get(m);
         if (nv != null) {
@@ -771,6 +805,7 @@ public class IslandView extends ViewGroup {
             canvas.drawRoundRect(pill, r - in, r - in, calStroke);
         } else {
             canvas.drawRoundRect(pill, r, r, paint);
+            drawPlayerBackground(canvas, r);
         }
         super.dispatchDraw(canvas);
         // Ve Vzhledu je ostrůvek v kalibraci – lem se kreslí všude kromě průhledného náhledu kamery.
@@ -779,7 +814,191 @@ public class IslandView extends ViewGroup {
         }
     }
 
-    /** Přehraje animovaný lem kolem ostrůvku (jen když je ostrůvek vidět). */
+    /** Pozadí rozbaleného přehrávače podle skinu a volby; prolíná se spolu s obsahem. */
+    private void drawPlayerBackground(Canvas canvas, float r) {
+        if (mode != Mode.MEDIA_EXPANDED) return;
+        View v = content.get(Mode.MEDIA_EXPANDED);
+        float a = v == null || v.getVisibility() != VISIBLE ? 0f : v.getAlpha();
+        if (a <= 0.01f) return;
+        bgPaint.setShader(null);
+        bgPaint.setAlpha(255);
+        int alpha = Math.round(a * 255);
+        if (skin != SKIN_DEFAULT) {
+            // Retro = šedý kov, Kazeta = tmavý plast magnetofonu, Deska = ořechové dřevo gramofonu.
+            int top = skin == SKIN_RETRO ? 0xFF3A3E44 : skin == SKIN_CASSETTE ? 0xFF2B2B31 : 0xFF3B2A1E;
+            int bottom = skin == SKIN_RETRO ? 0xFF141619 : skin == SKIN_CASSETTE ? 0xFF101013 : 0xFF150E09;
+            bgPaint.setShader(new android.graphics.LinearGradient(0, pill.top, 0, pill.bottom,
+                    top, bottom, Shader.TileMode.CLAMP));
+            bgPaint.setAlpha(alpha);
+            canvas.drawRoundRect(pill, r, r, bgPaint);
+        } else if (playerBg == BG_BLUR && blurArt != null) {
+            float scale = Math.max(pill.width() / blurArt.getWidth(), pill.height() / blurArt.getHeight());
+            bgMatrix.setScale(scale, scale);
+            bgMatrix.postTranslate(pill.centerX() - blurArt.getWidth() * scale / 2f,
+                    pill.centerY() - blurArt.getHeight() * scale / 2f);
+            bgPaint.setAlpha(alpha);
+            canvas.drawBitmap(blurArt, bgMatrix, bgPaint);
+            bgPaint.setColor(0xFF000000);
+            bgPaint.setAlpha(Math.round(a * 0x8C));   // ztmavit, ať je text čitelný
+            canvas.drawRoundRect(pill, r, r, bgPaint);
+        } else if (playerBg == BG_COLOR && boundMedia != null) {
+            int c = boundMedia.accent;
+            int top = Color.rgb(Math.round(Color.red(c) * 0.55f), Math.round(Color.green(c) * 0.55f),
+                    Math.round(Color.blue(c) * 0.55f));
+            bgPaint.setShader(new android.graphics.LinearGradient(pill.left, pill.top, pill.right, pill.bottom,
+                    top, 0xFF000000, Shader.TileMode.CLAMP));
+            bgPaint.setAlpha(alpha);
+            canvas.drawRoundRect(pill, r, r, bgPaint);
+        }
+    }
+
+    /**
+     * Vzhled rozbaleného přehrávače: skin a úpravy výchozího vzhledu (tvar obalu, pozadí, logo).
+     * Změna se projeví hned, i u právě otevřeného přehrávače.
+     */
+    public void setPlayerStyle(int skin, int shape, int bg, boolean logo) {
+        if (skin == this.skin && shape == artShape && bg == playerBg && logo == artLogo) return;
+        boolean skinChanged = skin != this.skin;
+        this.skin = skin;
+        artShape = shape;
+        playerBg = bg;
+        artLogo = logo;
+        if (shape == SHAPE_CIRCLE) Ui.circle(meArt);
+        else Ui.round(meArt, dp(12));
+        applyCompactArtShape();
+        if (skinChanged) {
+            View old = content.get(Mode.MEDIA_EXPANDED);
+            View now = skinPanels[skin] != null ? skinPanels[skin].root : mediaExpanded;
+            content.put(Mode.MEDIA_EXPANDED, now);
+            sizes.remove(Mode.MEDIA_EXPANDED);
+            if (mode == Mode.MEDIA_EXPANDED && old != now) {
+                cancelContentAnim(old);
+                old.setVisibility(GONE);
+                refreshSize();
+                showContent(now, 0);
+            }
+        }
+        if (boundMedia != null) bindMedia(boundMedia);
+        invalidate();
+    }
+
+    /** Malý obal v kompaktním přehrávači: Deska = vždy kruh, ostatní skiny zaoblený čtverec, výchozí podle volby. */
+    private void applyCompactArtShape() {
+        boolean circle = skin == SKIN_VINYL || (skin == SKIN_DEFAULT && artShape == SHAPE_CIRCLE);
+        if (circle) Ui.circle(mcArt);
+        else Ui.round(mcArt, mcArt.getLayoutParams().width * 0.28f);
+    }
+
+    /** U skinu Deska se malý obal při hraní točí; jinak stojí. Mimo malý přehrávač se netočí (šetří baterii). */
+    private void updateCompactSpin(boolean playing) {
+        boolean spin = skin == SKIN_VINYL && playing && mode == Mode.MEDIA_COMPACT;
+        if (spin) {
+            if (mcSpin == null) {
+                mcSpin = android.animation.ObjectAnimator.ofFloat(mcArt, View.ROTATION, 0f, 360f);
+                mcSpin.setDuration(3600);
+                mcSpin.setInterpolator(new android.view.animation.LinearInterpolator());
+                mcSpin.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            }
+            if (mcSpin.isPaused()) mcSpin.resume();
+            else if (!mcSpin.isStarted()) mcSpin.start();
+        } else if (mcSpin != null) {
+            if (skin == SKIN_VINYL) {
+                mcSpin.pause();   // při pauze deska zůstane natočená, jak byla
+            } else {
+                mcSpin.cancel();
+                mcArt.setRotation(0f);
+            }
+        }
+    }
+
+    /**
+     * Rozbalený přehrávač jednoho skinu (Retro, Kazeta, Deska). Rozvržení mají společná id
+     * (header, header_left, header_right, progress, prev, play, next), ostatní prvky jsou volitelné.
+     */
+    private final class SkinPanel {
+        final int id;
+        final View root, header;
+        final TextView headerLeft, headerRight, title, artist, elapsed, remaining, time;
+        final SpectrumView spectrum;
+        final CassetteView cassette;
+        final VinylView vinyl;
+        final ProgressView progress;
+        final ImageButton play;
+
+        SkinPanel(LayoutInflater inf, int layout, int id) {
+            this.id = id;
+            root = inf.inflate(layout, IslandView.this, false);
+            root.setVisibility(GONE);
+            addView(root);
+            header = root.findViewById(R.id.header);
+            headerLeft = root.findViewById(R.id.header_left);
+            headerRight = root.findViewById(R.id.header_right);
+            title = root.findViewById(R.id.title);
+            artist = root.findViewById(R.id.artist);
+            elapsed = root.findViewById(R.id.elapsed);
+            remaining = root.findViewById(R.id.remaining);
+            time = root.findViewById(R.id.time);
+            spectrum = root.findViewById(R.id.spectrum);
+            cassette = root.findViewById(R.id.cassette);
+            vinyl = root.findViewById(R.id.vinyl);
+            progress = root.findViewById(R.id.progress);
+            play = root.findViewById(R.id.play);
+            if (id == SKIN_RETRO) {
+                title.setSelected(true);   // běžící text (marquee) jede jen u „vybraného“ pole
+                progress.setColor(RETRO_GREEN);
+            } else if (id == SKIN_CASSETTE) {
+                progress.setColor(CASSETTE_ORANGE);
+            } else {
+                progress.setWavy(true);
+            }
+            progress.setOnSeekListener(host::onMediaSeek);
+            root.findViewById(R.id.prev).setOnClickListener(v -> host.onMediaCommand(CMD_PREV));
+            root.findViewById(R.id.next).setOnClickListener(v -> host.onMediaCommand(CMD_NEXT));
+            play.setOnClickListener(v -> host.onMediaCommand(CMD_TOGGLE));
+        }
+
+        void bind(MediaInfo mi) {
+            CharSequence song = !TextUtils.isEmpty(mi.title) ? mi.title : mi.appName;
+            if (id == SKIN_RETRO) {
+                headerLeft.setText(String.valueOf(mi.appName).toUpperCase(java.util.Locale.ROOT));
+                headerRight.setText(mi.playing ? "\u25B6 PLAY" : "\u2016 PAUZA");
+                String line = (TextUtils.isEmpty(mi.artist) ? "" : mi.artist + " \u2014 ") + song;
+                if (!line.contentEquals(title.getText())) title.setText(line);
+            } else {
+                headerLeft.setText(mi.appName);
+                if (title != null) title.setText(song);
+            }
+            if (artist != null) {
+                artist.setText(mi.artist);
+                artist.setVisibility(TextUtils.isEmpty(mi.artist) ? GONE : VISIBLE);
+            }
+            if (spectrum != null) spectrum.setPlaying(mi.playing);
+            if (cassette != null) {
+                cassette.setSong(song, mi.artist);
+                cassette.setPlaying(mi.playing);
+            }
+            if (vinyl != null) {
+                vinyl.setArt(mi.art, mi.accent);
+                vinyl.setPlaying(mi.playing);
+                progress.setColor(mi.accent);
+            }
+            play.setImageResource(mi.playing ? R.drawable.ic_pause : R.drawable.ic_play);
+            progress.setPlaying(mi.playing);
+            progress.setSeekEnabled(mi.canSeek && mi.duration > 0);
+        }
+
+        void position(MediaInfo mi) {
+            long pos = mi.currentPosition();
+            float f = mi.duration > 0 ? pos / (float) mi.duration : 0f;
+            progress.setProgress(f);
+            if (time != null) time.setText(Ui.time(pos));
+            if (elapsed != null) elapsed.setText(Ui.time(pos));
+            if (remaining != null) remaining.setText(mi.duration > 0 ? "\u2212" + Ui.time(mi.duration - pos) : "");
+            if (cassette != null) cassette.setProgress(f);
+            if (vinyl != null) vinyl.setProgress(f);
+        }
+    }
+
     private boolean emptyTouch, emptyDoubleTap;
 
     /**
@@ -818,7 +1037,8 @@ public class IslandView extends ViewGroup {
         if (action == MotionEvent.ACTION_DOWN) {
             host.onUserInteraction(mode);
             // Tah po časové ose je přetáčení, ne švih (jinak by rychlý posun přeskočil skladbu).
-            seekGesture = mode == Mode.MEDIA_EXPANDED && hits(meProgress, ev, dp(10));
+            seekGesture = mode == Mode.MEDIA_EXPANDED
+                    && hits(skinPanels[skin] != null ? skinPanels[skin].progress : meProgress, ev, dp(10));
             downX = ev.getRawX();
             downY = ev.getRawY();
             dragging = false;
@@ -882,9 +1102,26 @@ public class IslandView extends ViewGroup {
 
     public void bindMedia(MediaInfo mi) {
         if (mi == null) return;
+        boundMedia = mi;
         setArt(mcArt, mi.art);
         setArt(meArt, mi.art);
-        mcEq.setColor(mi.accent);
+        meArtLogo.setImageDrawable(mi.appIcon);
+        meArtLogo.setVisibility(artLogo && mi.appIcon != null ? VISIBLE : GONE);
+        if (mi.art != blurSource) {
+            blurSource = mi.art;
+            blurArt = null;
+            if (mi.art != null) {
+                try {
+                    // Dvakrát zmenšit = hladší rozmazání bez schodů.
+                    android.graphics.Bitmap mid = android.graphics.Bitmap.createScaledBitmap(mi.art, 48, 48, true);
+                    blurArt = android.graphics.Bitmap.createScaledBitmap(mid, 12, 12, true);
+                } catch (RuntimeException ignored) {
+                }
+            }
+        }
+        if (skinPanels[skin] != null) skinPanels[skin].bind(mi);
+        updateCompactSpin(mi.playing);
+        mcEq.setColor(skin == SKIN_RETRO ? RETRO_GREEN : skin == SKIN_CASSETTE ? CASSETTE_ORANGE : mi.accent);
         mcEq.setPlaying(mi.playing);
         meEq.setColor(mi.accent);
         meEq.setPlaying(mi.playing);
@@ -904,6 +1141,7 @@ public class IslandView extends ViewGroup {
         if (mi == null) return;
         long pos = mi.currentPosition();
         meElapsed.setText(Ui.time(pos));
+        if (skinPanels[skin] != null) skinPanels[skin].position(mi);
         if (mi.duration > 0) {
             meProgress.setProgress(pos / (float) mi.duration);
             meRemaining.setText("\u2212" + Ui.time(mi.duration - pos));

@@ -2,6 +2,11 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.17.0 — 21. 12. 2026
+- Vzhled přehrávače hudby si vybereš v nové kartě Přehrávač hudby. Každá změna se hned ukáže v ostrůvku, tlačítkem Ukázat náhled si ho kdykoli otevřeš. → Vzhled
+- Tři nové skiny: Retro (zelený displej s časem, běžící název skladby, sloupcový vizualizér a vystouplá tlačítka jako přehrávače z 90. let), Kazeta (cívky se při hraní točí a pásek se během skladby převíjí) a Deska (gramofon, deska s obalem alba uprostřed se točí a přenoska jede ke středu). U Desky se při hraní točí i obal v malém ostrůvku. → Vzhled
+- Původní vzhled zůstává jako Výchozí a jde upravit: kulatý obal alba, pozadí z rozmazaného obalu nebo v jeho barvě, a malé logo hudební aplikace v rohu obalu. → Vzhled
+
 ## 1.16.0 — 21. 12. 2026
 - Vlastní gesta na ostrůvku: vybereš si, co udělá klepnutí, dvojité klepnutí, podržení a přejetí dolů, doleva nebo doprava kolem kamery, když ostrůvek zrovna nic neukazuje. Třeba svítilna, pauza hudby, snímek obrazovky, zamknutí telefonu nebo otevření oblíbené aplikace. U hudby, oznámení a dalšího obsahu zůstává ovládání stejné. → Funkce
 - Krátký text v malém ostrůvku (třeba „Zapnuto“ u svítilny) se už nezkracuje, ostrůvek kvůli němu kousek povyroste. → Přehled
