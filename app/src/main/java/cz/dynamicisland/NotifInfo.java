@@ -47,6 +47,10 @@ final class NotifInfo {
     boolean system;
     /** Ustoupí hudbě i ostatním aktivitám (např. Nezhasínat displej). */
     boolean lowPriority;
+    /** Ověřovací kód z textu (jen číslice), nebo null. */
+    String otp;
+    /** Android obsah skryl (citlivé oznámení, Android 15+). */
+    boolean otpHidden;
     /** Zvonící budík nebo doběhlá minutka: ostrůvek se sám rozbalí s tlačítky. */
     boolean alarm;
     /** Blížící se událost z kalendáře (vytváří ji ostrůvek sám). */

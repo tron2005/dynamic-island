@@ -132,6 +132,12 @@
     <string name="shizuku_no_headsup_sub">Vypne vyskakovací oznámení systému, takže každé oznámení uvidíš jen jednou, v ostrůvku. Ostatní zůstanou v liště. Když ostrůvek vypneš, systémová se vrátí.</string>
     <string name="shizuku_keep">Hlídat ostrůvek</string>
     <string name="shizuku_keep_sub">Když systém ostrůvek sám vypne (třeba po aktualizaci), zase ho zapne. Vypnout ho jde vždy hlavním vypínačem v aplikaci.</string>
+    <string name="shizuku_otp">Ověřovací kódy</string>
+    <string name="shizuku_otp_sub">Android 15 a novější schovává ostrůvku kódy z SMS a e-mailů. Tohle je jednou odemkne a ostrůvek ukáže celý kód s tlačítkem Kopírovat. Kódy nikam neukládá ani neposílá.</string>
+    <string name="shizuku_otp_ok">● Kódy jsou odemčené</string>
+    <string name="shizuku_otp_working">● Chvilku, odemykám…</string>
+    <string name="shizuku_otp_wait">● Odemknou se, až Shizuku poběží. Stačí jednou.</string>
+    <string name="shizuku_otp_failed">● Odemknout se nepovedlo. Zkus Shizuku restartovat a volbu vypnout a zapnout.</string>
     <string name="shizuku_get_title">Jak získat Shizuku</string>
     <string name="shizuku_get_text">Shizuku je zdarma v Obchodě Play. Po instalaci ji otevři a spusť podle návodu v ní, nejjednodušeji přes Bezdrátové ladění. Pak se sem vrať.</string>
     <string name="shizuku_store">Otevřít Obchod Play</string>
@@ -218,6 +224,12 @@
     <string name="ev_wifi_sub">Připojení a odpojení Wi-Fi. Na cestách se může ukazovat často, proto je vypnuté.</string>
     <string name="ev_vpn">VPN</string>
     <string name="ev_vpn_sub">Připojení a odpojení VPN</string>
+    <string name="otp_copy">Kopírovat %s</string>
+    <string name="otp_copied">Kód zkopírován</string>
+    <string name="otp_clip_label">Ověřovací kód</string>
+    <string name="otp_hidden_title">Přišel ověřovací kód</string>
+    <string name="otp_hidden_text">Android ho ostrůvku skryl. Najdeš ho v liště oznámení.</string>
+    <string name="otp_show_shade">Ukázat v liště</string>
     <string name="ev_hotspot">Hotspot</string>
     <string name="ev_hotspot_sub">Zapnutí a vypnutí sdílení internetu přes Wi‑Fi</string>
     <string name="ev_privacy">Kamera a mikrofon</string>

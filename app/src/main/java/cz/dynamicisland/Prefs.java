@@ -38,6 +38,7 @@ final class Prefs {
     static final String USE_SHIZUKU = "use_shizuku";
     static final String SHIZUKU_NO_HEADSUP = "shizuku_no_headsup";
     static final String SHIZUKU_KEEP_SERVICE = "shizuku_keep_service";
+    static final String SHIZUKU_OTP = "shizuku_otp";
     /** Animace lemu: styl (IslandGlow.OFF…) a kdy se spouští. */
     static final String EDGE_STYLE = "edge_style";
     static final String EDGE_ON_NOTIF = "edge_on_notif";
@@ -105,7 +106,7 @@ final class Prefs {
             ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS, BLUETOOTH, CALENDAR, USE_SHIZUKU));
 
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
-    boolean showOnLock, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService;
+    boolean showOnLock, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService, shizukuOtp;
     int calendarLead, edgeStyle;
     boolean edgeOnNotif, edgeOnCharging, edgeOnMusic;
     Set<String> noNotif, noActivity, hideIn;
@@ -181,6 +182,7 @@ final class Prefs {
         p.edgeOnMusic = b(s, EDGE_ON_MUSIC);
         p.shizukuNoHeadsUp = b(s, SHIZUKU_NO_HEADSUP);
         p.shizukuKeepService = b(s, SHIZUKU_KEEP_SERVICE);
+        p.shizukuOtp = b(s, SHIZUKU_OTP);
         p.noNotif = appSet(s, APPS_NO_NOTIF);
         p.noActivity = appSet(s, APPS_NO_ACTIVITY);
         p.hideIn = appSet(s, APPS_HIDE_IN);

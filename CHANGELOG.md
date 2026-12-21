@@ -2,6 +2,11 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.15.0 — 21. 12. 2026
+- Ověřovací kódy: když v oznámení přijde kód (SMS, e-mail, banka), ostrůvek přidá tlačítko Kopírovat a kód jedním klepnutím zkopíruje. Částky a telefonní čísla pozná a nebere je jako kód. → Přehled
+- Android 15 a novější ostrůvku kódy skrývá. S novou volbou Ověřovací kódy v Pokročilém (Shizuku) si je ostrůvek jednou odemkne, stačí aby Shizuku jednou běžela. Kódy nikam neukládá ani neposílá. → Funkce
+- Bez Shizuku ostrůvek místo „Obsah citlivých oznámení je skrytý“ napíše „Přišel ověřovací kód“ a tlačítkem Ukázat v liště otevře oznámení, kde kód najdeš. → Přehled
+
 ## 1.14.0 — 21. 12. 2026
 - Oznámení teď zahodíš i pomalým tahem nahoru, nemusíš švihnout. Pomalý tah funguje všude, kde dřív šel jen švih (třeba tah dolů rozbalí hudbu). → Přehled
 - Animace lemu umí proběhnout i při hudbě: když se spustí přehrávání nebo začne další skladba. Vypnout jde v Animaci lemu volbou Při hudbě. → Vzhled

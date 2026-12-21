@@ -314,6 +314,10 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         calendarWatcher = new CalendarWatcher(this, handler, calendarListener);
         calendarWatcher.update(prefs.calendar, prefs.calendarLead);
         ShizukuSupport.apply(this, prefs, true);
+        try {
+            rikka.shizuku.Shizuku.addBinderReceivedListenerSticky(shizukuReady);
+        } catch (Throwable ignored) {
+        }
         cameraManager = getSystemService(CameraManager.class);
         if (cameraManager != null) {
             try {
@@ -421,6 +425,10 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         }
         // Bez běžícího ostrůvku musí vyskakovací oznámení zase ukazovat systém.
         if (prefs != null) ShizukuSupport.apply(this, prefs, false);
+        try {
+            rikka.shizuku.Shizuku.removeBinderReceivedListener(shizukuReady);
+        } catch (Throwable ignored) {
+        }
         if (calendarWatcher != null) {
             CalendarWatcher w = calendarWatcher;
             calendarWatcher = null;
@@ -494,8 +502,41 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (prefs.bluetooth && !hadBluetooth && bluetooth != null) bluetooth.seedConnected();
         if (calendarWatcher != null) calendarWatcher.update(prefs.calendar, prefs.calendarLead);
         ShizukuSupport.apply(this, prefs, true);
+        if (Prefs.USE_SHIZUKU.equals(key) || Prefs.SHIZUKU_OTP.equals(key)) ShizukuSupport.syncOtpAsync(this, null);
         relayout(true);
         updateState();
+    }
+
+    /** Shizuku se právě spustila: když ještě nejsou odemčené ověřovací kódy, odemknout je (stačí jednou). */
+    private final rikka.shizuku.Shizuku.OnBinderReceivedListener shizukuReady =
+            () -> ShizukuSupport.syncOtpAsync(this, null);
+
+    // ------------------------------------------------------------------ ověřovací kódy
+
+    /** Tlačítko Kopírovat: kód do schránky jako citlivý (systém ho neukáže v náhledu) a krátké potvrzení. */
+    void copyOtp(String code) {
+        dismissPopup();
+        try {
+            android.content.ClipboardManager cm = getSystemService(android.content.ClipboardManager.class);
+            android.content.ClipData clip = android.content.ClipData.newPlainText(getString(R.string.otp_clip_label), code);
+            android.os.PersistableBundle extras = new android.os.PersistableBundle();
+            extras.putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true);
+            clip.getDescription().setExtras(extras);
+            cm.setPrimaryClip(clip);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Kód nejde zkopírovat", e);
+            return;
+        }
+        if (island == null || !screenOn) return;
+        int green = getColor(R.color.island_green);
+        island.bindStatus(R.drawable.ic_copy, green, getString(R.string.otp_copied), code, green);
+        presentStatus(STATUS_MS);
+    }
+
+    /** Skrytý kód: stáhnout lištu oznámení, kde ho systém ukáže. */
+    void openShade() {
+        dismissPopup();
+        performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
     }
 
     /** Spočítá polohu ostrůvku z výřezu kamery a kalibrace. */
@@ -1647,9 +1688,12 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     @Override
     public void onNotificationAction(int index) {
         NotifInfo n = popup;
-        if (n != null && index < n.actions.size() && !n.test) {
-            sendPending(n.actions.get(index).intent);
+        NotifInfo.Action a = n != null && index < n.actions.size() ? n.actions.get(index) : null;
+        if (a != null && a.run != null) {
+            a.run.run();   // akce ostrůvku (Kopírovat kód…) se o zavření postará sama
+            return;
         }
+        if (a != null && !n.test) sendPending(a.intent);
         dismissPopup();
     }
 

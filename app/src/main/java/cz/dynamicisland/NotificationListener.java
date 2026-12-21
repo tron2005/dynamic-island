@@ -223,6 +223,7 @@ public class NotificationListener extends NotificationListenerService {
     // ------------------------------------------------------------------ parsování
 
     @SuppressWarnings("deprecation")
+
     static NotifInfo parse(Context ctx, StatusBarNotification sbn) {
         Notification n = sbn.getNotification();
         Bundle e = n.extras;
@@ -331,6 +332,27 @@ public class NotificationListener extends NotificationListenerService {
                 i.actions.add(new NotifInfo.Action(a.title, a.actionIntent));
                 if (i.actions.size() == 3) break;
             }
+        }
+
+        // Ověřovací kód: tlačítko Kopírovat jako první. Skrytý kód (Android 15+): srozumitelná věta místo
+        // systémového „citlivý obsah skryt“ a cesta, kde kód najít.
+        String code = Otp.find(i.title, i.text);
+        if (code != null) {
+            i.otp = code;
+            i.actions.add(0, new NotifInfo.Action(ctx.getString(R.string.otp_copy, code), null, () -> {
+                IslandService s = IslandService.get();
+                if (s != null) s.copyOtp(code);
+            }));
+            while (i.actions.size() > 3) i.actions.remove(i.actions.size() - 1);
+        } else if (Otp.isRedacted(i.text)) {
+            i.otpHidden = true;
+            i.title = ctx.getString(R.string.otp_hidden_title);
+            i.text = ctx.getString(R.string.otp_hidden_text);
+            i.actions.clear();
+            i.actions.add(new NotifInfo.Action(ctx.getString(R.string.otp_show_shade), null, () -> {
+                IslandService s = IslandService.get();
+                if (s != null) s.openShade();
+            }));
         }
         return i;
     }

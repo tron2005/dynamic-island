@@ -5,8 +5,7 @@ Přidáváme postupně, po jedné nebo dvou funkcích na verzi. Hotové věci se
 ## Další na řadě (navržené pořadí)
 
 1. **Pixel 8 až 10 a Samsung Galaxy S22 až S26**: přednastavení pro jednotlivé modely a návody pro Samsung, podrobně v části [Rozšíření na další telefony](#rozšíření-na-další-telefony).
-2. **Shizuku, další funkce** (základ s přepínačem a stavem je ve verzi 1.11.0, knihovna Shizuku API 13.1.5):
-   - Ověřovací kódy v oznámeních. Android 15 a novější je aplikacím jako ostrůvek skrývá, ale přes Shizuku si to ostrůvek jednou povolí (stejný povel, jaký se používá pro KDE Connect nebo Propojení s telefonem). Pak ukáže celý kód s tlačítkem Kopírovat.
+2. **Shizuku, další funkce** (základ je ve verzi 1.11.0, ověřovací kódy v 1.15.0, knihovna Shizuku API 13.1.5):
    - Skrýt ikony stavového řádku, které ostrůvek zakrývá. Je potřeba vyzkoušet, nemusí fungovat na každé verzi Androidu.
 
 ## Další nápady
@@ -17,7 +16,6 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 
 - **Schovat při stažené liště oznámení**, aby ostrůvek nepřekážel. *Odloženo:* test na Pixelu s Androidem 17 (21. 12. 2026) ukázal, že systém při stažení ani zavření lišty službě nic nepošle, dokud nesmí číst obsah oken. A to aplikace záměrně nedělá. Zkusit později jinou cestu, třeba přes Shizuku.
 - **Krátké zavlnění** ostrůvku, když přijde upozornění a ostrůvek už něco ukazuje.
-- **Oznámení s ověřovacím kódem**: Android kód aplikacím jako ostrůvek skryje, takže bez Shizuku místo prázdného textu ukážeme jen „Přišel ověřovací kód“.
 - **Animace zámku** po odemknutí telefonu.
 - **Vysvětlení před službou přístupnosti**: krátké okno, co aplikace s oprávněním dělá a co ne (nic neukládá, nic neposílá). Hodí se i pro Google Play.
 - **Tipy na Přehledu**: karta s jednou radou, kterou jde zavřít, třeba „Podrž oznámení v ostrůvku a připneš ho“. Gesta lidé sami neobjeví.

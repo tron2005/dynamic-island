@@ -1,15 +1,20 @@
 package cz.dynamicisland;
 
 import android.Manifest;
+import android.app.AppOpsManager;
 import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 
 import java.lang.reflect.Method;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import rikka.shizuku.Shizuku;
 
@@ -94,17 +99,94 @@ final class ShizukuSupport {
     static boolean grantWriteSettings(Context c) {
         if (canWriteSettings(c)) return true;
         if (!permitted()) return false;
+        exec("pm", "grant", c.getPackageName(), Manifest.permission.WRITE_SECURE_SETTINGS);
+        grantFailed = !canWriteSettings(c);
+        return !grantFailed;
+    }
+
+    /** Spustí povel s právy Shizuku (jako adb shell) a počká na něj. Volat mimo hlavní vlákno. */
+    private static void exec(String... cmd) {
         try {
             Method m = Shizuku.class.getDeclaredMethod("newProcess", String[].class, String[].class, String.class);
             m.setAccessible(true);
-            Process p = (Process) m.invoke(null, new String[]{"pm", "grant", c.getPackageName(),
-                    Manifest.permission.WRITE_SECURE_SETTINGS}, null, null);
+            Process p = (Process) m.invoke(null, cmd, null, null);
             if (p != null) p.waitFor();
         } catch (Throwable e) {
-            Log.w(TAG, "Shizuku: povolení změny nastavení selhalo", e);
+            Log.w(TAG, "Shizuku: povel " + cmd[0] + " selhal", e);
         }
-        grantFailed = !canWriteSettings(c);
-        return !grantFailed;
+    }
+
+    // ------------------------------------------------------------------ ověřovací kódy
+
+    /**
+     * Android 15 a novější skrývá ostrůvku obsah citlivých oznámení (ověřovací kódy). Povolení
+     * RECEIVE_SENSITIVE_NOTIFICATIONS jde zapnout jen jako „app op“ s právy shellu – stejný povel,
+     * jaký uvádí KDE Connect. Stačí jednou, vydrží i restart; potom už Shizuku běžet nemusí.
+     */
+    private static final String OP_SENSITIVE = "android:receive_sensitive_notifications";
+    private static final AtomicBoolean otpBusy = new AtomicBoolean();
+    private static volatile boolean otpAgain, otpFailed;
+
+    /** Na Androidu 14 se kódy neskrývají, volba tam není potřeba. */
+    static boolean otpNeeded() {
+        return Build.VERSION.SDK_INT >= 35;
+    }
+
+    static boolean otpAllowed(Context c) {
+        if (!otpNeeded()) return true;
+        try {
+            AppOpsManager ao = c.getSystemService(AppOpsManager.class);
+            return ao.unsafeCheckOpNoThrow(OP_SENSITIVE, android.os.Process.myUid(), c.getPackageName())
+                    == AppOpsManager.MODE_ALLOWED;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    static boolean otpWanted(Prefs p) {
+        return p.useShizuku && p.shizukuOtp;
+    }
+
+    static boolean otpWorking() {
+        return otpBusy.get();
+    }
+
+    /** Poslední pokus o odemčení nevyšel (zkusí se znovu po změně volby). */
+    static boolean otpFailed() {
+        return otpFailed;
+    }
+
+    /** Srovná systémové povolení s volbou. {@code done} se zavolá na hlavním vlákně. */
+    static void syncOtpAsync(Context c, Runnable done) {
+        if (!otpNeeded()) return;
+        Context app = c.getApplicationContext();
+        if (!otpBusy.compareAndSet(false, true)) {
+            otpAgain = true;   // běžící vlákno to po sobě projde ještě jednou s novou volbou
+            return;
+        }
+        new Thread(() -> {
+            try {
+                do {
+                    otpAgain = false;
+                    syncOtp(app);
+                } while (otpAgain);
+            } finally {
+                otpBusy.set(false);
+            }
+            if (done != null) new Handler(Looper.getMainLooper()).post(done);
+        }, "shizuku-otp").start();
+    }
+
+    private static void syncOtp(Context c) {
+        boolean want = otpWanted(Prefs.load(c));
+        if (want == otpAllowed(c)) {
+            otpFailed = false;
+            return;
+        }
+        if (!permitted()) return;
+        exec("appops", "set", c.getPackageName(), "RECEIVE_SENSITIVE_NOTIFICATIONS", want ? "allow" : "ignore");
+        otpFailed = want != otpAllowed(c);
+        Log.i(TAG, "Ověřovací kódy: " + (want ? "odemčeny" : "zase skryté") + (otpFailed ? " – nepovedlo se" : ""));
     }
 
     // ------------------------------------------------------------------ funkce
@@ -166,6 +248,8 @@ final class ShizukuSupport {
         return "Shizuku: " + (p.useShizuku ? "zapnuto" : "vypnuto") + ", stav: " + names[state(c)]
                 + ", bez dvojitých oznámení: " + (p.shizukuNoHeadsUp ? "ano" : "ne")
                 + " (systémová " + (headsUpHidden(c) ? "vypnutá" : "zapnutá") + ")"
-                + ", hlídat službu: " + (p.shizukuKeepService ? "ano" : "ne");
+                + ", hlídat službu: " + (p.shizukuKeepService ? "ano" : "ne")
+                + ", ověřovací kódy: " + (p.shizukuOtp ? "ano" : "ne")
+                + (otpNeeded() ? " (" + (otpAllowed(c) ? "odemčené" : "skryté") + ")" : "");
     }
 }

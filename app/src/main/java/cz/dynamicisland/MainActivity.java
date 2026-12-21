@@ -45,8 +45,11 @@ public class MainActivity extends Activity {
     private View calendarLead;
     private final SharedPreferences.OnSharedPreferenceChangeListener prefListener = (p, key) -> {
         if (Prefs.CALENDAR.equals(key)) refreshCalendarLead();
+        if (Prefs.USE_SHIZUKU.equals(key) || Prefs.SHIZUKU_OTP.equals(key)) {
+            ShizukuSupport.syncOtpAsync(this, this::refreshShizuku);
+        }
         if (Prefs.USE_SHIZUKU.equals(key) || Prefs.SHIZUKU_NO_HEADSUP.equals(key)
-                || Prefs.SHIZUKU_KEEP_SERVICE.equals(key)) {
+                || Prefs.SHIZUKU_KEEP_SERVICE.equals(key) || Prefs.SHIZUKU_OTP.equals(key)) {
             // Služba to udělá taky; tady pro případ, že zrovna neběží (vypnutí musí vrátit systém).
             ShizukuSupport.apply(this, Prefs.load(this), IslandService.get() != null);
             if (p.getBoolean(Prefs.USE_SHIZUKU, false)) ShizukuSupport.ensureAccessibility(this);
@@ -56,7 +59,7 @@ public class MainActivity extends Activity {
 
     // Pokročilé (Shizuku)
     private View shizukuBody;
-    private TextView shizukuStatus, shizukuNote, shizukuRunning;
+    private TextView shizukuStatus, shizukuNote, shizukuRunning, shizukuOtpState;
     private Button shizukuAction;
     private final List<View> shizukuFeatureRows = new ArrayList<>();
     private int shizukuState = -1;
@@ -392,6 +395,13 @@ public class MainActivity extends Activity {
                 R.string.shizuku_no_headsup_sub, ready));
         switchRefreshers.add(Rows.addSwitch(this, sp, features, Prefs.SHIZUKU_KEEP_SERVICE, R.string.shizuku_keep,
                 R.string.shizuku_keep_sub, ready));
+        if (ShizukuSupport.otpNeeded()) {
+            switchRefreshers.add(Rows.addSwitch(this, sp, features, Prefs.SHIZUKU_OTP, R.string.shizuku_otp,
+                    R.string.shizuku_otp_sub, ready));
+            shizukuOtpState = new TextView(this, null, 0, R.style.RowSubtitle);
+            shizukuOtpState.setPadding(0, 0, 0, Ui.dp(this, 8));
+            features.addView(shizukuOtpState);
+        }
         for (int i = 0; i < features.getChildCount(); i++) shizukuFeatureRows.add(features.getChildAt(i));
         try {
             rikka.shizuku.Shizuku.addBinderReceivedListenerSticky(shizukuReceived);
@@ -452,6 +462,36 @@ public class MainActivity extends Activity {
         boolean ready = st == ShizukuSupport.READY;
         for (View row : shizukuFeatureRows) row.setAlpha(ready ? 1f : 0.4f);
         shizukuNote.setVisibility(ready ? View.GONE : View.VISIBLE);
+        refreshOtpState(ready);
+    }
+
+    /** Pod volbou Ověřovací kódy jedna věta: odemčené, odemykám, nebo co je potřeba. */
+    private void refreshOtpState(boolean ready) {
+        if (shizukuOtpState == null) return;
+        boolean want = sp.getBoolean(Prefs.SHIZUKU_OTP, true);
+        boolean allowed = ShizukuSupport.otpAllowed(this);
+        if (ready && want && !allowed && ShizukuSupport.permitted() && !ShizukuSupport.otpFailed()
+                && !ShizukuSupport.otpWorking()) {
+            ShizukuSupport.syncOtpAsync(this, this::refreshShizuku);
+        }
+        int text, color = R.color.text_secondary;
+        if (!ready || !want) {
+            shizukuOtpState.setVisibility(View.GONE);
+            return;
+        } else if (allowed) {
+            text = R.string.shizuku_otp_ok;
+            color = R.color.ok;
+        } else if (ShizukuSupport.otpWorking()) {
+            text = R.string.shizuku_otp_working;
+        } else if (ShizukuSupport.otpFailed()) {
+            text = R.string.shizuku_otp_failed;
+            color = R.color.error;
+        } else {
+            text = R.string.shizuku_otp_wait;
+        }
+        shizukuOtpState.setVisibility(View.VISIBLE);
+        shizukuOtpState.setText(text);
+        shizukuOtpState.setTextColor(getColor(color));
     }
 
     private void onShizukuAction() {
