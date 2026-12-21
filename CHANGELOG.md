@@ -2,6 +2,9 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.13.1 — 21. 12. 2026
+- Tlačítko Vyzkoušet u Animace lemu teď animaci přehraje přímo ve Vzhledu. Stejně tak výběr stylu hned ukáže, jak vypadá. → Vzhled
+
 ## 1.13.0 — 21. 12. 2026
 - Nová systémová událost Kamera a mikrofon: když je nějaká aplikace používá, ostrůvek ukáže zelenou (kamera) nebo oranžovou (mikrofon) tečku. Odemčení obličejem a Hej Google se nepočítají. Hudba a minutka mají přednost. → Funkce
 - Nová systémová událost Hotspot: ostrůvek krátce ukáže, když zapneš nebo vypneš sdílení internetu. → Funkce

@@ -734,7 +734,10 @@ public class IslandView extends ViewGroup {
             canvas.drawRoundRect(pill, r, r, paint);
         }
         super.dispatchDraw(canvas);
-        if (glow.running() && !calibrationTint) glow.draw(canvas, pill, r);
+        // Ve Vzhledu je ostrůvek v kalibraci – lem se kreslí všude kromě průhledného náhledu kamery.
+        if (glow.running() && !(calibrationTint && (mode == Mode.IDLE || mode == Mode.CALIBRATE))) {
+            glow.draw(canvas, pill, r);
+        }
     }
 
     /** Přehraje animovaný lem kolem ostrůvku (jen když je ostrůvek vidět). */
