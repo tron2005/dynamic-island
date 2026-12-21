@@ -39,9 +39,9 @@
     <string name="opt_live">Živé aktivity</string>
     <string name="opt_live_sub">Minutka, stopky, navigace, stahování, doručení a další probíhající činnosti</string>
     <string name="opt_system">Systémové události</string>
-    <string name="opt_system_sub">Zapnutá svítilna, změna režimu zvonění a slabá baterie</string>
+    <string name="opt_system_summary">Zapnuto %1$d z %2$d · klepni a vyber, které</string>
     <string name="opt_charging">Nabíjení</string>
-    <string name="opt_charging_sub">Stav baterie po připojení nabíječky</string>
+    <string name="opt_charging_sub">Stav baterie po připojení nabíječky a kdy bude nabito</string>
 
     <string name="section_behavior">Chování</string>
     <string name="opt_hide_fullscreen">Skrýt na celé obrazovce</string>
@@ -52,6 +52,63 @@
     <string name="opt_always_show_sub">I když se zrovna nic neděje</string>
     <string name="opt_haptics">Haptická odezva</string>
     <string name="opt_haptics_sub">Jemné cvaknutí při rozbalení a podržení</string>
+    <string name="opt_on_lock">Na zamčené obrazovce</string>
+    <string name="opt_on_lock_sub">Hudba, minutka a další i před odemknutím. Obsah oznámení se tam neukazuje nikdy.</string>
+
+    <string name="section_timing">Časování</string>
+    <string name="timing_notification">Oznámení zůstane vidět</string>
+    <string name="timing_expanded">Rozbalený ostrůvek se sám zavře po</string>
+    <string name="timing_never">nezavírat</string>
+
+    <string name="section_awake">Nezhasínat displej</string>
+    <string name="awake_hint">Displej zůstane rozsvícený a ostrůvek ukazuje, jak dlouho ještě. Zapíná se dlaždicí v rychlém nastavení: každé klepnutí prodlouží čas (5 min → 15 min → 30 min → 1 h → bez omezení), další ho vypne. Vypneš ho i klepnutím na ostrůvek nebo zhasnutím displeje tlačítkem.</string>
+    <string name="awake_add_tile">Přidat dlaždici</string>
+    <string name="awake_try">Zapnout na 5 min</string>
+    <string name="awake_tile">Nezhasínat</string>
+    <string name="awake_tile_no_service">Otevři aplikaci</string>
+    <string name="awake_5">5 min</string>
+    <string name="awake_15">15 min</string>
+    <string name="awake_30">30 min</string>
+    <string name="awake_60">1 h</string>
+    <string name="awake_forever">Bez omezení</string>
+    <string name="awake_title">Nezhasínat displej</string>
+    <string name="awake_on">Nezhasíná</string>
+    <string name="awake_unlimited" translatable="false">∞</string>
+    <string name="awake_text">Klepnutím na ostrůvek vypneš</string>
+
+    <string name="events_title">Systémové události</string>
+    <string name="events_intro">Krátké upozornění v ostrůvku, když se v telefonu něco změní. Vyber si, které chceš vidět.</string>
+    <string name="events_master">Ukazovat systémové události</string>
+    <string name="events_master_sub">Hlavní vypínač pro všechno níže</string>
+    <string name="ev_group_sound">Zvuk a režimy</string>
+    <string name="ev_group_battery">Baterie</string>
+    <string name="ev_group_connection">Připojení</string>
+    <string name="ev_group_apps">Aplikace</string>
+    <string name="ev_torch">Svítilna</string>
+    <string name="ev_torch_sub">Dokud svítí, ostrůvek to ukazuje. Klepnutím ji vypneš.</string>
+    <string name="ev_ringer">Režim zvonění</string>
+    <string name="ev_ringer_sub">Přepnutí na zvonění, vibrace nebo ticho</string>
+    <string name="ev_dnd">Nerušit</string>
+    <string name="ev_dnd_sub">Zapnutí a vypnutí režimu Nerušit</string>
+    <string name="ev_airplane">Režim letadlo</string>
+    <string name="ev_airplane_sub">Zapnutí a vypnutí režimu letadlo</string>
+    <string name="ev_battery_low">Slabá baterie</string>
+    <string name="ev_battery_low_sub">Upozornění při 20, 10 a 5 %</string>
+    <string name="ev_battery_full">Nabito</string>
+    <string name="ev_battery_full_sub">Když se baterie na nabíječce nabije</string>
+    <string name="ev_unplugged">Odpojení nabíječky</string>
+    <string name="ev_unplugged_sub">Kolik procent máš, když nabíječku odpojíš</string>
+    <string name="ev_wifi">Wi-Fi</string>
+    <string name="ev_wifi_sub">Připojení a odpojení Wi-Fi. Na cestách se může ukazovat často, proto je vypnuté.</string>
+    <string name="ev_vpn">VPN</string>
+    <string name="ev_vpn_sub">Připojení a odpojení VPN</string>
+    <string name="ev_apps">Instalace a aktualizace</string>
+    <string name="ev_apps_sub">Hotová instalace nebo nová verze aplikace, třeba přes Obtainium. Jen aplikace s ikonou na ploše.</string>
+    <string name="events_try">Ukázat zapnuté události</string>
+    <string name="events_try_hint">Ukáže v ostrůvku jednu zapnutou událost po druhé, ať vidíš, jak vypadají.</string>
+    <string name="events_none">Nemáš zapnutou žádnou událost.</string>
+    <string name="events_master_off">Nejdřív nahoře zapni Ukazovat systémové události.</string>
+    <string name="back">Zpět</string>
 
     <string name="section_calibration">Kalibrace kolem kamery</string>
     <string name="calibration_hint">Polohu a velikost průstřelu kamery čte aplikace přímo ze systému. Pokud ostrůvek nesedí přesně, dolaď ho tady. Dokud máš tuhle obrazovku otevřenou, je ostrůvek zvýrazněný barvou a kamera jím prosvítá – posouvej, dokud není kamera přesně uprostřed kroužku. Při tažení šířky se ukáže kompaktní náhled.</string>
@@ -59,7 +116,6 @@
     <string name="cal_y">Posun svisle</string>
     <string name="cal_size">Okraj kolem kamery</string>
     <string name="cal_width">Šířka kompaktního režimu</string>
-    <string name="cal_duration">Doba zobrazení oznámení</string>
     <string name="reset">Obnovit výchozí</string>
 
     <string name="section_test">Vyzkoušet</string>
@@ -81,6 +137,19 @@
     <string name="ringer_vibrate">Vibrace</string>
     <string name="ringer_silent">Tichý režim</string>
     <string name="battery_low">Slabá baterie</string>
+    <string name="charging_full_at">Nabito v %1$s</string>
+    <string name="st_dnd">Nerušit</string>
+    <string name="st_airplane">Letadlo</string>
+    <string name="st_wifi">Wi-Fi</string>
+    <string name="st_vpn">VPN</string>
+    <string name="st_connected">Připojeno</string>
+    <string name="st_disconnected">Odpojeno</string>
+    <string name="st_full">Nabito</string>
+    <string name="st_unplugged">Odpojeno</string>
+    <string name="st_app_updated">Aktualizováno</string>
+    <string name="st_app_installed">Nainstalováno</string>
+    <string name="state_on">Zapnuto</string>
+    <string name="state_off">Vypnuto</string>
     <string name="need_service">Nejdřív zapni službu přístupnosti.</string>
 
     <string name="device_info">%1$s · Android %2$s\nKamera: střed %3$d × %4$d px · průměr %5$d px · zdroj: %6$s</string>

@@ -10,10 +10,11 @@
 | **Oznámení** | ikona/avatar, titulek, text (u chatů poslední zpráva), akční tlačítka | klepnutí = otevřít, tah nahoru = zavřít, podržení = připnout |
 | **Příchozí hovor** | volající + červené/zelené tlačítko (CallStyle: Telefon Google, WhatsApp, Signal…) | klepnutí = obrazovka hovoru |
 | **Probíhající hovor** | zelené sluchátko + délka hovoru | klepnutí = obrazovka hovoru |
-| **Nabíjení** | ⚡ Nabíjení · 85 % s ikonou baterie | klepnutí / tah nahoru = zavřít |
+| **Nabíjení** | ⚡ Nabíjení · 85 % s ikonou baterie, po chvíli „Nabito v 15:40“ (když to telefon umí odhadnout) | klepnutí / tah nahoru = zavřít |
 | **Živé aktivity** | minutka a stopky (odpočet vpravo), navigace (šipka + vzdálenost), stahování a doručení (kroužek průběhu); po rozbalení text, průběh a tlačítka aplikace | klepnutí / tah dolů = rozbalit, klepnutí na rozbalenou = otevřít aplikaci, podržení = otevřít aplikaci |
 | **Svítilna** | žlutá ikona + „Zapnuto“, dokud svítí | klepnutí = vypnout |
-| **Systémové události** | změna režimu zvonění (zvonění / vibrace / tichý režim), slabá baterie při 20, 10 a 5 % | klepnutí / tah nahoru = zavřít |
+| **Systémové události** | režim zvonění, Nerušit, režim letadlo, slabá baterie, nabito, odpojení nabíječky, Wi-Fi, VPN, instalace a aktualizace aplikací; každou jde zapnout zvlášť | klepnutí / tah nahoru = zavřít |
+| **Nezhasínat displej** | ☕ s odpočtem; zapíná se dlaždicí v rychlém nastavení (5 min → 15 min → 30 min → 1 h → bez omezení) | klepnutí = vypnout |
 
 Ostrůvek se sám schová v režimu celé obrazovky (videa, hry), na šířku, při vypnutém displeji
 a volitelně i uvnitř aplikace, ze které obsah pochází. Respektuje režim Nerušit a tichá oznámení,

@@ -151,7 +151,7 @@ public class IslandView extends ViewGroup {
     private final ImageView ciAvatar;
     private final TextView ciHeaderLeft, ciHeaderRight, ciName, ciSub;
     private final ImageView chBolt;
-    private final TextView chLevel;
+    private final TextView chLabel, chLevel;
     private final BatteryView chBattery;
 
     public IslandView(Context context, Host host) {
@@ -249,6 +249,7 @@ public class IslandView extends ViewGroup {
         callIncoming.findViewById(R.id.decline).setOnClickListener(v -> host.onCallAction(false));
 
         chBolt = charging.findViewById(R.id.bolt);
+        chLabel = charging.findViewById(R.id.label);
         chLevel = charging.findViewById(R.id.level);
         chBattery = charging.findViewById(R.id.battery);
 
@@ -420,11 +421,25 @@ public class IslandView extends ViewGroup {
                 w = even(baseH + 2 * compactSide);
                 h = Math.round(baseH);
                 break;
-            case CHARGING:
-            case STATUS:
-                w = even(baseH + 2 * chargingSide);
+            case CHARGING: {
+                int left = charging.getPaddingLeft() + chBolt.getLayoutParams().width + dp(4);
+                int right = textWidth(chLevel) + dp(6) + chBattery.getLayoutParams().width + charging.getPaddingRight();
+                int side = sideFor(left + textWidth(chLabel), right);
+                chLabel.setMaxWidth(Math.max(dp(24), side - left - dp(6)));
+                w = even(baseH + 2 * side);
                 h = Math.round(baseH);
                 break;
+            }
+            case STATUS: {
+                int left = status.getPaddingLeft() + stIcon.getLayoutParams().width + dp(6);
+                int label = stLabel.getVisibility() == GONE ? 0 : textWidth(stLabel);
+                int side = sideFor(left + label, textWidth(stValue) + status.getPaddingRight());
+                stLabel.setMaxWidth(Math.max(dp(24), side - left - dp(6)));
+                stValue.setMaxWidth(Math.max(dp(24), side - status.getPaddingRight() - dp(6)));
+                w = even(baseH + 2 * side);
+                h = Math.round(baseH);
+                break;
+            }
             case MEDIA_EXPANDED:
             case LIVE_EXPANDED:
             case NOTIFICATION:
@@ -450,6 +465,23 @@ public class IslandView extends ViewGroup {
         }
         float r = m.isExpanded() ? Math.min(cornerMax, s[1] / 2f) : s[1] / 2f;
         return new float[]{s[0], s[1], r};
+    }
+
+    private static int textWidth(TextView t) {
+        int unspecified = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+        t.setMaxWidth(Integer.MAX_VALUE);
+        t.measure(unspecified, unspecified);
+        return t.getMeasuredWidth();
+    }
+
+    /**
+     * Šířka jedné strany pilulky tak, aby se text vešel vedle kamery a nezajel pod ni.
+     * Nejméně výchozí šířka, nejvíc šířka rozbaleného ostrůvku.
+     */
+    private int sideFor(int leftNeed, int rightNeed) {
+        int side = Math.max(chargingSide, Math.max(leftNeed, rightNeed) + dp(6));
+        int max = Math.max(chargingSide, (expandedW - Math.round(baseH)) / 2);
+        return Math.min(side, max);
     }
 
     private static int even(float v) {
@@ -926,6 +958,17 @@ public class IslandView extends ViewGroup {
     public void bindStatus(int iconRes, int iconTint, CharSequence label, CharSequence value, int valueColor) {
         stIcon.setImageResource(iconRes);
         stIcon.setColorFilter(iconTint);
+        bindStatusText(label, value, valueColor);
+    }
+
+    /** Varianta s barevnou ikonou aplikace (bez přebarvení). */
+    public void bindStatus(Drawable icon, CharSequence label, CharSequence value, int valueColor) {
+        stIcon.setImageDrawable(icon);
+        stIcon.clearColorFilter();
+        bindStatusText(label, value, valueColor);
+    }
+
+    private void bindStatusText(CharSequence label, CharSequence value, int valueColor) {
         stLabel.setText(label);
         stLabel.setVisibility(TextUtils.isEmpty(label) ? GONE : VISIBLE);
         stValue.setText(value);
@@ -933,7 +976,14 @@ public class IslandView extends ViewGroup {
     }
 
     public void bindCharging(int level) {
+        chLabel.setText(R.string.charging);
         chLevel.setText(getContext().getString(R.string.battery_level, level));
         chBattery.setLevel(level);
+    }
+
+    /** Odhad, kdy bude baterie plná (přijde se zpožděním, až ho systém spočítá). */
+    public void setChargingLabel(CharSequence label) {
+        chLabel.setText(label);
+        if (mode == Mode.CHARGING) refreshSize();
     }
 }

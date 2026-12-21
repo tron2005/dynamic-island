@@ -22,7 +22,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.SeekBar;
-import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -41,7 +40,8 @@ public class MainActivity extends Activity {
     private SharedPreferences sp;
     private TextView statusAccessibility, statusNotifications, deviceInfo, diagnostics;
     private Button btnAccessibility, btnNotifications;
-    private final List<Runnable> sliderResets = new ArrayList<>();
+    private final List<Runnable> calibrationResets = new ArrayList<>();
+    private TextView eventsSummary;
     private final List<Runnable> switchRefreshers = new ArrayList<>();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable diagnosticsTick = new Runnable() {
@@ -65,7 +65,8 @@ public class MainActivity extends Activity {
         diagnostics = findViewById(R.id.diagnostics);
 
         addSwitch(findViewById(R.id.master_switch), Prefs.ENABLED, R.string.opt_enabled, R.string.opt_enabled_sub);
-        findViewById(R.id.btn_tile).setOnClickListener(v -> requestTile());
+        findViewById(R.id.btn_tile).setOnClickListener(v -> requestTile(IslandTileService.class, R.string.tile_label,
+                R.drawable.ic_tile));
         btnAccessibility = findViewById(R.id.btn_accessibility);
         btnNotifications = findViewById(R.id.btn_notifications);
 
@@ -80,29 +81,42 @@ public class MainActivity extends Activity {
         addSwitch(features, Prefs.CALLS, R.string.opt_calls, R.string.opt_calls_sub);
         addSwitch(features, Prefs.LIVE, R.string.opt_live, R.string.opt_live_sub);
         addSwitch(features, Prefs.CHARGING, R.string.opt_charging, R.string.opt_charging_sub);
-        addSwitch(features, Prefs.SYSTEM, R.string.opt_system, R.string.opt_system_sub);
+        TextView[] systemSub = new TextView[1];
+        switchRefreshers.add(Rows.addSwitchWithMore(this, sp, features, Prefs.SYSTEM, R.string.opt_system, systemSub,
+                v -> startActivity(new Intent(this, EventsActivity.class))));
+        eventsSummary = systemSub[0];
+
+        findViewById(R.id.btn_awake_tile).setOnClickListener(v -> requestTile(KeepAwakeTileService.class,
+                R.string.awake_tile, R.drawable.ic_coffee));
+        findViewById(R.id.btn_awake_try).setOnClickListener(v -> withService(s -> s.startKeepAwake(0)));
 
         ViewGroup behavior = findViewById(R.id.card_behavior);
         addSwitch(behavior, Prefs.HIDE_FULLSCREEN, R.string.opt_hide_fullscreen, R.string.opt_hide_fullscreen_sub);
         addSwitch(behavior, Prefs.HIDE_IN_APP, R.string.opt_hide_in_app, R.string.opt_hide_in_app_sub);
+        addSwitch(behavior, Prefs.SHOW_ON_LOCK, R.string.opt_on_lock, R.string.opt_on_lock_sub);
         addSwitch(behavior, Prefs.ALWAYS_SHOW, R.string.opt_always_show, R.string.opt_always_show_sub);
         addSwitch(behavior, Prefs.HAPTICS, R.string.opt_haptics, R.string.opt_haptics_sub);
+
+        ViewGroup timing = findViewById(R.id.timing_sliders);
+        addSlider(timing, Prefs.NOTIF_SECONDS, Prefs.DEF_NOTIF_SECONDS, 2, 12, R.string.timing_notification,
+                v -> v + " s", IslandService.PREVIEW_NONE);
+        addSlider(timing, Prefs.EXPANDED_SECONDS, Prefs.DEF_EXPANDED_SECONDS, 3, Prefs.EXPANDED_NEVER,
+                R.string.timing_expanded,
+                v -> v >= Prefs.EXPANDED_NEVER ? getString(R.string.timing_never) : v + " s", IslandService.PREVIEW_NONE);
 
         ViewGroup sliders = findViewById(R.id.calibration_sliders);
         IntFunction<String> px = v -> (v > 0 ? "+" : "") + v + " px";
         int circle = IslandService.PREVIEW_CIRCLE, compact = IslandService.PREVIEW_COMPACT;
-        addSlider(sliders, Prefs.OFFSET_X, 0, -60, 60, R.string.cal_x, px, circle);
-        addSlider(sliders, Prefs.OFFSET_Y, 0, -60, 60, R.string.cal_y, px, circle);
-        addSlider(sliders, Prefs.SIZE, 0, -24, 48, R.string.cal_size, px, circle);
-        addSlider(sliders, Prefs.COMPACT_WIDTH, Prefs.DEF_COMPACT_WIDTH, 36, 110, R.string.cal_width, v -> v + " dp",
-                compact);
-        addSlider(sliders, Prefs.NOTIF_SECONDS, Prefs.DEF_NOTIF_SECONDS, 2, 12, R.string.cal_duration, v -> v + " s",
-                IslandService.PREVIEW_NONE);
+        calibrationResets.add(addSlider(sliders, Prefs.OFFSET_X, 0, -60, 60, R.string.cal_x, px, circle));
+        calibrationResets.add(addSlider(sliders, Prefs.OFFSET_Y, 0, -60, 60, R.string.cal_y, px, circle));
+        calibrationResets.add(addSlider(sliders, Prefs.SIZE, 0, -24, 48, R.string.cal_size, px, circle));
+        calibrationResets.add(addSlider(sliders, Prefs.COMPACT_WIDTH, Prefs.DEF_COMPACT_WIDTH, 36, 110, R.string.cal_width, v -> v + " dp",
+                compact));
         findViewById(R.id.btn_reset).setOnClickListener(v -> {
             SharedPreferences.Editor e = sp.edit();
             for (String k : Prefs.CALIBRATION_KEYS) e.remove(k);
             e.apply();
-            for (Runnable r : sliderResets) r.run();
+            for (Runnable r : calibrationResets) r.run();
         });
 
         findViewById(R.id.test_notification).setOnClickListener(v -> withService(IslandService::testNotification));
@@ -119,6 +133,7 @@ public class MainActivity extends Activity {
         super.onResume();
         refreshStatus();
         for (Runnable r : switchRefreshers) r.run();   // mohlo se přepnout dlaždicí
+        eventsSummary.setText(getString(R.string.opt_system_summary, Prefs.enabledEvents(this), Prefs.EVENT_KEYS.length));
         IslandService s = IslandService.get();
         if (s != null) s.setCalibrating(true);
         handler.post(diagnosticsTick);
@@ -187,10 +202,10 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void requestTile() {
+    private void requestTile(Class<?> service, int label, int icon) {
         StatusBarManager sbm = getSystemService(StatusBarManager.class);
-        sbm.requestAddTileService(new ComponentName(this, IslandTileService.class),
-                getString(R.string.tile_label), Icon.createWithResource(this, R.drawable.ic_tile),
+        sbm.requestAddTileService(new ComponentName(this, service),
+                getString(label), Icon.createWithResource(this, icon),
                 getMainExecutor(), result -> {
                     int msg;
                     if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED) msg = R.string.tile_added;
@@ -282,22 +297,12 @@ public class MainActivity extends Activity {
     }
 
     private void addSwitch(ViewGroup parent, String key, int title, int subtitle) {
-        View row = LayoutInflater.from(this).inflate(R.layout.row_switch, parent, false);
-        ((TextView) row.findViewById(R.id.title)).setText(title);
-        ((TextView) row.findViewById(R.id.subtitle)).setText(subtitle);
-        Switch toggle = row.findViewById(R.id.toggle);
-        toggle.setChecked(sp.getBoolean(key, Prefs.defaultBool(key)));
-        switchRefreshers.add(() -> toggle.setChecked(sp.getBoolean(key, Prefs.defaultBool(key))));
-        row.setOnClickListener(v -> {
-            boolean on = !toggle.isChecked();
-            toggle.setChecked(on);
-            sp.edit().putBoolean(key, on).apply();
-        });
-        parent.addView(row);
+        switchRefreshers.add(Rows.addSwitch(this, sp, parent, key, title, subtitle));
     }
 
-    private void addSlider(ViewGroup parent, String key, int def, int min, int max, int title, IntFunction<String> fmt,
-                           int preview) {
+    /** @return návrat jezdce na výchozí hodnotu */
+    private Runnable addSlider(ViewGroup parent, String key, int def, int min, int max, int title,
+                               IntFunction<String> fmt, int preview) {
         View row = LayoutInflater.from(this).inflate(R.layout.row_slider, parent, false);
         ((TextView) row.findViewById(R.id.title)).setText(title);
         TextView value = row.findViewById(R.id.value);
@@ -324,7 +329,7 @@ public class MainActivity extends Activity {
                 showPreview(preview, false);
             }
         });
-        sliderResets.add(() -> seek.setProgress(def));
         parent.addView(row);
+        return () -> seek.setProgress(def);
     }
 }

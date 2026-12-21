@@ -1,5 +1,14 @@
 # Co je nového
 
+## 1.3.0 — 21. 12. 2026
+- Systémové události mají vlastní obrazovku: vybereš si, které chceš vidět, a tlačítkem si je všechny ukážeš v ostrůvku.
+- Nové události: Nerušit, režim letadlo, baterie nabitá, odpojení nabíječky, Wi-Fi, VPN a hotová instalace nebo aktualizace aplikace (hodí se k Obtainiu). Wi-Fi, VPN a aplikace jsou ze začátku vypnuté, ať ostrůvek zbytečně neruší.
+- Nezhasínat displej: nová dlaždice v rychlém nastavení drží displej rozsvícený. Každé klepnutí prodlouží čas (5 min, 15 min, 30 min, 1 h, bez omezení), ostrůvek ukazuje odpočet a klepnutím na něj se vypne.
+- Nabíjení ukáže, v kolik bude baterie nabitá, pokud to telefon umí odhadnout.
+- Nová volba Na zamčené obrazovce: ostrůvek s hudbou a minutkou i před odemknutím, nebo až po něm.
+- Nová sekce Časování: jak dlouho zůstane vidět oznámení a za jak dlouho se rozbalený ostrůvek sám zavře (nebo vůbec).
+- Delší texty u systémových událostí už nezajedou pod kameru, ostrůvek se podle nich rozšíří.
+
 ## 1.2.1 — 20. 12. 2026
 - Nová sekce O aplikaci: číslo verze, odkaz na GitHub, nahlášení chyby a přehled novinek každé verze.
 - Popis novinek se teď přidává i k vydáním na GitHubu, takže ho Obtainium ukáže u aktualizace.

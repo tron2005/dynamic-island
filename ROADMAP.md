@@ -10,7 +10,16 @@ Přidáváme postupně, po jedné nebo dvou funkcích na verzi. Hotové věci se
 4. **Výběr aplikací**: které aplikace smí do ostrůvku (oznámení i živé aktivity) a které ne. U každé aplikace navíc volba „rozbalit oznámení hned“ a vlastní barva.
 5. **Budík a kalendář**: zvonící budík s tlačítky Odložit a Vypnout, blížící se událost z kalendáře. U schůzky s odkazem na hovor (Meet, Teams, Zoom) tlačítko Připojit.
 6. **Volitelná integrace Shizuku**: jen pro toho, kdo ji chce. Základní verze funguje beze změny i bez Shizuku.
-   - Pokud je Shizuku nainstalovaná a spuštěná, odemkne se v nastavení sekce **Pokročilé (Shizuku)**. Bez ní sekce jen krátce vysvětlí, k čemu Shizuku je a kde ji získat.
+   - **Jak to uvidí uživatel**: v nastavení jedna sekce **Pokročilé (Shizuku)**, úplně dole, aby nepletla běžné uživatele.
+     - Nahoře hlavní přepínač **Používat Shizuku** s krátkým vysvětlením jednou větou: „Shizuku dovolí ostrůvku pár věcí navíc, které Android běžným aplikacím nedovolí.“
+     - Pod ním jasný stav s jedním tlačítkem, které vede k dalšímu kroku:
+       - „Shizuku není nainstalovaná“ → tlačítko **Jak ji získat** (krátký návod a odkaz).
+       - „Shizuku neběží“ → tlačítko **Otevřít Shizuku**.
+       - „Shizuku nepovolila přístup“ → tlačítko **Povolit** (vyvolá dotaz Shizuku).
+       - „Připraveno ✓“ → žádné tlačítko.
+     - Funkce, které jdou jen se Shizuku, jsou až pod tímto stavem a každá má štítek **se Shizuku**. Dokud není „Připraveno ✓“, jsou zašedlé a pod nimi je napsané proč, takže nikdo nezapne něco, co nemůže fungovat.
+     - Když uživatel vypne hlavní přepínač, všechno, co Shizuku v systému změnila, se vrátí zpátky (například systémová vyskakovací oznámení se zase zapnou).
+     - Funkce, které po prvním povolení fungují i bez běžící Shizuku, to mají napsané u sebe („funguje i po restartu“), aby uživatel nemusel Shizuku pořád spouštět.
    - Hlavní funkce: vypnout systémová vyskakovací oznámení, aby se nové oznámení neukazovalo dvakrát (systém + ostrůvek). Při vypnutí ostrůvku nebo této volby se systémová oznámení zase zapnou.
    - Přes Shizuku si aplikace jednou povolí změnu systémových nastavení. Pak volba funguje i bez běžící Shizuku a po restartu telefonu.
    - Navíc: znovu zapnout službu přístupnosti, kdyby ji systém sám vypnul.
@@ -24,17 +33,11 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 
 ### Malé (dvě až tři do jedné verze)
 
-- **Další systémové události**, každá s vlastním přepínačem: Wi-Fi připojeno a odpojeno, režim letadlo, hotspot, VPN, Nerušit zapnuto a vypnuto, baterie nabitá, nabíječka odpojena.
-- **Hotová instalace nebo aktualizace aplikace**: hodí se k aktualizacím přes Obtainium.
+- **Hotspot** jako systémová událost (ostatní události přibyly ve verzi 1.3.0).
 - **Kamera nebo mikrofon v použití**: malá barevná tečka na kraji ostrůvku.
-- **Nezhasínat displej**: ostrůvek drží displej rozsvícený a ukazuje odpočet (5, 15, 30 minut nebo do vypnutí).
-- **Kdy ukazovat**: jen po odemknutí, nebo i na zamčené obrazovce.
-- **Respektovat Nerušit**: oznámení, která systém v režimu Nerušit ztiší, se neukážou ani v ostrůvku.
 - **Schovat při stažené liště oznámení**, aby ostrůvek nepřekážel.
 - **Krátké zavlnění** ostrůvku, když přijde upozornění a ostrůvek už něco ukazuje.
-- **Jak dlouho zůstane rozbalený**: nastavitelné, včetně „dokud ho nezavřu“.
 - **Oznámení s ověřovacím kódem**: Android kód aplikacím jako ostrůvek skryje, takže bez Shizuku místo prázdného textu ukážeme jen „Přišel ověřovací kód“.
-- **Nabíjení**: odhad času do plného nabití.
 - **Animace zámku** po odemknutí telefonu.
 
 ### Střední

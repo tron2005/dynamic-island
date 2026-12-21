@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Jen zjištění, zda je připojená Wi-Fi nebo VPN (systémové události). Bez přístupu k internetu. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Bez toho aplikace „nevidí“ Pixel Launcher a systémové aplikace, a nepozná tak,
          že ses ze Spotify vrátil na plochu. Aplikace se instaluje mimo Google Play. -->
@@ -36,6 +38,11 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".EventsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
         <!-- Vykresluje ostrůvek jako overlay přístupnosti (jediný typ okna, který smí kreslit přes stavový řádek). -->
         <service
             android:name=".IslandService"
@@ -63,6 +70,18 @@
             <meta-data
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />
+        </service>
+
+        <!-- Dlaždice Nezhasínat displej: klepnutím prodlužuje čas, poslední klepnutí vypne. -->
+        <service
+            android:name=".KeepAwakeTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_coffee"
+            android:label="@string/awake_tile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
         </service>
 
         <!-- Oznámení, hovory a přístup k přehrávaným médiím. -->

@@ -3,6 +3,10 @@ package cz.dynamicisland;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+
 /** Uživatelské nastavení. Služba ostrůvku poslouchá změny a projeví je okamžitě. */
 final class Prefs {
     static final String FILE = "island";
@@ -14,11 +18,27 @@ final class Prefs {
     static final String CALLS = "show_calls";
     static final String CHARGING = "show_charging";
     static final String LIVE = "show_live";
+    /** Hlavní vypínač systémových událostí; jednotlivé události mají vlastní přepínače EV_*. */
     static final String SYSTEM = "show_system";
     static final String HIDE_FULLSCREEN = "hide_fullscreen";
     static final String HIDE_IN_APP = "hide_in_app";
     static final String ALWAYS_SHOW = "always_show";
     static final String HAPTICS = "haptics";
+    static final String SHOW_ON_LOCK = "show_on_lock";
+
+    // Systémové události (obrazovka Systémové události).
+    static final String EV_TORCH = "ev_torch";
+    static final String EV_RINGER = "ev_ringer";
+    static final String EV_DND = "ev_dnd";
+    static final String EV_AIRPLANE = "ev_airplane";
+    static final String EV_BATTERY_LOW = "ev_battery_low";
+    static final String EV_BATTERY_FULL = "ev_battery_full";
+    static final String EV_UNPLUGGED = "ev_unplugged";
+    static final String EV_WIFI = "ev_wifi";
+    static final String EV_VPN = "ev_vpn";
+    static final String EV_APPS = "ev_apps";
+    static final String[] EVENT_KEYS = {EV_TORCH, EV_RINGER, EV_DND, EV_AIRPLANE, EV_BATTERY_LOW, EV_BATTERY_FULL,
+            EV_UNPLUGGED, EV_WIFI, EV_VPN, EV_APPS};
 
     /** Posun středu ostrůvku vůči detekované kameře, v px. */
     static final String OFFSET_X = "offset_x";
@@ -28,42 +48,76 @@ final class Prefs {
     /** Šířka jedné strany kompaktního režimu, v dp. */
     static final String COMPACT_WIDTH = "compact_width";
     static final String NOTIF_SECONDS = "notif_seconds";
+    /** Za kolik sekund se rozbalený ostrůvek sám zavře; EXPANDED_NEVER = nezavírat. */
+    static final String EXPANDED_SECONDS = "expanded_seconds";
 
-    static final String[] CALIBRATION_KEYS = {OFFSET_X, OFFSET_Y, SIZE, COMPACT_WIDTH, NOTIF_SECONDS};
+    static final String[] CALIBRATION_KEYS = {OFFSET_X, OFFSET_Y, SIZE, COMPACT_WIDTH};
 
     static final int DEF_COMPACT_WIDTH = 62;
     static final int DEF_NOTIF_SECONDS = 5;
+    static final int DEF_EXPANDED_SECONDS = 8;
+    static final int EXPANDED_NEVER = 31;
+
+    /** Přepínače, které jsou po instalaci vypnuté: buď ruší často, nebo jsou jen pro někoho. */
+    private static final Set<String> OFF_BY_DEFAULT = new HashSet<>(Arrays.asList(
+            ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS));
 
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
-    int offsetX, offsetY, sizeAdjust, compactWidthDp, notifSeconds;
+    boolean showOnLock;
+    boolean evTorch, evRinger, evDnd, evAirplane, evBatteryLow, evBatteryFull, evUnplugged, evWifi, evVpn, evApps;
+    int offsetX, offsetY, sizeAdjust, compactWidthDp, notifSeconds, expandedSeconds;
 
     static SharedPreferences sp(Context c) {
         return c.getSharedPreferences(FILE, Context.MODE_PRIVATE);
     }
 
     static boolean defaultBool(String key) {
-        return !ALWAYS_SHOW.equals(key);
+        return !OFF_BY_DEFAULT.contains(key);
+    }
+
+    private static boolean b(SharedPreferences s, String key) {
+        return s.getBoolean(key, defaultBool(key));
     }
 
     static Prefs load(Context c) {
         SharedPreferences s = sp(c);
         Prefs p = new Prefs();
-        p.enabled = s.getBoolean(ENABLED, defaultBool(ENABLED));
-        p.media = s.getBoolean(MEDIA, defaultBool(MEDIA));
-        p.notifications = s.getBoolean(NOTIFICATIONS, defaultBool(NOTIFICATIONS));
-        p.calls = s.getBoolean(CALLS, defaultBool(CALLS));
-        p.charging = s.getBoolean(CHARGING, defaultBool(CHARGING));
-        p.live = s.getBoolean(LIVE, defaultBool(LIVE));
-        p.system = s.getBoolean(SYSTEM, defaultBool(SYSTEM));
-        p.hideFullscreen = s.getBoolean(HIDE_FULLSCREEN, defaultBool(HIDE_FULLSCREEN));
-        p.hideInApp = s.getBoolean(HIDE_IN_APP, defaultBool(HIDE_IN_APP));
-        p.alwaysShow = s.getBoolean(ALWAYS_SHOW, defaultBool(ALWAYS_SHOW));
-        p.haptics = s.getBoolean(HAPTICS, defaultBool(HAPTICS));
+        p.enabled = b(s, ENABLED);
+        p.media = b(s, MEDIA);
+        p.notifications = b(s, NOTIFICATIONS);
+        p.calls = b(s, CALLS);
+        p.charging = b(s, CHARGING);
+        p.live = b(s, LIVE);
+        p.system = b(s, SYSTEM);
+        p.hideFullscreen = b(s, HIDE_FULLSCREEN);
+        p.hideInApp = b(s, HIDE_IN_APP);
+        p.alwaysShow = b(s, ALWAYS_SHOW);
+        p.haptics = b(s, HAPTICS);
+        p.showOnLock = b(s, SHOW_ON_LOCK);
+        p.evTorch = b(s, EV_TORCH);
+        p.evRinger = b(s, EV_RINGER);
+        p.evDnd = b(s, EV_DND);
+        p.evAirplane = b(s, EV_AIRPLANE);
+        p.evBatteryLow = b(s, EV_BATTERY_LOW);
+        p.evBatteryFull = b(s, EV_BATTERY_FULL);
+        p.evUnplugged = b(s, EV_UNPLUGGED);
+        p.evWifi = b(s, EV_WIFI);
+        p.evVpn = b(s, EV_VPN);
+        p.evApps = b(s, EV_APPS);
         p.offsetX = s.getInt(OFFSET_X, 0);
         p.offsetY = s.getInt(OFFSET_Y, 0);
         p.sizeAdjust = s.getInt(SIZE, 0);
         p.compactWidthDp = s.getInt(COMPACT_WIDTH, DEF_COMPACT_WIDTH);
         p.notifSeconds = s.getInt(NOTIF_SECONDS, DEF_NOTIF_SECONDS);
+        p.expandedSeconds = s.getInt(EXPANDED_SECONDS, DEF_EXPANDED_SECONDS);
         return p;
+    }
+
+    /** Kolik systémových událostí je zapnutých (pro shrnutí v nastavení). */
+    static int enabledEvents(Context c) {
+        SharedPreferences s = sp(c);
+        int n = 0;
+        for (String k : EVENT_KEYS) if (b(s, k)) n++;
+        return n;
     }
 }

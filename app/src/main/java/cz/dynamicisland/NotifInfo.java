@@ -38,6 +38,8 @@ final class NotifInfo {
     boolean indeterminate, chrono, chronoCountDown;
     /** Vytvořené ostrůvkem samotným (svítilna) – nejsou z žádné aplikace. */
     boolean system;
+    /** Ustoupí hudbě i ostatním aktivitám (např. Nezhasínat displej). */
+    boolean lowPriority;
 
     boolean hasProgress() {
         return progressMax > 0 && !indeterminate;
@@ -53,6 +55,7 @@ final class NotifInfo {
 
     /** Čím vyšší, tím důležitější pro kompaktní ostrůvek, když běží víc aktivit naráz. */
     int liveScore() {
+        if (lowPriority) return -1;
         if (isNavigation()) return 4;
         if (chrono && chronoCountDown) return 3;
         if (chrono) return 2;
