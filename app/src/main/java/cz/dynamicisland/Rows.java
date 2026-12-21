@@ -2,9 +2,11 @@ package cz.dynamicisland;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -74,6 +76,23 @@ final class Rows {
      */
     static Runnable addSlider(Context c, SharedPreferences sp, ViewGroup parent, String key, int def, int min,
                               int max, int title, IntFunction<String> fmt, int preview) {
+        return addSlider(c, sp, parent, key, def, min, max, title, fmt, preview, null);
+    }
+
+    /** Šipky po jednom kroku vedle jezdce: ikony a popisy pro čtečku obrazovky. */
+    static final class Steps {
+        final int lessIcon, moreIcon, lessDesc, moreDesc;
+
+        Steps(int lessIcon, int moreIcon, int lessDesc, int moreDesc) {
+            this.lessIcon = lessIcon;
+            this.moreIcon = moreIcon;
+            this.lessDesc = lessDesc;
+            this.moreDesc = moreDesc;
+        }
+    }
+
+    static Runnable addSlider(Context c, SharedPreferences sp, ViewGroup parent, String key, int def, int min,
+                              int max, int title, IntFunction<String> fmt, int preview, Steps steps) {
         View row = LayoutInflater.from(c).inflate(R.layout.row_slider, parent, false);
         ((TextView) row.findViewById(R.id.title)).setText(title);
         TextView value = row.findViewById(R.id.value);
@@ -81,13 +100,26 @@ final class Rows {
         seek.setMin(min);
         seek.setMax(max);
         seek.setContentDescription(c.getString(title));
+        View reset = row.findViewById(R.id.reset);
         int current = sp.getInt(key, def);
         seek.setProgress(current);
         value.setText(fmt.apply(current));
+        reset.setVisibility(current != def ? View.VISIBLE : View.GONE);
+        reset.setContentDescription(c.getString(R.string.slider_default_desc, c.getString(title)));
+        reset.setOnClickListener(v -> {
+            seek.setProgress(def);
+            sp.edit().putInt(key, def).apply();
+            flashPreview(preview);
+        });
+        if (steps != null) {
+            bindStep(row.findViewById(R.id.less), steps.lessIcon, steps.lessDesc, -1, seek, sp, key, preview);
+            bindStep(row.findViewById(R.id.more), steps.moreIcon, steps.moreDesc, 1, seek, sp, key, preview);
+        }
         seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar s, int progress, boolean fromUser) {
                 value.setText(fmt.apply(progress));
+                reset.setVisibility(progress != def ? View.VISIBLE : View.GONE);
                 if (fromUser) sp.edit().putInt(key, progress).apply();
             }
 
@@ -105,20 +137,50 @@ final class Rows {
         return () -> seek.setProgress(def);
     }
 
+    private static void bindStep(ImageButton b, int icon, int desc, int delta, SeekBar seek, SharedPreferences sp,
+                                 String key, int preview) {
+        b.setVisibility(View.VISIBLE);
+        b.setImageResource(icon);
+        b.setContentDescription(b.getContext().getString(desc));
+        b.setOnClickListener(v -> {
+            int next = Math.max(seek.getMin(), Math.min(seek.getMax(), seek.getProgress() + delta));
+            if (next == seek.getProgress()) return;
+            seek.setProgress(next);
+            sp.edit().putInt(key, next).apply();
+            v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+            flashPreview(preview);
+        });
+    }
+
+    /** Na chvíli zvýrazní ostrůvek (po klepnutí na šipku nebo Výchozí). */
+    private static void flashPreview(int preview) {
+        showPreview(preview, true);
+        showPreview(preview, false);
+    }
+
     /**
      * Jezdce kalibrace kolem kamery (posun, okraj, volitelně šířka kompaktního režimu).
      * @return návraty jezdců na výchozí hodnoty
      */
     static List<Runnable> addCalibrationSliders(Context c, SharedPreferences sp, ViewGroup parent, boolean withWidth) {
+        // Hodnoty v pixelech platí pro aktuální rozlišení (Samsung ho umí přepnout).
+        Prefs.normalizeCalibration(sp, Cutout.detect(c).shortSide());
         IntFunction<String> px = v -> (v > 0 ? "+" : "") + v + " px";
         int circle = IslandService.PREVIEW_CIRCLE;
         List<Runnable> resets = new ArrayList<>();
-        resets.add(addSlider(c, sp, parent, Prefs.OFFSET_X, 0, -60, 60, R.string.cal_x, px, circle));
-        resets.add(addSlider(c, sp, parent, Prefs.OFFSET_Y, 0, -60, 60, R.string.cal_y, px, circle));
-        resets.add(addSlider(c, sp, parent, Prefs.SIZE, 0, -24, 48, R.string.cal_size, px, circle));
+        resets.add(addSlider(c, sp, parent, Prefs.OFFSET_X, 0, -60, 60, R.string.cal_x, px, circle,
+                new Steps(R.drawable.ic_chevron_left, R.drawable.ic_chevron_right, R.string.step_left,
+                        R.string.step_right)));
+        resets.add(addSlider(c, sp, parent, Prefs.OFFSET_Y, 0, -60, 60, R.string.cal_y, px, circle,
+                new Steps(R.drawable.ic_chevron_up, R.drawable.ic_chevron_down, R.string.step_up,
+                        R.string.step_down)));
+        resets.add(addSlider(c, sp, parent, Prefs.SIZE, 0, -24, 48, R.string.cal_size, px, circle,
+                new Steps(R.drawable.ic_remove, R.drawable.ic_add, R.string.step_smaller, R.string.step_bigger)));
         if (withWidth) {
             resets.add(addSlider(c, sp, parent, Prefs.COMPACT_WIDTH, Prefs.DEF_COMPACT_WIDTH, 36, 110,
-                    R.string.cal_width, v -> v + " dp", IslandService.PREVIEW_COMPACT));
+                    R.string.cal_width, v -> v + " dp", IslandService.PREVIEW_COMPACT,
+                    new Steps(R.drawable.ic_remove, R.drawable.ic_add, R.string.step_narrower,
+                            R.string.step_wider)));
         }
         return resets;
     }

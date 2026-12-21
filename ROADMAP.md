@@ -5,7 +5,7 @@ Přidáváme postupně, po jedné nebo dvou funkcích na verzi. Hotové věci se
 ## Další na řadě (navržené pořadí)
 
 1. **Pixel 8 až 10 a Samsung Galaxy S22 až S26**: přednastavení pro jednotlivé modely a návody pro Samsung, podrobně v části [Rozšíření na další telefony](#rozšíření-na-další-telefony).
-2. **Výběr aplikací**: které aplikace smí do ostrůvku (oznámení i živé aktivity) a které ne. U každé aplikace navíc volba „rozbalit oznámení hned“ a vlastní barva.
+2. **Výběr aplikací**: které aplikace smí do ostrůvku (oznámení i živé aktivity) a které ne. U každé aplikace navíc volba „rozbalit oznámení hned“ a vlastní barva. A seznam aplikací, ve kterých se ostrůvek úplně schová.
 3. **Budík a kalendář**: zvonící budík s tlačítky Odložit a Vypnout, blížící se událost z kalendáře. U schůzky s odkazem na hovor (Meet, Teams, Zoom) tlačítko Připojit.
 4. **Volitelná integrace Shizuku**: jen pro toho, kdo ji chce. Základní verze funguje beze změny i bez Shizuku.
    - **Jak to uvidí uživatel**: v nastavení jedna sekce **Pokročilé (Shizuku)**, úplně dole, aby nepletla běžné uživatele.
@@ -27,7 +27,7 @@ Přidáváme postupně, po jedné nebo dvou funkcích na verzi. Hotové věci se
 
 ## Další nápady
 
-Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z aplikací Shima, dynamicSpot a Essentials (prosinec 2026). Bereme od nich jen nápady na funkce, vzhled a ovládání děláme po svém.
+Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z aplikací Shima, dynamicSpot, Essentials a Material Capsule (prosinec 2026). Bereme od nich jen nápady na funkce, vzhled a ovládání děláme po svém.
 
 ### Malé (dvě až tři do jedné verze)
 
@@ -37,6 +37,10 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 - **Krátké zavlnění** ostrůvku, když přijde upozornění a ostrůvek už něco ukazuje.
 - **Oznámení s ověřovacím kódem**: Android kód aplikacím jako ostrůvek skryje, takže bez Shizuku místo prázdného textu ukážeme jen „Přišel ověřovací kód“.
 - **Animace zámku** po odemknutí telefonu.
+- **Vysvětlení před službou přístupnosti**: krátké okno, co aplikace s oprávněním dělá a co ne (nic neukládá, nic neposílá). Hodí se i pro Google Play.
+- **Tipy na Přehledu**: karta s jednou radou, kterou jde zavřít, třeba „Podrž oznámení v ostrůvku a připneš ho“. Gesta lidé sami neobjeví.
+- **Vibrace podrobněji**: síla a u čeho ostrůvek vibruje.
+- **Ikona aplikace a písmo na výběr.**
 
 ### Střední
 
@@ -54,6 +58,8 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 - **Víc oznámení za sebou**: počítadlo „+2“ a přejetím na další oznámení.
 - **Obrázky v oznámeních** a nastavitelný počet řádků textu.
 - **Vzhled**: záře v barvě obalu alba kolem rozbaleného ostrůvku, průhlednost, obrys, stín, zaoblení, rychlost animací, velikost písma.
+  - Barva a průhlednost zvlášť ve dne a v noci, jemný efekt při dotyku.
+  - Animace: styl rozbalení a odskok, s živým náhledem.
 - **Barvy nastavení podle tapety** (Material You), světlý a tmavý režim.
 - **Stav služby**: kdy systém ostrůvek ukončil a kdy se sám vrátil, plus tlačítko na vypnutí úspory baterie pro ostrůvek.
 - **Záloha a obnova nastavení** do souboru.
@@ -66,6 +72,7 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 - **Ostrůvek na zamčené obrazovce** (hudba, minutka, navigace).
 - **Odpověď na zprávu** přímo z ostrůvku.
 - **Texty písní** (potřebuje internet a externí službu s texty).
+- **Poznámky z ostrůvku**: rychle napsat poznámku nebo nahrát hlas. Nejdřív rozmyslet, jestli to do ostrůvku patří.
 
 ### Propojení s jinými aplikacemi
 

@@ -2,6 +2,11 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.8.0 — 21. 12. 2026
+- Poloha a velikost: vedle každého jezdce jsou šipky, které ostrůvek posunou přesně o jeden pixel. Tlačítko Výchozí vrátí jezdec zpět. → Vzhled
+- Když v nastavení telefonu přepneš rozlišení displeje (umí to třeba Samsung Ultra), ostrůvek zůstane kolem kamery a tvoje doladění se přepočítá. → Vzhled
+- Nahlásit problém: otevře hlášení na GitHubu s už vyplněnými údaji o telefonu, stačí popsat, co se stalo. → O aplikaci
+
 ## 1.7.0 — 21. 12. 2026
 - Sluchátka a Bluetooth: po připojení sluchátek, reproduktoru nebo auta ukáže ostrůvek jeho název a hned i baterii, pokud ji zařízení hlásí. Při odpojení krátce ukáže Odpojeno. Hodinky, myš a klávesnici vynechá. Zapneš v záložce Funkce, aplikace se přitom zeptá na povolení Bluetooth. → Funkce
 - Když baterie sluchátek klesne na 20 % a pak na 10 %, ostrůvek na to upozorní. → Funkce

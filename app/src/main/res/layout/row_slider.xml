@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -8,6 +9,8 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="40dp"
         android:orientation="horizontal">
 
         <TextView
@@ -19,14 +22,51 @@
         <TextView
             android:id="@+id/value"
             style="@style/RowSubtitle"
+            android:layout_marginStart="8dp"
             android:fontFeatureSettings="tnum" />
+
+        <!-- Vrátí jezdec na výchozí hodnotu; vidět jen, když je hodnota jiná. -->
+        <Button
+            android:id="@+id/reset"
+            style="@style/LinkButton"
+            android:text="@string/slider_default"
+            android:visibility="gone" />
     </LinearLayout>
 
-    <SeekBar
-        android:id="@+id/seek"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- Šipky po jednom kroku – přesněji než tažením prstem. Popis pro čtečku se nastaví v kódu. -->
+        <ImageButton
+            android:id="@+id/less"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_circle_tonal"
+            android:scaleType="centerInside"
+            android:tint="@color/on_tonal"
+            android:visibility="gone"
+            tools:ignore="ContentDescription" />
+
+        <SeekBar
+            android:id="@+id/seek"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp" />
+
+        <ImageButton
+            android:id="@+id/more"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_circle_tonal"
+            android:scaleType="centerInside"
+            android:tint="@color/on_tonal"
+            android:visibility="gone"
+            tools:ignore="ContentDescription" />
+    </LinearLayout>
 </LinearLayout>

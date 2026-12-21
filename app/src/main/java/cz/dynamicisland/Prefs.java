@@ -54,6 +54,10 @@ final class Prefs {
     static final String EXPANDED_SECONDS = "expanded_seconds";
 
     static final String[] CALIBRATION_KEYS = {OFFSET_X, OFFSET_Y, SIZE, COMPACT_WIDTH};
+    /** Kratší strana displeje v px, pro kterou platí posun a okraj (Samsung umí měnit rozlišení). */
+    static final String CAL_REF = "cal_ref_px";
+    /** Kalibrace v pixelech – po změně rozlišení se přepočítá. */
+    private static final String[] CALIBRATION_PX = {OFFSET_X, OFFSET_Y, SIZE};
 
     /** Průvodce prvním spuštěním byl dokončen nebo přeskočen. */
     static final String ONBOARDING_DONE = "onboarding_done";
@@ -74,7 +78,7 @@ final class Prefs {
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
     boolean showOnLock, bluetooth;
     boolean evTorch, evRinger, evDnd, evAirplane, evBatteryLow, evBatteryFull, evUnplugged, evWifi, evVpn, evApps;
-    int offsetX, offsetY, sizeAdjust, compactWidthDp, notifSeconds, expandedSeconds;
+    int offsetX, offsetY, sizeAdjust, compactWidthDp, notifSeconds, expandedSeconds, calRef;
 
     static SharedPreferences sp(Context c) {
         return c.getSharedPreferences(FILE, Context.MODE_PRIVATE);
@@ -117,6 +121,7 @@ final class Prefs {
         p.offsetX = s.getInt(OFFSET_X, 0);
         p.offsetY = s.getInt(OFFSET_Y, 0);
         p.sizeAdjust = s.getInt(SIZE, 0);
+        p.calRef = s.getInt(CAL_REF, 0);
         p.compactWidthDp = s.getInt(COMPACT_WIDTH, DEF_COMPACT_WIDTH);
         p.notifSeconds = s.getInt(NOTIF_SECONDS, DEF_NOTIF_SECONDS);
         p.expandedSeconds = s.getInt(EXPANDED_SECONDS, DEF_EXPANDED_SECONDS);
@@ -129,5 +134,27 @@ final class Prefs {
         int n = 0;
         for (String k : EVENT_KEYS) if (b(s, k)) n++;
         return n;
+    }
+
+    /** Kolikrát zvětšit posun a okraj na displeji s kratší stranou {@code shortSide} px. */
+    float calScale(int shortSide) {
+        return calRef > 0 && shortSide > 0 ? shortSide / (float) calRef : 1f;
+    }
+
+    /**
+     * Přepočítá uložený posun a okraj na aktuální rozlišení, aby jezdce ukazovaly skutečné pixely
+     * a další úprava navázala na to, co je vidět.
+     */
+    static void normalizeCalibration(SharedPreferences sp, int shortSide) {
+        int ref = sp.getInt(CAL_REF, 0);
+        if (shortSide <= 0 || ref == shortSide) return;
+        SharedPreferences.Editor e = sp.edit();
+        if (ref > 0) {
+            float k = shortSide / (float) ref;
+            for (String key : CALIBRATION_PX) {
+                if (sp.contains(key)) e.putInt(key, Math.round(sp.getInt(key, 0) * k));
+            }
+        }
+        e.putInt(CAL_REF, shortSide).apply();
     }
 }

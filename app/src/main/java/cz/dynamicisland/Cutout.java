@@ -26,6 +26,11 @@ final class Cutout {
     Rect rawRect;
     int safeTop, statusBar;
 
+    /** Kratší strana displeje v pixelech – podle ní se kalibrace přepočítá po změně rozlišení. */
+    int shortSide() {
+        return Math.min(screenW, screenH);
+    }
+
     @SuppressWarnings("deprecation")
     static Cutout detect(Context ctx) {
         Display d = ctx.getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY);

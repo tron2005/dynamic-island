@@ -459,16 +459,19 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private void relayout(boolean force) {
         if (island == null) return;
         Cutout c = Cutout.detect(this);
-        String key = c.key() + "|" + prefs.offsetX + "," + prefs.offsetY + "," + prefs.sizeAdjust + "," + prefs.compactWidthDp;
+        String key = c.key() + "|" + prefs.offsetX + "," + prefs.offsetY + "," + prefs.sizeAdjust + ","
+                + prefs.compactWidthDp + "," + prefs.calRef;
         if (!force && key.equals(geometryKey)) return;
         boolean portraitChanged = cutout == null || cutout.portrait != c.portrait;
         geometryKey = key;
         cutout = c;
 
         float d = getResources().getDisplayMetrics().density;
-        float baseH = Math.max(16 * d, 2 * c.radius + 2 * Math.round(5.5f * d) + prefs.sizeAdjust);
-        float topY = c.cy - baseH / 2f + prefs.offsetY;
-        float centerX = c.cx + prefs.offsetX;
+        // Kalibrace v px platí pro rozlišení, ve kterém vznikla – po přepnutí rozlišení se přepočítá.
+        float k = prefs.calScale(c.shortSide());
+        float baseH = Math.max(16 * d, 2 * c.radius + 2 * Math.round(5.5f * d) + prefs.sizeAdjust * k);
+        float topY = c.cy - baseH / 2f + prefs.offsetY * k;
+        float centerX = c.cx + prefs.offsetX * k;
         int expandedW = Math.min(c.screenW - Math.round(20 * d), Math.round(440 * d));
         island.setGeometry(centerX, topY, baseH, expandedW, Math.round(prefs.compactWidthDp * d),
                 Math.round(88 * d), 36 * d);

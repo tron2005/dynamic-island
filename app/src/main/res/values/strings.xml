@@ -129,6 +129,16 @@
     <string name="cal_y">Posun svisle</string>
     <string name="cal_size">Okraj kolem kamery</string>
     <string name="cal_width">Šířka kompaktního režimu</string>
+    <string name="slider_default">Výchozí</string>
+    <string name="slider_default_desc">%1$s: vrátit na výchozí</string>
+    <string name="step_left">Posunout doleva o 1 px</string>
+    <string name="step_right">Posunout doprava o 1 px</string>
+    <string name="step_up">Posunout nahoru o 1 px</string>
+    <string name="step_down">Posunout dolů o 1 px</string>
+    <string name="step_smaller">Zmenšit okraj o 1 px</string>
+    <string name="step_bigger">Zvětšit okraj o 1 px</string>
+    <string name="step_narrower">Zúžit o 1 dp</string>
+    <string name="step_wider">Rozšířit o 1 dp</string>
     <string name="reset">Obnovit výchozí</string>
 
     <string name="section_test">Vyzkoušet</string>
@@ -174,7 +184,10 @@
     <string name="status_battery_on">Bez omezení – telefon ostrůvek neuspí</string>
     <string name="status_battery_off">Omezeno – telefon může ostrůvek na pozadí uspat</string>
     <string name="allow">Povolit</string>
-    <string name="report_hint">Údaje o telefonu (model, poloha kamery a kalibrace) pomůžou doladit ostrůvek pro tvůj model. Pošli je třeba do hlášení chyby na GitHubu.</string>
+    <string name="report_hint">Něco nefunguje nebo ostrůvek nesedí? Nahlásit problém otevře GitHub s už vyplněnými údaji o telefonu, stačí popsat, co se stalo (potřebuješ účet na GitHubu). Bez účtu údaje zkopíruj nebo pošli.</string>
+    <string name="report_issue">Nahlásit problém</string>
+    <string name="issue_title">Problém na telefonu %1$s</string>
+    <string name="issue_body">**Co se stalo:**\n\n(popiš, co nefunguje nebo kde ostrůvek nesedí)\n\n**Údaje o telefonu:**\n```\n%1$s```\n</string>
     <string name="report_copy">Zkopírovat údaje</string>
     <string name="report_send">Poslat údaje</string>
     <string name="report_share">Poslat údaje o telefonu</string>
@@ -223,7 +236,7 @@ V nastavení zapni přepínač a potvrď Povolit.</string>
 V nastavení zapni přepínač a potvrď Povolit.</string>
     <string name="wizard_restricted">Je přepínač šedý nebo Android píše „Omezené nastavení“? U aplikací mimo Google Play je to normální. Otevři Informace o aplikaci, vpravo nahoře klepni na ⋮ a vyber Povolit omezená nastavení. Pak to zkus znovu.</string>
     <string name="wizard_cal_title">Sedí ostrůvek kolem kamery?</string>
-    <string name="wizard_cal_text">Ostrůvek je teď zvýrazněný barvou a kamera jím prosvítá. Měla by být přesně uprostřed kroužku. Když není, posuň ho jezdci níže.</string>
+    <string name="wizard_cal_text">Ostrůvek je teď zvýrazněný barvou a kamera jím prosvítá. Měla by být přesně uprostřed kroužku. Když není, posuň ho jezdci níže, na přesný posun o pixel jsou šipky po stranách.</string>
     <string name="wizard_cal_no_service">Tohle půjde, až povolíš zobrazení ostrůvku. Polohu pak doladíš v nastavení v záložce Vzhled.</string>
     <string name="wizard_cal_off">Ostrůvek je teď vypnutý. Zapni ho v nastavení v záložce Přehled a polohu dolaď v záložce Vzhled.</string>
     <string name="wizard_cal_ok">Sedí, pokračovat</string>

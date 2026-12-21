@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.StatusBarManager;
 import android.content.ComponentName;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
@@ -107,6 +108,13 @@ public class MainActivity extends Activity {
         });
 
         // Údaje o telefonu: v Diagnostice vždy, ve Vzhledu u telefonu, který jsme ještě nezkoušeli.
+        findViewById(R.id.btn_report_issue).setOnClickListener(v -> {
+            try {
+                startActivity(Device.reportIssue(this));
+            } catch (ActivityNotFoundException e) {
+                startActivity(Device.shareReport(this));   // bez prohlížeče aspoň poslat údaje
+            }
+        });
         findViewById(R.id.btn_report_copy).setOnClickListener(v -> Permissions.copyReport(this));
         findViewById(R.id.btn_report_send).setOnClickListener(v -> startActivity(Device.shareReport(this)));
         findViewById(R.id.btn_cal_report).setOnClickListener(v -> startActivity(Device.shareReport(this)));

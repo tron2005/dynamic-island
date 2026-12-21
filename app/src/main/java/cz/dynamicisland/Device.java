@@ -3,6 +3,7 @@ package cz.dynamicisland;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.RectF;
+import android.net.Uri;
 import android.os.Build;
 
 import java.util.Locale;
@@ -114,7 +115,8 @@ final class Device {
                 .append(", průměr ").append(Math.round(cut.radius * 2)).append(" px, zdroj: ").append(cut.source)
                 .append('\n');
         b.append("Kalibrace: posun ").append(p.offsetX).append(" / ").append(p.offsetY).append(" px, okraj ")
-                .append(p.sizeAdjust).append(" px, šířka kompaktního ").append(p.compactWidthDp).append(" dp\n");
+                .append(p.sizeAdjust).append(" px, šířka kompaktního ").append(p.compactWidthDp).append(" dp")
+                .append(p.calRef > 0 ? " (nastaveno při kratší straně " + p.calRef + " px)" : "").append('\n');
         b.append("Běh na pozadí bez omezení: ").append(Permissions.background(c) ? "ano" : "ne").append('\n');
         return b.toString();
     }
@@ -123,6 +125,19 @@ final class Device {
         if (r == null) return "–";
         return String.format(Locale.ROOT, "%.0f,%.0f – %.0f,%.0f (%.0f × %.0f)", r.left, r.top, r.right, r.bottom,
                 r.width(), r.height());
+    }
+
+    static final String ISSUES_URL = "https://github.com/tron2005/dynamic-island/issues/new";
+
+    /** Nové hlášení na GitHubu s předvyplněným názvem a údaji o telefonu (uživatel jen popíše problém). */
+    static Intent reportIssue(Context c) {
+        String title = c.getString(R.string.issue_title, detect().name);
+        String body = c.getString(R.string.issue_body, report(c));
+        Uri uri = Uri.parse(ISSUES_URL).buildUpon()
+                .appendQueryParameter("title", title)
+                .appendQueryParameter("body", body)
+                .build();
+        return new Intent(Intent.ACTION_VIEW, uri);
     }
 
     /** Sdílení údajů: nabídka „Sdílet“ (Gmail, WhatsApp, Kopírovat…). */
