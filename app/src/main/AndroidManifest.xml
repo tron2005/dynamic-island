@@ -53,6 +53,12 @@
             android:exported="false"
             android:parentActivityName=".MainActivity" />
 
+        <activity
+            android:name=".AppsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Vykresluje ostrůvek jako overlay přístupnosti (jediný typ okna, který smí kreslit přes stavový řádek). -->
         <service
             android:name=".IslandService"

@@ -518,6 +518,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     private boolean mediaVisible(MediaInfo mi) {
         if (mi == null || !prefs.media) return false;
+        if (!mi.test && mi.packageName != null && prefs.noActivity.contains(mi.packageName)) return false;
         boolean recentlyPlaying = mi.playing || SystemClock.elapsedRealtime() - lastPlayingAt < PAUSE_GRACE;
         if (!recentlyPlaying && !mediaExpanded) return false;
         if (!mi.test && !mediaExpanded && prefs.hideInApp && mi.packageName != null
@@ -535,6 +536,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 if (!prefs.system || !prefs.evTorch) continue;
             } else if (!AWAKE_KEY.equals(n.key)) {    // Nezhasínat zapnul uživatel sám, ukazuje se vždy
                 if (n.system ? !prefs.system : !prefs.live) continue;
+                if (!n.system && !n.test && prefs.noActivity.contains(n.packageName)) continue;
             }
             if (best == null || n.liveScore() >= best.liveScore()) best = n;
         }
@@ -554,6 +556,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (calibrating && calibrationPreview == PREVIEW_CIRCLE) return Mode.IDLE;
         if (incomingCall != null && prefs.calls) return Mode.CALL_INCOMING;
         if (fullscreen && prefs.hideFullscreen && !calibrating) return Mode.HIDDEN;
+        if (hiddenInForegroundApp() && !calibrating) return Mode.HIDDEN;
         if (popup != null) return Mode.NOTIFICATION;
         if (statusShowing) return Mode.STATUS;
         if (charging) return Mode.CHARGING;
@@ -570,6 +573,11 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (media) return Mode.MEDIA_COMPACT;
         if (prefs.alwaysShow || calibrating) return Mode.IDLE;
         return Mode.HIDDEN;
+    }
+
+    /** Uživatel chce, aby se ostrůvek v otevřené aplikaci schoval (Výběr aplikací). */
+    private boolean hiddenInForegroundApp() {
+        return foregroundPkg != null && prefs.hideIn.contains(foregroundPkg);
     }
 
     private void updateState() {
@@ -668,6 +676,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (info != null && info.playing) lastPlayingAt = SystemClock.elapsedRealtime();
         else if (media != null && media.playing) lastPlayingAt = SystemClock.elapsedRealtime();
         media = info;
+        if (info != null && info.playing && !info.test) RecentApps.note(this, info.packageName);
         if (testMedia == null && info != null && island != null) island.bindMedia(info);
         updateState();
         handler.removeCallbacks(recheck);
@@ -675,8 +684,10 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     void onNotificationPosted(NotifInfo n) {
+        if (!n.test) RecentApps.note(this, n.packageName);   // i když je aplikace vypnutá, ať jde najít
         if (island == null || !prefs.enabled || !prefs.notifications || !screenOn) return;
         if (isKeyguardLocked()) return;               // obsah oznámení nepatří na zamčenou obrazovku
+        if (prefs.noNotif.contains(n.packageName) || hiddenInForegroundApp()) return;
         if (prefs.hideInApp && n.packageName.equals(foregroundPkg)) return;
         if (fullscreen && prefs.hideFullscreen) return;
         showPopup(n);
@@ -714,6 +725,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     void onLiveNotification(NotifInfo n) {
+        if (!n.system && !n.test) RecentApps.note(this, n.packageName);
         if (island == null) return;
         live.put(n.key, n);   // u existujícího klíče zůstává původní pořadí
         updateState();

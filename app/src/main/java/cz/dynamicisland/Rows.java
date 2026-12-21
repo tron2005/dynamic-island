@@ -50,6 +50,33 @@ final class Rows {
         return refresh;
     }
 
+    /** Přepínač, který si stav ukládá sám volající (např. volby jedné aplikace). */
+    static void addToggle(Context c, ViewGroup parent, int title, int subtitle, boolean checked,
+                          java.util.function.Consumer<Boolean> onChange) {
+        View row = LayoutInflater.from(c).inflate(R.layout.row_switch, parent, false);
+        ((TextView) row.findViewById(R.id.title)).setText(title);
+        ((TextView) row.findViewById(R.id.subtitle)).setText(subtitle);
+        Switch toggle = row.findViewById(R.id.toggle);
+        toggle.setChecked(checked);
+        row.setOnClickListener(v -> {
+            toggle.setChecked(!toggle.isChecked());
+            onChange.accept(toggle.isChecked());
+        });
+        parent.addView(row);
+    }
+
+    /**
+     * Řádek, který otevře podstránku (text vlevo, šipka vpravo).
+     * @return podnadpis, aby šel aktualizovat
+     */
+    static TextView addNav(Context c, ViewGroup parent, int title, View.OnClickListener onClick) {
+        View row = LayoutInflater.from(c).inflate(R.layout.row_nav, parent, false);
+        ((TextView) row.findViewById(R.id.title)).setText(title);
+        row.setOnClickListener(onClick);
+        parent.addView(row);
+        return row.findViewById(R.id.subtitle);
+    }
+
     /**
      * Řádek „s podstránkou“ jako v nastavení Androidu: text vlevo otevře podrobnosti,
      * přepínač vpravo za čárou zapíná a vypíná celou skupinu.

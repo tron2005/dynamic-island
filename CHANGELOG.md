@@ -2,6 +2,9 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.9.0 — 21. 12. 2026
+- Aplikace v ostrůvku: u každé aplikace vybereš, jestli smí do ostrůvku její oznámení a hudba nebo živé aktivity, a můžeš nastavit, aby se v ní ostrůvek úplně schoval (třeba ve hrách nebo ve fotoaparátu). Nahoře jsou aplikace, které ostrůvek nedávno ukazoval, a jde v nich hledat. Hovory se ukážou vždy. → Funkce
+
 ## 1.8.0 — 21. 12. 2026
 - Poloha a velikost: vedle každého jezdce jsou šipky, které ostrůvek posunou přesně o jeden pixel. Tlačítko Výchozí vrátí jezdec zpět. → Vzhled
 - Když v nastavení telefonu přepneš rozlišení displeje (umí to třeba Samsung Ultra), ostrůvek zůstane kolem kamery a tvoje doladění se přepočítá. → Vzhled

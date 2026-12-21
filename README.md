@@ -20,7 +20,8 @@ Vyladěno pro Pixel 11 Pro, podporuje i Pixel 8 až 10 a Samsung Galaxy S22 až 
 | **Nezhasínat displej** | ☕ s odpočtem; zapíná se dlaždicí v rychlém nastavení (5 min → 15 min → 30 min → 1 h → bez omezení) | klepnutí = vypnout |
 
 Ostrůvek se sám schová v režimu celé obrazovky (videa, hry), na šířku, při vypnutém displeji
-a volitelně i uvnitř aplikace, ze které obsah pochází. Respektuje režim Nerušit a tichá oznámení,
+a volitelně i uvnitř aplikace, ze které obsah pochází. V *Funkce → Aplikace* jde u každé aplikace vypnout
+oznámení nebo hudbu a živé aktivity, případně ostrůvek v aplikaci úplně schovat. Respektuje režim Nerušit a tichá oznámení,
 na zamčené obrazovce neukazuje obsah oznámení.
 
 ## Proč to sedí přesně na Pixel 11 Pro

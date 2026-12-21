@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
     private TextView statusAccessibility, statusNotifications, statusBattery, deviceInfo, diagnostics;
     private Button btnAccessibility, btnNotifications, btnBattery;
     private final Device device = Device.detect();
-    private TextView eventsSummary;
+    private TextView eventsSummary, appsSummary;
     private final List<Runnable> switchRefreshers = new ArrayList<>();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable tick = new Runnable() {
@@ -140,6 +140,8 @@ public class MainActivity extends Activity {
         switchRefreshers.add(Rows.addSwitchWithMore(this, sp, features, Prefs.SYSTEM, R.string.opt_system, systemSub,
                 v -> startActivity(new Intent(this, EventsActivity.class))));
         eventsSummary = systemSub[0];
+        appsSummary = Rows.addNav(this, features, R.string.opt_apps,
+                v -> startActivity(new Intent(this, AppsActivity.class)));
 
         setupAwake();
 
@@ -293,6 +295,9 @@ public class MainActivity extends Activity {
         }
         for (Runnable r : switchRefreshers) r.run();   // mohlo se přepnout dlaždicí
         eventsSummary.setText(getString(R.string.opt_system_summary, Prefs.enabledEvents(this), Prefs.EVENT_KEYS.length));
+        int customApps = Prefs.customizedApps(sp).size();
+        appsSummary.setText(customApps == 0 ? getString(R.string.opt_apps_all)
+                : getResources().getQuantityString(R.plurals.opt_apps_custom, customApps, customApps));
         resumed = true;
         updateCalibrating();
         handler.post(tick);

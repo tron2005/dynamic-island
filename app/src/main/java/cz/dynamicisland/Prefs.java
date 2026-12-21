@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -27,6 +28,15 @@ final class Prefs {
     static final String SHOW_ON_LOCK = "show_on_lock";
     /** Sluchátka a Bluetooth – vypnuto, dokud uživatel nepovolí Bluetooth. */
     static final String BLUETOOTH = "show_bluetooth";
+
+    // Výběr aplikací: balíčky, u kterých se chování liší od výchozího.
+    /** Oznámení těchto aplikací ostrůvek neukazuje. */
+    static final String APPS_NO_NOTIF = "apps_no_notif";
+    /** Hudbu a živé aktivity těchto aplikací ostrůvek neukazuje. */
+    static final String APPS_NO_ACTIVITY = "apps_no_activity";
+    /** V těchto aplikacích se ostrůvek úplně schová. */
+    static final String APPS_HIDE_IN = "apps_hide_in";
+    static final String[] APP_RULE_KEYS = {APPS_NO_NOTIF, APPS_NO_ACTIVITY, APPS_HIDE_IN};
 
     // Systémové události (obrazovka Systémové události).
     static final String EV_TORCH = "ev_torch";
@@ -77,6 +87,7 @@ final class Prefs {
 
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
     boolean showOnLock, bluetooth;
+    Set<String> noNotif, noActivity, hideIn;
     boolean evTorch, evRinger, evDnd, evAirplane, evBatteryLow, evBatteryFull, evUnplugged, evWifi, evVpn, evApps;
     int offsetX, offsetY, sizeAdjust, compactWidthDp, notifSeconds, expandedSeconds, calRef;
 
@@ -90,6 +101,36 @@ final class Prefs {
 
     private static boolean b(SharedPreferences s, String key) {
         return s.getBoolean(key, defaultBool(key));
+    }
+
+    /** Kopie množiny (tu z SharedPreferences se nesmí měnit). */
+    static Set<String> appSet(SharedPreferences s, String key) {
+        return new HashSet<>(s.getStringSet(key, Collections.emptySet()));
+    }
+
+    static boolean appRule(SharedPreferences s, String key, String pkg) {
+        return s.getStringSet(key, Collections.emptySet()).contains(pkg);
+    }
+
+    static void setAppRule(SharedPreferences s, String key, String pkg, boolean on) {
+        Set<String> set = appSet(s, key);
+        if (on ? set.add(pkg) : set.remove(pkg)) s.edit().putStringSet(key, set).apply();
+    }
+
+    /** Aplikace s jakoukoli vlastní volbou. */
+    static Set<String> customizedApps(SharedPreferences s) {
+        Set<String> all = new HashSet<>();
+        for (String k : APP_RULE_KEYS) all.addAll(s.getStringSet(k, Collections.emptySet()));
+        return all;
+    }
+
+    static void resetApp(SharedPreferences s, String pkg) {
+        SharedPreferences.Editor e = s.edit();
+        for (String k : APP_RULE_KEYS) {
+            Set<String> set = appSet(s, k);
+            if (set.remove(pkg)) e.putStringSet(k, set);
+        }
+        e.apply();
     }
 
     static Prefs load(Context c) {
@@ -108,6 +149,9 @@ final class Prefs {
         p.haptics = b(s, HAPTICS);
         p.showOnLock = b(s, SHOW_ON_LOCK);
         p.bluetooth = b(s, BLUETOOTH);
+        p.noNotif = appSet(s, APPS_NO_NOTIF);
+        p.noActivity = appSet(s, APPS_NO_ACTIVITY);
+        p.hideIn = appSet(s, APPS_HIDE_IN);
         p.evTorch = b(s, EV_TORCH);
         p.evRinger = b(s, EV_RINGER);
         p.evDnd = b(s, EV_DND);
