@@ -34,7 +34,6 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
   - Animace: styl rozbalení a odskok, s živým náhledem.
 - **Barvy nastavení podle tapety** (Material You), světlý a tmavý režim.
 - **Stav služby**: kdy systém ostrůvek ukončil a kdy se sám vrátil, plus tlačítko na vypnutí úspory baterie pro ostrůvek.
-- **Záloha a obnova nastavení** do souboru.
 - **Výběr aplikací, další volby** (základ je ve verzi 1.9.0): vlastní barva pro aplikaci a „rozbalit živou aktivitu hned“.
 - **Anglický překlad.**
 

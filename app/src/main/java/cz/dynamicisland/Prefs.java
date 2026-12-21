@@ -53,6 +53,8 @@ final class Prefs {
     /** Tipy na Přehledu: které je na řadě a jestli je uživatel skryl. */
     static final String TIP_INDEX = "tip_index";
     static final String TIPS_HIDDEN = "tips_hidden";
+    /** Kdy uživatel naposledy uložil zálohu nastavení (ms). */
+    static final String LAST_BACKUP = "last_backup";
     static final String EDGE_ON_NOTIF = "edge_on_notif";
     static final String EDGE_ON_CHARGING = "edge_on_charging";
     static final String EDGE_ON_MUSIC = "edge_on_music";

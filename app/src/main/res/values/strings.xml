@@ -205,6 +205,28 @@
     <string name="player_preview">Ukázat náhled</string>
     <string name="player_reset">Obnovit původní vzhled</string>
     <string name="notif_count">%1$d z %2$d</string>
+    <string name="section_backup">Záloha nastavení</string>
+    <string name="backup_text">Uloží všechna nastavení ostrůvku do souboru: vzhled, funkce, gesta, výběr aplikací i kalibraci. Při ukládání si vybereš místo, třeba Disk Google. Po přeinstalování nebo na novém telefonu soubor zase načteš.</string>
+    <string name="backup_save">Uložit do souboru</string>
+    <string name="backup_load">Načíst ze souboru</string>
+    <string name="backup_never">Zatím nezálohováno</string>
+    <string name="backup_last">Naposledy uloženo %1$s</string>
+    <string name="backup_file_name">Dynamic Island nastavení %1$s.json</string>
+    <string name="backup_saved">Nastavení je uložené</string>
+    <string name="backup_save_failed">Soubor se nepodařilo uložit</string>
+    <string name="backup_read_failed">Soubor se nepodařilo otevřít</string>
+    <string name="backup_invalid">Tohle není záloha Dynamic Islandu, nebo je soubor poškozený.</string>
+    <string name="backup_confirm_title">Načíst nastavení ze zálohy?</string>
+    <string name="backup_confirm_text">Záloha z %1$s, telefon %2$s, verze %3$s.
+
+Současné nastavení se nahradí tím ze zálohy.</string>
+    <string name="backup_confirm_ok">Načíst</string>
+    <string name="backup_cancel">Zrušit</string>
+    <string name="backup_done_title">Nastavení je obnovené</string>
+    <string name="backup_done_text">Ostrůvek už používá nastavení ze zálohy.</string>
+    <string name="backup_note_calibration">Záloha je z jiného telefonu, proto zůstala současná kalibrace ostrůvku.</string>
+    <string name="backup_note_permission">Tyhle funkce potřebují povolení, zapni je znovu ve Funkcích: %1$s.</string>
+    <string name="backup_ok">Rozumím</string>
     <string name="pin_share_label">Připnout do ostrůvku</string>
     <string name="pin_title">Připnuto</string>
     <string name="pin_photo">Fotka</string>

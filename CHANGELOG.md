@@ -2,6 +2,10 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.20.0 — 21. 12. 2026
+- Záloha nastavení: tlačítkem Uložit do souboru uložíš vzhled, funkce, gesta, výběr aplikací i kalibraci. Místo si vybereš sám, třeba Disk Google. Po přeinstalování nebo na novém telefonu nastavení načteš tlačítkem Načíst ze souboru. → O aplikaci
+- Před načtením se aplikace zeptá a ukáže, z jakého dne a telefonu záloha je. Záloha z jiného telefonu nepřepíše jeho kalibraci ostrůvku. Kalendář a Bluetooth bez povolení zůstanou vypnuté a aplikace ti řekne, které funkce máš zapnout znovu. → O aplikaci
+
 ## 1.19.0 — 21. 12. 2026
 - Připnout do ostrůvku: v libovolné aplikaci klepni na Sdílet a vyber Připnout do ostrůvku. Text, odkaz nebo fotka zůstane v malém ostrůvku jako červený špendlík, dokud ji neodepneš, a vydrží i restart telefonu. Hodí se na číslo parkovacího místa, adresu nebo nákupní seznam. → Funkce
 - Klepnutím špendlík rozbalíš s tlačítky Kopírovat, Otevřít (u odkazu) a Odepnout. Dalším klepnutím nebo podržením uvidíš celý obsah i s fotkou. Když hraje hudba, špendlík jí ustoupí, na zamčené obrazovce se neukazuje. Vyzkoušet ho jde ve Funkcích. → Funkce

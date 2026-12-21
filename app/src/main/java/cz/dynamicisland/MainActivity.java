@@ -1065,8 +1065,124 @@ public class MainActivity extends Activity {
         findViewById(R.id.btn_github).setOnClickListener(v -> openUrl(repo));
         findViewById(R.id.btn_issue).setOnClickListener(v -> openUrl(repo + "/issues/new"));
         findViewById(R.id.btn_wizard).setOnClickListener(v -> startActivity(new Intent(this, WizardActivity.class)));
+        setupBackup();
         Changelog.render(this, findViewById(R.id.changelog), Changelog.load(this, tabNames), version, tabNames,
                 TAB_ABOUT, this::selectTab);
+    }
+
+    // ------------------------------------------------------------------ záloha nastavení
+
+    private static final int REQ_BACKUP_SAVE = 41, REQ_BACKUP_LOAD = 42;
+
+    private void setupBackup() {
+        findViewById(R.id.btn_backup_save).setOnClickListener(v -> {
+            String day = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(new java.util.Date());
+            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("application/json")
+                    .putExtra(Intent.EXTRA_TITLE, getString(R.string.backup_file_name, day));
+            startPicker(i, REQ_BACKUP_SAVE);
+        });
+        findViewById(R.id.btn_backup_load).setOnClickListener(v -> {
+            // Disk Google a jiná úložiště JSON někdy hlásí jako obecný soubor – proto širší výběr.
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("*/*")
+                    .putExtra(Intent.EXTRA_MIME_TYPES,
+                            new String[]{"application/json", "application/octet-stream", "text/plain"});
+            startPicker(i, REQ_BACKUP_LOAD);
+        });
+        refreshBackup();
+    }
+
+    private void startPicker(Intent i, int request) {
+        try {
+            startActivityForResult(i, request);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.backup_read_failed, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void refreshBackup() {
+        long last = sp.getLong(Prefs.LAST_BACKUP, 0);
+        ((TextView) findViewById(R.id.backup_status)).setText(last == 0 ? getString(R.string.backup_never)
+                : getString(R.string.backup_last, android.text.format.DateUtils.formatDateTime(this, last,
+                        android.text.format.DateUtils.FORMAT_SHOW_DATE | android.text.format.DateUtils.FORMAT_SHOW_TIME)));
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        Uri uri = data != null ? data.getData() : null;
+        if (resultCode != RESULT_OK || uri == null) return;
+        if (requestCode == REQ_BACKUP_SAVE) saveBackup(uri);
+        else if (requestCode == REQ_BACKUP_LOAD) loadBackup(uri);
+    }
+
+    private void saveBackup(Uri uri) {
+        try (java.io.OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+            if (out == null) throw new java.io.IOException("no stream");
+            out.write(Backup.toJson(this).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        } catch (java.io.IOException | org.json.JSONException | RuntimeException e) {
+            Toast.makeText(this, R.string.backup_save_failed, Toast.LENGTH_LONG).show();
+            return;
+        }
+        sp.edit().putLong(Prefs.LAST_BACKUP, System.currentTimeMillis()).apply();
+        refreshBackup();
+        Toast.makeText(this, R.string.backup_saved, Toast.LENGTH_SHORT).show();
+    }
+
+    private void loadBackup(Uri uri) {
+        String json;
+        try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new java.io.IOException("no stream");
+            byte[] bytes = in.readNBytes(Backup.MAX_BYTES + 1);
+            if (bytes.length > Backup.MAX_BYTES) throw new java.io.IOException("too big");
+            json = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException | RuntimeException e) {
+            Toast.makeText(this, R.string.backup_read_failed, Toast.LENGTH_LONG).show();
+            return;
+        }
+        Backup.Parsed p;
+        try {
+            p = Backup.parse(this, json);
+        } catch (org.json.JSONException e) {
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.backup_confirm_title)
+                    .setMessage(R.string.backup_invalid)
+                    .setPositiveButton(R.string.backup_ok, null)
+                    .show();
+            return;
+        }
+        String when = p.created > 0 ? android.text.format.DateUtils.formatDateTime(this, p.created,
+                android.text.format.DateUtils.FORMAT_SHOW_DATE | android.text.format.DateUtils.FORMAT_SHOW_TIME) : "?";
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.backup_confirm_title)
+                .setMessage(getString(R.string.backup_confirm_text, when, p.device, p.version))
+                .setPositiveButton(R.string.backup_confirm_ok, (d, w) -> restoreBackup(p))
+                .setNegativeButton(R.string.backup_cancel, null)
+                .show();
+    }
+
+    private void restoreBackup(Backup.Parsed p) {
+        Backup.Result r;
+        try {
+            r = Backup.apply(this, p);
+        } catch (org.json.JSONException e) {
+            Toast.makeText(this, R.string.backup_invalid, Toast.LENGTH_LONG).show();
+            return;
+        }
+        StringBuilder msg = new StringBuilder(getString(R.string.backup_done_text));
+        if (r.calibrationKept) msg.append("\n\n").append(getString(R.string.backup_note_calibration));
+        if (!r.needPermission.isEmpty()) {
+            msg.append("\n\n").append(getString(R.string.backup_note_permission, String.join(", ", r.needPermission)));
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.backup_done_title)
+                .setMessage(msg)
+                .setPositiveButton(R.string.backup_ok, null)
+                .setOnDismissListener(d -> recreate())   // celé nastavení znovu načíst do obrazovek
+                .show();
     }
 
     private void openUrl(String url) {

@@ -58,6 +58,50 @@
                 android:text="@string/wizard_rerun" />
         </LinearLayout>
 
+        <!-- Záloha nastavení do souboru (MainActivity.setupBackup). -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/section_backup" />
+
+        <LinearLayout
+            style="@style/Card"
+            android:paddingTop="16dp">
+
+            <TextView
+                android:id="@+id/backup_status"
+                style="@style/RowTitle"
+                android:layout_width="match_parent" />
+
+            <TextView
+                style="@style/RowSubtitle"
+                android:layout_width="match_parent"
+                android:layout_marginTop="4dp"
+                android:text="@string/backup_text" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_backup_save"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/backup_save" />
+
+                <Button
+                    android:id="@+id/btn_backup_load"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="@string/backup_load" />
+            </LinearLayout>
+        </LinearLayout>
+
         <TextView
             style="@style/Section"
             android:text="@string/about_whats_new" />

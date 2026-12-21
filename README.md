@@ -32,6 +32,9 @@ a volitelně i uvnitř aplikace, ze které obsah pochází. V *Funkce → Aplika
 oznámení nebo hudbu a živé aktivity, případně ostrůvek v aplikaci úplně schovat. Respektuje režim Nerušit a tichá oznámení,
 na zamčené obrazovce neukazuje obsah oznámení.
 
+Nastavení jde zálohovat do souboru (*O aplikaci → Záloha nastavení*), třeba na Disk Google, a na novém telefonu
+ho zase načíst. Kalibrace ostrůvku se z jiného modelu nepřebírá.
+
 ## Proč to sedí přesně na Pixel 11 Pro
 
 Poloha ani velikost kamery nejsou v kódu natvrdo. Android zná přesný tvar průstřelu
