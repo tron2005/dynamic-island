@@ -28,6 +28,23 @@ final class Prefs {
     static final String SHOW_ON_LOCK = "show_on_lock";
     /** Po odemknutí na chvíli ukázat, co přišlo, nejbližší schůzku a baterii. */
     static final String UNLOCK_SUMMARY = "unlock_summary";
+    /** Fotky v oznámeních (náhled pod textem). */
+    static final String NOTIF_PICTURES = "notif_pictures";
+    /** Co hraje kolem tebe: skladba, kterou Pixel sám rozpoznal (Co právě hraje). */
+    static final String AMBIENT_MUSIC = "ambient_music";
+    /** Vzhled ostrůvku: indexy voleb (výchozí 1 = Výchozí, u průhlednosti 0 = Plné). */
+    static final String LOOK_CORNERS = "look_corners";
+    static final String LOOK_SPEED = "look_speed";
+    static final String LOOK_OPACITY = "look_opacity";
+    static final String LOOK_TEXT = "look_text";
+    static final String ART_GLOW = "art_glow";
+    static final float[] CORNERS_VALUES = {0.55f, 1f, 1.5f};
+    static final float[] SPEED_VALUES = {0.7f, 1f, 1.4f};
+    static final float[] OPACITY_VALUES = {1f, 0.9f, 0.75f};
+    static final float[] TEXT_VALUES = {0.9f, 1f, 1.15f};
+    /** Řádky textu oznámení: index do NOTIF_LINES_VALUES. */
+    static final String NOTIF_LINES = "notif_lines";
+    static final int[] NOTIF_LINES_VALUES = {2, 3, 5};
     /** Po odemknutí se v ostrůvku krátce otevře zámek. */
     static final String UNLOCK_ANIM = "unlock_anim";
     /** Síla vibrací: 0 jemná, 1 střední, 2 výrazná. */
@@ -70,6 +87,8 @@ final class Prefs {
     static final String EDGE_ON_NOTIF = "edge_on_notif";
     static final String EDGE_ON_CHARGING = "edge_on_charging";
     static final String EDGE_ON_MUSIC = "edge_on_music";
+    static final String EDGE_ON_ALARM = "edge_on_alarm";
+    static final String EDGE_ON_CALL = "edge_on_call";
 
     // Výběr aplikací: balíčky, u kterých se chování liší od výchozího.
     /** Oznámení těchto aplikací ostrůvek neukazuje. */
@@ -130,14 +149,16 @@ final class Prefs {
     /** Přepínače, které jsou po instalaci vypnuté: buď ruší často, nebo jsou jen pro někoho. */
     private static final Set<String> OFF_BY_DEFAULT = new HashSet<>(Arrays.asList(
             ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS, BLUETOOTH, CALENDAR, USE_SHIZUKU, ART_LOGO, VOLUME,
-            UNLOCK_SUMMARY, UNLOCK_ANIM));
+            UNLOCK_SUMMARY, UNLOCK_ANIM, AMBIENT_MUSIC, ART_GLOW));
 
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
-    int hapticStrength;
+    int hapticStrength, notifLines;
+    boolean notifPictures, ambientMusic, artGlow;
+    float lookCorners, lookSpeed, lookOpacity, lookText;
     boolean showOnLock, unlockSummary, unlockAnim, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService, shizukuOtp;
     int calendarLead, edgeStyle, playerSkin, artShape, playerBg, playerViz, playerTimeline, playerColor;
     boolean artLogo, mediaActions, volume;
-    boolean edgeOnNotif, edgeOnCharging, edgeOnMusic;
+    boolean edgeOnNotif, edgeOnCharging, edgeOnMusic, edgeOnAlarm, edgeOnCall;
     /** Vlastní gesta prázdného ostrůvku v pořadí {@link Gestures#KEYS}. */
     String[] gestures;
     boolean gesturesActive;
@@ -148,6 +169,10 @@ final class Prefs {
 
     static SharedPreferences sp(Context c) {
         return c.getSharedPreferences(FILE, Context.MODE_PRIVATE);
+    }
+
+    private static float pick(float[] values, int i) {
+        return values[Math.max(0, Math.min(values.length - 1, i))];
     }
 
     static boolean defaultBool(String key) {
@@ -213,6 +238,15 @@ final class Prefs {
         p.unlockSummary = b(s, UNLOCK_SUMMARY);
         p.unlockAnim = b(s, UNLOCK_ANIM);
         p.hapticStrength = s.getInt(HAPTIC_STRENGTH, 1);
+        p.notifPictures = b(s, NOTIF_PICTURES);
+        p.ambientMusic = b(s, AMBIENT_MUSIC);
+        p.artGlow = b(s, ART_GLOW);
+        p.lookCorners = pick(CORNERS_VALUES, s.getInt(LOOK_CORNERS, 1));
+        p.lookSpeed = pick(SPEED_VALUES, s.getInt(LOOK_SPEED, 1));
+        p.lookOpacity = pick(OPACITY_VALUES, s.getInt(LOOK_OPACITY, 0));
+        p.lookText = pick(TEXT_VALUES, s.getInt(LOOK_TEXT, 1));
+        int li = s.getInt(NOTIF_LINES, 1);
+        p.notifLines = NOTIF_LINES_VALUES[Math.max(0, Math.min(NOTIF_LINES_VALUES.length - 1, li))];
         p.bluetooth = b(s, BLUETOOTH);
         p.alarms = b(s, ALARMS);
         p.calendar = b(s, CALENDAR);
@@ -231,6 +265,8 @@ final class Prefs {
         p.edgeOnNotif = b(s, EDGE_ON_NOTIF);
         p.edgeOnCharging = b(s, EDGE_ON_CHARGING);
         p.edgeOnMusic = b(s, EDGE_ON_MUSIC);
+        p.edgeOnAlarm = b(s, EDGE_ON_ALARM);
+        p.edgeOnCall = b(s, EDGE_ON_CALL);
         p.gestures = new String[Gestures.KEYS.length];
         for (int i = 0; i < Gestures.KEYS.length; i++) p.gestures[i] = Gestures.get(s, Gestures.KEYS[i]);
         p.gesturesActive = Gestures.active(s);

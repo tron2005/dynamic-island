@@ -91,6 +91,15 @@
             android:taskAffinity=""
             android:theme="@style/Translucent" />
 
+        <!-- Odpověď na zprávu z ostrůvku: okno s polem na psaní. -->
+        <activity
+            android:name=".ReplyActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Translucent"
+            android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
+
         <!-- Na zamčené obrazovce: požádá o odemknutí a pak otevře aplikaci z ostrůvku. -->
         <activity
             android:name=".UnlockActivity"

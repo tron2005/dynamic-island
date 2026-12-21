@@ -25,8 +25,11 @@ import java.util.Random;
  */
 final class IslandGlow {
 
-    static final int OFF = 0, THOR = 1, NEON = 2, RAINBOW = 3;
-    static final int COUNT = 4;
+    static final int OFF = 0, THOR = 1, NEON = 2, RAINBOW = 3, FIRE = 4, AURORA = 5;
+    static final int COUNT = 6;
+
+    private static final int[] AURORA_COLORS = {
+            0xFF00E5A0, 0xFF00B8D4, 0xFF7C4DFF, 0xFF00C853, 0xFF18FFFF, 0xFF00E5A0};
 
     private static final int[] RAINBOW_COLORS = {
             0xFFFF5252, 0xFFFFB300, 0xFFFFEB3B, 0xFF69F0AE, 0xFF40C4FF, 0xFF7C4DFF, 0xFFFF4081, 0xFFFF5252};
@@ -43,7 +46,9 @@ final class IslandGlow {
     private final Matrix matrix = new Matrix();
     private final float[] pos = new float[2], tan = new float[2];
     private final Random random = new Random();
-    private SweepGradient rainbow;
+    private final Paint flame = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private SweepGradient rainbow, aurora;
+    private float auroraCx = Float.NaN, auroraCy = Float.NaN;
     private float rainbowCx = Float.NaN, rainbowCy = Float.NaN;
 
     private int style = OFF;
@@ -61,6 +66,9 @@ final class IslandGlow {
         core.setStrokeCap(Paint.Cap.ROUND);
         core.setStrokeJoin(Paint.Join.ROUND);
         dot.setMaskFilter(new BlurMaskFilter(3 * dp, BlurMaskFilter.Blur.NORMAL));
+        flame.setStyle(Paint.Style.STROKE);
+        flame.setStrokeCap(Paint.Cap.ROUND);
+        flame.setMaskFilter(new BlurMaskFilter(2 * dp, BlurMaskFilter.Blur.NORMAL));
     }
 
     static long duration(int style) {
@@ -71,6 +79,10 @@ final class IslandGlow {
                 return 1700;
             case RAINBOW:
                 return 1900;
+            case FIRE:
+                return 1900;
+            case AURORA:
+                return 2600;
             default:
                 return 0;
         }
@@ -125,9 +137,72 @@ final class IslandGlow {
             case RAINBOW:
                 drawRainbow(c, pill);
                 break;
+            case FIRE:
+                drawFire(c);
+                break;
+            case AURORA:
+                drawAurora(c, pill);
+                break;
             default:
                 break;
         }
+    }
+
+    // ------------------------------------------------------------------ Oheň
+
+    /** Plápolající okraj: oranžová záře, žluté jádro a krátké plamínky vyšlehující ven. */
+    private void drawFire(Canvas c) {
+        float env = envelope(t, 0.1f, 0.3f);
+        float flick = 0.7f + 0.3f * (float) (Math.sin(t * 83) * Math.sin(t * 31 + 1.3));
+        glow.setShader(null);
+        glow.setStrokeWidth(9 * dp);
+        glow.setColor(0xFF4A12 | (Math.round(255 * env * flick) << 24));
+        core.setShader(null);
+        core.setStrokeWidth(2.2f * dp);
+        core.setColor(0xFFD54F | (Math.round(255 * env) << 24));
+        c.drawPath(outline, glow);
+        c.drawPath(outline, core);
+        measure.setPath(outline, false);
+        float len = measure.getLength();
+        if (len <= 0) return;
+        int n = 30;
+        flame.setStrokeWidth(2.6f * dp);
+        for (int i = 0; i < n; i++) {
+            float d = ((i + 0.5f) / n + t * 0.12f) % 1f * len;
+            if (!measure.getPosTan(d, pos, tan)) continue;
+            float noise = 0.5f + 0.5f * (float) Math.sin(i * 12.9898 + t * 46 + (i % 3) * 2.1);
+            float h = (2f + 6f * noise) * dp * env;
+            float nx = -tan[1], ny = tan[0];          // kolmo ven z obrysu
+            int col = noise > 0.6f ? 0xFFE082 : 0xFF7043;
+            flame.setColor(col | (Math.round(220 * env * (0.4f + 0.6f * noise)) << 24));
+            c.drawLine(pos[0], pos[1], pos[0] + nx * h, pos[1] + ny * h, flame);
+        }
+        host.postInvalidateOnAnimation();
+    }
+
+    // ------------------------------------------------------------------ Polární záře
+
+    /** Jemné vlnění zelené, tyrkysové a fialové, které pomalu obtéká ostrůvek. */
+    private void drawAurora(Canvas c, RectF pill) {
+        float cx = pill.centerX(), cy = pill.centerY();
+        if (aurora == null || cx != auroraCx || cy != auroraCy) {
+            aurora = new SweepGradient(cx, cy, AURORA_COLORS, null);
+            auroraCx = cx;
+            auroraCy = cy;
+        }
+        matrix.setRotate(t * 200f, cx, cy);
+        aurora.setLocalMatrix(matrix);
+        float env = envelope(t, 0.25f, 0.35f);
+        float wave = 0.7f + 0.3f * (float) Math.sin(t * Math.PI * 2 * 2);
+        int a = Math.round(255 * env);
+        glow.setShader(aurora);
+        glow.setStrokeWidth(11 * dp * wave);
+        glow.setAlpha(Math.round(a * 0.85f));
+        core.setShader(aurora);
+        core.setStrokeWidth(1.8f * dp);
+        core.setAlpha(a);
+        c.drawPath(outline, glow);
+        c.drawPath(outline, core);
     }
 
     /** Obrys začíná dole uprostřed a jde doprava, nahoru, doleva a zpátky dolů. */

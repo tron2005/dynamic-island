@@ -292,6 +292,8 @@ public class IslandView extends ViewGroup {
         nIcon = notification.findViewById(R.id.icon);
         nTitle = notification.findViewById(R.id.title);
         nText = notification.findViewById(R.id.text);
+        nPicture = notification.findViewById(R.id.picture);
+        Ui.round(nPicture, dp(14));
         nActions = notification.findViewById(R.id.actions);
 
         ccIcon = callCompact.findViewById(R.id.icon);
@@ -580,7 +582,7 @@ public class IslandView extends ViewGroup {
             measureFor(m);
             s = sizes.get(m);
         }
-        float r = m.isExpanded() ? Math.min(cornerMax, s[1] / 2f) : s[1] / 2f;
+        float r = m.isExpanded() ? Math.min(cornerMax * cornerScale, s[1] / 2f) : s[1] / 2f;
         return new float[]{s[0], s[1], r};
     }
 
@@ -704,7 +706,7 @@ public class IslandView extends ViewGroup {
         applyRender(Math.max(fromH, toH) * 1.06f, true);
         applyTouch(toW, toH, mode.isTouchable());
 
-        final long duration = grow ? 640 : 460;
+        final long duration = Math.round((grow ? 640 : 460) * speedScale);
         ValueAnimator va = ValueAnimator.ofFloat(0f, 1f);
         va.setDuration(duration);
         va.setInterpolator(grow ? springBouncy : springSoft);
@@ -855,7 +857,12 @@ public class IslandView extends ViewGroup {
             pill.inset(in, in);
             canvas.drawRoundRect(pill, r - in, r - in, calStroke);
         } else {
+            drawArtGlow(canvas, r);
+            // Průhlednost jen u rozbaleného ostrůvku; malá pilulka kolem kamery zůstává plná.
+            float open = Math.max(0f, Math.min(1f, (curH - baseH * 1.2f) / (baseH * 0.8f)));
+            paint.setAlpha(Math.round(255 * (1f - (1f - opacity) * open)));
             canvas.drawRoundRect(pill, r, r, paint);
+            paint.setAlpha(255);
             drawPlayerBackground(canvas, r);
         }
         super.dispatchDraw(canvas);
@@ -863,6 +870,63 @@ public class IslandView extends ViewGroup {
         if (glow.running() && !(calibrationTint && (mode == Mode.IDLE || mode == Mode.CALIBRATE))) {
             glow.draw(canvas, pill, r);
         }
+    }
+
+    // ------------------------------------------------------------------ vzhled ostrůvku
+
+    private float cornerScale = 1f, speedScale = 1f, opacity = 1f, textScale = 1f;
+    private boolean artGlow;
+    private final Paint artGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private android.graphics.BlurMaskFilter artGlowBlur;
+
+    /**
+     * Vzhled ostrůvku: zaoblení rozbaleného ostrůvku, rychlost animací, průhlednost pozadí,
+     * velikost písma a záře v barvě obalu kolem rozbaleného přehrávače.
+     */
+    public void setLook(float corners, float speed, float opacity, float text, boolean glowArt) {
+        boolean geometry = corners != cornerScale || text != textScale;
+        cornerScale = corners;
+        speedScale = speed;
+        this.opacity = opacity;
+        artGlow = glowArt;
+        if (text != textScale) {
+            textScale = text;
+            scaleText(this);
+        }
+        if (geometry) {
+            sizes.clear();
+            refreshSize();
+        }
+        invalidate();
+    }
+
+    /** Velikost písma: původní velikost si každý text pamatuje, ať se zvětšení nesčítá. */
+    private void scaleText(View v) {
+        if (v instanceof TextView) {
+            TextView t = (TextView) v;
+            Object o = t.getTag(R.id.orig_text_size);
+            float orig = o instanceof Float ? (Float) o : t.getTextSize();
+            t.setTag(R.id.orig_text_size, orig);
+            t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, orig * textScale);
+        } else if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) scaleText(g.getChildAt(i));
+        }
+    }
+
+    /** Měkká záře v barvě obalu pod rozbaleným přehrávačem. */
+    private void drawArtGlow(Canvas canvas, float r) {
+        if (!artGlow || mode != Mode.MEDIA_EXPANDED || boundMedia == null) return;
+        View v = content.get(Mode.MEDIA_EXPANDED);
+        float a = v == null || v.getVisibility() != VISIBLE ? 0f : v.getAlpha();
+        if (a <= 0.01f) return;
+        if (artGlowBlur == null) {
+            artGlowBlur = new android.graphics.BlurMaskFilter(dp(10), android.graphics.BlurMaskFilter.Blur.OUTER);
+        }
+        artGlowPaint.setMaskFilter(artGlowBlur);
+        artGlowPaint.setColor(playerAccent(boundMedia.accent));
+        artGlowPaint.setAlpha(Math.round(a * 200));
+        canvas.drawRoundRect(pill, r, r, artGlowPaint);
     }
 
     /** Pozadí rozbaleného přehrávače podle skinu a volby; prolíná se spolu s obsahem. */
@@ -921,6 +985,7 @@ public class IslandView extends ViewGroup {
             View old = content.get(Mode.MEDIA_EXPANDED);
             View now = skinPanels[skin] != null ? skinPanels[skin].root : mediaExpanded;
             content.put(Mode.MEDIA_EXPANDED, now);
+            if (textScale != 1f) scaleText(now);
             sizes.remove(Mode.MEDIA_EXPANDED);
             if (mode == Mode.MEDIA_EXPANDED && old != now) {
                 cancelContentAnim(old);
@@ -960,6 +1025,16 @@ public class IslandView extends ViewGroup {
             }
         });
         wobbleAnim.start();
+    }
+
+    private ImageView nPicture;
+    private int notifLines = 3;
+    private boolean notifPictures = true;
+
+    /** Oznámení: kolik řádků textu a jestli ukazovat fotky. */
+    public void setNotificationStyle(int lines, boolean pictures) {
+        notifLines = lines;
+        notifPictures = pictures;
     }
 
     /** Další úpravy přehrávače: co je vpravo v malém ostrůvku, tvar časové osy a barva. */
@@ -1359,6 +1434,10 @@ public class IslandView extends ViewGroup {
         nTitle.setVisibility(TextUtils.isEmpty(n.title) ? GONE : VISIBLE);
         nText.setText(n.text);
         nText.setVisibility(TextUtils.isEmpty(n.text) ? GONE : VISIBLE);
+        nText.setMaxLines(notifLines);
+        boolean pic = notifPictures && n.picture != null;
+        nPicture.setImageBitmap(pic ? n.picture : null);
+        nPicture.setVisibility(pic ? VISIBLE : GONE);
 
         fillActions(nActions, n, host::onNotificationAction);
     }

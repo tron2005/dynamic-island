@@ -2,6 +2,13 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.22.0 — 21. 12. 2026
+- Fotky v oznámeních: když ti někdo pošle fotku, ostrůvek ukáže její náhled. Ve Funkcích si nastavíš i počet řádků textu oznámení (2, 3 nebo 5).
+- Odpověď z ostrůvku: u zprávy je tlačítko Odpovědět. Otevře malé okénko, napíšeš odpověď a odešleš, aniž bys otevíral aplikaci.
+- Dva nové lemy: Oheň a Polární záře. Lem může nově proběhnout i při zvonícím budíku a příchozím hovoru.
+- Co hraje kolem tebe: když Pixel sám pozná písničku z okolí, ostrůvek ji na chvíli ukáže (zapíná se ve Funkcích).
+- Vzhled ostrůvku: rohy, rychlost animací, průhlednost pozadí a velikost písma. U přehrávače navíc záře v barvě obalu alba. Každá změna se hned ukáže na ukázce.
+
 ## 1.21.1 — 21. 12. 2026
 - Oprava: Nezhasínat displej drží displej rozsvícený i tehdy, když je ostrůvek zrovna schovaný, třeba v nastavení ostrůvku nebo v aplikaci, kde ho máš skrytý. Dřív v takové chvíli telefon po pár vteřinách usnul.
 

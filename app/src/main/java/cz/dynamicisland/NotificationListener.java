@@ -165,6 +165,10 @@ public class NotificationListener extends NotificationListenerService {
         Notification n = sbn.getNotification();
         NotifInfo info = parse(this, sbn);
 
+        if (isAmbientMusic(sbn)) {             // Pixel: Co právě hraje (tichá oznámení, proto před filtry)
+            s.onAmbientMusic(info);
+            return;
+        }
         if (info.callType != NotifInfo.CALL_NONE) {
             s.onCallNotification(info);
             return;
@@ -390,11 +394,21 @@ public class NotificationListener extends NotificationListenerService {
         i.text = text;
         parseMetric(e, i);
 
+        if (i.callType == NotifInfo.CALL_NONE) i.picture = picture(ctx, e, msgs);
+
         if (n.actions != null && i.callType == NotifInfo.CALL_NONE) {
             for (Notification.Action a : n.actions) {
-                if (a.getRemoteInputs() != null && a.getRemoteInputs().length > 0) continue; // odpověď textem neumíme
                 if (a.actionIntent == null || TextUtils.isEmpty(a.title)) continue;
-                i.actions.add(new NotifInfo.Action(a.title, a.actionIntent));
+                android.app.RemoteInput reply = null;
+                if (a.getRemoteInputs() != null) {
+                    for (android.app.RemoteInput ri : a.getRemoteInputs()) {
+                        if (ri.getAllowFreeFormInput()) reply = ri;
+                    }
+                    if (reply == null) continue;            // jen předvolené odpovědi – to neumíme
+                }
+                NotifInfo.Action act = new NotifInfo.Action(a.title, a.actionIntent);
+                act.remoteInput = reply;
+                i.actions.add(act);
                 if (i.actions.size() == 3) break;
             }
         }
@@ -428,6 +442,65 @@ public class NotificationListener extends NotificationListenerService {
         } catch (RuntimeException ex) {
             return null;
         }
+    }
+
+    /** Oznámení funkce Co právě hraje (Pixel rozpoznal hudbu z okolí). */
+    private static boolean isAmbientMusic(StatusBarNotification sbn) {
+        String pkg = sbn.getPackageName();
+        if (!"com.google.android.as".equals(pkg) && !"com.google.intelligence.sense".equals(pkg)) return false;
+        String ch = sbn.getNotification().getChannelId();
+        if (ch == null) return false;
+        ch = ch.toLowerCase(java.util.Locale.ROOT);
+        return ch.contains("ambientmusic") || ch.contains("ambient_music") || ch.contains("nowplaying")
+                || ch.contains("now_playing") || ch.contains("music");
+    }
+
+    /** Fotka z oznámení: velký obrázek (BigPicture), nebo obrázek v poslední zprávě chatu. */
+    private static android.graphics.Bitmap picture(Context ctx, Bundle e, Parcelable[] msgs) {
+        android.graphics.Bitmap bmp = null;
+        try {
+            bmp = e.getParcelable(Notification.EXTRA_PICTURE, android.graphics.Bitmap.class);
+            if (bmp == null) {
+                Icon ic = e.getParcelable(Notification.EXTRA_PICTURE_ICON, Icon.class);
+                Drawable d = ic != null ? ic.loadDrawable(ctx) : null;
+                if (d != null) bmp = toBitmap(d, 720);
+            }
+            if (bmp == null && msgs != null && msgs.length > 0 && msgs[msgs.length - 1] instanceof Bundle) {
+                Bundle last = (Bundle) msgs[msgs.length - 1];
+                String type = last.getString("type");
+                android.net.Uri uri = last.getParcelable("uri", android.net.Uri.class);
+                if (uri != null && type != null && type.startsWith("image/")) {
+                    android.graphics.ImageDecoder.Source src =
+                            android.graphics.ImageDecoder.createSource(ctx.getContentResolver(), uri);
+                    bmp = android.graphics.ImageDecoder.decodeBitmap(src, (dec, info, s) -> {
+                        int max = Math.max(info.getSize().getWidth(), info.getSize().getHeight());
+                        if (max > 720) dec.setTargetSampleSize(Math.max(1, max / 720));
+                        dec.setAllocator(android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE);
+                    });
+                }
+            }
+        } catch (Exception | OutOfMemoryError ignored) {   // obrázek bez přístupu nebo poškozený – bez fotky
+            return null;
+        }
+        if (bmp == null) return null;
+        int max = Math.max(bmp.getWidth(), bmp.getHeight());
+        if (max > 720) {
+            float k = 720f / max;
+            bmp = android.graphics.Bitmap.createScaledBitmap(bmp, Math.round(bmp.getWidth() * k),
+                    Math.round(bmp.getHeight() * k), true);
+        }
+        return bmp;
+    }
+
+    private static android.graphics.Bitmap toBitmap(Drawable d, int max) {
+        int w = Math.max(1, d.getIntrinsicWidth()), h = Math.max(1, d.getIntrinsicHeight());
+        float k = Math.min(1f, max / (float) Math.max(w, h));
+        android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(Math.max(1, Math.round(w * k)),
+                Math.max(1, Math.round(h * k)), android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas c = new android.graphics.Canvas(b);
+        d.setBounds(0, 0, b.getWidth(), b.getHeight());
+        d.draw(c);
+        return b;
     }
 
     private static Drawable load(Context ctx, Icon icon) {

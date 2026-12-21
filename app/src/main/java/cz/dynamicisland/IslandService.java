@@ -811,6 +811,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (island == null) return;
         island.setPlayerStyle(prefs.playerSkin, prefs.artShape, prefs.playerBg, prefs.artLogo);
         island.setPlayerExtras(prefs.playerViz, prefs.playerTimeline == 1, prefs.playerColor);
+        island.setNotificationStyle(prefs.notifLines, prefs.notifPictures);
+        island.setLook(prefs.lookCorners, prefs.lookSpeed, prefs.lookOpacity, prefs.lookText, prefs.artGlow);
         island.setAppActions(prefs.mediaActions);
         NotifInfo lv = currentLive();
         if (lv == null) liveExpanded = false;
@@ -1088,10 +1090,12 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (n.callType == NotifInfo.CALL_INCOMING) {
             if (ongoingCall != null && ongoingCall.key.equals(n.key)) ongoingCall = null;
             boolean replacing = incomingCall != null && island.getMode() == Mode.CALL_INCOMING;
+            boolean fresh = incomingCall == null || !incomingCall.key.equals(n.key);
             incomingCall = n;
             island.bindIncomingCall(n);
             updateState();
             if (replacing) island.refreshSize();
+            if (fresh && prefs.edgeOnCall && prefs.calls) playEdge(prefs.edgeStyle, 140);
         } else {
             if (incomingCall != null && incomingCall.key.equals(n.key)) incomingCall = null;
             boolean isNew = ongoingCall == null || !ongoingCall.key.equals(n.key);
@@ -1105,6 +1109,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (!n.system && !n.test) RecentApps.note(this, n.packageName);
         if (island == null) return;
         NotifInfo prev = live.put(n.key, n);   // u existujícího klíče zůstává původní pořadí
+        if (n.alarm && (prev == null || !prev.alarm) && prefs.edgeOnAlarm) playEdge(prefs.edgeStyle, 200);
         if (n.alarm && (prev == null || !prev.alarm)) {
             alarmOpen = true;                    // nově zvoní – rozbalit s tlačítky
             handler.removeCallbacks(collapseTimeout);
@@ -1300,6 +1305,40 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         } else {
             missed.clear();
         }
+    }
+
+    private static final String AMBIENT_KEY = "system-ambient";
+    private String lastAmbient;
+
+    /** Pixel rozpoznal skladbu z okolí: na chvíli ji ukaž (jen jednou za skladbu). */
+    void onAmbientMusic(NotifInfo src) {
+        if (island == null || prefs == null || !prefs.enabled || !prefs.ambientMusic || !screenOn) return;
+        if (TextUtils.isEmpty(src.title)) return;
+        String id = src.title + "|" + src.text;
+        if (id.equals(lastAmbient)) return;
+        lastAmbient = id;
+        showAmbient(src.title, src.text, src.contentIntent, false);
+    }
+
+    void testAmbientMusic() {
+        showAmbient(getString(R.string.ambient_sample_title), getString(R.string.ambient_sample_artist), null, true);
+    }
+
+    private void showAmbient(CharSequence title, CharSequence text, android.app.PendingIntent open, boolean sample) {
+        if (island == null) return;
+        NotifInfo n = new NotifInfo();
+        n.system = true;
+        n.test = sample;
+        n.key = AMBIENT_KEY;
+        n.packageName = getPackageName();
+        n.appName = getString(R.string.ambient_title);
+        n.appIcon = getDrawable(R.drawable.ic_music);
+        n.icon = getDrawable(R.drawable.ic_music);
+        n.title = title;
+        n.text = text;
+        n.contentIntent = open;
+        showPopup(n);
+        haptic(HapticFeedbackConstants.CLOCK_TICK);
     }
 
     /** Tlačítko Vyzkoušet: animace zámku a přehled s ukázkovými oznámeními (schůzka a baterie skutečné). */
@@ -1770,7 +1809,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         long until = s.getLong("until", 0);
         boolean valid = step >= 0 && step < AWAKE_STEPS.length
                 && (until == Long.MAX_VALUE || until > System.currentTimeMillis() + 1000);
-        if (valid && screenOn && island != null) applyKeepAwake(step, until, false);
+        // Na zamčené obrazovce (i se spořičem, který se počítá jako rozsvícený displej) neobnovovat:
+        // zámek displeje by jinak držel rozsvícený zamčený telefon.
+        if (valid && screenOn && island != null && !isKeyguardLocked()) applyKeepAwake(step, until, false);
         else if (step >= 0) s.edit().clear().apply();
     }
 
@@ -2316,6 +2357,16 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             a.run.run();   // akce ostrůvku (Kopírovat kód…) se o zavření postará sama
             return;
         }
+        if (a != null && a.remoteInput != null) {
+            // Odpověď textem: okno na psaní (klávesnice v ostrůvku nejde, okno přístupnosti ji nedostane).
+            try {
+                startActivity(ReplyActivity.intent(this, n.test ? null : a.intent, a.remoteInput, n.title, n.text));
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Okno odpovědi nejde otevřít", e);
+            }
+            dismissShownPopup();
+            return;
+        }
         if (a != null && !n.test) sendPending(a.intent);
         dismissShownPopup();   // další oznámení ve frontě zůstanou
     }
@@ -2511,6 +2562,11 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     // ------------------------------------------------------------------ ukázky z nastavení
 
+    /** Náhled po změně počtu řádků (nová hodnota se načte až po uložení). */
+    void previewNotification() {
+        handler.postDelayed(this::testNotification, 150);
+    }
+
     void testNotification() {
         NotifInfo n = new NotifInfo();
         n.test = true;
@@ -2521,6 +2577,10 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         n.icon = n.appIcon;
         n.title = getString(R.string.test_notif_title);
         n.text = getString(R.string.test_notif_text);
+        if (prefs.notifPictures) n.picture = sampleArt();
+        NotifInfo.Action reply = new NotifInfo.Action(getString(R.string.reply), null);
+        reply.remoteInput = new android.app.RemoteInput.Builder("test_reply").setLabel(getString(R.string.reply)).build();
+        n.actions.add(reply);
         n.actions.add(new NotifInfo.Action(getString(R.string.test_action), null));
         showPopup(n);
     }

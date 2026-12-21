@@ -24,9 +24,8 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
   - Další tvary obalu: „sušenka“ nebo květ.
   - Skutečný vizualizér, který reaguje na hudbu: volitelný, potřebuje oprávnění k mikrofonu (Android to tak vyžaduje, i když se nic nenahrává). Na Pixelu je potřeba vyzkoušet, jestli dostane zvuk.
   - Vlastní barva přehrávače.
-- **Další styly animace lemu** (Thor, Neon a Duha jsou ve verzi 1.12.0): „Oheň“ (plápolající okraj), „Polární záře“ (jemné vlnění), případně vlastní barva. Spouštět i při zvonícím budíku a příchozím hovoru.
-- **Obrázky v oznámeních** a nastavitelný počet řádků textu.
-- **Vzhled**: záře v barvě obalu alba kolem rozbaleného ostrůvku, průhlednost, obrys, stín, zaoblení, rychlost animací, velikost písma.
+- **Animace lemu ve vlastní barvě** (Oheň a Polární záře jsou ve verzi 1.22.0).
+- **Vzhled, další volby** (zaoblení, průhlednost, rychlost, písmo a záře přehrávače jsou ve verzi 1.22.0): obrys, stín.
   - Barva a průhlednost zvlášť ve dne a v noci, jemný efekt při dotyku.
   - Animace: styl rozbalení a odskok, s živým náhledem.
 - **Barvy nastavení podle tapety** (Material You), světlý a tmavý režim.
@@ -37,13 +36,11 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 ### Větší
 
 - **Dvě aktivity naráz**: druhá jako malá bublina vedle ostrůvku, nebo každá z jedné strany kamery.
-- **Odpověď na zprávu** přímo z ostrůvku.
 - **Texty písní** (potřebuje internet a externí službu s texty).
 - **Poznámky z ostrůvku**: rychle napsat poznámku nebo nahrát hlas. Nejdřív rozmyslet, jestli to do ostrůvku patří.
 
 ### Propojení s jinými aplikacemi
 
-- **Co hraje kolem tebe**: když Pixel sám pozná písničku z okolí (funkce Co právě hraje), ostrůvek ji na chvíli ukáže. Pixel musí mít zapnutá oznámení o rozpoznané hudbě. Na telefonu ověřit, z které aplikace oznámení chodí.
 - **AirSync s Macem**: připojení k Macu jako malá bublina. Záleží na tom, co AirSync ukazuje ve svém oznámení.
 - **Sportovní aplikace** (Strava, Garmin a další): pokud mají v oznámení běžící čas, ukážou se už teď jako živá aktivita. Případně doplnit vzdálenost a tempo z textu oznámení.
 

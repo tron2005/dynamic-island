@@ -15,6 +15,8 @@ final class NotifInfo {
         final PendingIntent intent;
         /** Akce samotného ostrůvku (např. Skrýt u schůzky); má přednost před intent. */
         final Runnable run;
+        /** Odpověď textem (Odpovědět u zprávy): ostrůvek otevře okno na psaní. */
+        android.app.RemoteInput remoteInput;
 
         Action(CharSequence title, PendingIntent intent) {
             this(title, intent, null);
@@ -30,6 +32,8 @@ final class NotifInfo {
     String key, packageName;
     CharSequence appName, title, text;
     Drawable appIcon, icon;
+    /** Fotka v oznámení (BigPicture nebo obrázek v poslední zprávě), zmenšená. */
+    android.graphics.Bitmap picture;
     boolean iconIsPerson, autoCancel, test;
     PendingIntent contentIntent;
     final List<Action> actions = new ArrayList<>();

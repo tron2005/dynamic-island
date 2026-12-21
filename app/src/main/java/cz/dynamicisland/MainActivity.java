@@ -165,6 +165,14 @@ public class MainActivity extends Activity {
         ViewGroup features = findViewById(R.id.card_features);
         addSwitch(features, Prefs.MEDIA, R.string.opt_media, R.string.opt_media_sub);
         addSwitch(features, Prefs.NOTIFICATIONS, R.string.opt_notifications, R.string.opt_notifications_sub);
+        addSwitch(features, Prefs.NOTIF_PICTURES, R.string.opt_notif_pictures, R.string.opt_notif_pictures_sub);
+        Runnable[] lines = new Runnable[1];
+        lines[0] = addChoiceRow(features, R.string.opt_notif_lines, Prefs.NOTIF_LINES,
+                new int[]{R.string.lines_2, R.string.lines_3, R.string.lines_5}, 1, () -> {
+                    lines[0].run();
+                    withService(IslandService::previewNotification);
+                });
+        lines[0].run();
         addSwitch(features, Prefs.CALLS, R.string.opt_calls, R.string.opt_calls_sub);
         addSwitch(features, Prefs.LIVE, R.string.opt_live, R.string.opt_live_sub);
         addSwitch(features, Prefs.CHARGING, R.string.opt_charging, R.string.opt_charging_sub);
@@ -192,6 +200,11 @@ public class MainActivity extends Activity {
         calendarLead = lead;
         refreshCalendarLead();
         addSwitch(features, Prefs.UNLOCK_SUMMARY, R.string.opt_unlock_summary, R.string.opt_unlock_summary_sub);
+        switchRefreshers.add(Rows.addSwitch(this, sp, features, Prefs.AMBIENT_MUSIC, R.string.opt_ambient_music,
+                R.string.opt_ambient_music_sub, on -> {
+                    if (on) withService(IslandService::testAmbientMusic);   // hned ukázat, jak to vypadá
+                    return true;
+                }));
         addSwitch(features, Prefs.UNLOCK_ANIM, R.string.opt_unlock_anim, R.string.opt_unlock_anim_sub);
         sp.registerOnSharedPreferenceChangeListener(prefListener);
         TextView[] systemSub = new TextView[1];
@@ -220,6 +233,24 @@ public class MainActivity extends Activity {
                     withService(IslandService::previewHaptic);
                 });
         strength[0].run();
+
+        // Vzhled ostrůvku: každá změna se hned ukáže na ukázkovém oznámení.
+        int[][] look = {
+                {R.string.look_corners, R.string.look_corners_square, R.string.look_default, R.string.look_corners_round},
+                {R.string.look_speed, R.string.look_speed_fast, R.string.look_default, R.string.look_speed_slow},
+                {R.string.look_opacity, R.string.look_opacity_full, R.string.look_opacity_90, R.string.look_opacity_75},
+                {R.string.look_text, R.string.look_text_small, R.string.look_default, R.string.look_text_big}};
+        String[] lookKeys = {Prefs.LOOK_CORNERS, Prefs.LOOK_SPEED, Prefs.LOOK_OPACITY, Prefs.LOOK_TEXT};
+        int[] lookDefaults = {1, 1, 0, 1};
+        for (int i = 0; i < look.length; i++) {
+            Runnable[] row = new Runnable[1];
+            row[0] = addChoiceRow(behavior, look[i][0], lookKeys[i], new int[]{look[i][1], look[i][2], look[i][3]},
+                    lookDefaults[i], () -> {
+                        row[0].run();
+                        withService(IslandService::previewNotification);
+                    });
+            row[0].run();
+        }
 
         ViewGroup timing = findViewById(R.id.timing_sliders);
         Rows.addSlider(this, sp, timing, Prefs.NOTIF_SECONDS, Prefs.DEF_NOTIF_SECONDS, 2, 12,
@@ -353,9 +384,10 @@ public class MainActivity extends Activity {
         }
     }
 
-    private static final int[] EDGE_OPTIONS = {R.id.edge_opt_0, R.id.edge_opt_1, R.id.edge_opt_2, R.id.edge_opt_3};
+    private static final int[] EDGE_OPTIONS = {R.id.edge_opt_0, R.id.edge_opt_1, R.id.edge_opt_2, R.id.edge_opt_3,
+            R.id.edge_opt_4, R.id.edge_opt_5};
     private static final int[] EDGE_DESC = {R.string.edge_desc_off, R.string.edge_desc_thor, R.string.edge_desc_neon,
-            R.string.edge_desc_rainbow};
+            R.string.edge_desc_rainbow, R.string.edge_desc_fire, R.string.edge_desc_aurora};
     private View edgeTest, edgeTriggers;
     private TextView edgeDesc;
 
@@ -444,6 +476,11 @@ public class MainActivity extends Activity {
                 new int[]{R.string.timeline_wavy, R.string.timeline_straight}));
         playerRefreshers.add(addChoiceRow(card, R.string.player_color, Prefs.PLAYER_COLOR,
                 new int[]{R.string.color_art, R.string.color_wallpaper, R.string.color_white}));
+        switchRefreshers.add(Rows.addSwitch(this, sp, card, Prefs.ART_GLOW, R.string.opt_art_glow,
+                R.string.opt_art_glow_sub, on -> {
+                    handler.postDelayed(() -> withService(IslandService::previewPlayer), 150);
+                    return true;
+                }));
         // Platí pro všechny skiny, proto mimo úpravy výchozího vzhledu.
         actionsRefresher = Rows.addSwitch(this, sp, card, Prefs.MEDIA_ACTIONS, R.string.media_actions,
                 R.string.media_actions_sub);
@@ -581,6 +618,8 @@ public class MainActivity extends Activity {
         addSwitch(triggers, Prefs.EDGE_ON_NOTIF, R.string.edge_on_notif, R.string.edge_on_notif_sub);
         addSwitch(triggers, Prefs.EDGE_ON_CHARGING, R.string.edge_on_charging, R.string.edge_on_charging_sub);
         addSwitch(triggers, Prefs.EDGE_ON_MUSIC, R.string.edge_on_music, R.string.edge_on_music_sub);
+        addSwitch(triggers, Prefs.EDGE_ON_ALARM, R.string.edge_on_alarm, R.string.edge_on_alarm_sub);
+        addSwitch(triggers, Prefs.EDGE_ON_CALL, R.string.edge_on_call, R.string.edge_on_call_sub);
         refreshEdge();
     }
 
