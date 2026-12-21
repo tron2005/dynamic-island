@@ -2,6 +2,9 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.21.1 — 21. 12. 2026
+- Oprava: Nezhasínat displej drží displej rozsvícený i tehdy, když je ostrůvek zrovna schovaný, třeba v nastavení ostrůvku nebo v aplikaci, kde ho máš skrytý. Dřív v takové chvíli telefon po pár vteřinách usnul.
+
 ## 1.21.0 — 21. 12. 2026
 - Přehled po odemknutí: po odemknutí ostrůvek na pár vteřin ukáže, kolik oznámení mezitím přišlo a od koho, nejbližší schůzku a baterii. Klepnutím otevřeš lištu oznámení. Zapíná se ve Funkcích, vyzkoušet ho jde na Přehledu tlačítkem Odemknutí. → Funkce
 - Animace po odemknutí: v ostrůvku se na chvilku otevře zámek a zezelená. Zapíná se ve Funkcích. → Funkce

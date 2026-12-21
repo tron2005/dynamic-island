@@ -446,6 +446,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (awakeStep >= 0) {
             awakeStep = -1;
             awakeStore().edit().clear().apply();
+            holdScreen(false);
             refreshAwakeTile();
         }
         if (bluetooth != null) {
@@ -1814,7 +1815,30 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         refreshAwakeTile();
     }
 
+    private PowerManager.WakeLock screenLock;
+
+    /**
+     * Příznak okna ostrůvku platí, jen když je ostrůvek vidět – ve schované aplikaci nebo nastavení by
+     * displej zhasl. Proto navíc zámek displeje: ten drží i bez ostrůvku (a firemní pravidla ho neruší).
+     */
+    @SuppressWarnings("deprecation")
+    private void holdScreen(boolean on) {
+        if (on) {
+            if (screenLock == null) {
+                PowerManager pm = getSystemService(PowerManager.class);
+                if (pm == null) return;
+                screenLock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, "DynamicIsland:awake");
+                screenLock.setReferenceCounted(false);
+            }
+            long left = awakeUntil == Long.MAX_VALUE ? 24 * 3600_000L : awakeUntil - System.currentTimeMillis();
+            screenLock.acquire(Math.max(1000, left));
+        } else if (screenLock != null && screenLock.isHeld()) {
+            screenLock.release();
+        }
+    }
+
     private void setKeepScreenOn(boolean on) {
+        holdScreen(on);
         if (lp == null) return;
         if (on) lp.flags |= WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
         else lp.flags &= ~WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
