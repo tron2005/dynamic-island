@@ -205,6 +205,27 @@
     <string name="player_preview">Ukázat náhled</string>
     <string name="player_reset">Obnovit původní vzhled</string>
     <string name="notif_count">%1$d z %2$d</string>
+    <string name="pin_share_label">Připnout do ostrůvku</string>
+    <string name="pin_title">Připnuto</string>
+    <string name="pin_photo">Fotka</string>
+    <string name="pin_done">Připnuto do ostrůvku</string>
+    <string name="pin_done_off">Připnuto. Ostrůvek to ukáže, až bude zapnutý.</string>
+    <string name="pin_failed">Tohle se připnout nedá</string>
+    <string name="pin_copy">Kopírovat</string>
+    <string name="pin_copied">Zkopírováno</string>
+    <string name="pin_open">Otevřít</string>
+    <string name="pin_show">Ukázat</string>
+    <string name="pin_close">Zavřít</string>
+    <string name="pin_unpin">Odepnout</string>
+    <string name="pin_unpinned">Odepnuto</string>
+    <string name="section_pin">Připnout do ostrůvku</string>
+    <string name="pin_card_text">V libovolné aplikaci klepni na Sdílet a vyber Připnout do ostrůvku. Text, odkaz nebo fotka zůstane v malém ostrůvku, dokud ji neodepneš. Hodí se třeba na číslo parkovacího místa, adresu nebo nákupní seznam.
+
+Klepnutím na ostrůvek ho rozbalíš (Kopírovat, Otevřít odkaz, Odepnout), dalším klepnutím uvidíš celý obsah. Když hraje hudba, špendlík jí ustoupí. Na zamčené obrazovce se neukazuje.</string>
+    <string name="pin_none">Zatím není nic připnuté</string>
+    <string name="pin_current">Připnuto: %1$s</string>
+    <string name="pin_try">Vyzkoušet</string>
+    <string name="pin_sample">Parkoviště: patro B2, místo 147</string>
     <string name="acc_explain_title">K čemu je služba přístupnosti</string>
     <string name="acc_explain_text">Kreslit přes horní lištu dovolí Android jen službě přístupnosti, proto ji ostrůvek potřebuje.
 
@@ -235,6 +256,7 @@ V nastavení zapni přepínač a potvrď Povolit.</string>
         <item>Na prázdný ostrůvek si můžeš ve Funkcích nastavit vlastní gesta, třeba svítilnu na klepnutí.</item>
         <item>Ostrůvek jde rychle vypnout dlaždicí v rychlém nastavení.</item>
         <item>Ve Funkcích zapneš Hlasitost v ostrůvku: tlačítka hlasitosti pak ukážou proužek přímo v ostrůvku.</item>
+        <item>V libovolné aplikaci dej Sdílet a Připnout do ostrůvku: text, odkaz nebo fotka zůstane v ostrůvku jako špendlík.</item>
     </string-array>
     <string name="volume_title">Hlasitost</string>
     <string name="opt_volume">Hlasitost v ostrůvku</string>

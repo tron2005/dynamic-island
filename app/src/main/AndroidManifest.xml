@@ -65,6 +65,30 @@
             android:parentActivityName=".MainActivity"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Sdílet → Připnout do ostrůvku: převezme text, odkaz nebo fotku a hned se zavře (bez okna). -->
+        <activity
+            android:name=".ShareActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/pin_share_label"
+            android:taskAffinity=""
+            android:theme="@style/Translucent">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+
+        <!-- Celý připnutý obsah v okně nad aktuální aplikací (z rozbaleného ostrůvku). -->
+        <activity
+            android:name=".PinActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Translucent" />
+
         <!-- Vykresluje ostrůvek jako overlay přístupnosti (jediný typ okna, který smí kreslit přes stavový řádek). -->
         <service
             android:name=".IslandService"

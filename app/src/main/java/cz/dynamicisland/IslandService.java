@@ -33,6 +33,7 @@ import android.os.PowerManager;
 import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.service.quicksettings.TileService;
+import android.text.TextUtils;
 import android.text.format.DateFormat;
 import android.util.Log;
 import android.view.Display;
@@ -89,6 +90,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private static final String AWAKE_KEY = "system-awake";
     /** Kamera nebo mikrofon v použití. */
     private static final String PRIVACY_KEY = "system-privacy";
+    /** Špendlík přes Sdílet (viz {@link Pin}). */
+    private static final String PIN_KEY = "system-pin";
     /** Skrytá systémová zpráva o hotspotu (stav 13 = zapnut, 11 = vypnut). */
     private static final String ACTION_HOTSPOT = "android.net.wifi.WIFI_AP_STATE_CHANGED";
     private static final int HOTSPOT_ON = 13, HOTSPOT_OFF = 11;
@@ -295,6 +298,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         prefs = Prefs.load(this);
         updateKeyFilter();
+        handler.post(() -> refreshPin(false));
         PowerManager pm = getSystemService(PowerManager.class);
         screenOn = pm == null || pm.isInteractive();
 
@@ -514,6 +518,11 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         boolean hadBluetooth = prefs != null && prefs.bluetooth;
         prefs = Prefs.load(this);
         if (Prefs.VOLUME.equals(key)) updateKeyFilter();
+        if (Pin.isPinKey(key)) {
+            // Špendlík se ukládá po několika klíčích – obnovit jednou, až budou všechny.
+            handler.removeCallbacks(pinChanged);
+            handler.post(pinChanged);
+        }
         // Povolení Bluetooth je čerstvě udělené – zapamatovat si, co už je připojené.
         if (prefs.bluetooth && !hadBluetooth && bluetooth != null) bluetooth.seedConnected();
         if (calendarWatcher != null) calendarWatcher.update(prefs.calendar, prefs.calendarLead);
@@ -526,6 +535,95 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     /** Shizuku se právě spustila: když ještě nejsou odemčené ověřovací kódy, odemknout je (stačí jednou). */
     private final rikka.shizuku.Shizuku.OnBinderReceivedListener shizukuReady =
             () -> ShizukuSupport.syncOtpAsync(this, null);
+
+    // ------------------------------------------------------------------ špendlík (Sdílet → Připnout)
+
+    private long pinTime;
+    private final Runnable pinChanged = () -> refreshPin(true);
+
+    /**
+     * Načte špendlík a ukáže ho jako tichou živou aktivitu (ustoupí hudbě i ostatním aktivitám).
+     * @param announce nově připnutý obsah na chvíli rozbalit, ať je vidět, že se připnul
+     */
+    private void refreshPin(boolean announce) {
+        if (island == null) return;
+        Pin p = Pin.load(this);
+        if (p == null) {
+            pinTime = 0;
+            if (live.remove(PIN_KEY) != null) updateState();
+            return;
+        }
+        boolean fresh = p.time != pinTime;
+        pinTime = p.time;
+        NotifInfo n = new NotifInfo();
+        n.system = true;
+        n.lowPriority = true;
+        n.key = PIN_KEY;
+        n.packageName = getPackageName();
+        n.appName = getString(R.string.pin_title);
+        n.appIcon = getDrawable(R.drawable.ic_pin);
+        if (p.source != null) {
+            try {
+                n.appIcon = getPackageManager().getApplicationIcon(p.source);   // odkud se sdílelo
+            } catch (android.content.pm.PackageManager.NameNotFoundException ignored) {
+            }
+        }
+        n.smallIcon = getDrawable(R.drawable.ic_pin);
+        n.accent = getColor(R.color.island_red);
+        n.title = p.title(this);
+        n.text = p.body();
+        n.compactValue = p.preview(this);
+        n.valueColor = 0xFFFFFFFF;
+        n.headerValue = DateFormat.getTimeFormat(this).format(new Date(p.time));
+        android.graphics.Bitmap thumb = p.loadImage(this, 256);
+        if (thumb != null) n.icon = new android.graphics.drawable.BitmapDrawable(getResources(), thumb);
+        Uri link = p.link();
+        if (link != null) {
+            n.actions.add(new NotifInfo.Action(getString(R.string.pin_open), null,
+                    () -> startFromIsland(PinActivity.view(link))));
+        }
+        if (!TextUtils.isEmpty(p.text)) {
+            n.actions.add(new NotifInfo.Action(getString(R.string.pin_copy), null, () -> copyPin(p)));
+        } else {
+            n.actions.add(new NotifInfo.Action(getString(R.string.pin_show), null, this::showPin));
+        }
+        n.actions.add(new NotifInfo.Action(getString(R.string.pin_unpin), null, () -> {
+            Pin.clear(this);
+            haptic(HapticFeedbackConstants.CONFIRM);
+        }));
+        live.put(PIN_KEY, n);
+        if (announce && fresh && screenOn && currentLive() == n) {
+            liveExpanded = true;
+            scheduleCollapse();
+            playEdge(prefs.edgeStyle, 140);
+        }
+        updateState();
+    }
+
+    /** Celý obsah špendlíku v okně nad aktuální aplikací. */
+    private void showPin() {
+        startFromIsland(PinActivity.intent(this));
+    }
+
+    private void copyPin(Pin p) {
+        try {
+            android.content.ClipboardManager cm = getSystemService(android.content.ClipboardManager.class);
+            cm.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.pin_title), p.text));
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Špendlík nejde zkopírovat", e);
+            return;
+        }
+        haptic(HapticFeedbackConstants.CONFIRM);
+        if (island == null || !screenOn) return;
+        int green = getColor(R.color.island_green);
+        island.bindStatus(R.drawable.ic_copy, green, getString(R.string.pin_copied), p.preview(this), green);
+        presentStatus(STATUS_MS);
+    }
+
+    /** Vyzkoušet v nastavení: připne ukázkový text. */
+    void testPin() {
+        Pin.save(this, getString(R.string.pin_sample), null, null, false);
+    }
 
     // ------------------------------------------------------------------ ověřovací kódy
 
@@ -636,6 +734,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 if (!prefs.system || !prefs.evTorch) continue;
             } else if (PRIVACY_KEY.equals(n.key)) {
                 if (!prefs.system || !prefs.evPrivacy) continue;
+            } else if (PIN_KEY.equals(n.key)) {
+                if (isKeyguardLocked()) continue;   // obsah špendlíku nepatří na zamčenou obrazovku
             } else if (n.calendar) {
                 if (!prefs.calendar && !n.test) continue;
             } else if (n.alarm) {
@@ -1638,6 +1738,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 if (lv != null && !lv.test && !lv.system) sendPending(lv.contentIntent);
                 if (lv != null && TORCH_KEY.equals(lv.key)) turnTorchOff();
                 if (lv != null && AWAKE_KEY.equals(lv.key)) stopKeepAwake();
+                if (lv != null && PIN_KEY.equals(lv.key)) showPin();
                 collapseLive();
                 break;
             }
@@ -1673,6 +1774,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             case LIVE_EXPANDED: {
                 NotifInfo lv = currentLive();
                 if (lv != null && !lv.test && !lv.system) sendPending(lv.contentIntent);
+                if (lv != null && PIN_KEY.equals(lv.key)) showPin();
                 collapseLive();
                 break;
             }

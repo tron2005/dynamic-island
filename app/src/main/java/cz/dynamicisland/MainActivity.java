@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
     private View calendarLead;
     private final SharedPreferences.OnSharedPreferenceChangeListener prefListener = (p, key) -> {
         if (Prefs.CALENDAR.equals(key)) refreshCalendarLead();
+        if (Pin.isPinKey(key)) refreshPin();
         if (Prefs.VOLUME.equals(key) && p.getBoolean(key, false)) withService(IslandService::testVolume);
         if (Prefs.ART_LOGO.equals(key) || Prefs.MEDIA_ACTIONS.equals(key)) {
             if (p.getBoolean(key, true)) withService(IslandService::previewPlayer);
@@ -159,6 +160,7 @@ public class MainActivity extends Activity {
         }
 
         setupTips();
+        setupPin();
 
         ViewGroup features = findViewById(R.id.card_features);
         addSwitch(features, Prefs.MEDIA, R.string.opt_media, R.string.opt_media_sub);
@@ -348,6 +350,26 @@ public class MainActivity extends Activity {
     private TextView edgeDesc;
 
     /** Animace lemu: výběr stylu, popis, Vyzkoušet a kdy se má spouštět. */
+    // ------------------------------------------------------------------ špendlík (Sdílet → Připnout)
+
+    private void setupPin() {
+        findViewById(R.id.pin_try).setOnClickListener(v -> withService(IslandService::testPin));
+        findViewById(R.id.pin_unpin).setOnClickListener(v -> {
+            Pin.clear(this);
+            Toast.makeText(this, R.string.pin_unpinned, Toast.LENGTH_SHORT).show();
+        });
+        refreshPin();
+    }
+
+    /** Co je teď připnuté; Odepnout jen když něco je. */
+    private void refreshPin() {
+        TextView status = findViewById(R.id.pin_status);
+        if (status == null) return;
+        Pin pin = Pin.load(this);
+        status.setText(pin == null ? getString(R.string.pin_none) : getString(R.string.pin_current, pin.title(this)));
+        findViewById(R.id.pin_unpin).setVisibility(pin == null ? View.GONE : View.VISIBLE);
+    }
+
     // ------------------------------------------------------------------ tipy na Přehledu
 
     /** Karta s jednou radou; při každém otevření aplikace jiná. Jde skrýt natrvalo. */

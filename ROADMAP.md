@@ -50,7 +50,6 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 ### Propojení s jinými aplikacemi
 
 - **Co hraje kolem tebe**: když Pixel sám pozná písničku z okolí (funkce Co právě hraje), ostrůvek ji na chvíli ukáže. Pixel musí mít zapnutá oznámení o rozpoznané hudbě. Na telefonu ověřit, z které aplikace oznámení chodí.
-- **Připnout do ostrůvku přes Sdílet**: z libovolné aplikace přes tlačítko Sdílet pošleš text, odkaz nebo fotku a ostrůvek si ji drží jako malý špendlík. Klepnutím se ukáže, dalším zkopíruje. Hodí se na číslo parkovacího místa, adresu nebo nákupní seznam.
 - **AirSync s Macem**: připojení k Macu jako malá bublina. Záleží na tom, co AirSync ukazuje ve svém oznámení.
 - **Sportovní aplikace** (Strava, Garmin a další): pokud mají v oznámení běžící čas, ukážou se už teď jako živá aktivita. Případně doplnit vzdálenost a tempo z textu oznámení.
 

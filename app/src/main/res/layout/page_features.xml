@@ -105,6 +105,54 @@
                 android:text="@string/awake_add_tile" />
         </LinearLayout>
 
+        <!-- Špendlík přes Sdílet; stav a tlačítka obsluhuje MainActivity.setupPin(). -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/section_pin" />
+
+        <LinearLayout
+            style="@style/Card"
+            android:paddingTop="16dp">
+
+            <TextView
+                android:id="@+id/pin_status"
+                style="@style/RowTitle"
+                android:layout_width="match_parent"
+                android:drawablePadding="10dp"
+                android:drawableStart="@drawable/ic_pin"
+                android:drawableTint="@color/accent"
+                android:gravity="center_vertical"
+                android:ellipsize="end"
+                android:singleLine="true" />
+
+            <TextView
+                style="@style/RowSubtitle"
+                android:layout_width="match_parent"
+                android:layout_marginTop="6dp"
+                android:text="@string/pin_card_text" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:baselineAligned="false"
+                android:gravity="end|center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/pin_unpin"
+                    style="@style/LinkButton"
+                    android:text="@string/pin_unpin" />
+
+                <Button
+                    android:id="@+id/pin_try"
+                    style="@style/TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/pin_try" />
+            </LinearLayout>
+        </LinearLayout>
+
         <!-- Vlastní gesta prázdného ostrůvku; řádky doplní MainActivity.setupGestures(). -->
         <TextView
             style="@style/Section"
