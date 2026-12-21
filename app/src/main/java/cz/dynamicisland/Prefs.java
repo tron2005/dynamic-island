@@ -130,6 +130,8 @@ final class Prefs {
     static final String[] CALIBRATION_KEYS = {OFFSET_X, OFFSET_Y, SIZE, COMPACT_WIDTH};
     /** Kratší strana displeje v px, pro kterou platí posun a okraj (Samsung umí měnit rozlišení). */
     static final String CAL_REF = "cal_ref_px";
+    /** Oprava polohy kamery pro model už byla promítnuta do uloženého posunu. */
+    static final String MODEL_FIX = "model_fix_v1";
     /** Kalibrace v pixelech – po změně rozlišení se přepočítá. */
     private static final String[] CALIBRATION_PX = {OFFSET_X, OFFSET_Y, SIZE};
 
@@ -222,6 +224,7 @@ final class Prefs {
 
     static Prefs load(Context c) {
         SharedPreferences s = sp(c);
+        applyModelFix(s);
         Prefs p = new Prefs();
         p.enabled = b(s, ENABLED);
         p.media = b(s, MEDIA);
@@ -315,6 +318,20 @@ final class Prefs {
      * Přepočítá uložený posun a okraj na aktuální rozlišení, aby jezdce ukazovaly skutečné pixely
      * a další úprava navázala na to, co je vidět.
      */
+    /**
+     * Telefon s opravou polohy kamery (Device.cameraShiftY): kdo si ostrůvek už ručně posunul
+     * nahoru o zhruba stejný kus, tomu se ruční posun jednou vynuluje – jinak by se oprava sečetla.
+     */
+    private static void applyModelFix(SharedPreferences s) {
+        if (s.getBoolean(MODEL_FIX, false)) return;
+        SharedPreferences.Editor e = s.edit().putBoolean(MODEL_FIX, true);
+        if (Device.cameraShiftY(32f) != 0f && s.contains(OFFSET_Y)) {
+            int y = s.getInt(OFFSET_Y, 0);
+            if (y <= -8 && y >= -26) e.remove(OFFSET_Y);
+        }
+        e.apply();
+    }
+
     static void normalizeCalibration(SharedPreferences sp, int shortSide) {
         int ref = sp.getInt(CAL_REF, 0);
         if (shortSide <= 0 || ref == shortSide) return;

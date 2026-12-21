@@ -27,7 +27,7 @@ final class Backup {
 
     /** Vnitřní stav aplikace, ne nastavení – nezálohuje se ani nepřepisuje. */
     private static final Set<String> SKIP = Set.of(Prefs.ONBOARDING_DONE, Prefs.LAST_SEEN_VERSION,
-            Prefs.NEW_TABS, Prefs.TIP_INDEX, Prefs.LAST_BACKUP);
+            Prefs.NEW_TABS, Prefs.TIP_INDEX, Prefs.LAST_BACKUP, Prefs.MODEL_FIX);
     /** Kalibrace patří ke konkrétnímu telefonu – z jiného modelu se nepřebírá. */
     private static final Set<String> CALIBRATION = Set.of(Prefs.OFFSET_X, Prefs.OFFSET_Y, Prefs.SIZE,
             Prefs.COMPACT_WIDTH, Prefs.CAL_REF);

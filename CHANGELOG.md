@@ -2,6 +2,10 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.22.1 — 21. 12. 2026
+- Galaxy S26: ostrůvek sedí na kameru hned po instalaci. Systém tu hlásí kameru o kousek níž, než skutečně je, aplikace to teď sama opraví. Pokud sis ostrůvek už posunul ručně, posun se jednou vynuluje, aby se oprava nesečetla. S26 je v seznamu vyzkoušených telefonů.
+- Tlačítka v nastavení: když se dlouhé slovo nevejde (třeba „Sloupce“ nebo „Odemknutí“ na Samsungu), písmo se trochu zmenší, místo aby se slovo rozdělilo na dva řádky. Tlačítka v řadě Vyzkoušet už nesjíždějí níž.
+
 ## 1.22.0 — 21. 12. 2026
 - Fotky v oznámeních: když ti někdo pošle fotku, ostrůvek ukáže její náhled. Ve Funkcích si nastavíš i počet řádků textu oznámení (2, 3 nebo 5).
 - Odpověď z ostrůvku: u zprávy je tlačítko Odpovědět. Otevře malé okénko, napíšeš odpověď a odešleš, aniž bys otevíral aplikaci.

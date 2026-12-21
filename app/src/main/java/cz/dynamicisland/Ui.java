@@ -2,6 +2,10 @@ package cz.dynamicisland;
 
 import android.content.Context;
 import android.graphics.Outline;
+import android.graphics.Paint;
+import android.util.TypedValue;
+import android.widget.Button;
+import android.widget.TextView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
@@ -10,6 +14,38 @@ import java.util.Locale;
 
 final class Ui {
     private Ui() {}
+
+    /**
+     * Tlačítka, do kterých se nevejde jedno slovo (Samsung má širší písmo, větší písmo v nastavení):
+     * radši trochu menší písmo než slovo rozdělené na dva řádky („Sloupc-e“).
+     */
+    static void fitWords(View v) {
+        if (v.getVisibility() == View.GONE) return;
+        if (v instanceof Button) {
+            fitWord((TextView) v);
+        } else if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) fitWords(g.getChildAt(i));
+        }
+    }
+
+    private static final Paint MEASURE = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    private static void fitWord(TextView t) {
+        int avail = t.getWidth() - t.getTotalPaddingLeft() - t.getTotalPaddingRight();
+        CharSequence text = t.getText();
+        if (avail <= 0 || text == null || text.length() == 0) return;
+        Object o = t.getTag(R.id.orig_text_size);
+        float orig = o instanceof Float ? (Float) o : t.getTextSize();
+        if (!(o instanceof Float)) t.setTag(R.id.orig_text_size, orig);
+        MEASURE.set(t.getPaint());
+        MEASURE.setTextSize(orig);
+        float longest = 0f;
+        for (String w : text.toString().split("\\s+")) longest = Math.max(longest, MEASURE.measureText(w));
+        float min = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 11, t.getResources().getDisplayMetrics());
+        float size = longest > avail ? Math.max(min, orig * avail / longest * 0.97f) : orig;
+        if (Math.abs(size - t.getTextSize()) > 0.5f) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
+    }
 
     static int dp(Context c, float v) {
         return Math.round(v * c.getResources().getDisplayMetrics().density);

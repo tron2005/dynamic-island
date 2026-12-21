@@ -120,6 +120,8 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         sp = Prefs.sp(this);
+        View content = findViewById(android.R.id.content);
+        content.getViewTreeObserver().addOnGlobalLayoutListener(() -> Ui.fitWords(content));
 
         statusAccessibility = findViewById(R.id.status_accessibility);
         statusNotifications = findViewById(R.id.status_notifications);

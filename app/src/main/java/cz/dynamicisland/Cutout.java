@@ -74,6 +74,11 @@ final class Cutout {
             c.cx = b.centerX();
             // Obdélníková aproximace sahá od horního okraje – kamera je ve spodní části.
             c.cy = h > w * 1.25f ? b.bottom - w / 2f : b.centerY();
+            float shift = c.portrait ? Device.cameraShiftY(c.radius) : 0f;
+            if (shift != 0f) {
+                c.cy += shift;
+                c.source += " + oprava pro model";
+            }
         } else {
             int sb = statusBarHeight(ctx.getResources());
             c.cx = size.x / 2f;

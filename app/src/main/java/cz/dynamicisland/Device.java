@@ -20,8 +20,8 @@ final class Device {
     final String name;
     final boolean supported, tested, samsung;
 
-    /** Vyzkoušeno na skutečném telefonu (Build.MODEL). */
-    private static final String[] TESTED = {"Pixel 11 Pro"};
+    /** Vyzkoušeno na skutečném telefonu (Build.MODEL, u Samsungu začátek kódu bez oblasti). */
+    private static final String[] TESTED = {"Pixel 11 Pro", "SM-S942"};
 
     private static final Pattern PIXEL = Pattern.compile("^Pixel (8|9|10|11)( Pro( XL)?| Pro| XL|a)?$");
     private static final Pattern GALAXY_S = Pattern.compile("^SM-S9([0-4])(\\d)");
@@ -38,7 +38,10 @@ final class Device {
         String model = Build.MODEL != null ? Build.MODEL.trim() : "";
         boolean samsung = "samsung".equalsIgnoreCase(Build.MANUFACTURER);
         boolean tested = false;
-        for (String t : TESTED) if (t.equalsIgnoreCase(model)) tested = true;
+        String upper = model.toUpperCase(Locale.ROOT);
+        for (String t : TESTED) {
+            if (t.equalsIgnoreCase(model) || (t.startsWith("SM-") && upper.startsWith(t))) tested = true;
+        }
 
         if (PIXEL.matcher(model).matches()) return new Device(model, true, tested, false);
         if (samsung) {
@@ -56,15 +59,30 @@ final class Device {
         return new Device(name, false, tested, samsung);
     }
 
-    /** Poslední číslice kódu: 1 základní, 6 Plus, 8 Ultra, 7 Edge (S25). U S26 ji radši nehádáme. */
+    /**
+     * Poslední číslice kódu: 1 základní, 6 Plus, 8 Ultra, 7 Edge (S25).
+     * U S26 se číslování posunulo: SM-S942 základní, S947 Plus, S948 Ultra.
+     */
     private static String variant(int gen, char digit) {
-        if (gen >= 26) return "";
+        if (gen >= 26) return digit == '7' ? "+" : digit == '8' ? " Ultra" : "";
         switch (digit) {
             case '6': return "+";
             case '8': return " Ultra";
             case '7': return gen == 25 ? " Edge" : "";
             default: return "";
         }
+    }
+
+    /**
+     * Oprava svislé polohy kamery pro modely, kde systém hlásí výřez jinde, než kamera skutečně je.
+     * Galaxy S26 (SM-S942) hlásí střed o čtvrtinu průměru níž (ověřeno 21. 12. 2026: 64 px výřez,
+     * kamera o 16 px výš). Poměr k průměru platí i po změně rozlišení.
+     * @return posun středu v px (záporný = nahoru)
+     */
+    static float cameraShiftY(float radius) {
+        String model = Build.MODEL != null ? Build.MODEL.toUpperCase(Locale.ROOT) : "";
+        if ("samsung".equalsIgnoreCase(Build.MANUFACTURER) && model.startsWith("SM-S942")) return -radius / 2f;
+        return 0f;
     }
 
     private static String capitalize(String s) {

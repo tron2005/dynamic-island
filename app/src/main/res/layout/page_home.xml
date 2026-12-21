@@ -242,6 +242,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
                 <Button
@@ -264,6 +265,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
                 <Button
@@ -300,11 +302,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
                 <Button
                     android:id="@+id/test_alarm"
                     style="@style/TonalButton"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:text="@string/test_alarm" />
@@ -312,6 +317,8 @@
                 <Button
                     android:id="@+id/test_meeting"
                     style="@style/TonalButton"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
                     android:layout_width="0dp"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
@@ -320,6 +327,8 @@
                 <Button
                     android:id="@+id/test_unlock"
                     style="@style/TonalButton"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
                     android:layout_width="0dp"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
