@@ -39,6 +39,34 @@ public class NotificationListener extends NotificationListenerService {
         instance = this;
         IslandService s = IslandService.get();
         if (s != null) s.onNotificationAccessReady();
+        checkIslandService();
+        if (accessibilityObserver == null) {
+            accessibilityObserver = new android.database.ContentObserver(handler) {
+                @Override
+                public void onChange(boolean selfChange) {
+                    handler.removeCallbacks(checkService);
+                    handler.postDelayed(checkService, 3000);
+                }
+            };
+            getContentResolver().registerContentObserver(android.provider.Settings.Secure.getUriFor(
+                    android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), false, accessibilityObserver);
+        }
+    }
+
+    private final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private android.database.ContentObserver accessibilityObserver;
+    private final Runnable checkService = this::checkIslandService;
+
+    /**
+     * Pokročilé (Shizuku): když systém službu ostrůvku vypnul, zapne ji znovu. A když ostrůvek neběží,
+     * vrátí systémová vyskakovací oznámení, aby žádné nezapadlo. Tahle služba běží nezávisle na ostrůvku.
+     */
+    private void checkIslandService() {
+        if (!ShizukuSupport.canWriteSettings(this)) return;
+        if (ShizukuSupport.ensureAccessibility(this)) return;
+        if (IslandService.get() == null && !Permissions.accessibility(this)) {
+            ShizukuSupport.apply(this, Prefs.load(this), false);
+        }
     }
 
     @Override
@@ -49,6 +77,11 @@ public class NotificationListener extends NotificationListenerService {
     @Override
     public void onDestroy() {
         if (instance == this) instance = null;
+        handler.removeCallbacksAndMessages(null);
+        if (accessibilityObserver != null) {
+            getContentResolver().unregisterContentObserver(accessibilityObserver);
+            accessibilityObserver = null;
+        }
         super.onDestroy();
     }
 

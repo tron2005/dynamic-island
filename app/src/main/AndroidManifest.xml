@@ -11,6 +11,10 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!-- Události z kalendáře: jen když je uživatel zapne. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- Pokročilé (Shizuku): povolí se jednou přes Shizuku („pm grant“), běžná aplikace ho nedostane. -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
 
     <!-- Bez toho aplikace „nevidí“ Pixel Launcher a systémové aplikace, a nepozná tak,
          že ses ze Spotify vrátil na plochu. Aplikace se instaluje mimo Google Play. -->
@@ -112,5 +116,13 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <!-- Shizuku sem předá své spojení, až ji uživatel spustí. -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
     </application>
 </manifest>

@@ -102,5 +102,14 @@
                 android:layout_marginTop="12dp"
                 android:text="@string/awake_add_tile" />
         </LinearLayout>
+
+        <!-- Pokročilé (Shizuku): úplně dole, aby nepletlo běžné uživatele. -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/section_shizuku" />
+
+        <LinearLayout
+            android:id="@+id/card_shizuku"
+            style="@style/Card" />
     </LinearLayout>
 </ScrollView>

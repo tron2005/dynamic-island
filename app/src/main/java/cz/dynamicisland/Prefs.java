@@ -34,6 +34,10 @@ final class Prefs {
     static final String CALENDAR = "show_calendar";
     /** Kolik minut před začátkem se událost ukáže. */
     static final String CALENDAR_LEAD = "calendar_lead_min";
+    /** Pokročilé (Shizuku): hlavní přepínač a funkce pod ním. */
+    static final String USE_SHIZUKU = "use_shizuku";
+    static final String SHIZUKU_NO_HEADSUP = "shizuku_no_headsup";
+    static final String SHIZUKU_KEEP_SERVICE = "shizuku_keep_service";
 
     // Výběr aplikací: balíčky, u kterých se chování liší od výchozího.
     /** Oznámení těchto aplikací ostrůvek neukazuje. */
@@ -90,10 +94,10 @@ final class Prefs {
 
     /** Přepínače, které jsou po instalaci vypnuté: buď ruší často, nebo jsou jen pro někoho. */
     private static final Set<String> OFF_BY_DEFAULT = new HashSet<>(Arrays.asList(
-            ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS, BLUETOOTH, CALENDAR));
+            ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS, BLUETOOTH, CALENDAR, USE_SHIZUKU));
 
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
-    boolean showOnLock, bluetooth, alarms, calendar;
+    boolean showOnLock, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService;
     int calendarLead;
     Set<String> noNotif, noActivity, hideIn;
     boolean evTorch, evRinger, evDnd, evAirplane, evBatteryLow, evBatteryFull, evUnplugged, evWifi, evVpn, evApps;
@@ -160,6 +164,9 @@ final class Prefs {
         p.alarms = b(s, ALARMS);
         p.calendar = b(s, CALENDAR);
         p.calendarLead = s.getInt(CALENDAR_LEAD, DEF_CALENDAR_LEAD);
+        p.useShizuku = b(s, USE_SHIZUKU);
+        p.shizukuNoHeadsUp = b(s, SHIZUKU_NO_HEADSUP);
+        p.shizukuKeepService = b(s, SHIZUKU_KEEP_SERVICE);
         p.noNotif = appSet(s, APPS_NO_NOTIF);
         p.noActivity = appSet(s, APPS_NO_ACTIVITY);
         p.hideIn = appSet(s, APPS_HIDE_IN);

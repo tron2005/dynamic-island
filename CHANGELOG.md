@@ -2,6 +2,11 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.11.0 — 21. 12. 2026
+- Nová sekce Pokročilé (Shizuku) úplně dole ve Funkcích. Je jen pro toho, kdo Shizuku používá, bez ní funguje všechno jako dřív. Stav ukazuje jednou větou a tlačítkem vede k dalšímu kroku. → Funkce
+- Se Shizuku: Bez dvojitých oznámení. Systémová vyskakovací oznámení se vypnou, takže každé oznámení uvidíš jen jednou, v ostrůvku. Když ostrůvek vypneš, systémová se vrátí. → Funkce
+- Se Shizuku: Hlídat ostrůvek. Když ho systém sám vypne, třeba po aktualizaci, zase ho zapne. Obě funkce fungují i bez běžící Shizuku a po restartu telefonu. → Funkce
+
 ## 1.10.0 — 21. 12. 2026
 - Zvonící budík a doběhlá minutka rozbalí ostrůvek s tlačítky Odložit a Vypnout, takže je vypneš, aniž bys opustil rozdělanou aplikaci. → Funkce
 - Nová volba Události z kalendáře: pár minut před schůzkou ostrůvek ukáže, co tě čeká a za jak dlouho. U online schůzky (Meet, Teams, Zoom) přidá tlačítko Připojit. Zapíná se ve Funkcích a zeptá se na přístup ke kalendáři. → Funkce

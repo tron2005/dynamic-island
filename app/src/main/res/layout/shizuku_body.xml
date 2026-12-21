@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pokročilé (Shizuku): stav s jedním tlačítkem a funkce, které jdou jen se Shizuku. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <View style="@style/Divider" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="64dp"
+        android:orientation="horizontal"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:id="@+id/shizuku_status"
+            style="@style/RowTitle"
+            android:layout_width="0dp"
+            android:layout_weight="1" />
+
+        <Button
+            android:id="@+id/shizuku_action"
+            style="@style/TonalButton"
+            android:layout_marginStart="12dp" />
+    </LinearLayout>
+
+    <View style="@style/Divider" />
+
+    <TextView
+        style="@style/RowSubtitle"
+        android:layout_marginTop="12dp"
+        android:text="@string/shizuku_features"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:id="@+id/shizuku_features"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <TextView
+        android:id="@+id/shizuku_note"
+        style="@style/RowSubtitle"
+        android:layout_width="match_parent"
+        android:layout_marginBottom="8dp"
+        android:text="@string/shizuku_features_locked" />
+</LinearLayout>

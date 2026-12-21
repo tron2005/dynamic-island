@@ -121,6 +121,7 @@ final class Device {
         b.append("Budík: ").append(p.alarms ? "zapnuto" : "vypnuto").append(", kalendář: ")
                 .append(p.calendar ? "zapnuto" : "vypnuto").append(" (povolení ")
                 .append(Permissions.calendar(c) ? "ano" : "ne").append(", ").append(p.calendarLead).append(" min předem)\n");
+        b.append(ShizukuSupport.report(c)).append('\n');
         b.append("Schovat v aplikacích: ").append(p.hideIn.isEmpty() ? "–" : String.join(", ", p.hideIn))
                 .append(", schovat v aplikaci obsahu: ").append(p.hideInApp ? "ano" : "ne").append('\n');
         IslandService s = IslandService.get();

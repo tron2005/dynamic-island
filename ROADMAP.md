@@ -5,23 +5,9 @@ Přidáváme postupně, po jedné nebo dvou funkcích na verzi. Hotové věci se
 ## Další na řadě (navržené pořadí)
 
 1. **Pixel 8 až 10 a Samsung Galaxy S22 až S26**: přednastavení pro jednotlivé modely a návody pro Samsung, podrobně v části [Rozšíření na další telefony](#rozšíření-na-další-telefony).
-2. **Volitelná integrace Shizuku**: jen pro toho, kdo ji chce. Základní verze funguje beze změny i bez Shizuku.
-   - **Jak to uvidí uživatel**: v nastavení jedna sekce **Pokročilé (Shizuku)**, úplně dole, aby nepletla běžné uživatele.
-     - Nahoře hlavní přepínač **Používat Shizuku** s krátkým vysvětlením jednou větou: „Shizuku dovolí ostrůvku pár věcí navíc, které Android běžným aplikacím nedovolí.“
-     - Pod ním jasný stav s jedním tlačítkem, které vede k dalšímu kroku:
-       - „Shizuku není nainstalovaná“ → tlačítko **Jak ji získat** (krátký návod a odkaz).
-       - „Shizuku neběží“ → tlačítko **Otevřít Shizuku**.
-       - „Shizuku nepovolila přístup“ → tlačítko **Povolit** (vyvolá dotaz Shizuku).
-       - „Připraveno ✓“ → žádné tlačítko.
-     - Funkce, které jdou jen se Shizuku, jsou až pod tímto stavem a každá má štítek **se Shizuku**. Dokud není „Připraveno ✓“, jsou zašedlé a pod nimi je napsané proč, takže nikdo nezapne něco, co nemůže fungovat.
-     - Když uživatel vypne hlavní přepínač, všechno, co Shizuku v systému změnila, se vrátí zpátky (například systémová vyskakovací oznámení se zase zapnou).
-     - Funkce, které po prvním povolení fungují i bez běžící Shizuku, to mají napsané u sebe („funguje i po restartu“), aby uživatel nemusel Shizuku pořád spouštět.
-   - Hlavní funkce: vypnout systémová vyskakovací oznámení, aby se nové oznámení neukazovalo dvakrát (systém + ostrůvek). Při vypnutí ostrůvku nebo této volby se systémová oznámení zase zapnou.
-   - Přes Shizuku si aplikace jednou povolí změnu systémových nastavení. Pak volba funguje i bez běžící Shizuku a po restartu telefonu.
-   - Navíc: znovu zapnout službu přístupnosti, kdyby ji systém sám vypnul.
-   - Navíc: ověřovací kódy v oznámeních. Android 15 a novější je aplikacím jako ostrůvek skrývá, ale přes Shizuku si to ostrůvek jednou povolí (stejný povel, jaký se používá pro KDE Connect nebo Propojení s telefonem). Pak ukáže celý kód s tlačítkem Kopírovat.
-   - Navíc: skrýt ikony stavového řádku, které ostrůvek zakrývá. Je potřeba vyzkoušet, nemusí fungovat na každé verzi Androidu.
-   - Technicky: knihovna Shizuku API, první cizí knihovna v projektu.
+2. **Shizuku, další funkce** (základ s přepínačem a stavem je ve verzi 1.11.0, knihovna Shizuku API 13.1.5):
+   - Ověřovací kódy v oznámeních. Android 15 a novější je aplikacím jako ostrůvek skrývá, ale přes Shizuku si to ostrůvek jednou povolí (stejný povel, jaký se používá pro KDE Connect nebo Propojení s telefonem). Pak ukáže celý kód s tlačítkem Kopírovat.
+   - Skrýt ikony stavového řádku, které ostrůvek zakrývá. Je potřeba vyzkoušet, nemusí fungovat na každé verzi Androidu.
 
 ## Další nápady
 
@@ -52,6 +38,7 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
   - Časová osa: vlnitá, nebo rovná.
   - Barvy: podle obalu alba, podle tapety, nebo vlastní.
   - Co je vidět v malém ostrůvku: obal a vizualizér, nebo obal a běžící název skladby.
+- **Animace lemu ostrůvku** (nápad uživatele): kolem ostrůvku proběhne animovaný okraj, každý styl má své jméno. „Thor“: blesk sjede a obkreslí ostrůvek. Dál třeba „Oheň“ (plápolající okraj), „Neon“ (pulzující záře), „Duha“ (obíhající barvy), „Polární záře“ (jemné vlnění). Výběr ve Vzhledu s živým náhledem; spouští se při novém oznámení, při nabíjení nebo kdykoli podle volby.
 - **Hlasitost v ostrůvku**: ostrůvek si přes službu přístupnosti vezme tlačítka hlasitosti a místo systémového panelu ukáže vlastní proužek. Jde bez Shizuku, bude to volitelné a je potřeba vyzkoušet.
 - **Víc oznámení za sebou**: počítadlo „+2“ a přejetím na další oznámení.
 - **Obrázky v oznámeních** a nastavitelný počet řádků textu.

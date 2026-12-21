@@ -302,6 +302,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         }
         calendarWatcher = new CalendarWatcher(this, handler, calendarListener);
         calendarWatcher.update(prefs.calendar, prefs.calendarLead);
+        ShizukuSupport.apply(this, prefs, true);
         cameraManager = getSystemService(CameraManager.class);
         if (cameraManager != null) {
             try {
@@ -401,6 +402,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             bluetooth.stop();
             bluetooth = null;
         }
+        // Bez běžícího ostrůvku musí vyskakovací oznámení zase ukazovat systém.
+        if (prefs != null) ShizukuSupport.apply(this, prefs, false);
         if (calendarWatcher != null) {
             CalendarWatcher w = calendarWatcher;
             calendarWatcher = null;
@@ -470,6 +473,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         // Povolení Bluetooth je čerstvě udělené – zapamatovat si, co už je připojené.
         if (prefs.bluetooth && !hadBluetooth && bluetooth != null) bluetooth.seedConnected();
         if (calendarWatcher != null) calendarWatcher.update(prefs.calendar, prefs.calendarLead);
+        ShizukuSupport.apply(this, prefs, true);
         relayout(true);
         updateState();
     }
