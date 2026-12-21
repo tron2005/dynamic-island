@@ -6,6 +6,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.text.TextUtils;
 
@@ -53,6 +54,36 @@ final class Permissions {
             a.startActivity(detail);
         } catch (RuntimeException e) {
             a.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+        }
+    }
+
+    /** Běh na pozadí bez omezení (aplikace je vyjmutá z úspory baterie). */
+    static boolean background(Context c) {
+        PowerManager pm = c.getSystemService(PowerManager.class);
+        return pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName());
+    }
+
+    /** Systémový dotaz „Povolit aplikaci běh na pozadí?“; kdyby nešel, seznam aplikací v úspoře baterie. */
+    @android.annotation.SuppressLint("BatteryLife")
+    static void requestBackground(Activity a) {
+        try {
+            a.startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    Uri.fromParts("package", a.getPackageName(), null)));
+        } catch (RuntimeException e) {
+            try {
+                a.startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            } catch (RuntimeException ignored) {
+                openAppInfo(a);
+            }
+        }
+    }
+
+    /** Zkopíruje údaje o telefonu do schránky (Android sám ukáže, že se zkopírovalo). */
+    static void copyReport(Context c) {
+        android.content.ClipboardManager cm = c.getSystemService(android.content.ClipboardManager.class);
+        if (cm != null) {
+            cm.setPrimaryClip(android.content.ClipData.newPlainText(c.getString(R.string.report_clip_label),
+                    Device.report(c)));
         }
     }
 

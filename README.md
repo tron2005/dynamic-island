@@ -1,4 +1,6 @@
-# Dynamic Island pro Pixel 11 Pro
+# Dynamic Island pro Android
+
+Vyladěno pro Pixel 11 Pro, podporuje i Pixel 8 až 10 a Samsung Galaxy S22 až S26 (Android 14 a novější).
 
 Živý „ostrůvek“ kolem průstřelu přední kamery. Plynule se přetváří (pružinová animace) mezi stavy:
 
@@ -41,6 +43,12 @@ Každé nové vydání pak Obtainium nabídne jako aktualizaci.
 
 > Pokud máš nainstalovanou starší testovací verzi (podepsanou jiným klíčem), nejdřív ji odinstaluj.
 
+### Samsung
+
+Pokud instalace na Samsungu skončí hláškou, že ji zablokoval **Automatický blokovač** (Auto Blocker),
+vypni ho na chvíli v *Nastavení → Zabezpečení a soukromí → Automatický blokovač*, aplikaci nainstaluj
+a blokovač zase zapni. Název nabídky se může podle verze One UI mírně lišit.
+
 ### Bez Obtainia
 
 - **USB / Wi-Fi ladění (adb):**
@@ -51,12 +59,15 @@ Každé nové vydání pak Obtainium nabídne jako aktualizaci.
 
 ## Zapnutí (jednorázově)
 
-1. Otevři aplikaci **Dynamic Island** → **1 · Služba přístupnosti** → *Zapnout*.
+Při prvním spuštění tě vším provede **průvodce** (znovu ho spustíš v záložce *O aplikaci*). Ručně:
+
+1. Otevři aplikaci **Dynamic Island** → záložka **Přehled** → **1 · Služba přístupnosti** → *Zapnout*.
 2. **2 · Přístup k oznámením** → *Zapnout* (hudba, oznámení a hovory).
+   Na Samsungu a dalších telefonech mimo Pixel ještě **3 · Běh na pozadí** → *Povolit*, aby telefon ostrůvek neuspal.
 3. Pokud Android hlásí **„Omezené nastavení“** (u aplikací mimo Google Play je to normální):
    zkus nastavení jednou zapnout, pak *Informace o aplikaci* → **⋮** vpravo nahoře →
    **Povolit omezená nastavení** a zapni je znovu.
-4. V sekci **Vyzkoušet** si proklikej Oznámení / Hudbu / Hovor / Nabíjení.
+4. V části **Vyzkoušet** si proklikej Oznámení / Hudbu / Hovor / Nabíjení.
 
 ### Volitelné: ostrůvek místo systémových bublin
 

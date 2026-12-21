@@ -2,6 +2,12 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.6.0 — 21. 12. 2026
+- Aplikace pozná, na jakém telefonu běží: Pixel 8 až 11 a Samsung Galaxy S22 až S26. Na Přehledu uvidíš, jestli už je telefon vyzkoušený. → Přehled
+- Údaje o telefonu: v Diagnostice je jedním tlačítkem zkopíruješ nebo pošleš. Podle nich doladíme ostrůvek pro další modely. → O aplikaci
+- Na telefonech, které umí aplikace na pozadí uspávat (třeba Samsung), přibyl řádek Běh na pozadí a průvodce ho na konci doporučí. → Přehled
+- Když telefon ještě není vyzkoušený, najdeš u polohy a velikosti odkaz na poslání údajů. → Vzhled
+
 ## 1.5.0 — 21. 12. 2026
 - Průvodce prvním spuštěním: krok za krokem povolí, co ostrůvek potřebuje, a pomůže ho usadit kolem kamery. Kdykoli ho spustíš znovu tlačítkem Spustit průvodce znovu. → O aplikaci
 - Po aktualizaci se ukáže okno Co je nového. Odkaz u novinky otevře záložku, kde ji najdeš, a záložka s novinkou má tečku, dokud ji neotevřeš.

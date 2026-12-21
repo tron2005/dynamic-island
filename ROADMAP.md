@@ -88,16 +88,17 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 Všechny tyto telefony mají kulatý průstřel kamery uprostřed nahoře jako Pixel 11 Pro a mají Android 14 nebo novější (Samsung S22 po aktualizacích). Ostrůvek čte polohu a velikost kamery ze systému, takže by na nich měl sedět už teď, a kde ne, pomůže kalibrace. Cílem je, aby seděl hned po instalaci a nic se nemuselo ladit.
 
 - **Modely**: Pixel 8, 9 a 10 včetně Pro, Pro XL a levnějších „a“ verzí. Samsung Galaxy S22, S23, S24, S25 a S26 ve všech verzích (základní, Plus, Ultra, FE, Edge). Nejnovější je teď řada S26. Až vyjde S27, přidá se stejným postupem.
+- **Hotovo ve verzi 1.6.0**: aplikace telefon rozpozná a ukáže, jestli je vyzkoušený. Na telefonech jiných výrobců než Google nabídne běh na pozadí bez omezení. V Diagnostice jdou údaje o telefonu zkopírovat nebo poslat.
 - **Přednastavení podle modelu**: na skutečném telefonu ověřit, jestli systém hlásí přesný tvar průstřelu. Samsung někdy hlásí větší oblast, než je samotná kamera, a ostrůvek by pak byl zbytečně velký. Pro takové modely přidáme přednastavení (posun a velikost), které se použije samo podle modelu. Ruční kalibrace pak zůstane jen na jemné doladění a tlačítko Obnovit výchozí vrátí přednastavení pro daný telefon.
-- **Telefon rozpoznán**: místo „Vyladěno pro Pixel 11 Pro“ ukázat podle telefonu třeba „Galaxy S24 rozpoznán ✓“. U telefonu, který jsme nezkoušeli: „Tento telefon jsme zatím nezkoušeli, polohu doladíš v záložce Vzhled.“
+- **Seznam vyzkoušených telefonů**: po každém ověřeném modelu ho přidat do seznamu, aby u něj aplikace psala „vyzkoušeno ✓“. U řady S26 zatím neumíme z kódu modelu poznat Plus a Ultra, doplnit podle skutečného telefonu.
 - **Samsung a One UI**, návody v aplikaci se ukážou jen na Samsungu:
-  - Úspora baterie umí vypnout službu přístupnosti. Krátký návod, jak dát aplikaci mezi ty, které se nikdy neuspávají, a tlačítko, které do nastavení baterie rovnou vede.
-  - Povolení „Omezené nastavení“ je na Samsungu jinde v menu než na Pixelu. Návod se přizpůsobí výrobci.
-  - Když je zapnutý Automatický blokovač (Auto Blocker), může bránit instalaci mimo obchod. Popsat, jak instalaci přes Obtainium povolit.
+  - Ověřit, jestli stačí běh na pozadí bez omezení, nebo je potřeba aplikaci dát i mezi ty, které se nikdy neuspávají.
+  - Ověřit, kde je na Samsungu povolení „Omezené nastavení“, a případně upravit návod v průvodci.
+  - Automatický blokovač (Auto Blocker) může bránit instalaci mimo obchod; návod je v README, ověřit ho na telefonu.
   - Samsung má vlastní vyskakovací oznámení a osvětlení okrajů, takže se oznámení může ukázat dvakrát. Popsat, jak je vypnout, později i jedním přepínačem přes Shizuku.
   - Ověřit skrytí na celé obrazovce, výšku stavového řádku a zamčenou obrazovku, One UI se v tom může chovat jinak než Pixel.
   - Na Samsungu není písmo Google Sans, ostrůvek použije systémové. Zkontrolovat, že se texty vejdou.
-- **Pomoc od uživatelů**: v Diagnostice tlačítko „Zkopírovat údaje o telefonu“ (model, Android, poloha a velikost kamery, vlastní kalibrace). Kdo má jiný telefon, pošle je v hlášení chyby a z nich doplníme přednastavení.
+- **Pomoc od uživatelů**: kdo má jiný telefon, pošle údaje o telefonu z Diagnostiky v hlášení chyby a z nich doplníme přednastavení.
 - **Testování**: emulátor umí jen obecný průstřel, přesnou polohu kamery ověří jen skutečný telefon. Pixely i Samsungy proto hlavně s pomocí uživatelů.
 
 ### Později

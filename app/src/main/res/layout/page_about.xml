@@ -88,6 +88,38 @@
                 android:layout_width="match_parent"
                 android:lineSpacingExtra="4dp"
                 android:textIsSelectable="true" />
+
+            <View
+                style="@style/Divider"
+                android:layout_marginTop="14dp" />
+
+            <TextView
+                style="@style/RowSubtitle"
+                android:layout_width="match_parent"
+                android:layout_marginTop="10dp"
+                android:text="@string/report_hint" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_report_copy"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/report_copy" />
+
+                <Button
+                    android:id="@+id/btn_report_send"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="@string/report_send" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

@@ -108,6 +108,41 @@
                     android:text="@string/enable" />
             </LinearLayout>
 
+            <!-- Běh na pozadí: jen na telefonech, které umí aplikace uspávat (Samsung, Xiaomi…). -->
+            <LinearLayout
+                android:id="@+id/row_battery"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <View style="@style/Divider" />
+
+                <LinearLayout style="@style/Row">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/RowTitle"
+                            android:text="@string/step_battery" />
+
+                        <TextView
+                            android:id="@+id/status_battery"
+                            style="@style/RowSubtitle" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btn_battery"
+                        style="@style/FilledButton"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/allow" />
+                </LinearLayout>
+            </LinearLayout>
+
             <!-- Rada pro případ, že systém povolení blokuje; po povolení obou se schová. -->
             <LinearLayout
                 android:id="@+id/setup_help"

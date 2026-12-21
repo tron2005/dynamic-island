@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Dynamic Island</string>
-    <string name="subtitle">Živý ostrůvek kolem přední kamery. Vyladěno pro Pixel 11 Pro.</string>
+    <string name="subtitle">Živý ostrůvek kolem přední kamery.</string>
 
     <string name="accessibility_summary">Zobrazuje ostrůvek kolem přední kamery</string>
     <string name="accessibility_description">Dynamic Island používá službu přístupnosti jen ke dvěma věcem: aby mohl vykreslit ostrůvek přes stavový řádek kolem přední kamery a aby poznal, která aplikace je právě otevřená (a zbytečně ji nepřekrýval). Nečte obsah obrazovky ani to, co píšete.</string>
@@ -156,8 +156,24 @@
     <string name="state_off">Vypnuto</string>
     <string name="need_service">Nejdřív zapni službu přístupnosti.</string>
 
-    <string name="device_info">%1$s · Android %2$s\nKamera: střed %3$d × %4$d px · průměr %5$d px · zdroj: %6$s</string>
-    <string name="device_pixel11pro">Pixel 11 Pro rozpoznán ✓</string>
+    <string name="device_info">Android %1$s · kamera: střed %2$d × %3$d px, průměr %4$d px (%5$s)</string>
+    <string name="two_lines" translatable="false">%1$s\n%2$s</string>
+    <string name="device_tested">%1$s · vyzkoušeno, ostrůvek by měl sedět ✓</string>
+    <string name="device_untested">%1$s · podporovaný, ale zatím nevyzkoušený. Když ostrůvek nesedí, dolaď ho v záložce Vzhled.</string>
+    <string name="device_unknown">%1$s · tenhle telefon zatím neznáme. Ostrůvek se podle kamery usadí sám, případně ho dolaď v záložce Vzhled.</string>
+    <string name="step_battery">3 · Běh na pozadí</string>
+    <string name="status_battery_on">Bez omezení – telefon ostrůvek neuspí</string>
+    <string name="status_battery_off">Omezeno – telefon může ostrůvek na pozadí uspat</string>
+    <string name="allow">Povolit</string>
+    <string name="report_hint">Údaje o telefonu (model, poloha kamery a kalibrace) pomůžou doladit ostrůvek pro tvůj model. Pošli je třeba do hlášení chyby na GitHubu.</string>
+    <string name="report_copy">Zkopírovat údaje</string>
+    <string name="report_send">Poslat údaje</string>
+    <string name="report_share">Poslat údaje o telefonu</string>
+    <string name="report_subject">Dynamic Island – údaje o telefonu %1$s</string>
+    <string name="report_clip_label">Údaje o telefonu</string>
+    <string name="cal_untested">%1$s jsme zatím nezkoušeli. Když ostrůvek nesedí ani po doladění, pošli nám údaje o telefonu a doladíme ho pro tvůj model.</string>
+    <string name="wizard_battery">Tvůj telefon umí aplikace na pozadí uspávat a ostrůvek by pak zmizel. Doporučujeme povolit běh na pozadí bez omezení.</string>
+    <string name="wizard_battery_button">Povolit běh na pozadí</string>
     <string name="footer">Klepnutím ostrůvek rozbalíš, podržením otevřeš aplikaci, přejetím nahoru ho zavřeš.</string>
 
     <string name="charging">Nabíjení</string>

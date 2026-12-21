@@ -198,6 +198,15 @@ public class WizardActivity extends Activity {
         List<Runnable> resets = Rows.addCalibrationSliders(this, sp, card, false);
         card.addView(button(R.string.reset, v -> Rows.resetCalibration(sp, resets)), topMargin(12));
         extra.addView(card);
+
+        // Telefon, na kterém jsme ostrůvek ještě nezkoušeli: ať může snadno poslat údaje.
+        Device device = Device.detect();
+        if (!device.tested) {
+            LinearLayout help = card();
+            help.addView(text(getString(R.string.cal_untested, device.name)));
+            help.addView(button(R.string.report_share, v -> startActivity(Device.shareReport(this))), topMargin(12));
+            extra.addView(help, topMargin(12));
+        }
     }
 
     private void doneStep() {
@@ -205,12 +214,20 @@ public class WizardActivity extends Activity {
         title.setText(R.string.wizard_done_title);
         body.setText(Permissions.all(this) ? R.string.wizard_done_text : R.string.wizard_done_missing);
         setPrimary(R.string.wizard_finish, this::finishWizard);
+        // Samsung a další umí aplikace uspávat – doporučíme běh na pozadí bez omezení.
+        if (Device.strictBattery() && !Permissions.background(this)) {
+            LinearLayout card = card();
+            card.addView(text(R.string.wizard_battery));
+            card.addView(button(R.string.wizard_battery_button, v -> Permissions.requestBackground(this)),
+                    topMargin(12));
+            extra.addView(card, topMargin(0));
+        }
         IslandService s = IslandService.get();
         if (s == null || !sp.getBoolean(Prefs.ENABLED, true)) return;
 
         TextView label = text(R.string.wizard_try);
         label.setGravity(Gravity.CENTER_HORIZONTAL);
-        extra.addView(label);
+        extra.addView(label, topMargin(extra.getChildCount() > 0 ? 20 : 0));
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         Button music = button(R.string.test_media, v -> {
@@ -269,8 +286,12 @@ public class WizardActivity extends Activity {
     }
 
     private TextView text(int res) {
+        return text(getString(res));
+    }
+
+    private TextView text(CharSequence s) {
         TextView t = new TextView(this, null, 0, R.style.RowSubtitle);
-        t.setText(res);
+        t.setText(s);
         t.setLineSpacing(dp(2), 1f);
         return t;
     }

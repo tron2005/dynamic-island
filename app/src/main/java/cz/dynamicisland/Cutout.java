@@ -21,6 +21,10 @@ final class Cutout {
     int screenW, screenH;
     boolean portrait;
     String source;
+    /** Surová data ze systému – jen pro údaje o telefonu (doladění přednastavení pro modely). */
+    RectF rawPath;
+    Rect rawRect;
+    int safeTop, statusBar;
 
     @SuppressWarnings("deprecation")
     static Cutout detect(Context ctx) {
@@ -34,11 +38,16 @@ final class Cutout {
 
         RectF b = null;
         DisplayCutout dc = d.getCutout();
+        c.statusBar = statusBarHeight(ctx.getResources());
         if (dc != null) {
+            c.safeTop = dc.getSafeInsetTop();
+            Rect top = dc.getBoundingRectTop();
+            if (!top.isEmpty()) c.rawRect = top;
             Path path = dc.getCutoutPath();
             if (path != null) {
                 RectF pb = new RectF();
                 path.computeBounds(pb, true);
+                if (!pb.isEmpty()) c.rawPath = pb;
                 if (!pb.isEmpty() && pb.top < size.y / 4f && pb.width() < size.x * 0.5f) {
                     b = pb;
                     c.source = "tvar výřezu";

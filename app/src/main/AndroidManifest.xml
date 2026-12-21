@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Jen zjištění, zda je připojená Wi-Fi nebo VPN (systémové události). Bez přístupu k internetu. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Dotaz „Povolit běh na pozadí?“ – Samsung a další jinak umí ostrůvek uspat. Ptáme se jen na jejich telefonech. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <!-- Bez toho aplikace „nevidí“ Pixel Launcher a systémové aplikace, a nepozná tak,
          že ses ze Spotify vrátil na plochu. Aplikace se instaluje mimo Google Play. -->

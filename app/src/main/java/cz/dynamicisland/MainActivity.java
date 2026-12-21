@@ -60,8 +60,9 @@ public class MainActivity extends Activity {
     private int shownAwakeStep = -2;
 
     private SharedPreferences sp;
-    private TextView statusAccessibility, statusNotifications, deviceInfo, diagnostics;
-    private Button btnAccessibility, btnNotifications;
+    private TextView statusAccessibility, statusNotifications, statusBattery, deviceInfo, diagnostics;
+    private Button btnAccessibility, btnNotifications, btnBattery;
+    private final Device device = Device.detect();
     private TextView eventsSummary;
     private final List<Runnable> switchRefreshers = new ArrayList<>();
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -95,6 +96,22 @@ public class MainActivity extends Activity {
         btnAccessibility.setOnClickListener(v -> Permissions.openAccessibility(this));
         btnNotifications.setOnClickListener(v -> Permissions.openNotifications(this));
         findViewById(R.id.btn_app_info).setOnClickListener(v -> Permissions.openAppInfo(this));
+        statusBattery = findViewById(R.id.status_battery);
+        btnBattery = findViewById(R.id.btn_battery);
+        findViewById(R.id.row_battery).setVisibility(Device.strictBattery() ? View.VISIBLE : View.GONE);
+        btnBattery.setOnClickListener(v -> {
+            if (Permissions.background(this)) Permissions.openAppInfo(this);
+            else Permissions.requestBackground(this);
+        });
+
+        // Údaje o telefonu: v Diagnostice vždy, ve Vzhledu u telefonu, který jsme ještě nezkoušeli.
+        findViewById(R.id.btn_report_copy).setOnClickListener(v -> Permissions.copyReport(this));
+        findViewById(R.id.btn_report_send).setOnClickListener(v -> startActivity(Device.shareReport(this)));
+        findViewById(R.id.btn_cal_report).setOnClickListener(v -> startActivity(Device.shareReport(this)));
+        if (!device.tested) {
+            findViewById(R.id.cal_untested).setVisibility(View.VISIBLE);
+            ((TextView) findViewById(R.id.cal_untested_text)).setText(getString(R.string.cal_untested, device.name));
+        }
 
         ViewGroup features = findViewById(R.id.card_features);
         addSwitch(features, Prefs.MEDIA, R.string.opt_media, R.string.opt_media_sub);
@@ -378,14 +395,16 @@ public class MainActivity extends Activity {
         // Rada „systém povolení blokuje“ je potřeba jen do chvíle, než je vše povolené.
         findViewById(R.id.setup_help).setVisibility(acc && notif ? View.GONE : View.VISIBLE);
 
-        Cutout c = Cutout.detect(this);
-        String model = Build.MODEL;
-        String info = getString(R.string.device_info, model, Build.VERSION.RELEASE,
-                Math.round(c.cx), Math.round(c.cy), Math.round(c.radius * 2), c.source);
-        if (model != null && model.contains("Pixel 11 Pro")) {
-            info = getString(R.string.device_pixel11pro) + "\n" + info;
+        if (Device.strictBattery()) {
+            boolean bg = Permissions.background(this);
+            statusBattery.setText(bg ? R.string.status_battery_on : R.string.status_battery_off);
+            statusBattery.setTextColor(getColor(bg ? R.color.ok : R.color.error));
+            btnBattery.setText(bg ? R.string.open : R.string.allow);
         }
-        deviceInfo.setText(info);
+
+        Cutout c = Cutout.detect(this);
+        deviceInfo.setText(getString(R.string.two_lines, device.summary(this), getString(R.string.device_info,
+                Build.VERSION.RELEASE, Math.round(c.cx), Math.round(c.cy), Math.round(c.radius * 2), c.source)));
     }
 
     private void requestTile(Class<?> service, int label, int icon) {
