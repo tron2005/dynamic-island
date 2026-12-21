@@ -73,6 +73,12 @@ a blokovač zase zapni. Název nabídky se může podle verze One UI mírně li�
   ```
 - **Ručně:** stáhni APK z Releases v telefonu a otevři ho.
 
+> Ruční instalaci z prohlížeče, ze Souborů nebo z chatu může zastavit **Google Play Protect**
+> (ochrana před podvody). Blokuje tak každou aplikaci mimo obchod, která chce přístup k oznámením
+> a službu přístupnosti, a ostrůvek obojí potřebuje. Aplikaci to nevadí, je řádně podepsaná.
+> Přes **Obtainium** nebo adb instalace projde, proto je Obtainium doporučená cesta
+> (vyzkoušeno na Samsungu Galaxy S26, prosinec 2026).
+
 ## Zapnutí (jednorázově)
 
 Při prvním spuštění tě vším provede **průvodce** (znovu ho spustíš v záložce *O aplikaci*). Ručně:
