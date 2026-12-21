@@ -2,6 +2,9 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.18.1 — 21. 12. 2026
+- Oprava: minutka a stopky z aplikace Hodiny se na Androidu 17 zase ukazují v ostrůvku. Hodiny je teď posílají v novém tvaru, který ostrůvek bral jako prázdné oznámení. Běžící minutka odpočítává oranžově, pozastavená ukáže zbývající čas bíle a tlačítka Pokračovat a Resetovat. → Přehled
+
 ## 1.18.0 — 21. 12. 2026
 - Víc oznámení za sebou: když jich přijde víc najednou, ostrůvek ukáže „1 z 3“. Přejetím doleva jdeš na starší, doprava zpátky na novější. Tah nahoru zavře jen to jedno a ukáže další. → Přehled
 - Když přijde nové oznámení a ostrůvek už něco ukazuje, krátce se zavlní, ať si ho všimneš. → Přehled

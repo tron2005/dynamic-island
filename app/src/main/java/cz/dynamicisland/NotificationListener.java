@@ -11,10 +11,12 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.Icon;
 import android.os.Bundle;
 import android.os.Parcelable;
+import android.os.SystemClock;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 import android.text.TextUtils;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -222,6 +224,68 @@ public class NotificationListener extends NotificationListenerService {
 
     // ------------------------------------------------------------------ parsování
 
+    /**
+     * Android 17 MetricStyle (třeba minutka a stopky v Hodinách od Googlu): oznámení nemá titulek ani text,
+     * údaje jsou v seznamu „metrik“ – popisek („Časovač na 5 min“) a hodnota. Běžící čas má okamžik nuly
+     * v elapsedRealtime, ze kterého uděláme obyčejný odpočet nebo stopky.
+     */
+    private static void parseMetric(Bundle e, NotifInfo i) {
+        ArrayList<Bundle> metrics;
+        try {
+            metrics = e.getParcelableArrayList("android.metrics", Bundle.class);
+        } catch (RuntimeException ex) {
+            return;
+        }
+        if (metrics == null || metrics.isEmpty()) return;
+        int index = e.getInt("android.metrics.criticalIndex", 0);
+        Bundle m = metrics.get(index >= 0 && index < metrics.size() ? index : 0);
+        if (m == null) return;
+        CharSequence label = m.getCharSequence("label");
+        if (TextUtils.isEmpty(i.title)) i.title = label;
+        Bundle v = m.getBundle("value");
+        if (v == null) return;
+        if (v.containsKey("zeroElapsedRealtime")) {
+            long zero = v.getLong("zeroElapsedRealtime");
+            i.chrono = true;
+            i.chronoCountDown = v.getBoolean("countDown");
+            i.when = System.currentTimeMillis() + (zero - SystemClock.elapsedRealtime());
+            return;
+        }
+        // Zastavený čas nebo pevná hodnota: ukázat jako krátký text vpravo.
+        CharSequence shown = null;
+        for (String key : v.keySet()) {
+            Object o = v.get(key);
+            String k = key.toLowerCase(java.util.Locale.ROOT);
+            if (o instanceof CharSequence && !TextUtils.isEmpty((CharSequence) o)) {
+                shown = (CharSequence) o;
+                break;
+            }
+            if (o instanceof Long && (k.contains("duration") || k.contains("paused") || k.contains("elapsed"))) {
+                shown = duration(Math.abs((Long) o));
+            }
+        }
+        if (shown == null && v.containsKey("value")) {
+            Object o = v.get("value");
+            if (o instanceof Number) {
+                String unit = v.getString("unit");
+                shown = o + (TextUtils.isEmpty(unit) ? "" : " " + unit);
+            }
+        }
+        if (!TextUtils.isEmpty(shown)) {
+            i.compactValue = shown;
+            i.headerValue = shown;
+            if (TextUtils.isEmpty(i.text)) i.text = shown;
+        }
+    }
+
+    /** Stejně jako běžící odpočet (Chronometer): 65 000 ms → „01:05“, 3 725 000 ms → „1:02:05“. */
+    private static String duration(long ms) {
+        long sec = ms / 1000;
+        long h = sec / 3600, min = sec / 60 % 60, s = sec % 60;
+        return h > 0 ? String.format(java.util.Locale.ROOT, "%d:%02d:%02d", h, min, s)
+                : String.format(java.util.Locale.ROOT, "%02d:%02d", min, s);
+    }
+
     @SuppressWarnings("deprecation")
 
     static NotifInfo parse(Context ctx, StatusBarNotification sbn) {
@@ -324,6 +388,7 @@ public class NotificationListener extends NotificationListenerService {
         i.iconIsPerson = isPerson;
         i.title = title;
         i.text = text;
+        parseMetric(e, i);
 
         if (n.actions != null && i.callType == NotifInfo.CALL_NONE) {
             for (Notification.Action a : n.actions) {
