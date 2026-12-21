@@ -38,7 +38,7 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
   - Časová osa: vlnitá, nebo rovná.
   - Barvy: podle obalu alba, podle tapety, nebo vlastní.
   - Co je vidět v malém ostrůvku: obal a vizualizér, nebo obal a běžící název skladby.
-- **Animace lemu ostrůvku** (nápad uživatele): kolem ostrůvku proběhne animovaný okraj, každý styl má své jméno. „Thor“: blesk sjede a obkreslí ostrůvek. Dál třeba „Oheň“ (plápolající okraj), „Neon“ (pulzující záře), „Duha“ (obíhající barvy), „Polární záře“ (jemné vlnění). Výběr ve Vzhledu s živým náhledem; spouští se při novém oznámení, při nabíjení nebo kdykoli podle volby.
+- **Další styly animace lemu** (Thor, Neon a Duha jsou ve verzi 1.12.0): „Oheň“ (plápolající okraj), „Polární záře“ (jemné vlnění), případně vlastní barva. Spouštět i při zvonícím budíku a příchozím hovoru.
 - **Hlasitost v ostrůvku**: ostrůvek si přes službu přístupnosti vezme tlačítka hlasitosti a místo systémového panelu ukáže vlastní proužek. Jde bez Shizuku, bude to volitelné a je potřeba vyzkoušet.
 - **Víc oznámení za sebou**: počítadlo „+2“ a přejetím na další oznámení.
 - **Obrázky v oznámeních** a nastavitelný počet řádků textu.

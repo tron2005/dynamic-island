@@ -16,11 +16,23 @@
         android:paddingTop="8dp"
         android:paddingBottom="8dp">
 
-        <TextView
-            android:id="@+id/shizuku_status"
-            style="@style/RowTitle"
+        <LinearLayout
             android:layout_width="0dp"
-            android:layout_weight="1" />
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/shizuku_status"
+                style="@style/RowTitle"
+                android:layout_width="match_parent" />
+
+            <TextView
+                android:id="@+id/shizuku_running"
+                style="@style/RowSubtitle"
+                android:layout_width="match_parent"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
 
         <Button
             android:id="@+id/shizuku_action"

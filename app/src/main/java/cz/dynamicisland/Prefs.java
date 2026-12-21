@@ -38,6 +38,10 @@ final class Prefs {
     static final String USE_SHIZUKU = "use_shizuku";
     static final String SHIZUKU_NO_HEADSUP = "shizuku_no_headsup";
     static final String SHIZUKU_KEEP_SERVICE = "shizuku_keep_service";
+    /** Animace lemu: styl (IslandGlow.OFF…) a kdy se spouští. */
+    static final String EDGE_STYLE = "edge_style";
+    static final String EDGE_ON_NOTIF = "edge_on_notif";
+    static final String EDGE_ON_CHARGING = "edge_on_charging";
 
     // Výběr aplikací: balíčky, u kterých se chování liší od výchozího.
     /** Oznámení těchto aplikací ostrůvek neukazuje. */
@@ -98,7 +102,8 @@ final class Prefs {
 
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
     boolean showOnLock, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService;
-    int calendarLead;
+    int calendarLead, edgeStyle;
+    boolean edgeOnNotif, edgeOnCharging;
     Set<String> noNotif, noActivity, hideIn;
     boolean evTorch, evRinger, evDnd, evAirplane, evBatteryLow, evBatteryFull, evUnplugged, evWifi, evVpn, evApps;
     int offsetX, offsetY, sizeAdjust, compactWidthDp, notifSeconds, expandedSeconds, calRef;
@@ -165,6 +170,9 @@ final class Prefs {
         p.calendar = b(s, CALENDAR);
         p.calendarLead = s.getInt(CALENDAR_LEAD, DEF_CALENDAR_LEAD);
         p.useShizuku = b(s, USE_SHIZUKU);
+        p.edgeStyle = s.getInt(EDGE_STYLE, IslandGlow.OFF);
+        p.edgeOnNotif = b(s, EDGE_ON_NOTIF);
+        p.edgeOnCharging = b(s, EDGE_ON_CHARGING);
         p.shizukuNoHeadsUp = b(s, SHIZUKU_NO_HEADSUP);
         p.shizukuKeepService = b(s, SHIZUKU_KEEP_SERVICE);
         p.noNotif = appSet(s, APPS_NO_NOTIF);

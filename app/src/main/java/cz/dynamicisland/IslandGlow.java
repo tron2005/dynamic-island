@@ -1,0 +1,269 @@
+package cz.dynamicisland;
+
+import android.animation.ValueAnimator;
+import android.graphics.BlurMaskFilter;
+import android.graphics.Canvas;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PathMeasure;
+import android.graphics.RectF;
+import android.graphics.SweepGradient;
+import android.view.View;
+import android.view.animation.LinearInterpolator;
+
+import java.util.Random;
+
+/**
+ * Animovaný lem kolem ostrůvku. Kreslí se po okraji pilulky (uvnitř tvaru, ten obsah ořezává),
+ * takže sleduje i ostrůvek, který se zrovna rozbaluje.
+ * <ul>
+ *   <li>Thor – blesk udeří dole a dvě jiskřivé větve obkreslí ostrůvek, pak okraj dozní.</li>
+ *   <li>Neon – celý okraj pulzuje růžovou neonovou září.</li>
+ *   <li>Duha – barvy duhy oběhnou ostrůvek dokola.</li>
+ * </ul>
+ */
+final class IslandGlow {
+
+    static final int OFF = 0, THOR = 1, NEON = 2, RAINBOW = 3;
+    static final int COUNT = 4;
+
+    private static final int[] RAINBOW_COLORS = {
+            0xFFFF5252, 0xFFFFB300, 0xFFFFEB3B, 0xFF69F0AE, 0xFF40C4FF, 0xFF7C4DFF, 0xFFFF4081, 0xFFFF5252};
+
+    private final View host;
+    private final float dp;
+    private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint core = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path outline = new Path();
+    private final Path bolt = new Path();
+    private final PathMeasure measure = new PathMeasure();
+    private final RectF r = new RectF();
+    private final Matrix matrix = new Matrix();
+    private final float[] pos = new float[2], tan = new float[2];
+    private final Random random = new Random();
+    private SweepGradient rainbow;
+    private float rainbowCx = Float.NaN, rainbowCy = Float.NaN;
+
+    private int style = OFF;
+    private float t = -1f;          // 0..1 během animace, jinak záporné
+    private ValueAnimator anim;
+
+    IslandGlow(View host, float density) {
+        this.host = host;
+        this.dp = density;
+        glow.setStyle(Paint.Style.STROKE);
+        glow.setStrokeCap(Paint.Cap.ROUND);
+        glow.setStrokeJoin(Paint.Join.ROUND);
+        glow.setMaskFilter(new BlurMaskFilter(5 * dp, BlurMaskFilter.Blur.NORMAL));
+        core.setStyle(Paint.Style.STROKE);
+        core.setStrokeCap(Paint.Cap.ROUND);
+        core.setStrokeJoin(Paint.Join.ROUND);
+        dot.setMaskFilter(new BlurMaskFilter(3 * dp, BlurMaskFilter.Blur.NORMAL));
+    }
+
+    static long duration(int style) {
+        switch (style) {
+            case THOR:
+                return 1400;
+            case NEON:
+                return 1700;
+            case RAINBOW:
+                return 1900;
+            default:
+                return 0;
+        }
+    }
+
+    void play(int style) {
+        if (style <= OFF || style >= COUNT) return;
+        if (anim != null) anim.cancel();
+        this.style = style;
+        ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
+        a.setDuration(duration(style));
+        a.setInterpolator(new LinearInterpolator());
+        a.addUpdateListener(x -> {
+            t = (float) x.getAnimatedValue();
+            host.invalidate();
+        });
+        a.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                t = -1f;
+                host.invalidate();
+            }
+        });
+        anim = a;
+        a.start();
+    }
+
+    void cancel() {
+        if (anim != null) anim.cancel();
+        t = -1f;
+    }
+
+    boolean running() {
+        return t >= 0f;
+    }
+
+    /** Volá IslandView po nakreslení obsahu; {@code pill} je aktuální tvar ostrůvku. */
+    void draw(Canvas c, RectF pill, float radius) {
+        if (t < 0f || pill.width() < 4 * dp) return;
+        float inset = 1.5f * dp;
+        r.set(pill);
+        r.inset(inset, inset);
+        float rad = Math.max(0f, Math.min(radius - inset, Math.min(r.width(), r.height()) / 2f));
+        buildOutline(r, rad);
+        switch (style) {
+            case THOR:
+                drawThor(c);
+                break;
+            case NEON:
+                drawNeon(c);
+                break;
+            case RAINBOW:
+                drawRainbow(c, pill);
+                break;
+            default:
+                break;
+        }
+    }
+
+    /** Obrys začíná dole uprostřed a jde doprava, nahoru, doleva a zpátky dolů. */
+    private void buildOutline(RectF b, float rad) {
+        outline.rewind();
+        float cx = b.centerX();
+        outline.moveTo(cx, b.bottom);
+        outline.lineTo(b.right - rad, b.bottom);
+        outline.arcTo(b.right - 2 * rad, b.bottom - 2 * rad, b.right, b.bottom, 90, -90, false);
+        outline.lineTo(b.right, b.top + rad);
+        outline.arcTo(b.right - 2 * rad, b.top, b.right, b.top + 2 * rad, 0, -90, false);
+        outline.lineTo(b.left + rad, b.top);
+        outline.arcTo(b.left, b.top, b.left + 2 * rad, b.top + 2 * rad, 270, -90, false);
+        outline.lineTo(b.left, b.bottom - rad);
+        outline.arcTo(b.left, b.bottom - 2 * rad, b.left + 2 * rad, b.bottom, 180, -90, false);
+        outline.close();
+        measure.setPath(outline, false);
+    }
+
+    private static float envelope(float t, float in, float out) {
+        if (t < in) return t / in;
+        if (t > 1f - out) return Math.max(0f, (1f - t) / out);
+        return 1f;
+    }
+
+    // ------------------------------------------------------------------ Thor
+
+    private void drawThor(Canvas c) {
+        float len = measure.getLength();
+        float half = len / 2f;
+        final float travel = 0.62f;   // část animace, kdy větve běží; zbytek je dozvuk
+        if (t < travel) {
+            float u = t / travel;
+            float head = half * (1f - (1f - u) * (1f - u) * (1f - u));   // rychlý start, zpomalení nahoře
+            float trail = Math.min(head, len * 0.22f);
+            // Úder: krátký záblesk v místě, kde blesk „dopadl“.
+            if (u < 0.18f) flash(c, 0f, 1f - u / 0.18f);
+            drawBolt(c, head - trail, head, 1f);
+            drawBolt(c, len - head, len - head + trail, 1f);
+            sparkAt(c, head);
+            sparkAt(c, len - head);
+        } else {
+            // Dozvuk: celý okraj ještě chvíli jiskří a pohasíná.
+            float u = (t - travel) / (1f - travel);
+            float a = (1f - u) * (random.nextFloat() < 0.2f ? 0.35f : 1f);
+            if (u < 0.12f) flash(c, half, 1f - u / 0.12f);
+            setThorPaints(a);
+            c.drawPath(outline, glow);
+            core.setStrokeWidth(1.2f * dp);
+            c.drawPath(outline, core);
+        }
+    }
+
+    private void setThorPaints(float alpha) {
+        int a = Math.round(255 * Math.max(0f, Math.min(1f, alpha)));
+        glow.setShader(null);
+        glow.setStrokeWidth(6 * dp);
+        glow.setColor(0x4DA3FF | (Math.round(a * 0.85f) << 24));
+        core.setShader(null);
+        core.setStrokeWidth(1.6f * dp);
+        core.setColor(0xE6F4FF | (a << 24));
+    }
+
+    /** Klikatá jiskřivá čára po obrysu mezi vzdálenostmi {@code from} a {@code to}. */
+    private void drawBolt(Canvas c, float from, float to, float alpha) {
+        if (to - from < 1f) return;
+        bolt.rewind();
+        float step = 5 * dp, jitter = 2.2f * dp;
+        boolean first = true;
+        for (float d = from; d <= to; d += step) {
+            measure.getPosTan(d, pos, tan);
+            // Hlava blesku je ostrá, ocas se rozpadá – větší výkyvy dál od hlavy.
+            float k = 0.4f + 0.6f * (to - d) / (to - from);
+            float off = (random.nextFloat() * 2f - 1f) * jitter * k;
+            float x = pos[0] - tan[1] * off, y = pos[1] + tan[0] * off;
+            if (first) bolt.moveTo(x, y);
+            else bolt.lineTo(x, y);
+            first = false;
+        }
+        measure.getPosTan(to, pos, tan);
+        bolt.lineTo(pos[0], pos[1]);
+        setThorPaints(alpha);
+        c.drawPath(bolt, glow);
+        c.drawPath(bolt, core);
+    }
+
+    private void sparkAt(Canvas c, float d) {
+        measure.getPosTan(d, pos, tan);
+        dot.setShader(null);
+        dot.setColor(0xFFFFFFFF);
+        c.drawCircle(pos[0], pos[1], 3.2f * dp, dot);
+    }
+
+    private void flash(Canvas c, float d, float strength) {
+        measure.getPosTan(d, pos, tan);
+        dot.setShader(null);
+        dot.setColor(0xBFE6FF | (Math.round(200 * strength) << 24));
+        c.drawCircle(pos[0], pos[1], (6 + 10 * strength) * dp, dot);
+    }
+
+    // ------------------------------------------------------------------ Neon
+
+    private void drawNeon(Canvas c) {
+        float env = envelope(t, 0.12f, 0.3f);
+        float pulse = 0.6f + 0.4f * (float) Math.sin(t * Math.PI * 2 * 3);   // tři vlny
+        float a = env * pulse;
+        glow.setShader(null);
+        glow.setStrokeWidth(8 * dp);
+        glow.setColor(0xFF2BD6 | (Math.round(255 * a) << 24));
+        core.setShader(null);
+        core.setStrokeWidth(2 * dp);
+        core.setColor(0xFFD1F5 | (Math.round(255 * env) << 24));
+        c.drawPath(outline, glow);
+        c.drawPath(outline, core);
+    }
+
+    // ------------------------------------------------------------------ Duha
+
+    private void drawRainbow(Canvas c, RectF pill) {
+        float cx = pill.centerX(), cy = pill.centerY();
+        if (rainbow == null || cx != rainbowCx || cy != rainbowCy) {
+            rainbow = new SweepGradient(cx, cy, RAINBOW_COLORS, null);
+            rainbowCx = cx;
+            rainbowCy = cy;
+        }
+        matrix.setRotate(t * 720f, cx, cy);   // dvě otáčky
+        rainbow.setLocalMatrix(matrix);
+        int a = Math.round(255 * envelope(t, 0.12f, 0.25f));
+        glow.setShader(rainbow);
+        glow.setStrokeWidth(7 * dp);
+        glow.setColor(0xFFFFFF | (a << 24));
+        glow.setAlpha(a);
+        core.setShader(rainbow);
+        core.setStrokeWidth(2.4f * dp);
+        core.setAlpha(a);
+        c.drawPath(outline, glow);
+        c.drawPath(outline, core);
+    }
+}

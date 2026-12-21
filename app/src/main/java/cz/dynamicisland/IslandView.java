@@ -109,6 +109,8 @@ public class IslandView extends ViewGroup {
     private float curW, curH, curR, curA;
     private float fromW, fromH, fromR, fromA, toW, toH, toR, toA;
     private ValueAnimator anim;
+    /** Animovaný lem kolem ostrůvku (Thor, Neon, Duha). */
+    private final IslandGlow glow;
     private Mode mode = Mode.HIDDEN;
     private int lastRenderH = -1;
     private final int[] lastTouch = {Integer.MIN_VALUE, 0, 0, 0, -1};
@@ -165,6 +167,7 @@ public class IslandView extends ViewGroup {
         calStroke.setStyle(Paint.Style.STROKE);
         calStroke.setStrokeWidth(dp(2));
         setWillNotDraw(false);
+        glow = new IslandGlow(this, getResources().getDisplayMetrics().density);
         setClipChildren(true);
 
         LayoutInflater inf = LayoutInflater.from(
@@ -731,6 +734,13 @@ public class IslandView extends ViewGroup {
             canvas.drawRoundRect(pill, r, r, paint);
         }
         super.dispatchDraw(canvas);
+        if (glow.running() && !calibrationTint) glow.draw(canvas, pill, r);
+    }
+
+    /** Přehraje animovaný lem kolem ostrůvku (jen když je ostrůvek vidět). */
+    public void playGlow(int style) {
+        if (mode == Mode.HIDDEN) return;
+        glow.play(style);
     }
 
     // ------------------------------------------------------------------ dotyk

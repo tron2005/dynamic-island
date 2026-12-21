@@ -69,12 +69,77 @@
             style="@style/Section"
             android:text="@string/section_timing" />
 
+
         <LinearLayout style="@style/Card">
 
             <LinearLayout
                 android:id="@+id/timing_sliders"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+
+        <!-- Animace lemu: kolem ostrůvku na chvíli proběhne animovaný okraj. -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/edge_title" />
+
+        <LinearLayout
+            style="@style/Card"
+            android:paddingTop="16dp">
+
+            <TextView
+                style="@style/RowSubtitle"
+                android:layout_width="match_parent"
+                android:text="@string/edge_hint" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/edge_opt_0"
+                    style="@style/ChoiceButton"
+                    android:text="@string/edge_off" />
+
+                <Button
+                    android:id="@+id/edge_opt_1"
+                    style="@style/ChoiceButton"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/edge_thor" />
+
+                <Button
+                    android:id="@+id/edge_opt_2"
+                    style="@style/ChoiceButton"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/edge_neon" />
+
+                <Button
+                    android:id="@+id/edge_opt_3"
+                    style="@style/ChoiceButton"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/edge_rainbow" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/edge_desc"
+                style="@style/RowSubtitle"
+                android:layout_width="match_parent"
+                android:layout_marginTop="12dp" />
+
+            <Button
+                android:id="@+id/edge_test"
+                style="@style/TonalButton"
+                android:layout_marginTop="12dp"
+                android:text="@string/edge_test" />
+
+            <LinearLayout
+                android:id="@+id/edge_triggers"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
                 android:orientation="vertical" />
         </LinearLayout>
     </LinearLayout>

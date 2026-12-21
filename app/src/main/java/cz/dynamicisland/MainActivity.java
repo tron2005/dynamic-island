@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
 
     // Pokročilé (Shizuku)
     private View shizukuBody;
-    private TextView shizukuStatus, shizukuNote;
+    private TextView shizukuStatus, shizukuNote, shizukuRunning;
     private Button shizukuAction;
     private final List<View> shizukuFeatureRows = new ArrayList<>();
     private int shizukuState = -1;
@@ -188,6 +188,7 @@ public class MainActivity extends Activity {
 
         setupAwake();
         setupShizuku();
+        setupEdge();
 
         ViewGroup behavior = findViewById(R.id.card_behavior);
         addSwitch(behavior, Prefs.HIDE_FULLSCREEN, R.string.opt_hide_fullscreen, R.string.opt_hide_fullscreen_sub);
@@ -327,6 +328,48 @@ public class MainActivity extends Activity {
         }
     }
 
+    private static final int[] EDGE_OPTIONS = {R.id.edge_opt_0, R.id.edge_opt_1, R.id.edge_opt_2, R.id.edge_opt_3};
+    private static final int[] EDGE_DESC = {R.string.edge_desc_off, R.string.edge_desc_thor, R.string.edge_desc_neon,
+            R.string.edge_desc_rainbow};
+    private View edgeTest, edgeTriggers;
+    private TextView edgeDesc;
+
+    /** Animace lemu: výběr stylu, popis, Vyzkoušet a kdy se má spouštět. */
+    private void setupEdge() {
+        edgeDesc = findViewById(R.id.edge_desc);
+        edgeTest = findViewById(R.id.edge_test);
+        edgeTriggers = findViewById(R.id.edge_triggers);
+        for (int i = 0; i < EDGE_OPTIONS.length; i++) {
+            int style = i;
+            findViewById(EDGE_OPTIONS[i]).setOnClickListener(v -> {
+                sp.edit().putInt(Prefs.EDGE_STYLE, style).apply();
+                refreshEdge();
+                if (style != IslandGlow.OFF) withService(s -> s.testEdge(style));   // hned ukázat, jak vypadá
+            });
+        }
+        edgeTest.setOnClickListener(v -> withService(s -> s.testEdge(sp.getInt(Prefs.EDGE_STYLE, IslandGlow.OFF))));
+        ViewGroup triggers = (ViewGroup) edgeTriggers;
+        addSwitch(triggers, Prefs.EDGE_ON_NOTIF, R.string.edge_on_notif, R.string.edge_on_notif_sub);
+        addSwitch(triggers, Prefs.EDGE_ON_CHARGING, R.string.edge_on_charging, R.string.edge_on_charging_sub);
+        refreshEdge();
+    }
+
+    private void refreshEdge() {
+        int style = sp.getInt(Prefs.EDGE_STYLE, IslandGlow.OFF);
+        if (style < 0 || style >= IslandGlow.COUNT) style = IslandGlow.OFF;
+        for (int i = 0; i < EDGE_OPTIONS.length; i++) {
+            Button b = findViewById(EDGE_OPTIONS[i]);
+            boolean selected = i == style;
+            b.setSelected(selected);
+            b.setBackgroundResource(selected ? R.drawable.bg_button : R.drawable.bg_button_tonal);
+            b.setTextColor(getColor(selected ? R.color.on_accent : R.color.on_tonal));
+        }
+        edgeDesc.setText(EDGE_DESC[style]);
+        boolean on = style != IslandGlow.OFF;
+        edgeTest.setVisibility(on ? View.VISIBLE : View.GONE);
+        edgeTriggers.setVisibility(on ? View.VISIBLE : View.GONE);
+    }
+
     private void setupShizuku() {
         ViewGroup card = findViewById(R.id.card_shizuku);
         switchRefreshers.add(Rows.addSwitch(this, sp, card, Prefs.USE_SHIZUKU, R.string.shizuku_use,
@@ -336,6 +379,7 @@ public class MainActivity extends Activity {
         shizukuStatus = shizukuBody.findViewById(R.id.shizuku_status);
         shizukuAction = shizukuBody.findViewById(R.id.shizuku_action);
         shizukuNote = shizukuBody.findViewById(R.id.shizuku_note);
+        shizukuRunning = shizukuBody.findViewById(R.id.shizuku_running);
         shizukuAction.setOnClickListener(v -> onShizukuAction());
         ViewGroup features = shizukuBody.findViewById(R.id.shizuku_features);
         Rows.Guard ready = on -> {
@@ -392,6 +436,16 @@ public class MainActivity extends Activity {
                 text = R.string.shizuku_ready;
         }
         shizukuStatus.setText(text);
+        boolean isReady = st == ShizukuSupport.READY;
+        shizukuStatus.setTextColor(getColor(isReady ? R.color.ok
+                : st == ShizukuSupport.GRANT_FAILED ? R.color.error : R.color.text_primary));
+        // Po prvním povolení už ostrůvek běžící Shizuku nepotřebuje – „neběží“ je jen šedá informace.
+        shizukuRunning.setVisibility(isReady ? View.VISIBLE : View.GONE);
+        if (isReady) {
+            boolean running = ShizukuSupport.running();
+            shizukuRunning.setText(running ? R.string.shizuku_running_yes : R.string.shizuku_running_no);
+            shizukuRunning.setTextColor(getColor(running ? R.color.ok : R.color.text_secondary));
+        }
         shizukuAction.setVisibility(button == 0 ? View.GONE : View.VISIBLE);
         if (button != 0) shizukuAction.setText(button);
         boolean ready = st == ShizukuSupport.READY;

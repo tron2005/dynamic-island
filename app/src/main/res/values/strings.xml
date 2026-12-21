@@ -87,6 +87,29 @@
     <string name="cal_denied_forever">Bez přístupu ke kalendáři ostrůvek nepozná, kdy máš schůzku. Zapneš ho v Informacích o aplikaci → Oprávnění → Kalendář.</string>
     <string name="test_alarm">Budík</string>
     <string name="section_shizuku">Pokročilé (Shizuku)</string>
+    <string name="shizuku_running_yes">● Shizuku teď běží</string>
+    <string name="shizuku_running_no">● Shizuku teď neběží. Nevadí, ostrůvek ji už nepotřebuje.</string>
+    <string name="edge_title">Animace lemu</string>
+    <string name="edge_hint">Kolem ostrůvku na chvíli proběhne animovaný okraj, třeba když přijde oznámení.</string>
+    <string name="edge_off">Vypnuto</string>
+    <string name="edge_thor">Thor</string>
+    <string name="edge_neon">Neon</string>
+    <string name="edge_rainbow">Duha</string>
+    <string-array name="edge_styles">
+        <item>@string/edge_off</item>
+        <item>@string/edge_thor</item>
+        <item>@string/edge_neon</item>
+        <item>@string/edge_rainbow</item>
+    </string-array>
+    <string name="edge_desc_off">Bez animace, ostrůvek se jen rozbalí.</string>
+    <string name="edge_desc_thor">Blesk udeří pod ostrůvkem a dvě jiskřivé větve ho obkreslí až nahoru. Pak okraj ještě chvíli jiskří.</string>
+    <string name="edge_desc_neon">Okraj se rozsvítí růžovou neonovou září, která třikrát zapulzuje.</string>
+    <string name="edge_desc_rainbow">Barvy duhy dvakrát oběhnou ostrůvek dokola.</string>
+    <string name="edge_test">Vyzkoušet</string>
+    <string name="edge_on_notif">Při novém oznámení</string>
+    <string name="edge_on_notif_sub">Lem proběhne pokaždé, když ostrůvek ukáže nové oznámení.</string>
+    <string name="edge_on_charging">Při nabíjení</string>
+    <string name="edge_on_charging_sub">Lem proběhne, když telefon připojíš k nabíječce.</string>
     <string name="shizuku_use">Používat Shizuku</string>
     <string name="shizuku_use_sub">Shizuku dovolí ostrůvku pár věcí navíc, které Android běžným aplikacím nedovolí. Bez ní funguje všechno ostatní stejně.</string>
     <string name="shizuku_not_installed">Shizuku není nainstalovaná</string>

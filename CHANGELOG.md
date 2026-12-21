@@ -2,6 +2,10 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.12.0 — 21. 12. 2026
+- Nová Animace lemu: kolem ostrůvku na chvíli proběhne animovaný okraj. Na výběr je Thor (blesk obkreslí ostrůvek), Neon (pulzující růžová záře) a Duha (obíhající barvy). Spouští se při novém oznámení a při nabíjení, obojí jde vypnout. Výchozí je Vypnuto. → Vzhled
+- Pokročilé (Shizuku) ukazuje „Připraveno ✓“ zeleně a pod tím, jestli Shizuku zrovna běží. Když neběží, nevadí to, ostrůvek ji po prvním povolení už nepotřebuje. → Funkce
+
 ## 1.11.0 — 21. 12. 2026
 - Nová sekce Pokročilé (Shizuku) úplně dole ve Funkcích. Je jen pro toho, kdo Shizuku používá, bez ní funguje všechno jako dřív. Stav ukazuje jednou větou a tlačítkem vede k dalšímu kroku. → Funkce
 - Se Shizuku: Bez dvojitých oznámení. Systémová vyskakovací oznámení se vypnou, takže každé oznámení uvidíš jen jednou, v ostrůvku. Když ostrůvek vypneš, systémová se vrátí. → Funkce

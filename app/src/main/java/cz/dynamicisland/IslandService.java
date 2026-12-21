@@ -779,6 +779,30 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             island.refreshSize();
             island.replayContent();
         }
+        if (prefs.edgeOnNotif) playEdge(prefs.edgeStyle, 140);
+    }
+
+    private int edgeStyle;
+    private final Runnable edgeRunnable = () -> {
+        if (island != null) island.playGlow(edgeStyle);
+    };
+
+    /** Animovaný lem – chvilku po rozbalení, ať obkreslí už větší ostrůvek. */
+    private void playEdge(int style, long delayMs) {
+        if (style == IslandGlow.OFF || island == null) return;
+        edgeStyle = style;
+        handler.removeCallbacks(edgeRunnable);
+        handler.postDelayed(edgeRunnable, delayMs);
+    }
+
+    /** Vyzkoušet ve Vzhledu: krátce ukáže název stylu a přehraje lem. */
+    void testEdge(int style) {
+        if (island == null || style == IslandGlow.OFF) return;
+        String[] names = getResources().getStringArray(R.array.edge_styles);
+        island.bindStatus(R.drawable.ic_bolt, getColor(R.color.island_blue), getString(R.string.edge_title),
+                names[style], WHITE);
+        presentStatus(IslandGlow.duration(style) + 900);
+        playEdge(style, 380);
     }
 
     void onCallNotification(NotifInfo n) {
@@ -1190,6 +1214,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         }
         updateState();
         haptic(HapticFeedbackConstants.CONFIRM);
+        if (prefs.edgeOnCharging) playEdge(prefs.edgeStyle, 140);
     }
 
     private String fullAt(long wallTime) {
