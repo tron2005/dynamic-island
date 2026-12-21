@@ -216,6 +216,16 @@
     <string name="ev_wifi_sub">Připojení a odpojení Wi-Fi. Na cestách se může ukazovat často, proto je vypnuté.</string>
     <string name="ev_vpn">VPN</string>
     <string name="ev_vpn_sub">Připojení a odpojení VPN</string>
+    <string name="ev_hotspot">Hotspot</string>
+    <string name="ev_hotspot_sub">Zapnutí a vypnutí sdílení internetu přes Wi‑Fi</string>
+    <string name="ev_privacy">Kamera a mikrofon</string>
+    <string name="ev_privacy_sub">Barevná tečka v ostrůvku, když nějaká aplikace používá kameru (zelená) nebo mikrofon (oranžová)</string>
+    <string name="st_hotspot">Hotspot</string>
+    <string name="privacy_title">Soukromí</string>
+    <string name="privacy_camera">Kamera se používá</string>
+    <string name="privacy_mic">Mikrofon se používá</string>
+    <string name="privacy_both">Kamera a mikrofon se používají</string>
+    <string name="privacy_text">Tečka zmizí, jakmile je aplikace přestane používat.</string>
     <string name="ev_apps">Instalace a aktualizace</string>
     <string name="ev_apps_sub">Hotová instalace nebo nová verze aplikace, třeba přes Obtainium. Jen aplikace s ikonou na ploše.</string>
     <string name="events_try">Ukázat zapnuté události</string>

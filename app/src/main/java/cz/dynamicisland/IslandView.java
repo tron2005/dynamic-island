@@ -914,8 +914,8 @@ public class IslandView extends ViewGroup {
 
         // Kompaktní: ikona vlevo, čas / průběh / krátký text vpravo.
         lcIcon.setImageDrawable(liveIcon(n));
-        if (n.system) lcIcon.setColorFilter(getContext().getColor(R.color.island_yellow));
-        else if (n.accent != 0) lcIcon.setColorFilter(n.accent);
+        if (n.accent != 0) lcIcon.setColorFilter(n.accent);
+        else if (n.system) lcIcon.setColorFilter(getContext().getColor(R.color.island_yellow));
         else lcIcon.clearColorFilter();
         lcChrono.setVisibility(GONE);
         lcValue.setVisibility(GONE);

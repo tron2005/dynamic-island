@@ -86,6 +86,13 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     static final int PREVIEW_NONE = 0, PREVIEW_CIRCLE = 1, PREVIEW_COMPACT = 2;
     private static final String TORCH_KEY = "system-torch";
     private static final String AWAKE_KEY = "system-awake";
+    /** Kamera nebo mikrofon v použití. */
+    private static final String PRIVACY_KEY = "system-privacy";
+    /** Skrytá systémová zpráva o hotspotu (stav 13 = zapnut, 11 = vypnut). */
+    private static final String ACTION_HOTSPOT = "android.net.wifi.WIFI_AP_STATE_CHANGED";
+    private static final int HOTSPOT_ON = 13, HOTSPOT_OFF = 11;
+    /** Zdroj zvuku „klíčové slovo“ (Hej Google) – systémová tečka ho taky neukazuje. */
+    private static final int SOURCE_HOTWORD = 1999;
     private static final long PAUSE_GRACE = 1800;
     /** Délky pro Nezhasínat displej; dlaždice je prochází postupně, poslední je bez omezení. */
     static final long[] AWAKE_STEPS = {5 * 60_000L, 15 * 60_000L, 30 * 60_000L, 60 * 60_000L, Long.MAX_VALUE};
@@ -225,6 +232,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 case Intent.ACTION_BATTERY_CHANGED:
                     onBattery(intent, isInitialStickyBroadcast());
                     break;
+                case ACTION_HOTSPOT:
+                    if (!isInitialStickyBroadcast()) onHotspot(intent.getIntExtra("wifi_state", 0));
+                    break;
                 case Intent.ACTION_AIRPLANE_MODE_CHANGED:
                     lastAirplaneAt = SystemClock.elapsedRealtime();
                     if (prefs.evAirplane) presentAirplane(intent.getBooleanExtra("state", false));
@@ -285,6 +295,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         f.addAction(AudioManager.RINGER_MODE_CHANGED_ACTION);
         f.addAction(Intent.ACTION_BATTERY_CHANGED);
         f.addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED);
+        f.addAction(ACTION_HOTSPOT);
         f.addAction(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED);
         registerReceiver(receiver, f, Context.RECEIVER_NOT_EXPORTED);
         IntentFilter packages = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
@@ -307,9 +318,15 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (cameraManager != null) {
             try {
                 cameraManager.registerTorchCallback(torchCallback, handler);
+                cameraManager.registerAvailabilityCallback(cameraUse, handler);
             } catch (RuntimeException e) {
                 cameraManager = null;
             }
+        }
+        AudioManager audio = getSystemService(AudioManager.class);
+        if (audio != null) {
+            audio.registerAudioRecordingCallback(micUse, handler);
+            micUse.onRecordingConfigChanged(audio.getActiveRecordingConfigurations());
         }
         getSystemService(DisplayManager.class).registerDisplayListener(displayListener, handler);
         displayListenerRegistered = true;
@@ -428,6 +445,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             }
             receiverRegistered = false;
         }
+        AudioManager audioOff = getSystemService(AudioManager.class);
+        if (audioOff != null) audioOff.unregisterAudioRecordingCallback(micUse);
         if (displayListenerRegistered) {
             getSystemService(DisplayManager.class).unregisterDisplayListener(displayListener);
             displayListenerRegistered = false;
@@ -435,6 +454,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (cameraManager != null) {
             try {
                 cameraManager.unregisterTorchCallback(torchCallback);
+                cameraManager.unregisterAvailabilityCallback(cameraUse);
             } catch (RuntimeException ignored) {
             }
             cameraManager = null;
@@ -557,6 +577,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         for (NotifInfo n : live.values()) {
             if (TORCH_KEY.equals(n.key)) {
                 if (!prefs.system || !prefs.evTorch) continue;
+            } else if (PRIVACY_KEY.equals(n.key)) {
+                if (!prefs.system || !prefs.evPrivacy) continue;
             } else if (n.calendar) {
                 if (!prefs.calendar && !n.test) continue;
             } else if (n.alarm) {
@@ -891,6 +913,104 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             if (torchesOn.remove(cameraId) && torchesOn.isEmpty() && live.remove(TORCH_KEY) != null) updateState();
         }
     };
+
+    // ------------------------------------------------------------------ kamera a mikrofon
+
+    private final java.util.Set<String> camerasInUse = new java.util.HashSet<>();
+    private boolean micInUse, privacyDemo;
+
+    private final CameraManager.AvailabilityCallback cameraUse = new CameraManager.AvailabilityCallback() {
+        @Override
+        public void onCameraUnavailable(String cameraId) {
+            if (camerasInUse.add(cameraId)) privacyChanged();
+        }
+
+        @Override
+        public void onCameraAvailable(String cameraId) {
+            if (camerasInUse.remove(cameraId)) privacyChanged();
+        }
+    };
+
+    private final AudioManager.AudioRecordingCallback micUse = new AudioManager.AudioRecordingCallback() {
+        @android.annotation.SuppressLint("WrongConstant")   // HOTWORD je skrytý zdroj, v seznamu konstant chybí
+        @Override
+        public void onRecordingConfigChanged(List<android.media.AudioRecordingConfiguration> configs) {
+            boolean inUse = false;
+            if (configs != null) {
+                for (android.media.AudioRecordingConfiguration c : configs) {
+                    if (c.getClientAudioSource() != SOURCE_HOTWORD && !c.isClientSilenced()) inUse = true;
+                }
+            }
+            if (inUse != micInUse) {
+                micInUse = inUse;
+                privacyChanged();
+            }
+        }
+    };
+
+    private final Runnable showPrivacy = this::refreshPrivacy;
+
+    /**
+     * Ukázat až po chvilce: odemčení obličejem nebo krátký test kamery se nepočítá.
+     * Zmizí hned, jak kameru i mikrofon všechny aplikace pustí.
+     */
+    private void privacyChanged() {
+        handler.removeCallbacks(showPrivacy);
+        boolean inUse = !camerasInUse.isEmpty() || micInUse;
+        if (inUse && !live.containsKey(PRIVACY_KEY)) handler.postDelayed(showPrivacy, 1500);
+        else refreshPrivacy();
+    }
+
+    private void refreshPrivacy() {
+        boolean cam = !camerasInUse.isEmpty() || privacyDemo, mic = micInUse;
+        if (!cam && !mic) {
+            if (live.remove(PRIVACY_KEY) != null) updateState();
+            return;
+        }
+        NotifInfo p = new NotifInfo();
+        p.system = true;
+        p.lowPriority = true;   // hudba, minutka i navigace mají přednost
+        p.key = PRIVACY_KEY;
+        p.packageName = getPackageName();
+        int color = getColor(cam ? R.color.island_green : R.color.island_orange);
+        int icon = cam ? R.drawable.ic_videocam : R.drawable.ic_mic;
+        p.appName = getString(R.string.privacy_title);
+        p.appIcon = getDrawable(icon);
+        p.smallIcon = getDrawable(icon);
+        p.accent = color;
+        p.compactValue = "●";
+        p.valueColor = color;
+        p.title = getString(cam && mic ? R.string.privacy_both : cam ? R.string.privacy_camera : R.string.privacy_mic);
+        p.text = getString(R.string.privacy_text);
+        live.put(PRIVACY_KEY, p);
+        updateState();
+    }
+
+    private void demoPrivacy() {
+        privacyDemo = true;
+        refreshPrivacy();
+        handler.postDelayed(() -> {
+            privacyDemo = false;
+            refreshPrivacy();
+        }, 1800);
+    }
+
+    // ------------------------------------------------------------------ hotspot
+
+    private int lastHotspot = HOTSPOT_OFF;
+
+    private void onHotspot(int state) {
+        if (state != HOTSPOT_ON && state != HOTSPOT_OFF) return;   // zapínání/vypínání – počkat na výsledek
+        if (state == lastHotspot) return;
+        lastHotspot = state;
+        if (prefs.evHotspot) presentHotspot(state == HOTSPOT_ON);
+    }
+
+    private void presentHotspot(boolean on) {
+        int c = on ? getColor(R.color.island_blue) : GREY;
+        showStatus(R.drawable.ic_hotspot, c, getString(R.string.st_hotspot),
+                getString(on ? R.string.state_on : R.string.state_off), c, STATUS_MS);
+    }
 
     private void turnTorchOff() {
         if (cameraManager == null) return;
@@ -1761,6 +1881,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 getString(R.string.torch_title), getString(R.string.torch_on), getColor(R.color.island_yellow), 2500));
         if (prefs.evRinger) demoSteps.add(() -> presentRinger(AudioManager.RINGER_MODE_VIBRATE));
         if (prefs.evDnd) demoSteps.add(() -> presentDnd(true));
+        if (prefs.evHotspot) demoSteps.add(() -> presentHotspot(true));
+        if (prefs.evPrivacy) demoSteps.add(this::demoPrivacy);
         if (prefs.evAirplane) demoSteps.add(() -> presentAirplane(true));
         if (prefs.evBatteryLow) demoSteps.add(() -> presentBatteryLow(15));
         if (prefs.evBatteryFull) demoSteps.add(() -> presentBatteryFull(100));

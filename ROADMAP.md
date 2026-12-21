@@ -15,9 +15,7 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 
 ### Malé (dvě až tři do jedné verze)
 
-- **Hotspot** jako systémová událost (ostatní události přibyly ve verzi 1.3.0).
-- **Kamera nebo mikrofon v použití**: malá barevná tečka na kraji ostrůvku.
-- **Schovat při stažené liště oznámení**, aby ostrůvek nepřekážel.
+- **Schovat při stažené liště oznámení**, aby ostrůvek nepřekážel. Nejdřív na telefonu přes adb zjistit, co systém při stažení a zavření lišty hlásí službě přístupnosti (bez čtení obsahu oken).
 - **Krátké zavlnění** ostrůvku, když přijde upozornění a ostrůvek už něco ukazuje.
 - **Oznámení s ověřovacím kódem**: Android kód aplikacím jako ostrůvek skryje, takže bez Shizuku místo prázdného textu ukážeme jen „Přišel ověřovací kód“.
 - **Animace zámku** po odemknutí telefonu.

@@ -43,8 +43,11 @@ public class EventsActivity extends Activity {
         ViewGroup connection = findViewById(R.id.ev_connection);
         add(connection, Prefs.EV_WIFI, R.string.ev_wifi, R.string.ev_wifi_sub);
         add(connection, Prefs.EV_VPN, R.string.ev_vpn, R.string.ev_vpn_sub);
+        add(connection, Prefs.EV_HOTSPOT, R.string.ev_hotspot, R.string.ev_hotspot_sub);
 
-        add(findViewById(R.id.ev_apps), Prefs.EV_APPS, R.string.ev_apps, R.string.ev_apps_sub);
+        ViewGroup apps = findViewById(R.id.ev_apps);
+        add(apps, Prefs.EV_APPS, R.string.ev_apps, R.string.ev_apps_sub);
+        add(apps, Prefs.EV_PRIVACY, R.string.ev_privacy, R.string.ev_privacy_sub);
 
         findViewById(R.id.ev_try).setOnClickListener(v -> tryEvents());
     }

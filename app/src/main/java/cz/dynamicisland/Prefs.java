@@ -63,8 +63,11 @@ final class Prefs {
     static final String EV_WIFI = "ev_wifi";
     static final String EV_VPN = "ev_vpn";
     static final String EV_APPS = "ev_apps";
+    static final String EV_HOTSPOT = "ev_hotspot";
+    /** Kamera nebo mikrofon v použití: tečka v ostrůvku. */
+    static final String EV_PRIVACY = "ev_privacy";
     static final String[] EVENT_KEYS = {EV_TORCH, EV_RINGER, EV_DND, EV_AIRPLANE, EV_BATTERY_LOW, EV_BATTERY_FULL,
-            EV_UNPLUGGED, EV_WIFI, EV_VPN, EV_APPS};
+            EV_UNPLUGGED, EV_WIFI, EV_VPN, EV_HOTSPOT, EV_APPS, EV_PRIVACY};
 
     /** Posun středu ostrůvku vůči detekované kameře, v px. */
     static final String OFFSET_X = "offset_x";
@@ -106,6 +109,7 @@ final class Prefs {
     boolean edgeOnNotif, edgeOnCharging;
     Set<String> noNotif, noActivity, hideIn;
     boolean evTorch, evRinger, evDnd, evAirplane, evBatteryLow, evBatteryFull, evUnplugged, evWifi, evVpn, evApps;
+    boolean evHotspot, evPrivacy;
     int offsetX, offsetY, sizeAdjust, compactWidthDp, notifSeconds, expandedSeconds, calRef;
 
     static SharedPreferences sp(Context c) {
@@ -188,6 +192,8 @@ final class Prefs {
         p.evWifi = b(s, EV_WIFI);
         p.evVpn = b(s, EV_VPN);
         p.evApps = b(s, EV_APPS);
+        p.evHotspot = b(s, EV_HOTSPOT);
+        p.evPrivacy = b(s, EV_PRIVACY);
         p.offsetX = s.getInt(OFFSET_X, 0);
         p.offsetY = s.getInt(OFFSET_Y, 0);
         p.sizeAdjust = s.getInt(SIZE, 0);

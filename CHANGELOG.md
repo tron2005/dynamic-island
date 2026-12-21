@@ -2,6 +2,10 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.13.0 — 21. 12. 2026
+- Nová systémová událost Kamera a mikrofon: když je nějaká aplikace používá, ostrůvek ukáže zelenou (kamera) nebo oranžovou (mikrofon) tečku. Odemčení obličejem a Hej Google se nepočítají. Hudba a minutka mají přednost. → Funkce
+- Nová systémová událost Hotspot: ostrůvek krátce ukáže, když zapneš nebo vypneš sdílení internetu. → Funkce
+
 ## 1.12.0 — 21. 12. 2026
 - Nová Animace lemu: kolem ostrůvku na chvíli proběhne animovaný okraj. Na výběr je Thor (blesk obkreslí ostrůvek), Neon (pulzující růžová záře) a Duha (obíhající barvy). Spouští se při novém oznámení a při nabíjení, obojí jde vypnout. Výchozí je Vypnuto. → Vzhled
 - Pokročilé (Shizuku) ukazuje „Připraveno ✓“ zeleně a pod tím, jestli Shizuku zrovna běží. Když neběží, nevadí to, ostrůvek ji po prvním povolení už nepotřebuje. → Funkce
