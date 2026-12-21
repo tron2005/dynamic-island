@@ -15,16 +15,12 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 ### Malé (dvě až tři do jedné verze)
 
 - **Schovat při stažené liště oznámení**, aby ostrůvek nepřekážel. *Odloženo:* test na Pixelu s Androidem 17 (21. 12. 2026) ukázal, že systém při stažení ani zavření lišty službě nic nepošle, dokud nesmí číst obsah oken. A to aplikace záměrně nedělá. Zkusit později jinou cestu, třeba přes Shizuku.
-- **Krátké zavlnění** ostrůvku, když přijde upozornění a ostrůvek už něco ukazuje.
 - **Animace zámku** po odemknutí telefonu.
-- **Vysvětlení před službou přístupnosti**: krátké okno, co aplikace s oprávněním dělá a co ne (nic neukládá, nic neposílá). Hodí se i pro Google Play.
-- **Tipy na Přehledu**: karta s jednou radou, kterou jde zavřít, třeba „Podrž oznámení v ostrůvku a připneš ho“. Gesta lidé sami neobjeví.
 - **Vibrace podrobněji**: síla a u čeho ostrůvek vibruje.
 - **Ikona aplikace a písmo na výběr.**
 
 ### Střední
 
-- **Tlačítka hudební aplikace** v rozbaleném přehrávači: oblíbit, náhodně, opakovat, podle toho, co aplikace nabízí.
 - **Další úpravy přehrávače** (skiny Retro, Kazeta a Deska, tvar obalu, pozadí a logo jsou ve verzi 1.17.0):
   - Další tvary obalu: „sušenka“ nebo květ.
   - Vizualizér: sloupce, vlna, tečky, nebo vypnutý. Normálně jen animace v rytmu přehrávání. Skutečný vizualizér, který reaguje na hudbu, by byl volitelný a potřebuje oprávnění k mikrofonu (Android to tak vyžaduje, i když se nic nenahrává). Na Pixelu je potřeba vyzkoušet, jestli dostane zvuk.
@@ -32,8 +28,6 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
   - Barvy: podle obalu alba, podle tapety, nebo vlastní.
   - Co je vidět v malém ostrůvku: obal a vizualizér, nebo obal a běžící název skladby.
 - **Další styly animace lemu** (Thor, Neon a Duha jsou ve verzi 1.12.0): „Oheň“ (plápolající okraj), „Polární záře“ (jemné vlnění), případně vlastní barva. Spouštět i při zvonícím budíku a příchozím hovoru.
-- **Hlasitost v ostrůvku**: ostrůvek si přes službu přístupnosti vezme tlačítka hlasitosti a místo systémového panelu ukáže vlastní proužek. Jde bez Shizuku, bude to volitelné a je potřeba vyzkoušet.
-- **Víc oznámení za sebou**: počítadlo „+2“ a přejetím na další oznámení.
 - **Obrázky v oznámeních** a nastavitelný počet řádků textu.
 - **Vzhled**: záře v barvě obalu alba kolem rozbaleného ostrůvku, průhlednost, obrys, stín, zaoblení, rychlost animací, velikost písma.
   - Barva a průhlednost zvlášť ve dne a v noci, jemný efekt při dotyku.

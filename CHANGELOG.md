@@ -2,6 +2,15 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.18.0 — 21. 12. 2026
+- Víc oznámení za sebou: když jich přijde víc najednou, ostrůvek ukáže „1 z 3“. Přejetím doleva jdeš na starší, doprava zpátky na novější. Tah nahoru zavře jen to jedno a ukáže další. → Přehled
+- Když přijde nové oznámení a ostrůvek už něco ukazuje, krátce se zavlní, ať si ho všimneš. → Přehled
+- Tlačítka hudební aplikace v rozbaleném přehrávači: třeba u Spotify náhodné přehrávání a oblíbit (srdíčko). Ukáže se to, co aplikace sama nabízí. Vypnout jde v kartě Přehrávač hudby. → Vzhled
+- Hlasitost v ostrůvku: tlačítka hlasitosti ukážou místo systémového panelu proužek přímo v ostrůvku, tažením po něm jde hlasitost doladit. Ve fotoaparátu, při hovoru a na zamčené obrazovce zůstává systémový panel. Výchozí je vypnuto. → Funkce
+- Na Přehledu je karta s tipy, jak ostrůvek ovládat. Další tip ukážeš tlačítkem, skrýt jde natrvalo. → Přehled
+- Před nastavením služby přístupnosti aplikace krátce vysvětlí, k čemu ji potřebuje a co s ní nedělá (nečte obrazovku, nic neukládá ani neposílá). → Přehled
+- Oprava: tlačítka s volbami (třeba Pozadí přehrávače) jsou teď stejně vysoká a v jedné řadě. Dřív byla volba s delším názvem posunutá níž. → Vzhled
+
 ## 1.17.1 — 21. 12. 2026
 - Nové tlačítko Obnovit původní vzhled v kartě Přehrávač hudby: jedním klepnutím vrátí skin, tvar obalu, pozadí i logo do původního stavu. Ukáže se, jen když je něco změněné. → Vzhled
 

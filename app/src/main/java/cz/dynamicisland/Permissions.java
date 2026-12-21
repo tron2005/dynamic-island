@@ -36,6 +36,19 @@ final class Permissions {
         return accessibility(c) && notifications(c);
     }
 
+    /**
+     * Před nastavením služby přístupnosti krátce vysvětlí, k čemu ji ostrůvek potřebuje a co nedělá.
+     * Systém totiž u každé služby ukáže obecné varování, které zní hůř, než co ostrůvek opravdu dělá.
+     */
+    static void explainAccessibility(Activity a) {
+        new android.app.AlertDialog.Builder(a)
+                .setTitle(R.string.acc_explain_title)
+                .setMessage(R.string.acc_explain_text)
+                .setPositiveButton(R.string.acc_explain_open, (d, w) -> openAccessibility(a))
+                .setNegativeButton(R.string.acc_explain_later, null)
+                .show();
+    }
+
     static void openAccessibility(Activity a) {
         Intent detail = new Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS")
                 .putExtra(Intent.EXTRA_COMPONENT_NAME, new ComponentName(a, IslandService.class).flattenToString());

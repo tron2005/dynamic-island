@@ -46,6 +46,13 @@ final class Prefs {
     static final String ART_SHAPE = "art_shape";
     static final String PLAYER_BG = "player_bg";
     static final String ART_LOGO = "art_logo";
+    /** Vlastní tlačítka hudební aplikace (oblíbit, náhodně…) v rozbaleném přehrávači. */
+    static final String MEDIA_ACTIONS = "media_actions";
+    /** Tlačítka hlasitosti ukážou proužek v ostrůvku místo systémového panelu (volitelné). */
+    static final String VOLUME = "volume_island";
+    /** Tipy na Přehledu: které je na řadě a jestli je uživatel skryl. */
+    static final String TIP_INDEX = "tip_index";
+    static final String TIPS_HIDDEN = "tips_hidden";
     static final String EDGE_ON_NOTIF = "edge_on_notif";
     static final String EDGE_ON_CHARGING = "edge_on_charging";
     static final String EDGE_ON_MUSIC = "edge_on_music";
@@ -108,12 +115,12 @@ final class Prefs {
 
     /** Přepínače, které jsou po instalaci vypnuté: buď ruší často, nebo jsou jen pro někoho. */
     private static final Set<String> OFF_BY_DEFAULT = new HashSet<>(Arrays.asList(
-            ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS, BLUETOOTH, CALENDAR, USE_SHIZUKU, ART_LOGO));
+            ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS, BLUETOOTH, CALENDAR, USE_SHIZUKU, ART_LOGO, VOLUME));
 
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
     boolean showOnLock, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService, shizukuOtp;
     int calendarLead, edgeStyle, playerSkin, artShape, playerBg;
-    boolean artLogo;
+    boolean artLogo, mediaActions, volume;
     boolean edgeOnNotif, edgeOnCharging, edgeOnMusic;
     /** Vlastní gesta prázdného ostrůvku v pořadí {@link Gestures#KEYS}. */
     String[] gestures;
@@ -197,6 +204,8 @@ final class Prefs {
         p.artShape = s.getInt(ART_SHAPE, IslandView.SHAPE_ROUNDED);
         p.playerBg = s.getInt(PLAYER_BG, IslandView.BG_BLACK);
         p.artLogo = b(s, ART_LOGO);
+        p.mediaActions = b(s, MEDIA_ACTIONS);
+        p.volume = b(s, VOLUME);
         p.edgeOnNotif = b(s, EDGE_ON_NOTIF);
         p.edgeOnCharging = b(s, EDGE_ON_CHARGING);
         p.edgeOnMusic = b(s, EDGE_ON_MUSIC);

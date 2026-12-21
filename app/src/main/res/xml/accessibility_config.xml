@@ -2,10 +2,13 @@
 <!-- notificationTimeout musí být 0: při kladném zpoždění pošle systém ze série událostí stejného typu
      jen tu poslední a zpráva „otevřela se aplikace“ se ztratí pod drobnými událostmi panelů
      (fotoaparát, hry). Ostrůvek by pak nepoznal, ve které aplikaci je. -->
+<!-- canRequestFilterKeyEvents: jen pro volitelnou Hlasitost v ostrůvku. Zapíná se v kódu až s ní
+     a ostrůvek si všímá pouze tlačítek hlasitosti, ostatní klávesy hned pouští dál. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagDefault"
+    android:canRequestFilterKeyEvents="true"
     android:canRetrieveWindowContent="false"
     android:description="@string/accessibility_description"
     android:isAccessibilityTool="false"

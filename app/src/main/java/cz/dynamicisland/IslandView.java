@@ -44,7 +44,7 @@ import java.util.Map;
 public class IslandView extends ViewGroup {
 
     public enum Mode {
-        HIDDEN, IDLE, CALIBRATE, MEDIA_COMPACT, CALL_COMPACT, LIVE_COMPACT, CHARGING, STATUS,
+        HIDDEN, IDLE, CALIBRATE, MEDIA_COMPACT, CALL_COMPACT, LIVE_COMPACT, CHARGING, STATUS, VOLUME,
         MEDIA_EXPANDED, LIVE_EXPANDED, NOTIFICATION, CALL_INCOMING;
 
         boolean isExpanded() {
@@ -82,6 +82,12 @@ public class IslandView extends ViewGroup {
         void onMediaCommand(int command);
 
         void onMediaSeek(float fraction);
+
+        /** Tah po proužku hlasitosti (0–1). */
+        void onVolumeSeek(float fraction);
+
+        /** Vlastní tlačítko hudební aplikace (oblíbit, náhodně…). */
+        void onMediaCustom(MediaInfo.Custom action);
 
         void onNotificationAction(int index);
 
@@ -147,6 +153,12 @@ public class IslandView extends ViewGroup {
     private final ProgressView meProgress;
     private final ImageButton mePlay;
     private final ImageView meArtLogo;
+    private final ImageButton meCustom1, meCustom2;
+    private final View volume;
+    private final ImageView volIcon;
+    private final ProgressView volBar;
+    /** Ukazovat vlastní tlačítka hudební aplikace. */
+    private boolean appActions = true;
 
     // Skiny rozbaleného přehrávače a úpravy výchozího vzhledu.
     public static final int SKIN_DEFAULT = 0, SKIN_RETRO = 1, SKIN_CASSETTE = 2, SKIN_VINYL = 3, SKIN_COUNT = 4;
@@ -207,6 +219,7 @@ public class IslandView extends ViewGroup {
         liveCompact = add(inf, R.layout.island_live_compact, Mode.LIVE_COMPACT);
         liveExpanded = add(inf, R.layout.island_live_expanded, Mode.LIVE_EXPANDED);
         status = add(inf, R.layout.island_status, Mode.STATUS);
+        volume = add(inf, R.layout.island_volume, Mode.VOLUME);
 
         calArt = calibrate.findViewById(R.id.art);
         calEq = calibrate.findViewById(R.id.eq);
@@ -248,6 +261,13 @@ public class IslandView extends ViewGroup {
         meProgress = mediaExpanded.findViewById(R.id.progress);
         mePlay = mediaExpanded.findViewById(R.id.play);
         meArtLogo = mediaExpanded.findViewById(R.id.art_logo);
+        volIcon = volume.findViewById(R.id.icon);
+        volBar = volume.findViewById(R.id.bar);
+        volBar.setColor(0xFFFFFFFF);
+        volBar.setLiveSeek(true);
+        volBar.setOnSeekListener(host::onVolumeSeek);
+        meCustom1 = mediaExpanded.findViewById(R.id.custom1);
+        meCustom2 = mediaExpanded.findViewById(R.id.custom2);
         Ui.circle(meArtLogo);
 
         Ui.round(meArt, dp(12));
@@ -366,6 +386,14 @@ public class IslandView extends ViewGroup {
         return mode;
     }
 
+    /** Pro diagnostiku (adb dumpsys): rozměry, průhlednost a dotyková plocha. */
+    String debugState() {
+        View v = content.get(mode);
+        return "ostrůvek " + curW + "x" + curH + " a=" + curA + " to=" + toW + "x" + toH + " a=" + toA
+                + " alfa=" + getAlpha() + " měřítko=" + getScaleX() + " obsah=" + (v == null ? "-" : v.getVisibility() + "/" + v.getAlpha())
+                + " dotyk=" + java.util.Arrays.toString(lastTouch) + " okno=" + getWidth() + "x" + getHeight();
+    }
+
     /** Při kalibraci je klidový/náhledový ostrůvek průhledný a obtažený, aby byla vidět kamera. */
     public void setCalibrationTint(boolean on) {
         if (calibrationTint == on) return;
@@ -443,6 +471,8 @@ public class IslandView extends ViewGroup {
         lcValue.setMaxWidth(Math.max(dp(24), compactSide - inset - dp(8)));
         Ui.size(stIcon, icon, icon);
         status.setPadding(inset + dp(3), 0, inset + dp(6), 0);
+        Ui.size(volIcon, icon, icon);
+        volume.setPadding(inset + dp(3), 0, inset + dp(8), 0);
 
         // Horní pás rozbalených stavů je ve výšce kamery; texty se jí musí vyhnout.
         int side = expandedW / 2 - bh / 2 - dp(20) - dp(8);
@@ -502,6 +532,15 @@ public class IslandView extends ViewGroup {
                 int side = sideFor(left + label, textWidth(stValue) + status.getPaddingRight());
                 stLabel.setMaxWidth(Math.max(dp(24), side - left - dp(6)));
                 stValue.setMaxWidth(Math.max(dp(24), side - status.getPaddingRight() - dp(6)));
+                w = even(baseH + 2 * side);
+                h = Math.round(baseH);
+                break;
+            }
+            case VOLUME: {
+                // Proužek potřebuje místo: strana je o kus širší než malý ostrůvek.
+                int side = Math.min(Math.max(compactSide + dp(28), dp(96)), (expandedW - Math.round(baseH)) / 2);
+                Ui.size(volBar, Math.max(dp(40), side - volume.getPaddingRight() - dp(10)),
+                        ViewGroup.LayoutParams.MATCH_PARENT);
                 w = even(baseH + 2 * side);
                 h = Math.round(baseH);
                 break;
@@ -882,6 +921,78 @@ public class IslandView extends ViewGroup {
         invalidate();
     }
 
+    private android.animation.ValueAnimator wobbleAnim;
+
+    /**
+     * Krátké zavlnění ostrůvku: přišlo něco nového, zatímco už něco ukazuje (jemné „hej, tady“).
+     * Pár tlumených kmitů do šířky kolem kamery.
+     */
+    public void wobble() {
+        if (mode == Mode.HIDDEN || curA < 0.5f) return;
+        if (wobbleAnim != null) wobbleAnim.cancel();
+        setPivotX(centerX);
+        setPivotY(topY);
+        wobbleAnim = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        wobbleAnim.setDuration(460);
+        wobbleAnim.addUpdateListener(a -> {
+            float t = (float) a.getAnimatedValue();
+            float k = (float) Math.sin(t * Math.PI * 3) * (1f - t);
+            setScaleX(1f + 0.045f * k);
+            setScaleY(1f + 0.025f * k);
+        });
+        wobbleAnim.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                setScaleX(1f);
+                setScaleY(1f);
+            }
+        });
+        wobbleAnim.start();
+    }
+
+    /** Ukazovat vlastní tlačítka hudební aplikace (oblíbit, náhodně…) v rozbaleném přehrávači. */
+    public void setAppActions(boolean on) {
+        if (on == appActions) return;
+        appActions = on;
+        if (boundMedia != null) bindMedia(boundMedia);
+    }
+
+    /**
+     * Naplní dvě místa pro vlastní tlačítka aplikace (první dvě, která aplikace nabízí).
+     * @param keepSymmetry jen jedno tlačítko → druhé místo zůstane prázdné, ať je Přehrát uprostřed
+     * @return jestli je vidět aspoň jedno
+     */
+    private boolean bindCustoms(MediaInfo mi, ImageButton b1, ImageButton b2, boolean keepSymmetry) {
+        MediaInfo.Custom c1 = appActions && mi.custom.size() > 0 ? mi.custom.get(0) : null;
+        MediaInfo.Custom c2 = appActions && mi.custom.size() > 1 ? mi.custom.get(1) : null;
+        boolean any = c1 != null;
+        bindCustom(b1, c1, any && keepSymmetry);
+        bindCustom(b2, c2, any && keepSymmetry);
+        return any;
+    }
+
+    private void bindCustom(ImageButton b, MediaInfo.Custom c, boolean holdPlace) {
+        if (c == null) {
+            b.setOnClickListener(null);
+            b.setVisibility(holdPlace ? INVISIBLE : GONE);
+            return;
+        }
+        android.graphics.drawable.Drawable.ConstantState cs = c.icon.getConstantState();
+        b.setImageDrawable(cs != null ? cs.newDrawable().mutate() : c.icon);
+        b.setAlpha(c.dim ? 0.45f : 1f);
+        b.setContentDescription(c.name);
+        b.setOnClickListener(v -> host.onMediaCustom(c));
+        b.setVisibility(VISIBLE);
+    }
+
+    private static void setPlayMargin(View play, int margin) {
+        MarginLayoutParams lp = (MarginLayoutParams) play.getLayoutParams();
+        if (lp.getMarginStart() == margin && lp.getMarginEnd() == margin) return;
+        lp.setMarginStart(margin);
+        lp.setMarginEnd(margin);
+        play.setLayoutParams(lp);
+    }
+
     /** Malý obal v kompaktním přehrávači: Deska = vždy kruh, ostatní skiny zaoblený čtverec, výchozí podle volby. */
     private void applyCompactArtShape() {
         boolean circle = skin == SKIN_VINYL || (skin == SKIN_DEFAULT && artShape == SHAPE_CIRCLE);
@@ -923,7 +1034,8 @@ public class IslandView extends ViewGroup {
         final CassetteView cassette;
         final VinylView vinyl;
         final ProgressView progress;
-        final ImageButton play;
+        final ImageButton play, custom1, custom2;
+        final int playMargin;
 
         SkinPanel(LayoutInflater inf, int layout, int id) {
             this.id = id;
@@ -943,6 +1055,9 @@ public class IslandView extends ViewGroup {
             vinyl = root.findViewById(R.id.vinyl);
             progress = root.findViewById(R.id.progress);
             play = root.findViewById(R.id.play);
+            custom1 = root.findViewById(R.id.custom1);
+            custom2 = root.findViewById(R.id.custom2);
+            playMargin = ((MarginLayoutParams) play.getLayoutParams()).getMarginStart();
             if (id == SKIN_RETRO) {
                 title.setSelected(true);   // běžící text (marquee) jede jen u „vybraného“ pole
                 progress.setColor(RETRO_GREEN);
@@ -985,6 +1100,13 @@ public class IslandView extends ViewGroup {
             play.setImageResource(mi.playing ? R.drawable.ic_pause : R.drawable.ic_play);
             progress.setPlaying(mi.playing);
             progress.setSeekEnabled(mi.canSeek && mi.duration > 0);
+            boolean inHeader = custom1.getParent() == header;
+            boolean any = bindCustoms(mi, custom1, custom2, !inHeader);
+            if (inHeader) {
+                headerRight.setVisibility(any ? GONE : VISIBLE);   // Deska: místo „33⅓ ot./min“
+            } else {
+                setPlayMargin(play, any ? Math.min(playMargin, dp(8)) : playMargin);
+            }
         }
 
         void position(MediaInfo mi) {
@@ -1037,15 +1159,18 @@ public class IslandView extends ViewGroup {
         if (action == MotionEvent.ACTION_DOWN) {
             host.onUserInteraction(mode);
             // Tah po časové ose je přetáčení, ne švih (jinak by rychlý posun přeskočil skladbu).
-            seekGesture = mode == Mode.MEDIA_EXPANDED
-                    && hits(skinPanels[skin] != null ? skinPanels[skin].progress : meProgress, ev, dp(10));
+            seekGesture = (mode == Mode.MEDIA_EXPANDED
+                    && hits(skinPanels[skin] != null ? skinPanels[skin].progress : meProgress, ev, dp(10)))
+                    || (mode == Mode.VOLUME && hits(volBar, ev, dp(14)));
             downX = ev.getRawX();
             downY = ev.getRawY();
             dragging = false;
         }
         if (action == MotionEvent.ACTION_MOVE && !dragging && !seekGesture) {
             float dx = ev.getRawX() - downX, dy = ev.getRawY() - downY;
-            if (Math.abs(dy) > dp(12) && Math.abs(dy) > Math.abs(dx) * 1.5f) {
+            boolean vertical = Math.abs(dy) > dp(12) && Math.abs(dy) > Math.abs(dx) * 1.5f;
+            boolean sideways = Math.abs(dx) > dp(16) && Math.abs(dx) > Math.abs(dy) * 1.5f;
+            if (vertical || sideways) {
                 dragging = true;
                 // Rozpracované klepnutí nebo dlouhý stisk zrušit – tohle je tah.
                 MotionEvent cancel = MotionEvent.obtain(ev);
@@ -1061,6 +1186,7 @@ public class IslandView extends ViewGroup {
         if (action == MotionEvent.ACTION_UP && dragging && !flung && !seekGesture && mode == before) {
             float dx = ev.getRawX() - downX, dy = ev.getRawY() - downY;
             if (Math.abs(dy) > dp(28) && Math.abs(dy) > Math.abs(dx) * 1.5f) host.onIslandSwipe(mode, dy < 0);
+            else if (Math.abs(dx) > dp(40) && Math.abs(dx) > Math.abs(dy) * 1.5f) host.onIslandSwipeSide(mode, dx < 0);
         }
         return handled;
     }
@@ -1120,6 +1246,7 @@ public class IslandView extends ViewGroup {
             }
         }
         if (skinPanels[skin] != null) skinPanels[skin].bind(mi);
+        setPlayMargin(mePlay, bindCustoms(mi, meCustom1, meCustom2, true) ? dp(18) : dp(28));
         updateCompactSpin(mi.playing);
         mcEq.setColor(skin == SKIN_RETRO ? RETRO_GREEN : skin == SKIN_CASSETTE ? CASSETTE_ORANGE : mi.accent);
         mcEq.setPlaying(mi.playing);
@@ -1166,11 +1293,15 @@ public class IslandView extends ViewGroup {
         }
     }
 
-    public void bindNotification(NotifInfo n) {
+    /**
+     * @param position pořadí od nejnovějšího (1 = nejnovější)
+     * @param total    kolik oznámení přišlo za sebou; víc než jedno = v hlavičce „1 z 3“
+     */
+    public void bindNotification(NotifInfo n, int position, int total) {
         Drawable small = n.appIcon;
         nHeaderIcon.setImageDrawable(small);
         nHeaderLeft.setText(n.appName);
-        nHeaderRight.setText(R.string.now);
+        setNotificationCount(position, total);
         Drawable big = n.icon != null ? n.icon : n.appIcon;
         nIcon.setImageDrawable(big);
         if (n.iconIsPerson) Ui.circle(nIcon);
@@ -1181,6 +1312,17 @@ public class IslandView extends ViewGroup {
         nText.setVisibility(TextUtils.isEmpty(n.text) ? GONE : VISIBLE);
 
         fillActions(nActions, n, host::onNotificationAction);
+    }
+
+    /** Hlavička oznámení: „teď“, nebo u víc oznámení za sebou „1 z 3“ (přejetím do strany další). */
+    public void setNotificationCount(int position, int total) {
+        if (total > 1) {
+            nHeaderRight.setText(getContext().getString(R.string.notif_count, position, total));
+            nHeaderRight.setTextColor(0xFFFFFFFF);
+        } else {
+            nHeaderRight.setText(R.string.now);
+            nHeaderRight.setTextColor(nHeaderLeft.getCurrentTextColor());
+        }
     }
 
     private void fillActions(LinearLayout container, NotifInfo n, java.util.function.IntConsumer onClick) {
@@ -1318,6 +1460,12 @@ public class IslandView extends ViewGroup {
         stLabel.setVisibility(TextUtils.isEmpty(label) ? GONE : VISIBLE);
         stValue.setText(value);
         stValue.setTextColor(valueColor);
+    }
+
+    /** Hlasitost: proužek 0–1 a přeškrtnutý reproduktor při nule. */
+    public void bindVolume(float fraction, boolean muted) {
+        volIcon.setImageResource(muted ? R.drawable.ic_volume_off : R.drawable.ic_volume_up);
+        volBar.setProgress(fraction);
     }
 
     public void bindCharging(int level) {

@@ -57,6 +57,13 @@ public class ProgressView extends View {
         listener = l;
     }
 
+    private boolean liveSeek;
+
+    /** Hlásit polohu už během tahu (hlasitost), ne až po zvednutí prstu (přetáčení skladby). */
+    public void setLiveSeek(boolean live) {
+        liveSeek = live;
+    }
+
     public void setSeekEnabled(boolean enabled) {
         seekEnabled = enabled;
     }
@@ -176,6 +183,7 @@ public class ProgressView extends View {
                 return true;
             case MotionEvent.ACTION_MOVE:
                 dragValue = v;
+                if (liveSeek && listener != null) listener.onSeek(v);
                 invalidate();
                 return true;
             case MotionEvent.ACTION_UP:

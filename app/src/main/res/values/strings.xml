@@ -4,7 +4,7 @@
     <string name="subtitle">Živý ostrůvek kolem přední kamery.</string>
 
     <string name="accessibility_summary">Zobrazuje ostrůvek kolem přední kamery</string>
-    <string name="accessibility_description">Dynamic Island používá službu přístupnosti jen ke dvěma věcem: aby mohl vykreslit ostrůvek přes stavový řádek kolem přední kamery a aby poznal, která aplikace je právě otevřená (a zbytečně ji nepřekrýval). Nečte obsah obrazovky ani to, co píšete.</string>
+    <string name="accessibility_description">Dynamic Island používá službu přístupnosti, aby mohl vykreslit ostrůvek přes stavový řádek kolem přední kamery a poznal, která aplikace je právě otevřená (a zbytečně ji nepřekrýval). S volitelnou Hlasitostí v ostrůvku si všímá tlačítek hlasitosti, jiných kláves ne. Nečte obsah obrazovky ani to, co píšete, nic neukládá a nikam nic neposílá.</string>
 
     <string name="opt_enabled">Ostrůvek zapnutý</string>
     <string name="opt_enabled_sub">Vypne nebo zapne celý ostrůvek. Jde to i dlaždicí v rychlém nastavení.</string>
@@ -204,6 +204,47 @@
     <string name="art_logo_sub">Malá ikona hudební aplikace (Spotify, YouTube Music…) v rohu obalu alba.</string>
     <string name="player_preview">Ukázat náhled</string>
     <string name="player_reset">Obnovit původní vzhled</string>
+    <string name="notif_count">%1$d z %2$d</string>
+    <string name="acc_explain_title">K čemu je služba přístupnosti</string>
+    <string name="acc_explain_text">Kreslit přes horní lištu dovolí Android jen službě přístupnosti, proto ji ostrůvek potřebuje.
+
+Co s ní dělá:
+• ukáže ostrůvek kolem kamery a reaguje na dotyk,
+• pozná, která aplikace je otevřená, aby se v ní mohl schovat,
+• s volitelnou Hlasitostí v ostrůvku si všímá tlačítek hlasitosti.
+
+Co nedělá:
+• nečte obsah obrazovky ani to, co píšeš,
+• nic neukládá a nikam nic neposílá, nemá ani přístup k internetu.
+
+Android v nastavení ukáže obecné varování, že služba může sledovat obrazovku nebo psaný text. To platí pro každou službu přístupnosti, ostrůvek nic z toho nedělá.
+
+V nastavení zapni přepínač a potvrď Povolit.</string>
+    <string name="acc_explain_open">Otevřít nastavení</string>
+    <string name="acc_explain_later">Teď ne</string>
+    <string name="tip_title">Tip</string>
+    <string name="tip_next">Další tip</string>
+    <string name="tip_hide">Už neukazovat</string>
+    <string name="tip_hidden">Tipy už se ukazovat nebudou</string>
+    <string-array name="tips">
+        <item>Podrž oznámení v ostrůvku a zůstane, dokud ho sám nezavřeš.</item>
+        <item>Oznámení zavřeš tahem nahoru. Když jich přijde víc za sebou, přejetím doleva a doprava mezi nimi listuješ.</item>
+        <item>Tahem dolů po malém ostrůvku s hudbou rozbalíš přehrávač. Švihem doleva nebo doprava přeskočíš skladbu.</item>
+        <item>Podržením ostrůvku s hudbou otevřeš hudební aplikaci.</item>
+        <item>Ve Vzhledu si vybereš skin přehrávače: Retro, Kazetu nebo Desku.</item>
+        <item>Na prázdný ostrůvek si můžeš ve Funkcích nastavit vlastní gesta, třeba svítilnu na klepnutí.</item>
+        <item>Ostrůvek jde rychle vypnout dlaždicí v rychlém nastavení.</item>
+        <item>Ve Funkcích zapneš Hlasitost v ostrůvku: tlačítka hlasitosti pak ukážou proužek přímo v ostrůvku.</item>
+    </string-array>
+    <string name="volume_title">Hlasitost</string>
+    <string name="opt_volume">Hlasitost v ostrůvku</string>
+    <string name="opt_volume_sub">Tlačítka hlasitosti ukážou místo systémového panelu proužek v ostrůvku. Proužek jde táhnout prstem, klepnutím otevřeš systémový panel. Ve Fotoaparátu, při hovoru a na zamčené obrazovce zůstává systémový.</string>
+    <string name="media_actions">Tlačítka hudební aplikace</string>
+    <string name="cd_app_action">Tlačítko hudební aplikace</string>
+    <string name="media_actions_sub">Po stranách ovládání se ukážou tlačítka, která nabízí sama aplikace, třeba u Spotify náhodné přehrávání a Oblíbit. Jiné aplikace mají jiná tlačítka, některé žádná.</string>
+    <string name="test_action_shuffle">Náhodné přehrávání</string>
+    <string name="test_action_like">Oblíbit</string>
+    <string name="test_action_unlike">Odebrat z oblíbených</string>
     <string name="player_reset_done">Přehrávač má zase původní vzhled</string>
     <string name="gestures_intro">Vyber si, co udělá klepnutí nebo přejetí na prázdném ostrůvku kolem kamery, když zrovna nic neukazuje. Funguje to, i když ostrůvek není vidět. U hudby, oznámení a dalšího obsahu zůstává ovládání stejné.</string>
     <string name="gestures_note">Přejetí dolů ve výchozím stavu stáhne lištu oznámení jako obvykle. Na zamčené obrazovce, ve hrách a ve videu přes celou obrazovku gesta nefungují.</string>
@@ -402,7 +443,7 @@
     <string name="wizard_granted">✓ Povoleno</string>
     <string name="wizard_not_granted">Zatím nepovoleno</string>
     <string name="wizard_acc_title">Povol zobrazení ostrůvku</string>
-    <string name="wizard_acc_text">Kreslit přes horní lištu dovolí Android jen službě přístupnosti. Ostrůvek ji používá jen k tomu, aby se ukázal kolem kamery a reagoval na dotyk. Nic nečte a nikam nic neposílá.
+    <string name="wizard_acc_text">Kreslit přes horní lištu dovolí Android jen službě přístupnosti. Ostrůvek ji používá jen k tomu, aby se ukázal kolem kamery a reagoval na dotyk (a když si to zapneš, na tlačítka hlasitosti). Nic nečte a nikam nic neposílá.
 
 V nastavení zapni přepínač a potvrď Povolit.</string>
     <string name="wizard_notif_title">Povol přístup k oznámením</string>
@@ -457,6 +498,7 @@ Klepnutím ostrůvek rozbalíš, podržením otevřeš aplikaci a přejetím nah
     <string name="mode_live">živá aktivita</string>
     <string name="mode_live_expanded">živá aktivita (rozbaleno)</string>
     <string name="mode_status">systémová událost</string>
+    <string name="mode_volume">hlasitost</string>
     <string name="mode_calibrate">náhled kalibrace</string>
 
     <string name="cd_prev">Předchozí</string>

@@ -39,6 +39,8 @@ final class MediaTracker implements MediaSessionManager.OnActiveSessionsChangedL
     private final ComponentName component;
     private final LinkedHashMap<MediaSession.Token, Tracked> tracked = new LinkedHashMap<>();
     private final Map<String, Object[]> appCache = new HashMap<>();
+    /** Ikony vlastních tlačítek podle „balíček/id“, ať se při každé změně stavu nenačítají znovu. */
+    private final Map<String, Drawable> iconCache = new HashMap<>();
     private MediaController current;
     private boolean started;
     private Bitmap accentSource;
@@ -207,6 +209,25 @@ final class MediaTracker implements MediaSessionManager.OnActiveSessionsChangedL
             i.positionUpdateTime = ps.getLastPositionUpdateTime();
             i.speed = ps.getPlaybackSpeed() == 0f ? 1f : ps.getPlaybackSpeed();
             i.canSeek = (ps.getActions() & PlaybackState.ACTION_SEEK_TO) != 0;
+            List<PlaybackState.CustomAction> custom = ps.getCustomActions();
+            if (custom != null) {
+                for (PlaybackState.CustomAction ca : custom) {
+                    Drawable icon = customIcon(i.packageName, ca.getIcon());
+                    if (icon == null) continue;
+                    MediaInfo.Custom mc = new MediaInfo.Custom();
+                    mc.name = ca.getName();
+                    mc.icon = icon;
+                    String action = ca.getAction();
+                    android.os.Bundle extras = ca.getExtras();
+                    mc.run = () -> {
+                        try {
+                            c.getTransportControls().sendCustomAction(action, extras);
+                        } catch (RuntimeException ignored) {
+                        }
+                    };
+                    i.custom.add(mc);
+                }
+            }
         }
         if (i.art != accentSource) {
             accentSource = i.art;
@@ -214,6 +235,21 @@ final class MediaTracker implements MediaSessionManager.OnActiveSessionsChangedL
         }
         i.accent = accent;
         return i;
+    }
+
+    /** Ikona vlastního tlačítka z prostředků hudební aplikace. */
+    private Drawable customIcon(String pkg, int res) {
+        if (res == 0) return null;
+        String key = pkg + "/" + res;
+        if (iconCache.containsKey(key)) return iconCache.get(key);
+        Drawable d = null;
+        try {
+            d = ctx.getPackageManager().getResourcesForApplication(pkg).getDrawable(res, null);
+        } catch (PackageManager.NameNotFoundException | RuntimeException ignored) {
+        }
+        if (iconCache.size() > 64) iconCache.clear();
+        iconCache.put(key, d);
+        return d;
     }
 
     private static CharSequence first(CharSequence... values) {

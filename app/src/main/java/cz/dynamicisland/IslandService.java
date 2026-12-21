@@ -115,6 +115,14 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private MediaInfo media, testMedia;
     private long lastPlayingAt;
     private NotifInfo popup, incomingCall, ongoingCall;
+    /**
+     * Oznámení, která přišla za sebou, dokud ostrůvek nějaké ukazuje (od nejstaršího po nejnovější).
+     * {@link #popup} je to, které je právě vidět. Přejetím do strany se mezi nimi listuje.
+     */
+    private final java.util.ArrayList<NotifInfo> popups = new java.util.ArrayList<>();
+    private static final int MAX_POPUPS = 6;
+    /** Podržením připnuté oznámení – nezavře se samo, ani když přijde další. */
+    private boolean popupPinned;
     private boolean charging, mediaExpanded, liveExpanded, statusShowing, fullscreen, calibrating;
     private int calibrationPreview = PREVIEW_NONE;
     /** Živé aktivity podle klíče oznámení, v pořadí, v jakém začaly. */
@@ -148,7 +156,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     // ------------------------------------------------------------------ časovače
 
     private final Runnable popupTimeout = () -> {
-        popup = null;
+        clearPopups();
         updateState();
     };
     private final Runnable chargingTimeout = () -> {
@@ -162,6 +170,11 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     };
     private final Runnable statusTimeout = () -> {
         statusShowing = false;
+        updateState();
+    };
+    private boolean volumeShowing;
+    private final Runnable volumeTimeout = () -> {
+        volumeShowing = false;
         updateState();
     };
     private final Runnable clearPreview = () -> {
@@ -198,7 +211,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             switch (a) {
                 case Intent.ACTION_SCREEN_OFF:
                     screenOn = false;
-                    popup = null;
+                    clearPopups();
                     charging = false;
                     mediaExpanded = false;
                     stopDemo();
@@ -281,6 +294,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         }
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         prefs = Prefs.load(this);
+        updateKeyFilter();
         PowerManager pm = getSystemService(PowerManager.class);
         screenOn = pm == null || pm.isInteractive();
 
@@ -499,6 +513,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     public void onSharedPreferenceChanged(SharedPreferences sp, String key) {
         boolean hadBluetooth = prefs != null && prefs.bluetooth;
         prefs = Prefs.load(this);
+        if (Prefs.VOLUME.equals(key)) updateKeyFilter();
         // Povolení Bluetooth je čerstvě udělené – zapamatovat si, co už je připojené.
         if (prefs.bluetooth && !hadBluetooth && bluetooth != null) bluetooth.seedConnected();
         if (calendarWatcher != null) calendarWatcher.update(prefs.calendar, prefs.calendarLead);
@@ -649,6 +664,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (incomingCall != null && prefs.calls) return Mode.CALL_INCOMING;
         if (fullscreen && prefs.hideFullscreen && !calibrating) return Mode.HIDDEN;
         if (hiddenInForegroundApp() && !calibrating) return Mode.HIDDEN;
+        if (volumeShowing && !calibrating) return Mode.VOLUME;
         NotifInfo lv = currentLive();
         // Zvonící budík má přednost; v otevřených Hodinách je vidět i bez ostrůvku.
         if (lv != null && lv.alarm && alarmOpen && (lv.test || !lv.packageName.equals(foregroundPkg))) {
@@ -683,6 +699,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private void updateState() {
         if (island == null) return;
         island.setPlayerStyle(prefs.playerSkin, prefs.artShape, prefs.playerBg, prefs.artLogo);
+        island.setAppActions(prefs.mediaActions);
         NotifInfo lv = currentLive();
         if (lv == null) liveExpanded = false;
         if (lv != boundLive) {
@@ -766,6 +783,11 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         pw.println("popředí=" + foregroundPkg + " plocha=" + homePackage());
         pw.println("režim=" + (island != null ? island.getMode() : null)
                 + " spočítaný=" + (island != null && prefs != null ? computeMode() : null));
+        if (island != null) pw.println(island.debugState());
+        AccessibilityServiceInfo si = getServiceInfo();
+        AudioManager dumpAm = getSystemService(AudioManager.class);
+        pw.println("hlasitost: " + (dumpAm == null ? "?" : String.valueOf(volumeBlock(dumpAm)))
+                + " filtr kláves=" + (si != null && (si.flags & AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS) != 0));
         if (prefs != null) {
             pw.println("schovat v=" + prefs.hideIn + " bez oznámení=" + prefs.noNotif
                     + " bez aktivit=" + prefs.noActivity);
@@ -851,16 +873,72 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     private void showPopup(NotifInfo n) {
         boolean replacing = popup != null && island.getMode() == Mode.NOTIFICATION;
+        if (popup == null) {
+            popups.clear();          // nové kolo oznámení
+            popupPinned = false;
+        }
+        // Aktualizace stejného oznámení (další zpráva v chatu) nahradí původní, jinak se přidá na konec.
+        int same = indexOfPopup(n.key);
+        if (same >= 0) popups.remove(same);
+        popups.add(n);
+        while (popups.size() > MAX_POPUPS) popups.remove(0);
+        displayPopup(n, replacing);
+        if (replacing) island.wobble();   // nové oznámení, zatímco už jedno svítí
+        if (prefs.edgeOnNotif) playEdge(prefs.edgeStyle, 140);
+    }
+
+    /** Ukáže jedno z oznámení ve frontě (bez přidávání) a obnoví čas do zavření. */
+    private void displayPopup(NotifInfo n, boolean replacing) {
         popup = n;
-        island.bindNotification(n);
+        int index = popups.indexOf(n);
+        // Číslováno od nejnovějšího: „1 z 3“ = nejnovější, přejetím doleva jdou starší.
+        island.bindNotification(n, popups.size() - index, popups.size());
         handler.removeCallbacks(popupTimeout);
-        handler.postDelayed(popupTimeout, prefs.notifSeconds * 1000L);
+        if (!popupPinned) handler.postDelayed(popupTimeout, prefs.notifSeconds * 1000L);
         updateState();
         if (replacing) {
             island.refreshSize();
             island.replayContent();
         }
-        if (prefs.edgeOnNotif) playEdge(prefs.edgeStyle, 140);
+    }
+
+    private int indexOfPopup(String key) {
+        for (int i = 0; i < popups.size(); i++) if (popups.get(i).key.equals(key)) return i;
+        return -1;
+    }
+
+    private void clearPopups() {
+        handler.removeCallbacks(popupTimeout);
+        popups.clear();
+        popup = null;
+        popupPinned = false;
+    }
+
+    /**
+     * Zavře právě ukázané oznámení (v ostrůvku, ne v liště). Když ve frontě zbývá další,
+     * ukáže ho – nejdřív starší, jinak novější.
+     */
+    private void dismissShownPopup() {
+        int index = popup == null ? -1 : popups.indexOf(popup);
+        if (index < 0 || popups.size() <= 1) {
+            dismissPopup();
+            return;
+        }
+        popups.remove(index);
+        NotifInfo next = popups.get(Math.max(0, index - 1));
+        displayPopup(next, true);
+    }
+
+    /** Listování ve frontě oznámení: doleva = starší, doprava = novější. */
+    private void pagePopup(boolean toLeft) {
+        int index = popup == null ? -1 : popups.indexOf(popup);
+        int target = index + (toLeft ? -1 : 1);
+        if (index < 0 || target < 0 || target >= popups.size()) {
+            haptic(HapticFeedbackConstants.REJECT);   // dál už nic není
+            return;
+        }
+        haptic(HapticFeedbackConstants.GESTURE_END);
+        displayPopup(popups.get(target), true);
     }
 
     private int edgeStyle;
@@ -935,10 +1013,15 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             ongoingCall = null;
             changed = true;
         }
-        if (popup != null && key.equals(popup.key)) {
-            popup = null;
-            handler.removeCallbacks(popupTimeout);
-            changed = true;
+        int queued = indexOfPopup(key);
+        if (queued >= 0) {
+            boolean shown = popup != null && key.equals(popup.key);
+            if (shown) {
+                dismissShownPopup();     // ukáže další z fronty, nebo ostrůvek zavře
+                return;
+            }
+            popups.remove(queued);
+            if (popup != null) island.setNotificationCount(popups.size() - popups.indexOf(popup), popups.size());
         }
         if (changed) updateState();
     }
@@ -1561,6 +1644,13 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             case STATUS:
                 dismissStatus();
                 break;
+            case VOLUME: {
+                // Klepnutí otevře systémový panel hlasitosti (výstup zvuku, další hlasitosti).
+                hideVolume();
+                AudioManager am = getSystemService(AudioManager.class);
+                if (am != null) am.adjustStreamVolume(volumeStream(), AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI);
+                break;
+            }
             default:
                 break;
         }
@@ -1576,7 +1666,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 collapseMedia();
                 break;
             case NOTIFICATION:
-                handler.removeCallbacks(popupTimeout);   // připnout, dokud ho uživatel nezavře
+                popupPinned = true;                      // připnout, dokud ho uživatel nezavře
+                handler.removeCallbacks(popupTimeout);
                 break;
             case LIVE_COMPACT:
             case LIVE_EXPANDED: {
@@ -1606,7 +1697,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 if (up) collapseMedia();
                 break;
             case NOTIFICATION:
-                if (up) dismissPopup();
+                if (up) dismissShownPopup();
                 break;
             case CHARGING:
                 if (up) {
@@ -1623,6 +1714,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             case STATUS:
                 if (up) dismissStatus();
                 break;
+            case VOLUME:
+                if (up) hideVolume();
+                break;
             default:
                 break;
         }
@@ -1631,6 +1725,10 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     @Override
     public void onIslandSwipeSide(Mode mode, boolean toLeft) {
         if (emptyGesture(mode, toLeft ? Gestures.LEFT : Gestures.RIGHT)) return;
+        if (mode == Mode.NOTIFICATION) {
+            pagePopup(toLeft);
+            return;
+        }
         if (mode != Mode.MEDIA_COMPACT && mode != Mode.MEDIA_EXPANDED) return;
         onMediaCommand(toLeft ? IslandView.CMD_NEXT : IslandView.CMD_PREV);
         haptic(HapticFeedbackConstants.GESTURE_END);
@@ -1755,6 +1853,131 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         }
     }
 
+    // ------------------------------------------------------------------ hlasitost v ostrůvku
+
+    /**
+     * Tlačítka hlasitosti: když je zapnutá Hlasitost v ostrůvku a ostrůvek je teď vidět, změní hlasitost
+     * sám a místo systémového panelu ukáže proužek. Jinak (zamčeno, hovor, Fotoaparát, skrytý ostrůvek)
+     * je pustí dál a vše funguje jako bez ostrůvku. Ostatních kláves si nevšímá.
+     */
+    @Override
+    protected boolean onKeyEvent(KeyEvent event) {
+        int code = event.getKeyCode();
+        if (code != KeyEvent.KEYCODE_VOLUME_UP && code != KeyEvent.KEYCODE_VOLUME_DOWN) return false;
+        AudioManager am = getSystemService(AudioManager.class);
+        if (am == null || !volumeAllowed(am)) return false;
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            am.adjustStreamVolume(volumeStream(), code == KeyEvent.KEYCODE_VOLUME_UP
+                    ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, 0);
+            showVolume(am);
+        }
+        return true;
+    }
+
+    private boolean volumeAllowed(AudioManager am) {
+        return volumeBlock(am) == null;
+    }
+
+    /** Proč si ostrůvek teď tlačítka hlasitosti nebere (null = bere). Vidět i v diagnostice. */
+    private String volumeBlock(AudioManager am) {
+        if (prefs == null || !prefs.volume) return "vypnuto";
+        if (island == null || am.isVolumeFixed()) return "pevná hlasitost";
+        if (!prefs.enabled || !screenOn) return "ostrůvek nebo displej vypnutý";
+        if (cutout == null || !cutout.portrait) return "na šířku";
+        if (calibrating) return "kalibrace";
+        if (isKeyguardLocked()) return "zamčeno";
+        if (incomingCall != null || ongoingCall != null) return "hovor";
+        int audioMode = am.getMode();
+        if (audioMode == AudioManager.MODE_IN_CALL || audioMode == AudioManager.MODE_IN_COMMUNICATION
+                || audioMode == AudioManager.MODE_RINGTONE) return "zvuk hovoru (" + audioMode + ")";
+        if (fullscreen && prefs.hideFullscreen) return "celá obrazovka";
+        if (hiddenInForegroundApp()) return "schovaný v aplikaci";
+        // Fotoaparát fotí tlačítkem hlasitosti – to mu nebereme.
+        if (foregroundPkg != null && cameraApps().contains(foregroundPkg)) return "fotoaparát";
+        return null;
+    }
+
+    /** Hlasitost médií (tu tlačítka na Androidu mění, když se zrovna nevolá). */
+    private static int volumeStream() {
+        return AudioManager.STREAM_MUSIC;
+    }
+
+    private void showVolume(AudioManager am) {
+        int stream = volumeStream();
+        int min = am.getStreamMinVolume(stream), max = am.getStreamMaxVolume(stream);
+        int now = am.getStreamVolume(stream);
+        float fraction = max > min ? (now - min) / (float) (max - min) : 0f;
+        island.bindVolume(fraction, now <= min);
+        boolean wasShowing = volumeShowing && island.getMode() == Mode.VOLUME;
+        volumeShowing = true;
+        handler.removeCallbacks(volumeTimeout);
+        handler.postDelayed(volumeTimeout, 1800);
+        if (!wasShowing) updateState();
+    }
+
+    private void hideVolume() {
+        handler.removeCallbacks(volumeTimeout);
+        volumeShowing = false;
+        updateState();
+    }
+
+    /** Tah prstem po proužku hlasitosti. */
+    @Override
+    public void onVolumeSeek(float fraction) {
+        AudioManager am = getSystemService(AudioManager.class);
+        if (am == null) return;
+        int stream = volumeStream();
+        int min = am.getStreamMinVolume(stream), max = am.getStreamMaxVolume(stream);
+        int target = min + Math.round(fraction * (max - min));
+        if (target != am.getStreamVolume(stream)) am.setStreamVolume(stream, target, 0);
+        showVolume(am);
+    }
+
+    /** Ukázka ve Funkcích: proužek s aktuální hlasitostí, nic se nemění. */
+    void testVolume() {
+        AudioManager am = getSystemService(AudioManager.class);
+        if (am != null && island != null) showVolume(am);
+    }
+
+    private Set<String> cameraApps;
+
+    /** Aplikace, které umí fotit (Fotoaparát Pixelu, Samsungu…): v nich nechat tlačítka hlasitosti být. */
+    private Set<String> cameraApps() {
+        if (cameraApps != null) return cameraApps;
+        Set<String> s = new HashSet<>();
+        PackageManager pm = getPackageManager();
+        for (String action : new String[]{android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA,
+                android.provider.MediaStore.ACTION_IMAGE_CAPTURE, android.provider.MediaStore.INTENT_ACTION_VIDEO_CAMERA}) {
+            try {
+                for (android.content.pm.ResolveInfo ri : pm.queryIntentActivities(new Intent(action), 0)) {
+                    if (ri.activityInfo != null) s.add(ri.activityInfo.packageName);
+                }
+            } catch (RuntimeException ignored) {
+            }
+        }
+        cameraApps = s;
+        return s;
+    }
+
+    /** Odebírat klávesy jen se zapnutou Hlasitostí v ostrůvku (jinak se systému do kláves nepleteme). */
+    private void updateKeyFilter() {
+        AccessibilityServiceInfo info = getServiceInfo();
+        if (info == null || prefs == null) return;
+        int flags = prefs.volume ? info.flags | AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS
+                : info.flags & ~AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
+        if (flags != info.flags) {
+            info.flags = flags;
+            setServiceInfo(info);
+        }
+    }
+
+
+    @Override
+    public void onMediaCustom(MediaInfo.Custom action) {
+        scheduleCollapse();
+        if (action.run != null) action.run.run();
+    }
+
     @Override
     public void onMediaCommand(int command) {
         MediaInfo mi = currentMedia();
@@ -1811,7 +2034,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             return;
         }
         if (a != null && !n.test) sendPending(a.intent);
-        dismissPopup();
+        dismissShownPopup();   // další oznámení ve frontě zůstanou
     }
 
     @Override
@@ -1880,8 +2103,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     private void dismissPopup() {
-        handler.removeCallbacks(popupTimeout);
-        popup = null;
+        clearPopups();
         updateState();
     }
 
@@ -1941,6 +2163,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             case LIVE_COMPACT: return getString(R.string.mode_live);
             case LIVE_EXPANDED: return getString(R.string.mode_live_expanded);
             case STATUS: return getString(R.string.mode_status);
+            case VOLUME: return getString(R.string.mode_volume);
             case CALIBRATE: return getString(R.string.mode_calibrate);
             default: return getString(R.string.mode_hidden);
         }
@@ -2003,6 +2226,27 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         mi.positionUpdateTime = SystemClock.elapsedRealtime();
         mi.accent = 0xFFB98CFF;
         mi.art = sampleArt();
+        // Ukázková tlačítka aplikace: náhodně (zapnout/vypnout) a oblíbit (prázdné/plné srdce).
+        MediaInfo.Custom shuffle = new MediaInfo.Custom();
+        shuffle.name = getString(R.string.test_action_shuffle);
+        shuffle.icon = getDrawable(R.drawable.ic_shuffle);
+        shuffle.dim = true;
+        shuffle.run = () -> {
+            shuffle.dim = !shuffle.dim;
+            if (testMedia == mi) island.bindMedia(mi);
+        };
+        MediaInfo.Custom like = new MediaInfo.Custom();
+        like.name = getString(R.string.test_action_like);
+        like.icon = getDrawable(R.drawable.ic_favorite_border);
+        boolean[] likedState = {false};
+        like.run = () -> {
+            boolean liked = likedState[0] = !likedState[0];
+            like.name = getString(liked ? R.string.test_action_unlike : R.string.test_action_like);
+            like.icon = getDrawable(liked ? R.drawable.ic_favorite : R.drawable.ic_favorite_border);
+            if (testMedia == mi) island.bindMedia(mi);
+        };
+        mi.custom.add(shuffle);
+        mi.custom.add(like);
         testMedia = mi;
         island.bindMedia(mi);
         handler.removeCallbacks(clearTestMedia);

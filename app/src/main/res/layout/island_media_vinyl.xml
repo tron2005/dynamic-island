@@ -31,6 +31,27 @@
             style="@style/IslandHeader"
             android:text="@string/vinyl_speed"
             android:textColor="#FFE0B07A" />
+
+        <ImageButton
+            android:id="@+id/custom1"
+            style="@style/IslandRoundButton"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="@null"
+            android:padding="5dp"
+            android:contentDescription="@string/cd_app_action"
+            android:visibility="gone" />
+
+        <ImageButton
+            android:id="@+id/custom2"
+            style="@style/IslandRoundButton"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_marginStart="6dp"
+            android:background="@null"
+            android:padding="5dp"
+            android:contentDescription="@string/cd_app_action"
+            android:visibility="gone" />
     </LinearLayout>
 
     <LinearLayout

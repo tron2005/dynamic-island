@@ -18,6 +18,17 @@ final class MediaInfo {
     float speed = 1f;
     MediaController controller;
     PendingIntent sessionActivity;
+    /** Vlastní tlačítka hudební aplikace (oblíbit, náhodně, opakovat…) v jejím pořadí. */
+    final java.util.List<Custom> custom = new java.util.ArrayList<>();
+
+    /** Jedno vlastní tlačítko hudební aplikace. */
+    static final class Custom {
+        CharSequence name;
+        Drawable icon;
+        /** Ztlumené = vypnutý stav (jen u ukázkové skladby; aplikace stav ukazují ikonou). */
+        boolean dim;
+        Runnable run;
+    }
 
     long currentPosition() {
         long p = position;

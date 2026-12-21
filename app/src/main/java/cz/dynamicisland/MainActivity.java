@@ -45,8 +45,9 @@ public class MainActivity extends Activity {
     private View calendarLead;
     private final SharedPreferences.OnSharedPreferenceChangeListener prefListener = (p, key) -> {
         if (Prefs.CALENDAR.equals(key)) refreshCalendarLead();
-        if (Prefs.ART_LOGO.equals(key)) {
-            if (p.getBoolean(key, false)) withService(IslandService::previewPlayer);
+        if (Prefs.VOLUME.equals(key) && p.getBoolean(key, false)) withService(IslandService::testVolume);
+        if (Prefs.ART_LOGO.equals(key) || Prefs.MEDIA_ACTIONS.equals(key)) {
+            if (p.getBoolean(key, true)) withService(IslandService::previewPlayer);
             if (this.playerReset != null) refreshPlayer();   // „this.“: posluchač je deklarovaný dřív než pole
         }
         if (Prefs.USE_SHIZUKU.equals(key) || Prefs.SHIZUKU_OTP.equals(key)) {
@@ -130,7 +131,7 @@ public class MainActivity extends Activity {
         btnAccessibility = findViewById(R.id.btn_accessibility);
         btnNotifications = findViewById(R.id.btn_notifications);
 
-        btnAccessibility.setOnClickListener(v -> Permissions.openAccessibility(this));
+        btnAccessibility.setOnClickListener(v -> Permissions.explainAccessibility(this));
         btnNotifications.setOnClickListener(v -> Permissions.openNotifications(this));
         findViewById(R.id.btn_app_info).setOnClickListener(v -> Permissions.openAppInfo(this));
         statusBattery = findViewById(R.id.status_battery);
@@ -157,12 +158,15 @@ public class MainActivity extends Activity {
             ((TextView) findViewById(R.id.cal_untested_text)).setText(getString(R.string.cal_untested, device.name));
         }
 
+        setupTips();
+
         ViewGroup features = findViewById(R.id.card_features);
         addSwitch(features, Prefs.MEDIA, R.string.opt_media, R.string.opt_media_sub);
         addSwitch(features, Prefs.NOTIFICATIONS, R.string.opt_notifications, R.string.opt_notifications_sub);
         addSwitch(features, Prefs.CALLS, R.string.opt_calls, R.string.opt_calls_sub);
         addSwitch(features, Prefs.LIVE, R.string.opt_live, R.string.opt_live_sub);
         addSwitch(features, Prefs.CHARGING, R.string.opt_charging, R.string.opt_charging_sub);
+        addSwitch(features, Prefs.VOLUME, R.string.opt_volume, R.string.opt_volume_sub);
         // Sluchátka a Bluetooth: zapnout jde, až když uživatel povolí Bluetooth.
         switchRefreshers.add(Rows.addSwitch(this, sp, features, Prefs.BLUETOOTH, R.string.opt_bluetooth,
                 R.string.opt_bluetooth_sub, on -> {
@@ -344,6 +348,35 @@ public class MainActivity extends Activity {
     private TextView edgeDesc;
 
     /** Animace lemu: výběr stylu, popis, Vyzkoušet a kdy se má spouštět. */
+    // ------------------------------------------------------------------ tipy na Přehledu
+
+    /** Karta s jednou radou; při každém otevření aplikace jiná. Jde skrýt natrvalo. */
+    private void setupTips() {
+        View card = findViewById(R.id.card_tip);
+        TextView text = findViewById(R.id.tip_text);
+        String[] tips = getResources().getStringArray(R.array.tips);
+        int index = sp.getInt(Prefs.TIP_INDEX, 0);
+        sp.edit().putInt(Prefs.TIP_INDEX, index + 1).apply();   // příště další
+        Runnable show = () -> text.setText(tips[Math.floorMod(sp.getInt(Prefs.TIP_INDEX, 1) - 1, tips.length)]);
+        show.run();
+        findViewById(R.id.tip_next).setOnClickListener(v -> {
+            sp.edit().putInt(Prefs.TIP_INDEX, sp.getInt(Prefs.TIP_INDEX, 1) + 1).apply();
+            show.run();
+        });
+        findViewById(R.id.tip_hide).setOnClickListener(v -> {
+            sp.edit().putBoolean(Prefs.TIPS_HIDDEN, true).apply();
+            card.setVisibility(View.GONE);
+            Toast.makeText(this, R.string.tip_hidden, Toast.LENGTH_SHORT).show();
+        });
+        refreshTips();
+    }
+
+    /** Tipy až po nastavení oprávnění (do té doby je důležitější dokončit nastavení). */
+    private void refreshTips() {
+        View card = findViewById(R.id.card_tip);
+        card.setVisibility(!sp.getBoolean(Prefs.TIPS_HIDDEN, false) && Permissions.all(this) ? View.VISIBLE : View.GONE);
+    }
+
     // ------------------------------------------------------------------ přehrávač hudby
 
     private static final int[] SKIN_NAMES = {R.string.player_skin_default, R.string.player_skin_retro,
@@ -352,7 +385,7 @@ public class MainActivity extends Activity {
             R.string.player_desc_cassette, R.string.player_desc_vinyl};
     private TextView playerDesc;
     private View playerDefaultOpts, playerReset;
-    private Runnable logoRefresher;
+    private Runnable logoRefresher, actionsRefresher;
     private final List<Runnable> playerRefreshers = new ArrayList<>();
 
     private void setupPlayer() {
@@ -372,6 +405,10 @@ public class MainActivity extends Activity {
                 new int[]{R.string.bg_black, R.string.bg_blur, R.string.bg_color}));
         logoRefresher = Rows.addSwitch(this, sp, opts, Prefs.ART_LOGO, R.string.art_logo, R.string.art_logo_sub);
         switchRefreshers.add(logoRefresher);
+        // Platí pro všechny skiny, proto mimo úpravy výchozího vzhledu.
+        actionsRefresher = Rows.addSwitch(this, sp, card, Prefs.MEDIA_ACTIONS, R.string.media_actions,
+                R.string.media_actions_sub);
+        switchRefreshers.add(actionsRefresher);
 
         // Náhled a vedle něj „Obnovit původní vzhled“ (jen když je něco změněné).
         LinearLayout buttons = new LinearLayout(this);
@@ -403,8 +440,10 @@ public class MainActivity extends Activity {
                 .putInt(Prefs.ART_SHAPE, IslandView.SHAPE_ROUNDED)
                 .putInt(Prefs.PLAYER_BG, IslandView.BG_BLACK)
                 .putBoolean(Prefs.ART_LOGO, false)
+                .putBoolean(Prefs.MEDIA_ACTIONS, true)
                 .apply();
         logoRefresher.run();
+        actionsRefresher.run();
         refreshPlayer();
         withService(IslandService::previewPlayer);
         Toast.makeText(this, R.string.player_reset_done, Toast.LENGTH_SHORT).show();
@@ -415,7 +454,8 @@ public class MainActivity extends Activity {
         return sp.getInt(Prefs.PLAYER_SKIN, IslandView.SKIN_DEFAULT) != IslandView.SKIN_DEFAULT
                 || sp.getInt(Prefs.ART_SHAPE, IslandView.SHAPE_ROUNDED) != IslandView.SHAPE_ROUNDED
                 || sp.getInt(Prefs.PLAYER_BG, IslandView.BG_BLACK) != IslandView.BG_BLACK
-                || sp.getBoolean(Prefs.ART_LOGO, false);
+                || sp.getBoolean(Prefs.ART_LOGO, false)
+                || !sp.getBoolean(Prefs.MEDIA_ACTIONS, true);
     }
 
     private void refreshPlayer() {
@@ -440,13 +480,16 @@ public class MainActivity extends Activity {
         parent.addView(title);
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
+        // Delší název se zalomí na dva řádky: bez tohohle by se tlačítko srovnalo podle textu a sjelo níž.
+        row.setBaselineAligned(false);
         parent.addView(row);
         Button[] buttons = new Button[names.length];
         for (int i = 0; i < names.length; i++) {
             int value = i;
             Button b = new Button(this, null, 0, R.style.ChoiceButton);
             b.setText(names[i]);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            // Všechna tlačítka v řadě stejně vysoká, i když má jedno text na dva řádky.
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
             if (i > 0) lp.setMarginStart(Ui.dp(this, 8));
             row.addView(b, lp);
             buttons[i] = b;
@@ -792,6 +835,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refreshStatus();
+        refreshTips();
         // Povolení Bluetooth šlo mezitím odebrat v nastavení systému – pak funkci vypneme.
         if (sp.getBoolean(Prefs.BLUETOOTH, false) && !Permissions.bluetooth(this)) {
             sp.edit().putBoolean(Prefs.BLUETOOTH, false).apply();
@@ -984,7 +1028,7 @@ public class MainActivity extends Activity {
         IslandService s = IslandService.get();
         if (s == null) {
             Toast.makeText(this, R.string.need_service, Toast.LENGTH_SHORT).show();
-            Permissions.openAccessibility(this);
+            Permissions.explainAccessibility(this);
             return;
         }
         action.accept(s);
