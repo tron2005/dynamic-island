@@ -1,5 +1,11 @@
 # Co je nového
 
+## 1.4.0 — 21. 12. 2026
+- Nastavení je rozdělené do čtyř záložek dole: Přehled, Funkce, Vzhled a O aplikaci, takže se nemusí dlouho posouvat. Tlačítko Zpět vrací na Přehled.
+- Nezhasínat displej: v záložce Funkce si vybereš délku (5 min, 15 min, 30 min, 1 h nebo bez omezení) a vidíš, kolik času zbývá. Tlačítko Vypnout ho hned ukončí.
+- Barevně zvýrazněný ostrůvek pro kalibraci se ukazuje jen v záložce Vzhled, jinde se ostrůvek chová normálně.
+- Rada k omezeným nastavením se schová, jakmile je všechno povolené.
+
 ## 1.3.0 — 21. 12. 2026
 - Systémové události mají vlastní obrazovku: vybereš si, které chceš vidět, a tlačítkem si je všechny ukážeš v ostrůvku.
 - Nové události: Nerušit, režim letadlo, baterie nabitá, odpojení nabíječky, Wi-Fi, VPN a hotová instalace nebo aktualizace aplikace (hodí se k Obtainiu). Wi-Fi, VPN a aplikace jsou ze začátku vypnuté, ať ostrůvek zbytečně neruší.

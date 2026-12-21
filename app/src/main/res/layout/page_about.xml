@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Záložka O aplikaci -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/page_about"
+    style="@style/Page">
+
+    <LinearLayout style="@style/PageContent">
+
+        <TextView
+            style="@style/PageTitle"
+            android:text="@string/tab_about" />
+
+        <LinearLayout
+            style="@style/Card"
+            android:layout_marginTop="20dp"
+            android:paddingTop="16dp">
+
+            <TextView
+                android:id="@+id/about_version"
+                style="@style/RowTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                style="@style/RowSubtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/about_text" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_github"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/about_github" />
+
+                <Button
+                    android:id="@+id/btn_issue"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="@string/about_issue" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            style="@style/Section"
+            android:text="@string/about_whats_new" />
+
+        <LinearLayout
+            style="@style/Card"
+            android:paddingTop="2dp">
+
+            <LinearLayout
+                android:id="@+id/changelog"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+
+        <!-- Diagnostika -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/section_diagnostics" />
+
+        <LinearLayout
+            style="@style/Card"
+            android:paddingTop="16dp">
+
+            <TextView
+                android:id="@+id/diagnostics"
+                style="@style/RowSubtitle"
+                android:layout_width="match_parent"
+                android:lineSpacingExtra="4dp"
+                android:textIsSelectable="true" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

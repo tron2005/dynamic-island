@@ -4,12 +4,13 @@ Přidáváme postupně, po jedné nebo dvou funkcích na verzi. Hotové věci se
 
 ## Další na řadě (navržené pořadí)
 
-1. **Průvodce prvním spuštěním**: oprávnění (přístupnost, oznámení) a kalibrace kolem kamery krok za krokem, místo jedné dlouhé obrazovky nastavení.
-2. **Zvýraznění novinek po aktualizaci**: při prvním otevření nové verze okno „Co je nového“ s novinkami z CHANGELOG.md a odkazem na nové přepínače.
-3. **Sluchátka a Bluetooth**: po připojení název zařízení a stav baterie. Potřebuje oprávnění Bluetooth.
-4. **Výběr aplikací**: které aplikace smí do ostrůvku (oznámení i živé aktivity) a které ne. U každé aplikace navíc volba „rozbalit oznámení hned“ a vlastní barva.
-5. **Budík a kalendář**: zvonící budík s tlačítky Odložit a Vypnout, blížící se událost z kalendáře. U schůzky s odkazem na hovor (Meet, Teams, Zoom) tlačítko Připojit.
-6. **Volitelná integrace Shizuku**: jen pro toho, kdo ji chce. Základní verze funguje beze změny i bez Shizuku.
+1. **Průvodce prvním spuštěním**: oprávnění (přístupnost, oznámení) a kalibrace kolem kamery krok za krokem, aby nový uživatel nemusel hledat v záložkách.
+2. **Zvýraznění novinek po aktualizaci**: při prvním otevření nové verze okno „Co je nového“ s novinkami z CHANGELOG.md a odkazem na nové přepínače. Tečka u záložky O aplikaci, dokud si novinky nepřečteš.
+3. **Pixel 8 až 10 a Samsung Galaxy S22 až S26**: přednastavení pro jednotlivé modely a návody pro Samsung, podrobně v části [Rozšíření na další telefony](#rozšíření-na-další-telefony).
+4. **Sluchátka a Bluetooth**: po připojení název zařízení a stav baterie. Potřebuje oprávnění Bluetooth.
+5. **Výběr aplikací**: které aplikace smí do ostrůvku (oznámení i živé aktivity) a které ne. U každé aplikace navíc volba „rozbalit oznámení hned“ a vlastní barva.
+6. **Budík a kalendář**: zvonící budík s tlačítky Odložit a Vypnout, blížící se událost z kalendáře. U schůzky s odkazem na hovor (Meet, Teams, Zoom) tlačítko Připojit.
+7. **Volitelná integrace Shizuku**: jen pro toho, kdo ji chce. Základní verze funguje beze změny i bez Shizuku.
    - **Jak to uvidí uživatel**: v nastavení jedna sekce **Pokročilé (Shizuku)**, úplně dole, aby nepletla běžné uživatele.
      - Nahoře hlavní přepínač **Používat Shizuku** s krátkým vysvětlením jednou větou: „Shizuku dovolí ostrůvku pár věcí navíc, které Android běžným aplikacím nedovolí.“
      - Pod ním jasný stav s jedním tlačítkem, které vede k dalšímu kroku:
@@ -84,10 +85,29 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 
 ## Rozšíření na další telefony
 
+### První krok: Pixel 8, 9, 10 a Samsung Galaxy S22 až S26
+
+Všechny tyto telefony mají kulatý průstřel kamery uprostřed nahoře jako Pixel 11 Pro a mají Android 14 nebo novější (Samsung S22 po aktualizacích). Ostrůvek čte polohu a velikost kamery ze systému, takže by na nich měl sedět už teď, a kde ne, pomůže kalibrace. Cílem je, aby seděl hned po instalaci a nic se nemuselo ladit.
+
+- **Modely**: Pixel 8, 9 a 10 včetně Pro, Pro XL a levnějších „a“ verzí. Samsung Galaxy S22, S23, S24, S25 a S26 ve všech verzích (základní, Plus, Ultra, FE, Edge). Nejnovější je teď řada S26. Až vyjde S27, přidá se stejným postupem.
+- **Přednastavení podle modelu**: na skutečném telefonu ověřit, jestli systém hlásí přesný tvar průstřelu. Samsung někdy hlásí větší oblast, než je samotná kamera, a ostrůvek by pak byl zbytečně velký. Pro takové modely přidáme přednastavení (posun a velikost), které se použije samo podle modelu. Ruční kalibrace pak zůstane jen na jemné doladění a tlačítko Obnovit výchozí vrátí přednastavení pro daný telefon.
+- **Telefon rozpoznán**: místo „Vyladěno pro Pixel 11 Pro“ ukázat podle telefonu třeba „Galaxy S24 rozpoznán ✓“. U telefonu, který jsme nezkoušeli: „Tento telefon jsme zatím nezkoušeli, polohu doladíš v záložce Vzhled.“
+- **Samsung a One UI**, návody v aplikaci se ukážou jen na Samsungu:
+  - Úspora baterie umí vypnout službu přístupnosti. Krátký návod, jak dát aplikaci mezi ty, které se nikdy neuspávají, a tlačítko, které do nastavení baterie rovnou vede.
+  - Povolení „Omezené nastavení“ je na Samsungu jinde v menu než na Pixelu. Návod se přizpůsobí výrobci.
+  - Když je zapnutý Automatický blokovač (Auto Blocker), může bránit instalaci mimo obchod. Popsat, jak instalaci přes Obtainium povolit.
+  - Samsung má vlastní vyskakovací oznámení a osvětlení okrajů, takže se oznámení může ukázat dvakrát. Popsat, jak je vypnout, později i jedním přepínačem přes Shizuku.
+  - Ověřit skrytí na celé obrazovce, výšku stavového řádku a zamčenou obrazovku, One UI se v tom může chovat jinak než Pixel.
+  - Na Samsungu není písmo Google Sans, ostrůvek použije systémové. Zkontrolovat, že se texty vejdou.
+- **Pomoc od uživatelů**: v Diagnostice tlačítko „Zkopírovat údaje o telefonu“ (model, Android, poloha a velikost kamery, vlastní kalibrace). Kdo má jiný telefon, pošle je v hlášení chyby a z nich doplníme přednastavení.
+- **Testování**: emulátor umí jen obecný průstřel, přesnou polohu kamery ověří jen skutečný telefon. Pixely i Samsungy proto hlavně s pomocí uživatelů.
+
+### Později
+
 - Snížit minimum z Androidu 14 na Android 12.
 - Další tvary výřezu: kamera v rohu, dvojitý průstřel, zářez nebo kapka, telefony bez výřezu.
 - Skládací telefony, tablety, režim na šířku.
-- Návody pro Samsung, Xiaomi, OnePlus a další, kde úspora baterie vypíná služby na pozadí.
+- Návody pro Xiaomi, OnePlus a další, kde úspora baterie vypíná služby na pozadí.
 
 ## Google Play (zatím jen jako možnost)
 

@@ -6,6 +6,7 @@ import android.app.StatusBarManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
@@ -20,7 +21,11 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -34,8 +39,30 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
 
-/** Nastavení: oprávnění, co zobrazovat, kalibrace kolem kamery a ukázky. */
+/** Nastavení ve čtyřech záložkách: Přehled, Funkce, Vzhled a O aplikaci. */
 public class MainActivity extends Activity {
+
+    private static final String STATE_TAB = "tab";
+    private static final int TAB_HOME = 0, TAB_FEATURES = 1, TAB_LOOK = 2, TAB_ABOUT = 3;
+    private static final int[] TAB_PAGES = {R.id.page_home, R.id.page_features, R.id.page_look, R.id.page_about};
+    private static final int[] TAB_LABELS = {R.string.tab_home, R.string.tab_features, R.string.tab_look,
+            R.string.tab_about};
+    private static final int[] TAB_ICONS = {R.drawable.ic_nav_home, R.drawable.ic_nav_features,
+            R.drawable.ic_nav_look, R.drawable.ic_nav_about};
+    private static final int[] AWAKE_OPTIONS = {R.id.awake_opt_0, R.id.awake_opt_1, R.id.awake_opt_2,
+            R.id.awake_opt_3, R.id.awake_opt_4};
+
+    private final View[] pages = new View[TAB_PAGES.length];
+    private final View[] navItems = new View[TAB_PAGES.length];
+    private int tab = -1;
+    private boolean resumed, backRegistered;
+    /** Zpět z jiné záložky vrací na Přehled, teprve z Přehledu se aplikace zavře. */
+    private final OnBackInvokedCallback backToHome = () -> selectTab(TAB_HOME);
+
+    private final Button[] awakeOptions = new Button[AWAKE_OPTIONS.length];
+    private Button awakeStop;
+    private TextView awakeStatus;
+    private int shownAwakeStep = -2;
 
     private SharedPreferences sp;
     private TextView statusAccessibility, statusNotifications, deviceInfo, diagnostics;
@@ -44,11 +71,12 @@ public class MainActivity extends Activity {
     private TextView eventsSummary;
     private final List<Runnable> switchRefreshers = new ArrayList<>();
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable diagnosticsTick = new Runnable() {
+    private final Runnable tick = new Runnable() {
         @Override
         public void run() {
             IslandService s = IslandService.get();
-            diagnostics.setText(s != null ? s.debugStatus() : getString(R.string.diag_service_off));
+            if (tab == TAB_ABOUT) diagnostics.setText(s != null ? s.debugStatus() : getString(R.string.diag_service_off));
+            refreshAwake();
             handler.postDelayed(this, 1000);
         }
     };
@@ -86,9 +114,7 @@ public class MainActivity extends Activity {
                 v -> startActivity(new Intent(this, EventsActivity.class))));
         eventsSummary = systemSub[0];
 
-        findViewById(R.id.btn_awake_tile).setOnClickListener(v -> requestTile(KeepAwakeTileService.class,
-                R.string.awake_tile, R.drawable.ic_coffee));
-        findViewById(R.id.btn_awake_try).setOnClickListener(v -> withService(s -> s.startKeepAwake(0)));
+        setupAwake();
 
         ViewGroup behavior = findViewById(R.id.card_behavior);
         addSwitch(behavior, Prefs.HIDE_FULLSCREEN, R.string.opt_hide_fullscreen, R.string.opt_hide_fullscreen_sub);
@@ -124,8 +150,15 @@ public class MainActivity extends Activity {
         findViewById(R.id.test_call).setOnClickListener(v -> withService(IslandService::testCall));
         findViewById(R.id.test_charging).setOnClickListener(v -> withService(IslandService::testCharging));
         findViewById(R.id.test_timer).setOnClickListener(v -> withService(IslandService::testTimer));
-        setupAbout();
         findViewById(R.id.test_download).setOnClickListener(v -> withService(IslandService::testDownload));
+        setupAbout();
+        setupTabs(savedInstanceState);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putInt(STATE_TAB, tab);
     }
 
     @Override
@@ -134,17 +167,129 @@ public class MainActivity extends Activity {
         refreshStatus();
         for (Runnable r : switchRefreshers) r.run();   // mohlo se přepnout dlaždicí
         eventsSummary.setText(getString(R.string.opt_system_summary, Prefs.enabledEvents(this), Prefs.EVENT_KEYS.length));
-        IslandService s = IslandService.get();
-        if (s != null) s.setCalibrating(true);
-        handler.post(diagnosticsTick);
+        resumed = true;
+        updateCalibrating();
+        handler.post(tick);
     }
 
     @Override
     protected void onPause() {
-        handler.removeCallbacks(diagnosticsTick);
-        IslandService s = IslandService.get();
-        if (s != null) s.setCalibrating(false);
+        handler.removeCallbacks(tick);
+        resumed = false;
+        updateCalibrating();
         super.onPause();
+    }
+
+    // ------------------------------------------------------------------ záložky
+
+    private void setupTabs(Bundle state) {
+        getWindow().setNavigationBarColor(getColor(R.color.nav_bar));
+        ViewGroup nav = findViewById(R.id.nav);
+        for (int i = 0; i < pages.length; i++) {
+            pages[i] = findViewById(TAB_PAGES[i]);
+            View item = getLayoutInflater().inflate(R.layout.nav_item, nav, false);
+            ((ImageView) item.findViewById(R.id.icon)).setImageResource(TAB_ICONS[i]);
+            ((TextView) item.findViewById(R.id.label)).setText(TAB_LABELS[i]);
+            int index = i;
+            item.setOnClickListener(v -> selectTab(index));
+            nav.addView(item);
+            navItems[i] = item;
+        }
+        selectTab(state != null ? state.getInt(STATE_TAB, TAB_HOME) : TAB_HOME);
+    }
+
+    private void selectTab(int index) {
+        if (index < 0 || index >= pages.length) index = TAB_HOME;
+        if (index == tab) {
+            ((ScrollView) pages[index]).smoothScrollTo(0, 0);   // druhé klepnutí na záložku = nahoru
+            return;
+        }
+        boolean animate = tab >= 0;
+        tab = index;
+        for (int i = 0; i < pages.length; i++) {
+            boolean on = i == index;
+            pages[i].setVisibility(on ? View.VISIBLE : View.GONE);
+            View item = navItems[i];
+            item.setSelected(on);
+            item.findViewById(R.id.indicator).setBackgroundResource(on ? R.drawable.bg_nav_indicator : 0);
+            ((ImageView) item.findViewById(R.id.icon)).setImageTintList(
+                    ColorStateList.valueOf(getColor(on ? R.color.on_tonal : R.color.text_secondary)));
+            ((TextView) item.findViewById(R.id.label)).setTextColor(
+                    getColor(on ? R.color.text_primary : R.color.text_secondary));
+        }
+        if (animate) {
+            pages[index].setAlpha(0f);
+            pages[index].animate().alpha(1f).setDuration(160).start();
+        }
+        updateBackHandling();
+        updateCalibrating();
+        if (resumed) {
+            handler.removeCallbacks(tick);
+            handler.post(tick);
+        }
+    }
+
+    private void updateBackHandling() {
+        boolean need = tab != TAB_HOME;
+        if (need == backRegistered) return;
+        OnBackInvokedDispatcher d = getOnBackInvokedDispatcher();
+        if (need) d.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, backToHome);
+        else d.unregisterOnBackInvokedCallback(backToHome);
+        backRegistered = need;
+    }
+
+    /** Zvýrazněný ostrůvek pro kalibraci jen na záložce Vzhled; jinde se chová normálně. */
+    private void updateCalibrating() {
+        IslandService s = IslandService.get();
+        if (s != null) s.setCalibrating(resumed && tab == TAB_LOOK);
+    }
+
+    // ------------------------------------------------------------------ nezhasínat displej
+
+    private void setupAwake() {
+        awakeStatus = findViewById(R.id.awake_status);
+        for (int i = 0; i < AWAKE_OPTIONS.length; i++) {
+            int step = i;
+            awakeOptions[i] = findViewById(AWAKE_OPTIONS[i]);
+            awakeOptions[i].setOnClickListener(v -> withService(s -> {
+                s.startKeepAwake(step);
+                refreshAwake();
+            }));
+        }
+        awakeStop = findViewById(R.id.awake_stop);
+        awakeStop.setOnClickListener(v -> {
+            IslandService s = IslandService.get();
+            if (s != null) s.stopKeepAwake();
+            refreshAwake();
+        });
+        findViewById(R.id.btn_awake_tile).setOnClickListener(v -> requestTile(KeepAwakeTileService.class,
+                R.string.awake_tile, R.drawable.ic_coffee));
+        refreshAwake();
+    }
+
+    private void refreshAwake() {
+        IslandService s = IslandService.get();
+        int step = s != null ? s.keepAwakeStep() : -1;
+        long until = s != null ? s.keepAwakeUntil() : 0;
+        if (step < 0) {
+            awakeStatus.setText(R.string.awake_status_off);
+        } else if (until == Long.MAX_VALUE) {
+            awakeStatus.setText(R.string.awake_status_forever);
+        } else {
+            long left = Math.max(0, until - System.currentTimeMillis());
+            awakeStatus.setText(getString(R.string.awake_status_left, (int) Math.max(1, (left + 59_999) / 60_000)));
+        }
+        if (step == shownAwakeStep) return;
+        shownAwakeStep = step;
+        for (int i = 0; i < awakeOptions.length; i++) {
+            boolean selected = i == step;
+            awakeOptions[i].setSelected(selected);
+            awakeOptions[i].setBackgroundResource(selected ? R.drawable.bg_button : R.drawable.bg_button_tonal);
+            awakeOptions[i].setTextColor(getColor(selected ? R.color.on_accent : R.color.on_tonal));
+        }
+        awakeStop.setEnabled(step >= 0);
+        awakeStop.setAlpha(step >= 0 ? 1f : 0.4f);
+        awakeStatus.setTextColor(getColor(step >= 0 ? R.color.accent : R.color.text_primary));
     }
 
     private void refreshStatus() {
@@ -158,6 +303,8 @@ public class MainActivity extends Activity {
         statusNotifications.setText(notif ? R.string.status_notifications_on : R.string.status_notifications_off);
         statusNotifications.setTextColor(getColor(notif ? R.color.ok : R.color.error));
         btnNotifications.setText(notif ? R.string.open : R.string.enable);
+        // Rada „systém povolení blokuje“ je potřeba jen do chvíle, než je vše povolené.
+        findViewById(R.id.setup_help).setVisibility(acc && notif ? View.GONE : View.VISIBLE);
 
         Cutout c = Cutout.detect(this);
         String model = Build.MODEL;

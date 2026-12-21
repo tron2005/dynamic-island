@@ -32,7 +32,7 @@ export JAVA_HOME="${JAVA_HOME:-$(/usr/libexec/java_home -v 17)}"
 
 mkdir -p dist
 APK="dist/DynamicIsland-$TAG.apk"
-cp app/build/outputs/apk/release/app-release.apk "$APK"
+cp app/build.nosync/outputs/apk/release/app-release.apk "$APK"
 
 git tag -a "$TAG" -m "Dynamic Island $TAG"
 git push origin HEAD "$TAG"

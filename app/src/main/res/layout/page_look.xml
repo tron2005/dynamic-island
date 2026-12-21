@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Záložka Vzhled -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/page_look"
+    style="@style/Page">
+
+    <LinearLayout style="@style/PageContent">
+
+        <TextView
+            style="@style/PageTitle"
+            android:text="@string/tab_look" />
+
+        <!-- Kalibrace -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/section_calibration" />
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/RowSubtitle"
+                android:layout_marginTop="6dp"
+                android:text="@string/calibration_hint" />
+
+            <LinearLayout
+                android:id="@+id/calibration_sliders"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/btn_reset"
+                style="@style/TonalButton"
+                android:layout_marginTop="12dp"
+                android:text="@string/reset" />
+        </LinearLayout>
+
+        <!-- Chování -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/section_behavior" />
+
+        <LinearLayout
+            android:id="@+id/card_behavior"
+            style="@style/Card" />
+
+        <!-- Časování -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/section_timing" />
+
+        <LinearLayout style="@style/Card">
+
+            <LinearLayout
+                android:id="@+id/timing_sliders"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

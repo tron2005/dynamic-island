@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Záložka Přehled -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/page_home"
+    style="@style/Page"
+    android:visibility="visible">
+
+    <LinearLayout
+        style="@style/PageContent"
+        android:paddingTop="48dp">
+
+        <ImageView
+            android:layout_width="132dp"
+            android:layout_height="36dp"
+            android:layout_gravity="center_horizontal"
+            android:importantForAccessibility="no"
+            android:src="@drawable/hero_pill" />
+
+        <TextView
+            style="@style/Headline"
+            android:layout_marginTop="24dp"
+            android:text="@string/app_name" />
+
+        <TextView
+            style="@style/Body"
+            android:layout_marginTop="4dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="@string/subtitle" />
+
+        <TextView
+            android:id="@+id/device_info"
+            style="@style/Caption"
+            android:layout_marginTop="12dp" />
+
+        <!-- Hlavní vypínač -->
+        <LinearLayout
+            style="@style/Card"
+            android:layout_marginTop="24dp">
+
+            <LinearLayout
+                android:id="@+id/master_switch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/btn_tile"
+                style="@style/TonalButton"
+                android:layout_marginTop="4dp"
+                android:text="@string/add_tile" />
+        </LinearLayout>
+
+        <!-- Oprávnění -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/section_setup" />
+
+        <LinearLayout style="@style/Card">
+
+            <LinearLayout style="@style/Row">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/RowTitle"
+                        android:text="@string/step_accessibility" />
+
+                    <TextView
+                        android:id="@+id/status_accessibility"
+                        style="@style/RowSubtitle" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btn_accessibility"
+                    style="@style/FilledButton"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/enable" />
+            </LinearLayout>
+
+            <View style="@style/Divider" />
+
+            <LinearLayout style="@style/Row">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/RowTitle"
+                        android:text="@string/step_notifications" />
+
+                    <TextView
+                        android:id="@+id/status_notifications"
+                        style="@style/RowSubtitle" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btn_notifications"
+                    style="@style/FilledButton"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/enable" />
+            </LinearLayout>
+
+            <!-- Rada pro případ, že systém povolení blokuje; po povolení obou se schová. -->
+            <LinearLayout
+                android:id="@+id/setup_help"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <View style="@style/Divider" />
+
+                <TextView
+                    style="@style/RowSubtitle"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/restricted_hint" />
+
+                <Button
+                    android:id="@+id/btn_app_info"
+                    style="@style/TonalButton"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/app_info" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Vyzkoušet -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/section_test" />
+
+        <LinearLayout
+            style="@style/Card"
+            android:paddingTop="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/test_notification"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/test_notification" />
+
+                <Button
+                    android:id="@+id/test_media"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="@string/test_media" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/test_call"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/test_call" />
+
+                <Button
+                    android:id="@+id/test_charging"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="@string/test_charging" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/test_timer"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/test_timer" />
+
+                <Button
+                    android:id="@+id/test_download"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="@string/test_download" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            style="@style/Caption"
+            android:layout_marginTop="24dp"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:text="@string/footer" />
+    </LinearLayout>
+</ScrollView>

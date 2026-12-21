@@ -20,4 +20,5 @@
     <color name="island_yellow">#FFD60A</color>
     <color name="island_purple">#C58AF9</color>
     <color name="launcher_bg">#E6ECF5</color>
+    <color name="nav_bar">@color/card</color>
 </resources>

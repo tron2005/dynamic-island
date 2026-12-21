@@ -61,9 +61,13 @@
     <string name="timing_never">nezavírat</string>
 
     <string name="section_awake">Nezhasínat displej</string>
-    <string name="awake_hint">Displej zůstane rozsvícený a ostrůvek ukazuje, jak dlouho ještě. Zapíná se dlaždicí v rychlém nastavení: každé klepnutí prodlouží čas (5 min → 15 min → 30 min → 1 h → bez omezení), další ho vypne. Vypneš ho i klepnutím na ostrůvek nebo zhasnutím displeje tlačítkem.</string>
-    <string name="awake_add_tile">Přidat dlaždici</string>
-    <string name="awake_try">Zapnout na 5 min</string>
+    <string name="awake_hint">Vyber, jak dlouho má displej zůstat rozsvícený. Ostrůvek mezitím ukazuje, kolik času zbývá. Vypneš to i klepnutím na ostrůvek nebo zhasnutím displeje tlačítkem.</string>
+    <string name="awake_stop">Vypnout</string>
+    <string name="awake_status_off">Vypnuto</string>
+    <string name="awake_status_left">Zapnuto · zbývá %1$d min</string>
+    <string name="awake_status_forever">Zapnuto bez omezení</string>
+    <string name="awake_tile_hint">Ještě rychleji to jde dlaždicí v rychlém nastavení: každé klepnutí přidá čas (5 min → 15 min → 30 min → 1 h → bez omezení), další klepnutí vypne.</string>
+    <string name="awake_add_tile">Přidat dlaždici do rychlého nastavení</string>
     <string name="awake_tile">Nezhasínat</string>
     <string name="awake_tile_no_service">Otevři aplikaci</string>
     <string name="awake_5">5 min</string>
@@ -110,8 +114,8 @@
     <string name="events_master_off">Nejdřív nahoře zapni Ukazovat systémové události.</string>
     <string name="back">Zpět</string>
 
-    <string name="section_calibration">Kalibrace kolem kamery</string>
-    <string name="calibration_hint">Polohu a velikost průstřelu kamery čte aplikace přímo ze systému. Pokud ostrůvek nesedí přesně, dolaď ho tady. Dokud máš tuhle obrazovku otevřenou, je ostrůvek zvýrazněný barvou a kamera jím prosvítá – posouvej, dokud není kamera přesně uprostřed kroužku. Při tažení šířky se ukáže kompaktní náhled.</string>
+    <string name="section_calibration">Poloha a velikost</string>
+    <string name="calibration_hint">Polohu a velikost průstřelu kamery čte aplikace přímo ze systému. Pokud ostrůvek nesedí přesně, dolaď ho tady. Dokud máš otevřenou záložku Vzhled, je ostrůvek zvýrazněný barvou a kamera jím prosvítá – posouvej, dokud není kamera přesně uprostřed kroužku. Při tažení šířky se ukáže kompaktní náhled.</string>
     <string name="cal_x">Posun vodorovně</string>
     <string name="cal_y">Posun svisle</string>
     <string name="cal_size">Okraj kolem kamery</string>
@@ -168,7 +172,10 @@
     <string name="test_artist">Dynamic Island</string>
 
     <string name="section_diagnostics">Diagnostika</string>
-    <string name="section_about">O aplikaci</string>
+    <string name="tab_home">Přehled</string>
+    <string name="tab_features">Funkce</string>
+    <string name="tab_look">Vzhled</string>
+    <string name="tab_about">O aplikaci</string>
     <string name="about_version">Dynamic Island %1$s</string>
     <string name="about_text">Otevřený zdrojový kód, bez reklam a bez sběru dat. Aktualizace přicházejí z GitHubu přes Obtainium.</string>
     <string name="about_github">GitHub</string>

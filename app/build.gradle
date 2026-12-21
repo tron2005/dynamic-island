@@ -2,6 +2,11 @@ plugins {
     id 'com.android.application'
 }
 
+// Projekt leží ve složce Dokumenty, kterou synchronizuje iCloud. Ten ve výstupu sestavení
+// vytváří kopie souborů („… 2.class“) a sestavení pak spadne. Složky s příponou .nosync
+// iCloud nesynchronizuje, proto sestavujeme sem.
+layout.buildDirectory = file('build.nosync')
+
 // Podpisový klíč pro vydání: signing/keystore.properties (není v gitu, viz .gitignore).
 // Stejný klíč = Obtainium může instalovat aktualizace přes starou verzi.
 def keystorePropsFile = rootProject.file('signing/keystore.properties')
@@ -45,8 +50,8 @@ android {
         minSdk 34
         targetSdk 34
         // Při každém vydání zvýšit obojí; versionName = tag na GitHubu bez „v“.
-        versionCode 5
-        versionName '1.3.0'
+        versionCode 6
+        versionName '1.4.0'
     }
 
     signingConfigs {

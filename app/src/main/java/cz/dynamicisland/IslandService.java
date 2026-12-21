@@ -118,6 +118,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private int lastDnd = -1;
     private long lastDndAt, lastAirplaneAt;
     private int awakeStep = -1;
+    private long awakeUntil;
     private int chargeEstimateTries;
     private ConnectivityManager connectivity;
     private boolean networkCallbacksRegistered;
@@ -1050,6 +1051,11 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         return awakeStep;
     }
 
+    /** Kdy Nezhasínat skončí (System.currentTimeMillis), Long.MAX_VALUE = bez omezení, 0 = vypnuto. */
+    long keepAwakeUntil() {
+        return awakeStep < 0 ? 0 : awakeUntil;
+    }
+
     /** Dlaždice: každé klepnutí prodlouží čas, po „bez omezení“ další klepnutí vypne. */
     void cycleKeepAwake() {
         int next = awakeStep + 1;
@@ -1061,6 +1067,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         awakeStep = step;
         long dur = AWAKE_STEPS[step];
         boolean unlimited = dur == Long.MAX_VALUE;
+        awakeUntil = unlimited ? Long.MAX_VALUE : System.currentTimeMillis() + dur;
         setKeepScreenOn(true);
         handler.removeCallbacks(awakeEnd);
         if (!unlimited) handler.postDelayed(awakeEnd, dur);
@@ -1078,7 +1085,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (!unlimited) {
             a.chrono = true;
             a.chronoCountDown = true;
-            a.when = System.currentTimeMillis() + dur;
+            a.when = awakeUntil;
         }
         live.put(AWAKE_KEY, a);
         updateState();

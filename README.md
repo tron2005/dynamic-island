@@ -25,8 +25,8 @@ na zamčené obrazovce neukazuje obsah oznámení.
 Poloha ani velikost kamery nejsou v kódu natvrdo. Android zná přesný tvar průstřelu
 (`DisplayCutout.getCutoutPath()`), aplikace z něj spočítá střed a poloměr kamery a ostrůvek
 usadí soustředně kolem ní. Funguje to i po přepnutí rozlišení displeje (Vysoké / Plné).
-Pro jemné doladění je v aplikaci sekce **Kalibrace** (posun X/Y, okraj kolem kamery, šířka kompaktního režimu).
-Na úvodní obrazovce aplikace vidíš, co přesně systém nahlásil (střed a průměr kamery v px).
+Pro jemné doladění je v aplikaci záložka **Vzhled → Poloha a velikost** (posun X/Y, okraj kolem kamery, šířka kompaktního režimu).
+Na záložce **Přehled** vidíš, co přesně systém nahlásil (střed a průměr kamery v px).
 
 ## Instalace přes Obtainium (doporučeno – i aktualizace)
 
