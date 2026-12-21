@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- notificationTimeout musí být 0: při kladném zpoždění pošle systém ze série událostí stejného typu
+     jen tu poslední a zpráva „otevřela se aplikace“ se ztratí pod drobnými událostmi panelů
+     (fotoaparát, hry). Ostrůvek by pak nepoznal, ve které aplikaci je. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
@@ -6,6 +9,6 @@
     android:canRetrieveWindowContent="false"
     android:description="@string/accessibility_description"
     android:isAccessibilityTool="false"
-    android:notificationTimeout="50"
+    android:notificationTimeout="0"
     android:settingsActivity="cz.dynamicisland.MainActivity"
     android:summary="@string/accessibility_summary" />

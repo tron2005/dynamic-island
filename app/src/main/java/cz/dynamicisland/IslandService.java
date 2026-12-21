@@ -1,6 +1,7 @@
 package cz.dynamicisland;
 
 import android.accessibilityservice.AccessibilityService;
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.ActivityOptions;
 import android.app.KeyguardManager;
 import android.app.NotificationManager;
@@ -257,6 +258,12 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     protected void onServiceConnected() {
         super.onServiceConnected();
         instance = this;
+        // Pojistka k accessibility_config.xml: bez zpoždění, ať se neztrácí, která aplikace je otevřená.
+        AccessibilityServiceInfo info = getServiceInfo();
+        if (info != null && info.notificationTimeout != 0) {
+            info.notificationTimeout = 0;
+            setServiceInfo(info);
+        }
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         prefs = Prefs.load(this);
         PowerManager pm = getSystemService(PowerManager.class);
