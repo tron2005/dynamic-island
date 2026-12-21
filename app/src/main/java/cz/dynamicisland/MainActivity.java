@@ -351,6 +351,7 @@ public class MainActivity extends Activity {
         ViewGroup triggers = (ViewGroup) edgeTriggers;
         addSwitch(triggers, Prefs.EDGE_ON_NOTIF, R.string.edge_on_notif, R.string.edge_on_notif_sub);
         addSwitch(triggers, Prefs.EDGE_ON_CHARGING, R.string.edge_on_charging, R.string.edge_on_charging_sub);
+        addSwitch(triggers, Prefs.EDGE_ON_MUSIC, R.string.edge_on_music, R.string.edge_on_music_sub);
         refreshEdge();
     }
 

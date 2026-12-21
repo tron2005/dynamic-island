@@ -2,6 +2,10 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.14.0 — 21. 12. 2026
+- Oznámení teď zahodíš i pomalým tahem nahoru, nemusíš švihnout. Pomalý tah funguje všude, kde dřív šel jen švih (třeba tah dolů rozbalí hudbu). → Přehled
+- Animace lemu umí proběhnout i při hudbě: když se spustí přehrávání nebo začne další skladba. Vypnout jde v Animaci lemu volbou Při hudbě. → Vzhled
+
 ## 1.13.1 — 21. 12. 2026
 - Tlačítko Vyzkoušet u Animace lemu teď animaci přehraje přímo ve Vzhledu. Stejně tak výběr stylu hned ukáže, jak vypadá. → Vzhled
 

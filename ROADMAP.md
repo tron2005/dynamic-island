@@ -15,7 +15,7 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 
 ### Malé (dvě až tři do jedné verze)
 
-- **Schovat při stažené liště oznámení**, aby ostrůvek nepřekážel. Nejdřív na telefonu přes adb zjistit, co systém při stažení a zavření lišty hlásí službě přístupnosti (bez čtení obsahu oken).
+- **Schovat při stažené liště oznámení**, aby ostrůvek nepřekážel. *Odloženo:* test na Pixelu s Androidem 17 (21. 12. 2026) ukázal, že systém při stažení ani zavření lišty službě nic nepošle, dokud nesmí číst obsah oken. A to aplikace záměrně nedělá. Zkusit později jinou cestu, třeba přes Shizuku.
 - **Krátké zavlnění** ostrůvku, když přijde upozornění a ostrůvek už něco ukazuje.
 - **Oznámení s ověřovacím kódem**: Android kód aplikacím jako ostrůvek skryje, takže bez Shizuku místo prázdného textu ukážeme jen „Přišel ověřovací kód“.
 - **Animace zámku** po odemknutí telefonu.

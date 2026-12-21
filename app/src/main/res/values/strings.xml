@@ -110,6 +110,8 @@
     <string name="edge_on_notif_sub">Lem proběhne pokaždé, když ostrůvek ukáže nové oznámení.</string>
     <string name="edge_on_charging">Při nabíjení</string>
     <string name="edge_on_charging_sub">Lem proběhne, když telefon připojíš k nabíječce.</string>
+    <string name="edge_on_music">Při hudbě</string>
+    <string name="edge_on_music_sub">Lem proběhne, když se spustí přehrávání nebo začne další skladba.</string>
     <string name="shizuku_use">Používat Shizuku</string>
     <string name="shizuku_use_sub">Shizuku dovolí ostrůvku pár věcí navíc, které Android běžným aplikacím nedovolí. Bez ní funguje všechno ostatní stejně.</string>
     <string name="shizuku_not_installed">Shizuku není nainstalovaná</string>

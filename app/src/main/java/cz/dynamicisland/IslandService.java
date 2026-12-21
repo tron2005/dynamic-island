@@ -770,6 +770,15 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     @Override
     public void onMediaChanged(MediaInfo info) {
+        boolean wasPlaying = media != null && media.playing;
+        if (info != null && info.playing && !info.test) {
+            // Animace lemu při hudbě: spuštění přehrávání nebo další skladba.
+            String track = info.packageName + "|" + info.title;
+            if (prefs != null && prefs.edgeOnMusic && (!wasPlaying || !track.equals(lastTrack))) {
+                playEdge(prefs.edgeStyle, 320);
+            }
+            lastTrack = track;
+        }
         if (info != null && info.playing) lastPlayingAt = SystemClock.elapsedRealtime();
         else if (media != null && media.playing) lastPlayingAt = SystemClock.elapsedRealtime();
         media = info;
@@ -805,6 +814,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     private int edgeStyle;
+    private String lastTrack;
     private final Runnable edgeRunnable = () -> {
         if (island != null) island.playGlow(edgeStyle);
     };

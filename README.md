@@ -9,14 +9,14 @@ Vyladěno pro Pixel 11 Pro, podporuje i Pixel 8 až 10 a Samsung Galaxy S22 až 
 | **Kroužek** | černý kroužek kolem kamery (volitelně, *Vždy ukazovat kroužek*) | – |
 | **Hudba – kompaktní** | obal alba vlevo, ekvalizér v barvě obalu vpravo | klepnutí / tah dolů = rozbalit, švih doleva/doprava = další/předchozí skladba, podržení = otevřít aplikaci |
 | **Hudba – rozbalená** | aplikace, název, interpret, vlnitá časová osa (lze přetáčet), ⏮ ⏯ ⏭ | klepnutí = otevřít aplikaci, tah nahoru nebo dotyk mimo = sbalit |
-| **Oznámení** | ikona/avatar, titulek, text (u chatů poslední zpráva), akční tlačítka | klepnutí = otevřít, tah nahoru = zavřít, podržení = připnout |
+| **Oznámení** | ikona/avatar, titulek, text (u chatů poslední zpráva), akční tlačítka | klepnutí = otevřít, tah nahoru (rychlý i pomalý) = zavřít, podržení = připnout |
 | **Příchozí hovor** | volající + červené/zelené tlačítko (CallStyle: Telefon Google, WhatsApp, Signal…) | klepnutí = obrazovka hovoru |
 | **Probíhající hovor** | zelené sluchátko + délka hovoru | klepnutí = obrazovka hovoru |
 | **Nabíjení** | ⚡ Nabíjení · 85 % s ikonou baterie, po chvíli „Nabito v 15:40“ (když to telefon umí odhadnout) | klepnutí / tah nahoru = zavřít |
 | **Živé aktivity** | minutka a stopky (odpočet vpravo), navigace (šipka + vzdálenost), stahování a doručení (kroužek průběhu); po rozbalení text, průběh a tlačítka aplikace | klepnutí / tah dolů = rozbalit, klepnutí na rozbalenou = otevřít aplikaci, podržení = otevřít aplikaci |
 | **Budík a minutka** | zvonící budík nebo doběhlá minutka rozbalí ostrůvek s tlačítky aplikace Hodiny (Odložit, Vypnout) | tlačítko = odložit / vypnout, klepnutí = otevřít Hodiny, tah nahoru = zmenšit |
 | **Události z kalendáře** | pár minut před schůzkou „za 9 min“, pak „Teď“; po rozbalení název, čas a místo, u online schůzky (Meet, Teams, Zoom) tlačítko Připojit (zapíná se v *Funkce*, zeptá se na přístup ke kalendáři) | klepnutí = rozbalit, klepnutí na rozbalenou = otevřít v kalendáři, Skrýt = už neukazovat |
-| **Animace lemu** | animovaný okraj kolem ostrůvku při novém oznámení nebo nabíjení: Thor (blesk), Neon (pulzující záře), Duha (obíhající barvy); výchozí je vypnuto | *Vzhled* → Animace lemu, tlačítko Vyzkoušet |
+| **Animace lemu** | animovaný okraj kolem ostrůvku při novém oznámení, nabíjení nebo spuštění hudby a další skladbě: Thor (blesk), Neon (pulzující záře), Duha (obíhající barvy); výchozí je vypnuto | *Vzhled* → Animace lemu, tlačítko Vyzkoušet |
 | **Pokročilé (Shizuku)** | volitelné, jen se [Shizuku](https://shizuku.rikka.app/): bez dvojitých oznámení (vypne systémová vyskakovací oznámení) a hlídání služby ostrůvku; Shizuku stačí jednou, pak to funguje i po restartu | *Funkce* → úplně dole |
 | **Sluchátka a Bluetooth** | ikona sluchátek, reproduktoru nebo auta, název a baterie; upozornění na slabou baterii sluchátek (zapíná se v *Funkce*, zeptá se na povolení Bluetooth) | klepnutí / tah nahoru = zavřít |
 | **Svítilna** | žlutá ikona + „Zapnuto“, dokud svítí | klepnutí = vypnout |

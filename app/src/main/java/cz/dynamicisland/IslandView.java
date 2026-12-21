@@ -759,9 +759,39 @@ public class IslandView extends ViewGroup {
             host.onUserInteraction(mode);
             // Tah po časové ose je přetáčení, ne švih (jinak by rychlý posun přeskočil skladbu).
             seekGesture = mode == Mode.MEDIA_EXPANDED && hits(meProgress, ev, dp(10));
+            downX = ev.getRawX();
+            downY = ev.getRawY();
+            dragging = false;
         }
-        if (!seekGesture) flingDetector.onTouchEvent(ev);
-        return super.dispatchTouchEvent(ev);
+        if (action == MotionEvent.ACTION_MOVE && !dragging && !seekGesture) {
+            float dx = ev.getRawX() - downX, dy = ev.getRawY() - downY;
+            if (Math.abs(dy) > dp(12) && Math.abs(dy) > Math.abs(dx) * 1.5f) {
+                dragging = true;
+                // Rozpracované klepnutí nebo dlouhý stisk zrušit – tohle je tah.
+                MotionEvent cancel = MotionEvent.obtain(ev);
+                cancel.setAction(MotionEvent.ACTION_CANCEL);
+                tapDetector.onTouchEvent(cancel);
+                cancel.recycle();
+            }
+        }
+        boolean flung = !seekGesture && flingDetector.onTouchEvent(ev);
+        Mode before = mode;
+        boolean handled = super.dispatchTouchEvent(ev);
+        // Pomalý tah: švih to není, ale prst ujel jasně nahoru nebo dolů – platí stejně jako švih.
+        if (action == MotionEvent.ACTION_UP && dragging && !flung && !seekGesture && mode == before) {
+            float dx = ev.getRawX() - downX, dy = ev.getRawY() - downY;
+            if (Math.abs(dy) > dp(28) && Math.abs(dy) > Math.abs(dx) * 1.5f) host.onIslandSwipe(mode, dy < 0);
+        }
+        return handled;
+    }
+
+    private float downX, downY;
+    /** Prst se táhne svisle – tlačítka uvnitř dostanou zrušení, ať se tah nebere jako klepnutí. */
+    private boolean dragging;
+
+    @Override
+    public boolean onInterceptTouchEvent(MotionEvent ev) {
+        return dragging && !seekGesture;
     }
 
     /** Leží dotyk na view (souřadnice ostrůvku), s rezervou {@code slop}? */
@@ -779,7 +809,7 @@ public class IslandView extends ViewGroup {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        tapDetector.onTouchEvent(event);
+        if (!dragging) tapDetector.onTouchEvent(event);
         return true;
     }
 
