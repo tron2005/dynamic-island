@@ -118,6 +118,14 @@ final class Device {
                 .append(p.sizeAdjust).append(" px, šířka kompaktního ").append(p.compactWidthDp).append(" dp")
                 .append(p.calRef > 0 ? " (nastaveno při kratší straně " + p.calRef + " px)" : "").append('\n');
         b.append("Běh na pozadí bez omezení: ").append(Permissions.background(c) ? "ano" : "ne").append('\n');
+        b.append("Schovat v aplikacích: ").append(p.hideIn.isEmpty() ? "–" : String.join(", ", p.hideIn))
+                .append(", schovat v aplikaci obsahu: ").append(p.hideInApp ? "ano" : "ne").append('\n');
+        IslandService s = IslandService.get();
+        if (s != null) {
+            b.append("Aplikace v popředí podle ostrůvku: ").append(s.foregroundPackage()).append('\n');
+            String log = s.windowLog();
+            if (!log.isEmpty()) b.append("Poslední přepnutí oken:\n").append(log).append('\n');
+        }
         return b.toString();
     }
 

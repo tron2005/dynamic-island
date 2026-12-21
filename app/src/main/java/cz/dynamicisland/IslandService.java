@@ -598,6 +598,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         Mode m = computeMode();
         if (m != Mode.MEDIA_EXPANDED && mediaExpanded && !mediaVisible(currentMedia())) mediaExpanded = false;
         island.setCalibrationTint(calibrating);
+        if (m != island.getMode()) Log.d(TAG, "režim " + island.getMode() + " → " + m + " (popředí " + foregroundPkg + ")");
         island.setMode(m);
         if (m == Mode.LIVE_EXPANDED) island.refreshSize();
         handler.removeCallbacks(progressTick);
@@ -636,12 +637,52 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (event.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
         CharSequence p = event.getPackageName(), c = event.getClassName();
         if (p == null || c == null) return;
-        String pkg = p.toString();
-        if (!isActivity(pkg, c.toString())) return;
+        String pkg = p.toString(), cls = c.toString();
+        boolean accepted = isActivity(pkg, cls);
+        logWindow(pkg, cls, event.getContentChangeTypes(), accepted);
+        if (!accepted) return;
         if (!pkg.equals(foregroundPkg)) {
             foregroundPkg = pkg;
             updateState();
         }
+    }
+
+    private static final int WINDOW_LOG_MAX = 20;
+    /** Poslední události oken – do údajů o telefonu, ať jde dohledat, proč se ostrůvek (ne)schoval. */
+    private final java.util.ArrayDeque<String> windowLog = new java.util.ArrayDeque<>();
+
+    private void logWindow(String pkg, String cls, int changes, boolean accepted) {
+        String verdict = !accepted ? "přeskočeno" : pkg.equals(homePackage()) ? "plocha" : "aplikace";
+        String line = new java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.ROOT).format(new Date())
+                + "  " + pkg + " / " + cls + (changes != 0 ? " [panel " + changes + "]" : "") + "  → " + verdict;
+        Log.d(TAG, "okno " + line);
+        windowLog.addLast(line);
+        while (windowLog.size() > WINDOW_LOG_MAX) windowLog.removeFirst();
+    }
+
+    String windowLog() {
+        return String.join("\n", windowLog);
+    }
+
+    /** Stav pro ladění: adb shell dumpsys activity service cz.dynamicisland/.IslandService */
+    @Override
+    protected void dump(java.io.FileDescriptor fd, java.io.PrintWriter pw, String[] args) {
+        pw.println("popředí=" + foregroundPkg + " plocha=" + homePackage());
+        pw.println("režim=" + (island != null ? island.getMode() : null)
+                + " spočítaný=" + (island != null && prefs != null ? computeMode() : null));
+        if (prefs != null) {
+            pw.println("schovat v=" + prefs.hideIn + " bez oznámení=" + prefs.noNotif
+                    + " bez aktivit=" + prefs.noActivity);
+            pw.println("schovat v aplikaci obsahu=" + prefs.hideInApp + " celá obrazovka=" + fullscreen
+                    + " kalibrace=" + calibrating + " displej=" + screenOn);
+        }
+        pw.println("hudba=" + (media != null ? media.packageName + " hraje=" + media.playing : "–")
+                + " živé=" + live.keySet());
+        pw.println(windowLog());
+    }
+
+    String foregroundPackage() {
+        return foregroundPkg;
     }
 
     /** Plocha (Pixel Launcher) – návrat na ni musí vždy „uvolnit“ aplikaci v popředí. */

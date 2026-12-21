@@ -2,6 +2,9 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.9.2 — 21. 12. 2026
+- Údaje o telefonu nově ukazují i aplikace, ve kterých se má ostrůvek schovat, a poslední přepnutí mezi aplikacemi. Když se ostrůvek někde neschová, jde z nich poznat proč. → O aplikaci
+
 ## 1.9.1 — 21. 12. 2026
 - Oprava: ostrůvek se ve vybraných aplikacích (třeba ve fotoaparátu nebo ve hře) neschovával, protože nepoznal, že je aplikace otevřená. Teď to pozná hned, a spolehlivěji funguje i volba Schovat v aplikaci, ze které obsah pochází. → Funkce
 
