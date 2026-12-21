@@ -109,6 +109,9 @@ final class Prefs {
     boolean showOnLock, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService, shizukuOtp;
     int calendarLead, edgeStyle;
     boolean edgeOnNotif, edgeOnCharging, edgeOnMusic;
+    /** Vlastní gesta prázdného ostrůvku v pořadí {@link Gestures#KEYS}. */
+    String[] gestures;
+    boolean gesturesActive;
     Set<String> noNotif, noActivity, hideIn;
     boolean evTorch, evRinger, evDnd, evAirplane, evBatteryLow, evBatteryFull, evUnplugged, evWifi, evVpn, evApps;
     boolean evHotspot, evPrivacy;
@@ -156,6 +159,13 @@ final class Prefs {
         e.apply();
     }
 
+    String gesture(String key) {
+        for (int i = 0; i < Gestures.KEYS.length; i++) {
+            if (Gestures.KEYS[i].equals(key)) return gestures[i];
+        }
+        return Gestures.NONE;
+    }
+
     static Prefs load(Context c) {
         SharedPreferences s = sp(c);
         Prefs p = new Prefs();
@@ -180,6 +190,9 @@ final class Prefs {
         p.edgeOnNotif = b(s, EDGE_ON_NOTIF);
         p.edgeOnCharging = b(s, EDGE_ON_CHARGING);
         p.edgeOnMusic = b(s, EDGE_ON_MUSIC);
+        p.gestures = new String[Gestures.KEYS.length];
+        for (int i = 0; i < Gestures.KEYS.length; i++) p.gestures[i] = Gestures.get(s, Gestures.KEYS[i]);
+        p.gesturesActive = Gestures.active(s);
         p.shizukuNoHeadsUp = b(s, SHIZUKU_NO_HEADSUP);
         p.shizukuKeepService = b(s, SHIZUKU_KEEP_SERVICE);
         p.shizukuOtp = b(s, SHIZUKU_OTP);

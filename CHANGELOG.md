@@ -2,6 +2,10 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.16.0 — 21. 12. 2026
+- Vlastní gesta na ostrůvku: vybereš si, co udělá klepnutí, dvojité klepnutí, podržení a přejetí dolů, doleva nebo doprava kolem kamery, když ostrůvek zrovna nic neukazuje. Třeba svítilna, pauza hudby, snímek obrazovky, zamknutí telefonu nebo otevření oblíbené aplikace. U hudby, oznámení a dalšího obsahu zůstává ovládání stejné. → Funkce
+- Krátký text v malém ostrůvku (třeba „Zapnuto“ u svítilny) se už nezkracuje, ostrůvek kvůli němu kousek povyroste. → Přehled
+
 ## 1.15.0 — 21. 12. 2026
 - Ověřovací kódy: když v oznámení přijde kód (SMS, e-mail, banka), ostrůvek přidá tlačítko Kopírovat a kód jedním klepnutím zkopíruje. Částky a telefonní čísla pozná a nebere je jako kód. → Přehled
 - Android 15 a novější ostrůvku kódy skrývá. S novou volbou Ověřovací kódy v Pokročilém (Shizuku) si je ostrůvek jednou odemkne, stačí aby Shizuku jednou běžela. Kódy nikam neukládá ani neposílá. → Funkce

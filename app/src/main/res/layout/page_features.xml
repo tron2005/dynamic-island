@@ -103,6 +103,23 @@
                 android:text="@string/awake_add_tile" />
         </LinearLayout>
 
+        <!-- Vlastní gesta prázdného ostrůvku; řádky doplní MainActivity.setupGestures(). -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/section_gestures" />
+
+        <LinearLayout
+            android:id="@+id/card_gestures"
+            style="@style/Card">
+
+            <TextView
+                style="@style/RowSubtitle"
+                android:layout_width="match_parent"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="4dp"
+                android:text="@string/gestures_intro" />
+        </LinearLayout>
+
         <!-- Pokročilé (Shizuku): úplně dole, aby nepletlo běžné uživatele. -->
         <TextView
             style="@style/Section"

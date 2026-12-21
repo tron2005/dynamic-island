@@ -24,7 +24,6 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 
 ### Střední
 
-- **Gesta podle sebe**: klepnutí, dvojité klepnutí, dlouhý stisk a přejetí doleva, doprava a dolů. Ke každému jde vybrat akci: otevřít aplikaci, pauza, další skladba, svítilna, snímek obrazovky, stáhnout lištu oznámení, zamknout telefon, nezhasínat displej. Systémové akce umíme díky službě přístupnosti bez dalších oprávnění.
 - **Tlačítka hudební aplikace** v rozbaleném přehrávači: oblíbit, náhodně, opakovat, podle toho, co aplikace nabízí.
 - **Vzhled přehrávače podle sebe**, s živým náhledem v nastavení:
   - Tvar obalu alba: kruh, zaoblený čtverec, „sušenka“ nebo květ. Volitelně se kruh při přehrávání pomalu otáčí jako deska.

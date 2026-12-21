@@ -69,6 +69,9 @@ public class IslandView extends ViewGroup {
 
         void onIslandSwipe(Mode mode, boolean up);
 
+        /** Dvojité klepnutí – hlásí se jen na prázdném ostrůvku s nastaveným gestem. */
+        void onIslandDoubleTap(Mode mode);
+
         /** Švih do strany (doleva = další skladba). */
         void onIslandSwipeSide(Mode mode, boolean toLeft);
 
@@ -276,8 +279,25 @@ public class IslandView extends ViewGroup {
 
             @Override
             public boolean onSingleTapUp(MotionEvent e) {
+                if (doubleTapArmed()) return true;   // počkat, jestli nepřijde druhé klepnutí
                 performClick();
                 host.onIslandTap(mode);
+                return true;
+            }
+
+            @Override
+            public boolean onSingleTapConfirmed(MotionEvent e) {
+                if (!doubleTapArmed()) return false;
+                performClick();
+                host.onIslandTap(mode);
+                return true;
+            }
+
+            @Override
+            public boolean onDoubleTap(MotionEvent e) {
+                if (!doubleTapArmed()) return false;
+                haptic(HapticFeedbackConstants.CONTEXT_CLICK);
+                host.onIslandDoubleTap(mode);
                 return true;
             }
 
@@ -419,7 +439,19 @@ public class IslandView extends ViewGroup {
         switch (m) {
             case MEDIA_COMPACT:
             case CALL_COMPACT:
-            case LIVE_COMPACT:
+            case LIVE_COMPACT: {
+                // Krátký text vpravo („Zapnuto“, „za 9 min“) se má vejít celý: ostrůvek kvůli němu kousek
+                // povyroste. Dlouhé názvy se dál zkrátí, aby ostrůvek nezabral celou lištu.
+                int side = compactSide;
+                if (lcValue.getVisibility() == VISIBLE) {
+                    int need = textWidth(lcValue) + liveCompact.getPaddingRight() + dp(4);
+                    side = Math.max(compactSide, Math.min(need, compactSide + dp(40)));
+                }
+                lcValue.setMaxWidth(Math.max(dp(24), side - liveCompact.getPaddingRight() - dp(4)));
+                w = even(baseH + 2 * side);
+                h = Math.round(baseH);
+                break;
+            }
             case CALIBRATE:
                 w = even(baseH + 2 * compactSide);
                 h = Math.round(baseH);
@@ -514,6 +546,13 @@ public class IslandView extends ViewGroup {
      * stavového řádku (stažení lišty) zůstává normálně ovladatelný.
      */
     private void applyTouch(float w, float h, boolean touchable) {
+        if (emptyTouchNow()) {
+            // Prázdný ostrůvek s vlastními gesty: neviditelná plocha kolem kamery, o kousek větší než kruh.
+            float[] t = target(Mode.IDLE);
+            w = Math.max(t[0] + dp(28), dp(76));
+            h = t[1] + dp(8);
+            touchable = true;
+        }
         int left = Math.round(centerX - w / 2f);
         int width = Math.max(1, Math.round(w));
         int height = Math.max(1, (int) Math.ceil(topY + h));
@@ -741,6 +780,27 @@ public class IslandView extends ViewGroup {
     }
 
     /** Přehraje animovaný lem kolem ostrůvku (jen když je ostrůvek vidět). */
+    private boolean emptyTouch, emptyDoubleTap;
+
+    /**
+     * Vlastní gesta na prázdném ostrůvku: {@code touch} = ostrůvek teď nic neukazuje a nějaké gesto je
+     * nastavené; {@code doubleTap} = čekat na dvojité klepnutí (jinak se klepnutí hlásí hned).
+     */
+    public void setEmptyGestures(boolean touch, boolean doubleTap) {
+        if (touch == emptyTouch && doubleTap == emptyDoubleTap) return;
+        emptyTouch = touch;
+        emptyDoubleTap = doubleTap;
+        applyTouch(toW, toH, mode.isTouchable());
+    }
+
+    private boolean emptyTouchNow() {
+        return emptyTouch && (mode == Mode.HIDDEN || mode == Mode.IDLE);
+    }
+
+    private boolean doubleTapArmed() {
+        return emptyDoubleTap && emptyTouchNow();
+    }
+
     public void playGlow(int style) {
         if (mode == Mode.HIDDEN) return;
         glow.play(style);

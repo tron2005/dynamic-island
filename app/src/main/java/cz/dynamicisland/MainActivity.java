@@ -190,6 +190,7 @@ public class MainActivity extends Activity {
                 v -> startActivity(new Intent(this, AppsActivity.class)));
 
         setupAwake();
+        setupGestures();
         setupShizuku();
         setupEdge();
 
@@ -410,6 +411,88 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) {
         }
         refreshShizuku();
+    }
+
+    // ------------------------------------------------------------------ gesta
+
+    private void setupGestures() {
+        ViewGroup card = findViewById(R.id.card_gestures);
+        for (int i = 0; i < Gestures.KEYS.length; i++) {
+            String key = Gestures.KEYS[i];
+            TextView[] sub = new TextView[1];
+            sub[0] = Rows.addNav(this, card, Gestures.TITLES[i], v -> chooseGesture(key, sub[0]));
+            sub[0].setText(Gestures.label(this, Gestures.get(sp, key)));
+            sub[0].setVisibility(View.VISIBLE);
+        }
+        TextView note = new TextView(this, null, 0, R.style.RowSubtitle);
+        note.setText(R.string.gestures_note);
+        note.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 12));
+        card.addView(note);
+    }
+
+    /** Výběr akce pro jedno gesto; „Otevřít aplikaci…“ pokračuje výběrem aplikace. */
+    private void chooseGesture(String key, TextView subtitle) {
+        String current = Gestures.get(sp, key);
+        String[] labels = new String[Gestures.ACTIONS.length];
+        int checked = 0;
+        for (int i = 0; i < labels.length; i++) {
+            labels[i] = getString(Gestures.ACTION_NAMES[i]);
+            boolean isApp = Gestures.APP.equals(Gestures.ACTIONS[i]) && current.startsWith(Gestures.APP_PREFIX);
+            if (Gestures.ACTIONS[i].equals(current) || isApp) checked = i;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(Gestures.TITLES[java.util.Arrays.asList(Gestures.KEYS).indexOf(key)])
+                .setSingleChoiceItems(labels, checked, (d, which) -> {
+                    d.dismiss();
+                    String action = Gestures.ACTIONS[which];
+                    if (Gestures.APP.equals(action)) chooseGestureApp(key, subtitle);
+                    else saveGesture(key, action, subtitle);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void chooseGestureApp(String key, TextView subtitle) {
+        PackageManager pm = getPackageManager();
+        Intent launcher = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        List<android.content.pm.ResolveInfo> found = pm.queryIntentActivities(launcher, 0);
+        java.util.Map<String, CharSequence> apps = new java.util.TreeMap<>();
+        java.util.Map<String, android.content.pm.ResolveInfo> info = new java.util.HashMap<>();
+        for (android.content.pm.ResolveInfo r : found) {
+            String pkg = r.activityInfo.packageName;
+            if (pkg.equals(getPackageName()) || info.containsKey(pkg)) continue;
+            info.put(pkg, r);
+            apps.put(pkg, r.loadLabel(pm));
+        }
+        List<String> pkgs = new ArrayList<>(apps.keySet());
+        java.text.Collator col = java.text.Collator.getInstance(new java.util.Locale("cs"));
+        pkgs.sort((a, b) -> col.compare(apps.get(a).toString(), apps.get(b).toString()));
+        int size = Ui.dp(this, 32), gap = Ui.dp(this, 16);
+        android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<String>(this,
+                android.R.layout.select_dialog_item, pkgs) {
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
+                TextView t = (TextView) super.getView(position, convertView, parent);
+                String pkg = getItem(position);
+                t.setText(apps.get(pkg));
+                android.graphics.drawable.Drawable icon = info.get(pkg).loadIcon(pm);
+                icon.setBounds(0, 0, size, size);
+                t.setCompoundDrawablesRelative(icon, null, null, null);
+                t.setCompoundDrawablePadding(gap);
+                return t;
+            }
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.gesture_pick_app)
+                .setAdapter(adapter, (d, which) -> saveGesture(key, Gestures.APP_PREFIX + pkgs.get(which), subtitle))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void saveGesture(String key, String action, TextView subtitle) {
+        sp.edit().putString(key, action).apply();
+        subtitle.setText(Gestures.label(this, action));
+        if (!Gestures.NONE.equals(action)) Toast.makeText(this, R.string.gestures_try, Toast.LENGTH_LONG).show();
     }
 
     /** Stav Shizuku jednou větou a jedno tlačítko, které vede k dalšímu kroku. */

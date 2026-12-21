@@ -31,6 +31,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.view.KeyEvent;
 import android.service.quicksettings.TileService;
 import android.text.format.DateFormat;
 import android.util.Log;
@@ -640,6 +641,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     private Mode computeMode() {
+        nothingToShow = false;
         if (!prefs.enabled || !screenOn || cutout == null || !cutout.portrait) return Mode.HIDDEN;
         if (!prefs.showOnLock && !calibrating && isKeyguardLocked()) return Mode.HIDDEN;
         if (calibrating && calibrationPreview == PREVIEW_COMPACT) return Mode.CALIBRATE;
@@ -665,9 +667,13 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         boolean media = mediaVisible(mi);
         if (liveVisible(lv) && !(lv.lowPriority && media)) return Mode.LIVE_COMPACT;
         if (media) return Mode.MEDIA_COMPACT;
+        nothingToShow = !calibrating && !isKeyguardLocked();
         if (prefs.alwaysShow || calibrating) return Mode.IDLE;
         return Mode.HIDDEN;
     }
+
+    /** Poslední výpočet režimu skončil u prázdného ostrůvku (ne kvůli zámku, hře nebo skryté aplikaci). */
+    private boolean nothingToShow;
 
     /** Uživatel chce, aby se ostrůvek v otevřené aplikaci schoval (Výběr aplikací). */
     private boolean hiddenInForegroundApp() {
@@ -687,6 +693,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         island.setCalibrationTint(calibrating);
         if (m != island.getMode()) Log.d(TAG, "režim " + island.getMode() + " → " + m + " (popředí " + foregroundPkg + ")");
         island.setMode(m);
+        island.setEmptyGestures(prefs.gesturesActive && nothingToShow,
+                !Gestures.NONE.equals(prefs.gesture(Gestures.DOUBLE)));
         if (m == Mode.LIVE_EXPANDED) island.refreshSize();
         handler.removeCallbacks(progressTick);
         if (m == Mode.MEDIA_EXPANDED) handler.post(progressTick);
@@ -1494,6 +1502,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     @Override
     public void onIslandTap(Mode mode) {
+        if (emptyGesture(mode, Gestures.TAP)) return;
         switch (mode) {
             case MEDIA_COMPACT:
                 mediaExpanded = true;
@@ -1558,6 +1567,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     @Override
     public void onIslandLongPress(Mode mode) {
+        if (emptyGesture(mode, Gestures.LONG)) return;
         switch (mode) {
             case MEDIA_COMPACT:
             case MEDIA_EXPANDED:
@@ -1581,6 +1591,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     @Override
     public void onIslandSwipe(Mode mode, boolean up) {
+        if (!up && emptyGesture(mode, Gestures.DOWN)) return;
         switch (mode) {
             case MEDIA_COMPACT:
                 if (!up) {
@@ -1618,9 +1629,114 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     @Override
     public void onIslandSwipeSide(Mode mode, boolean toLeft) {
+        if (emptyGesture(mode, toLeft ? Gestures.LEFT : Gestures.RIGHT)) return;
         if (mode != Mode.MEDIA_COMPACT && mode != Mode.MEDIA_EXPANDED) return;
         onMediaCommand(toLeft ? IslandView.CMD_NEXT : IslandView.CMD_PREV);
         haptic(HapticFeedbackConstants.GESTURE_END);
+    }
+
+    @Override
+    public void onIslandDoubleTap(Mode mode) {
+        emptyGesture(mode, Gestures.DOUBLE);
+    }
+
+    // ------------------------------------------------------------------ vlastní gesta
+
+    /** Gesto na prázdném ostrůvku: provede akci, kterou si uživatel vybral. @return true = obslouženo */
+    private boolean emptyGesture(Mode mode, String key) {
+        if (mode != Mode.HIDDEN && mode != Mode.IDLE) return false;
+        if (!prefs.gesturesActive || !nothingToShow) return false;
+        runGestureAction(prefs.gesture(key));
+        return true;
+    }
+
+    /** Provede akci gesta (i pro tlačítko Vyzkoušet v nastavení). */
+    void runGestureAction(String action) {
+        if (Gestures.NONE.equals(action)) return;
+        haptic(HapticFeedbackConstants.CONFIRM);
+        if (action.startsWith(Gestures.APP_PREFIX)) {
+            Intent i = getPackageManager().getLaunchIntentForPackage(action.substring(Gestures.APP_PREFIX.length()));
+            if (i != null) startFromIsland(i);
+            return;
+        }
+        switch (action) {
+            case Gestures.NOTIFICATIONS:
+                performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
+                break;
+            case Gestures.QUICK:
+                performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS);
+                break;
+            case Gestures.TORCH:
+                toggleTorch();
+                break;
+            case Gestures.PLAY:
+                mediaKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
+                break;
+            case Gestures.NEXT:
+                mediaKey(KeyEvent.KEYCODE_MEDIA_NEXT);
+                break;
+            case Gestures.PREV:
+                mediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS);
+                break;
+            case Gestures.SCREENSHOT:
+                // Chvilku počkat, ať na snímku není rozpracovaná animace ostrůvku.
+                handler.postDelayed(() -> performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT), 250);
+                break;
+            case Gestures.LOCK:
+                performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
+                break;
+            case Gestures.AWAKE:
+                cycleKeepAwake();
+                break;
+            case Gestures.RECENTS:
+                performGlobalAction(GLOBAL_ACTION_RECENTS);
+                break;
+            case Gestures.CAMERA:
+                startFromIsland(new Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA));
+                break;
+            default:
+                break;
+        }
+    }
+
+    private void startFromIsland(Intent i) {
+        try {
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Gesto: aplikaci nejde otevřít", e);
+        }
+    }
+
+    /** Hudba bez ohledu na to, jestli ji ostrůvek zrovna ukazuje – pokračuje i poslední pozastavená. */
+    private void mediaKey(int code) {
+        AudioManager am = getSystemService(AudioManager.class);
+        if (am == null) return;
+        long now = SystemClock.uptimeMillis();
+        am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0));
+        am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, code, 0));
+    }
+
+    private void toggleTorch() {
+        if (cameraManager == null) return;
+        if (!torchesOn.isEmpty()) {
+            turnTorchOff();
+            return;
+        }
+        try {
+            for (String id : cameraManager.getCameraIdList()) {
+                android.hardware.camera2.CameraCharacteristics ch = cameraManager.getCameraCharacteristics(id);
+                Boolean flash = ch.get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE);
+                Integer facing = ch.get(android.hardware.camera2.CameraCharacteristics.LENS_FACING);
+                if (Boolean.TRUE.equals(flash) && facing != null
+                        && facing == android.hardware.camera2.CameraCharacteristics.LENS_FACING_BACK) {
+                    cameraManager.setTorchMode(id, true);
+                    return;
+                }
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Svítilnu nelze zapnout", e);
+        }
     }
 
     @Override

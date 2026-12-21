@@ -22,6 +22,7 @@ Vyladěno pro Pixel 11 Pro, podporuje i Pixel 8 až 10 a Samsung Galaxy S22 až 
 | **Svítilna** | žlutá ikona + „Zapnuto“, dokud svítí | klepnutí = vypnout |
 | **Systémové události** | režim zvonění, Nerušit, režim letadlo, slabá baterie, nabito, odpojení nabíječky, Wi-Fi, VPN, hotspot, instalace a aktualizace aplikací, kamera nebo mikrofon v použití (zelená / oranžová tečka); každou jde zapnout zvlášť | klepnutí / tah nahoru = zavřít |
 | **Nezhasínat displej** | ☕ s odpočtem; zapíná se dlaždicí v rychlém nastavení (5 min → 15 min → 30 min → 1 h → bez omezení) | klepnutí = vypnout |
+| **Prázdný ostrůvek** | nic (je neviditelný kolem kamery) | vlastní gesta: klepnutí, dvojité klepnutí, podržení a přejetí dolů, doleva a doprava; akce na výběr (lišta oznámení, rychlé nastavení, svítilna, hudba, snímek obrazovky, zamknout, nezhasínat, přepínání aplikací, fotoaparát, libovolná aplikace) – *Funkce* → Gesta na ostrůvku |
 
 Ostrůvek se sám schová v režimu celé obrazovky (videa, hry), na šířku, při vypnutém displeji
 a volitelně i uvnitř aplikace, ze které obsah pochází. V *Funkce → Aplikace* jde u každé aplikace vypnout
