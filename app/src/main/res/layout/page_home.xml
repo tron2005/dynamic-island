@@ -252,6 +252,28 @@
                     android:paddingEnd="8dp"
                     android:text="@string/test_bluetooth" />
             </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/test_alarm"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/test_alarm" />
+
+                <Button
+                    android:id="@+id/test_meeting"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="@string/test_meeting" />
+            </LinearLayout>
         </LinearLayout>
 
         <TextView

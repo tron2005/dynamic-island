@@ -67,8 +67,28 @@ public class NotificationListener extends NotificationListenerService {
             if (getPackageName().equals(sbn.getPackageName())) continue;
             NotifInfo info = parse(this, sbn);
             if (info.callType != NotifInfo.CALL_NONE) s.onCallNotification(info);
+            else if (markAlarm(this, sbn, info)) s.onLiveNotification(info);
             else if (isLive(sbn, info, null)) s.onLiveNotification(info);
         }
+    }
+
+    /**
+     * Zvonící budík nebo doběhlá minutka: aplikace Hodiny k oznámení přidá celoobrazovkové okno.
+     * Běžící minutka nebo budík „za 2 hodiny“ ho nemají, ty zůstanou obyčejnou živou aktivitou.
+     */
+    static boolean markAlarm(Context ctx, StatusBarNotification sbn, NotifInfo info) {
+        Notification n = sbn.getNotification();
+        if (n.fullScreenIntent == null) return false;
+        boolean clockApp = sbn.getPackageName().toLowerCase(java.util.Locale.ROOT).contains("clock");
+        if (!Notification.CATEGORY_ALARM.equals(n.category) && !clockApp) return false;
+        info.alarm = true;
+        info.accent = ctx.getColor(R.color.island_orange);
+        info.chrono = false;   // minutka po doběhnutí počítá čas navíc – v ostrůvku stačí tlačítka
+        if (TextUtils.isEmpty(info.title) && TextUtils.isEmpty(info.text)) {
+            info.title = info.appName;
+            info.text = ctx.getString(R.string.alarm_ringing);
+        }
+        return true;
     }
 
     /**
@@ -112,6 +132,10 @@ public class NotificationListener extends NotificationListenerService {
 
         if (info.callType != NotifInfo.CALL_NONE) {
             s.onCallNotification(info);
+            return;
+        }
+        if (markAlarm(this, sbn, info)) {
+            s.onLiveNotification(info);
             return;
         }
         if (isLive(sbn, info, rankingMap)) {

@@ -2,6 +2,11 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.10.0 — 21. 12. 2026
+- Zvonící budík a doběhlá minutka rozbalí ostrůvek s tlačítky Odložit a Vypnout, takže je vypneš, aniž bys opustil rozdělanou aplikaci. → Funkce
+- Nová volba Události z kalendáře: pár minut před schůzkou ostrůvek ukáže, co tě čeká a za jak dlouho. U online schůzky (Meet, Teams, Zoom) přidá tlačítko Připojit. Zapíná se ve Funkcích a zeptá se na přístup ke kalendáři. → Funkce
+- Na Přehledu přibyly ukázky Budík a Schůzka. → Přehled
+
 ## 1.9.2 — 21. 12. 2026
 - Údaje o telefonu nově ukazují i aplikace, ve kterých se má ostrůvek schovat, a poslední přepnutí mezi aplikacemi. Když se ostrůvek někde neschová, jde z nich poznat proč. → O aplikaci
 

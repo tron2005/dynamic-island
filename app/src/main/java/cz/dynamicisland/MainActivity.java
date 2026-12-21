@@ -40,6 +40,12 @@ public class MainActivity extends Activity {
 
     private static final String STATE_TAB = "tab";
     private static final int REQ_BLUETOOTH = 1;
+    private static final int REQ_CALENDAR = 2;
+    /** Volba „Ukázat předem“ je vidět jen se zapnutým kalendářem. */
+    private View calendarLead;
+    private final SharedPreferences.OnSharedPreferenceChangeListener prefListener = (p, key) -> {
+        if (Prefs.CALENDAR.equals(key)) refreshCalendarLead();
+    };
     private static final int TAB_HOME = 0, TAB_FEATURES = 1, TAB_LOOK = 2, TAB_ABOUT = 3;
     private static final int[] TAB_PAGES = {R.id.page_home, R.id.page_features, R.id.page_look, R.id.page_about};
     private static final int[] TAB_LABELS = {R.string.tab_home, R.string.tab_features, R.string.tab_look,
@@ -136,6 +142,22 @@ public class MainActivity extends Activity {
                     requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, REQ_BLUETOOTH);
                     return false;
                 }));
+        addSwitch(features, Prefs.ALARMS, R.string.opt_alarms, R.string.opt_alarms_sub);
+        // Události z kalendáře: zapnout jde, až když uživatel povolí kalendář.
+        switchRefreshers.add(Rows.addSwitch(this, sp, features, Prefs.CALENDAR, R.string.opt_calendar,
+                R.string.opt_calendar_sub, on -> {
+                    if (!on || Permissions.calendar(this)) return true;
+                    requestPermissions(new String[]{Manifest.permission.READ_CALENDAR}, REQ_CALENDAR);
+                    return false;
+                }));
+        LinearLayout lead = new LinearLayout(this);
+        lead.setOrientation(LinearLayout.VERTICAL);
+        features.addView(lead);
+        Rows.addSlider(this, sp, lead, Prefs.CALENDAR_LEAD, Prefs.DEF_CALENDAR_LEAD, 2, 30,
+                R.string.opt_calendar_lead, v -> getString(R.string.cal_lead_value, v), IslandService.PREVIEW_NONE);
+        calendarLead = lead;
+        refreshCalendarLead();
+        sp.registerOnSharedPreferenceChangeListener(prefListener);
         TextView[] systemSub = new TextView[1];
         switchRefreshers.add(Rows.addSwitchWithMore(this, sp, features, Prefs.SYSTEM, R.string.opt_system, systemSub,
                 v -> startActivity(new Intent(this, EventsActivity.class))));
@@ -170,6 +192,8 @@ public class MainActivity extends Activity {
         findViewById(R.id.test_timer).setOnClickListener(v -> withService(IslandService::testTimer));
         findViewById(R.id.test_download).setOnClickListener(v -> withService(IslandService::testDownload));
         findViewById(R.id.test_bluetooth).setOnClickListener(v -> withService(IslandService::testBluetooth));
+        findViewById(R.id.test_alarm).setOnClickListener(v -> withService(IslandService::testAlarm));
+        findViewById(R.id.test_meeting).setOnClickListener(v -> withService(IslandService::testMeeting));
         tabNames = new String[TAB_LABELS.length];
         for (int i = 0; i < tabNames.length; i++) tabNames[i] = getString(TAB_LABELS[i]);
         setupAbout();
@@ -261,22 +285,34 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
-        if (requestCode != REQ_BLUETOOTH) return;
+        boolean calendar = requestCode == REQ_CALENDAR;
+        if (requestCode != REQ_BLUETOOTH && !calendar) return;
+        String permission = calendar ? Manifest.permission.READ_CALENDAR : Manifest.permission.BLUETOOTH_CONNECT;
         boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
         if (granted) {
-            sp.edit().putBoolean(Prefs.BLUETOOTH, true).apply();
+            sp.edit().putBoolean(calendar ? Prefs.CALENDAR : Prefs.BLUETOOTH, true).apply();
             for (Runnable r : switchRefreshers) r.run();
-        } else if (shouldShowRequestPermissionRationale(Manifest.permission.BLUETOOTH_CONNECT)) {
-            Toast.makeText(this, R.string.bt_denied, Toast.LENGTH_LONG).show();
+        } else if (shouldShowRequestPermissionRationale(permission)) {
+            Toast.makeText(this, calendar ? R.string.cal_denied : R.string.bt_denied, Toast.LENGTH_LONG).show();
         } else {
             // Systém se už znovu nezeptá – poradíme, kde povolení najít.
             new AlertDialog.Builder(this)
-                    .setTitle(R.string.bt_denied_title)
-                    .setMessage(R.string.bt_denied_forever)
+                    .setTitle(calendar ? R.string.cal_denied_title : R.string.bt_denied_title)
+                    .setMessage(calendar ? R.string.cal_denied_forever : R.string.bt_denied_forever)
                     .setPositiveButton(R.string.bt_open_settings, (d, w) -> Permissions.openAppInfo(this))
                     .setNegativeButton(android.R.string.cancel, null)
                     .show();
         }
+    }
+
+    private void refreshCalendarLead() {
+        calendarLead.setVisibility(sp.getBoolean(Prefs.CALENDAR, false) ? View.VISIBLE : View.GONE);
+    }
+
+    @Override
+    protected void onDestroy() {
+        sp.unregisterOnSharedPreferenceChangeListener(prefListener);
+        super.onDestroy();
     }
 
     @Override
@@ -292,6 +328,9 @@ public class MainActivity extends Activity {
         // Povolení Bluetooth šlo mezitím odebrat v nastavení systému – pak funkci vypneme.
         if (sp.getBoolean(Prefs.BLUETOOTH, false) && !Permissions.bluetooth(this)) {
             sp.edit().putBoolean(Prefs.BLUETOOTH, false).apply();
+        }
+        if (sp.getBoolean(Prefs.CALENDAR, false) && !Permissions.calendar(this)) {
+            sp.edit().putBoolean(Prefs.CALENDAR, false).apply();
         }
         for (Runnable r : switchRefreshers) r.run();   // mohlo se přepnout dlaždicí
         eventsSummary.setText(getString(R.string.opt_system_summary, Prefs.enabledEvents(this), Prefs.EVENT_KEYS.length));

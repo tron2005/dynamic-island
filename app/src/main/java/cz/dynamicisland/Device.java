@@ -118,6 +118,9 @@ final class Device {
                 .append(p.sizeAdjust).append(" px, šířka kompaktního ").append(p.compactWidthDp).append(" dp")
                 .append(p.calRef > 0 ? " (nastaveno při kratší straně " + p.calRef + " px)" : "").append('\n');
         b.append("Běh na pozadí bez omezení: ").append(Permissions.background(c) ? "ano" : "ne").append('\n');
+        b.append("Budík: ").append(p.alarms ? "zapnuto" : "vypnuto").append(", kalendář: ")
+                .append(p.calendar ? "zapnuto" : "vypnuto").append(" (povolení ")
+                .append(Permissions.calendar(c) ? "ano" : "ne").append(", ").append(p.calendarLead).append(" min předem)\n");
         b.append("Schovat v aplikacích: ").append(p.hideIn.isEmpty() ? "–" : String.join(", ", p.hideIn))
                 .append(", schovat v aplikaci obsahu: ").append(p.hideInApp ? "ano" : "ne").append('\n');
         IslandService s = IslandService.get();

@@ -128,6 +128,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private boolean wifiShown, vpnShown;
     private final List<Runnable> demoSteps = new ArrayList<>();
     private BluetoothWatcher bluetooth;
+    private CalendarWatcher calendarWatcher;
+    /** Zvonící budík je rozbalený, dokud ho uživatel nezavře nebo nepřestane zvonit. */
+    private boolean alarmOpen;
     /** Adresa zařízení, jehož připojení právě ukazuje pilulka (aby se do ní doplnila baterie). */
     private String btShowing;
     private boolean screenOn = true;
@@ -198,6 +201,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 case Intent.ACTION_SCREEN_ON:
                 case Intent.ACTION_USER_PRESENT:
                     screenOn = true;
+                    if (calendarWatcher != null) calendarWatcher.refresh();   // při zhasnutém displeji mohl spát
                     updateState();
                     break;
                 case Intent.ACTION_POWER_CONNECTED:
@@ -296,6 +300,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             Log.w(TAG, "Nelze sledovat Bluetooth", e);
             bluetooth = null;
         }
+        calendarWatcher = new CalendarWatcher(this, handler, calendarListener);
+        calendarWatcher.update(prefs.calendar, prefs.calendarLead);
         cameraManager = getSystemService(CameraManager.class);
         if (cameraManager != null) {
             try {
@@ -395,6 +401,11 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             bluetooth.stop();
             bluetooth = null;
         }
+        if (calendarWatcher != null) {
+            CalendarWatcher w = calendarWatcher;
+            calendarWatcher = null;
+            w.stop();
+        }
         if (networkCallbacksRegistered) {
             try {
                 connectivity.unregisterNetworkCallback(wifiCallback);
@@ -458,6 +469,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         prefs = Prefs.load(this);
         // Povolení Bluetooth je čerstvě udělené – zapamatovat si, co už je připojené.
         if (prefs.bluetooth && !hadBluetooth && bluetooth != null) bluetooth.seedConnected();
+        if (calendarWatcher != null) calendarWatcher.update(prefs.calendar, prefs.calendarLead);
         relayout(true);
         updateState();
     }
@@ -541,6 +553,10 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         for (NotifInfo n : live.values()) {
             if (TORCH_KEY.equals(n.key)) {
                 if (!prefs.system || !prefs.evTorch) continue;
+            } else if (n.calendar) {
+                if (!prefs.calendar && !n.test) continue;
+            } else if (n.alarm) {
+                if (!n.test && (!prefs.alarms || prefs.noActivity.contains(n.packageName))) continue;
             } else if (!AWAKE_KEY.equals(n.key)) {    // Nezhasínat zapnul uživatel sám, ukazuje se vždy
                 if (n.system ? !prefs.system : !prefs.live) continue;
                 if (!n.system && !n.test && prefs.noActivity.contains(n.packageName)) continue;
@@ -552,7 +568,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     private boolean liveVisible(NotifInfo n) {
         if (n == null) return false;
-        if (n.system || n.test || liveExpanded) return true;
+        if (n.system || n.test || n.calendar || liveExpanded) return true;
         return !(prefs.hideInApp && n.packageName.equals(foregroundPkg));
     }
 
@@ -564,10 +580,14 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (incomingCall != null && prefs.calls) return Mode.CALL_INCOMING;
         if (fullscreen && prefs.hideFullscreen && !calibrating) return Mode.HIDDEN;
         if (hiddenInForegroundApp() && !calibrating) return Mode.HIDDEN;
+        NotifInfo lv = currentLive();
+        // Zvonící budík má přednost; v otevřených Hodinách je vidět i bez ostrůvku.
+        if (lv != null && lv.alarm && alarmOpen && (lv.test || !lv.packageName.equals(foregroundPkg))) {
+            return Mode.LIVE_EXPANDED;
+        }
         if (popup != null) return Mode.NOTIFICATION;
         if (statusShowing) return Mode.STATUS;
         if (charging) return Mode.CHARGING;
-        NotifInfo lv = currentLive();
         if (liveExpanded && lv != null) return Mode.LIVE_EXPANDED;
         MediaInfo mi = currentMedia();
         if (mediaExpanded && mediaVisible(mi)) return Mode.MEDIA_EXPANDED;
@@ -676,6 +696,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             pw.println("schovat v aplikaci obsahu=" + prefs.hideInApp + " celá obrazovka=" + fullscreen
                     + " kalibrace=" + calibrating + " displej=" + screenOn);
         }
+        pw.println("budík=" + prefs.alarms + " rozbalený=" + alarmOpen + " kalendář=" + prefs.calendar
+                + " předem=" + prefs.calendarLead + " min povolen=" + Permissions.calendar(this)
+                + " stav=" + (calendarWatcher != null ? calendarWatcher.debugState() : "–"));
         pw.println("hudba=" + (media != null ? media.packageName + " hraje=" + media.playing : "–")
                 + " živé=" + live.keySet());
         pw.println(windowLog());
@@ -775,9 +798,18 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     void onLiveNotification(NotifInfo n) {
         if (!n.system && !n.test) RecentApps.note(this, n.packageName);
         if (island == null) return;
-        live.put(n.key, n);   // u existujícího klíče zůstává původní pořadí
+        NotifInfo prev = live.put(n.key, n);   // u existujícího klíče zůstává původní pořadí
+        if (n.alarm && (prev == null || !prev.alarm)) {
+            alarmOpen = true;                    // nově zvoní – rozbalit s tlačítky
+            handler.removeCallbacks(collapseTimeout);
+        }
         updateState();
     }
+
+    private final CalendarWatcher.Listener calendarListener = event -> {
+        if (event == null) onLiveEnded(CalendarWatcher.KEY);
+        else onLiveNotification(event);
+    };
 
     void onLiveEnded(String key) {
         if (live.remove(key) != null) updateState();
@@ -1470,7 +1502,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             live.remove(lv.key);
             handler.removeCallbacks(testDownloadTick);
         } else if (index < lv.actions.size()) {
-            sendPending(lv.actions.get(index).intent);
+            NotifInfo.Action a = lv.actions.get(index);
+            if (a.run != null) a.run.run();
+            else sendPending(a.intent);
         }
         collapseLive();
     }
@@ -1515,6 +1549,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private void collapseLive() {
         handler.removeCallbacks(collapseTimeout);
         liveExpanded = false;
+        alarmOpen = false;
         updateState();
     }
 
@@ -1734,6 +1769,49 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         onLiveNotification(n);
         handler.removeCallbacks(clearTestTimer);
         handler.postDelayed(clearTestTimer, 30_500);
+    }
+
+    private final Runnable clearTestAlarm = () -> onLiveEnded("test-alarm");
+    private final Runnable clearTestMeeting = () -> onLiveEnded("test-meeting");
+
+    /** Ukázka zvonícího budíku: rozbalený ostrůvek s tlačítky Odložit a Vypnout. */
+    void testAlarm() {
+        NotifInfo n = testLive("test-alarm", R.drawable.ic_alarm, R.string.test_alarm_title, R.string.test_alarm_text);
+        n.alarm = true;
+        n.accent = getColor(R.color.island_orange);
+        n.actions.clear();
+        n.actions.add(new NotifInfo.Action(getString(R.string.test_alarm_snooze), null));
+        n.actions.add(new NotifInfo.Action(getString(R.string.test_alarm_stop), null));
+        live.remove(n.key);
+        onLiveNotification(n);
+        handler.removeCallbacks(clearTestAlarm);
+        handler.postDelayed(clearTestAlarm, 20_000);
+    }
+
+    /** Ukázka schůzky: nejdřív rozbalená s tlačítkem Připojit, pak v malém ostrůvku „5 min“. */
+    void testMeeting() {
+        NotifInfo n = testLive("test-meeting", R.drawable.ic_event, R.string.test_meeting_title,
+                R.string.test_meeting_text);
+        n.calendar = true;
+        n.accent = getColor(R.color.island_blue);
+        android.graphics.drawable.Drawable big = getDrawable(R.drawable.ic_event);
+        if (big != null) {
+            big = big.mutate();
+            big.setTint(n.accent);
+        }
+        n.icon = big;
+        n.compactValue = getString(R.string.cal_in_short, 5);
+        n.headerValue = getString(R.string.cal_in, 5);
+        n.valueColor = getColor(R.color.island_orange);
+        n.actions.clear();
+        n.actions.add(new NotifInfo.Action(getString(R.string.cal_join), null));
+        n.actions.add(new NotifInfo.Action(getString(R.string.cal_hide), null));
+        onLiveNotification(n);
+        liveExpanded = true;
+        scheduleCollapse();
+        updateState();
+        handler.removeCallbacks(clearTestMeeting);
+        handler.postDelayed(clearTestMeeting, 30_000);
     }
 
     private int testDownloadProgress;

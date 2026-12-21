@@ -28,6 +28,12 @@ final class Prefs {
     static final String SHOW_ON_LOCK = "show_on_lock";
     /** Sluchátka a Bluetooth – vypnuto, dokud uživatel nepovolí Bluetooth. */
     static final String BLUETOOTH = "show_bluetooth";
+    /** Zvonící budík a doběhlá minutka. */
+    static final String ALARMS = "show_alarms";
+    /** Události z kalendáře – vypnuto, dokud uživatel nepovolí kalendář. */
+    static final String CALENDAR = "show_calendar";
+    /** Kolik minut před začátkem se událost ukáže. */
+    static final String CALENDAR_LEAD = "calendar_lead_min";
 
     // Výběr aplikací: balíčky, u kterých se chování liší od výchozího.
     /** Oznámení těchto aplikací ostrůvek neukazuje. */
@@ -80,13 +86,15 @@ final class Prefs {
     static final int DEF_NOTIF_SECONDS = 5;
     static final int DEF_EXPANDED_SECONDS = 8;
     static final int EXPANDED_NEVER = 31;
+    static final int DEF_CALENDAR_LEAD = 10;
 
     /** Přepínače, které jsou po instalaci vypnuté: buď ruší často, nebo jsou jen pro někoho. */
     private static final Set<String> OFF_BY_DEFAULT = new HashSet<>(Arrays.asList(
-            ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS, BLUETOOTH));
+            ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS, BLUETOOTH, CALENDAR));
 
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
-    boolean showOnLock, bluetooth;
+    boolean showOnLock, bluetooth, alarms, calendar;
+    int calendarLead;
     Set<String> noNotif, noActivity, hideIn;
     boolean evTorch, evRinger, evDnd, evAirplane, evBatteryLow, evBatteryFull, evUnplugged, evWifi, evVpn, evApps;
     int offsetX, offsetY, sizeAdjust, compactWidthDp, notifSeconds, expandedSeconds, calRef;
@@ -149,6 +157,9 @@ final class Prefs {
         p.haptics = b(s, HAPTICS);
         p.showOnLock = b(s, SHOW_ON_LOCK);
         p.bluetooth = b(s, BLUETOOTH);
+        p.alarms = b(s, ALARMS);
+        p.calendar = b(s, CALENDAR);
+        p.calendarLead = s.getInt(CALENDAR_LEAD, DEF_CALENDAR_LEAD);
         p.noNotif = appSet(s, APPS_NO_NOTIF);
         p.noActivity = appSet(s, APPS_NO_ACTIVITY);
         p.hideIn = appSet(s, APPS_HIDE_IN);

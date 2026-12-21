@@ -13,10 +13,17 @@ final class NotifInfo {
     static final class Action {
         final CharSequence title;
         final PendingIntent intent;
+        /** Akce samotného ostrůvku (např. Skrýt u schůzky); má přednost před intent. */
+        final Runnable run;
 
         Action(CharSequence title, PendingIntent intent) {
+            this(title, intent, null);
+        }
+
+        Action(CharSequence title, PendingIntent intent, Runnable run) {
             this.title = title;
             this.intent = intent;
+            this.run = run;
         }
     }
 
@@ -40,6 +47,16 @@ final class NotifInfo {
     boolean system;
     /** Ustoupí hudbě i ostatním aktivitám (např. Nezhasínat displej). */
     boolean lowPriority;
+    /** Zvonící budík nebo doběhlá minutka: ostrůvek se sám rozbalí s tlačítky. */
+    boolean alarm;
+    /** Blížící se událost z kalendáře (vytváří ji ostrůvek sám). */
+    boolean calendar;
+    /** Barva ikony (např. barva kalendáře); 0 = bílá. */
+    int accent;
+    /** Krátký stav vpravo v kompaktním ostrůvku („9 min“) a v hlavičce rozbaleného („za 9 min“). */
+    CharSequence compactValue, headerValue;
+    /** Barva krátkého stavu; 0 = bílá. */
+    int valueColor;
 
     boolean hasProgress() {
         return progressMax > 0 && !indeterminate;
@@ -55,6 +72,7 @@ final class NotifInfo {
 
     /** Čím vyšší, tím důležitější pro kompaktní ostrůvek, když běží víc aktivit naráz. */
     int liveScore() {
+        if (alarm) return 10;
         if (lowPriority) return -1;
         if (isNavigation()) return 4;
         if (chrono && chronoCountDown) return 3;

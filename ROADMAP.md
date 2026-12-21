@@ -5,8 +5,7 @@ Přidáváme postupně, po jedné nebo dvou funkcích na verzi. Hotové věci se
 ## Další na řadě (navržené pořadí)
 
 1. **Pixel 8 až 10 a Samsung Galaxy S22 až S26**: přednastavení pro jednotlivé modely a návody pro Samsung, podrobně v části [Rozšíření na další telefony](#rozšíření-na-další-telefony).
-2. **Budík a kalendář**: zvonící budík s tlačítky Odložit a Vypnout, blížící se událost z kalendáře. U schůzky s odkazem na hovor (Meet, Teams, Zoom) tlačítko Připojit.
-3. **Volitelná integrace Shizuku**: jen pro toho, kdo ji chce. Základní verze funguje beze změny i bez Shizuku.
+2. **Volitelná integrace Shizuku**: jen pro toho, kdo ji chce. Základní verze funguje beze změny i bez Shizuku.
    - **Jak to uvidí uživatel**: v nastavení jedna sekce **Pokročilé (Shizuku)**, úplně dole, aby nepletla běžné uživatele.
      - Nahoře hlavní přepínač **Používat Shizuku** s krátkým vysvětlením jednou větou: „Shizuku dovolí ostrůvku pár věcí navíc, které Android běžným aplikacím nedovolí.“
      - Pod ním jasný stav s jedním tlačítkem, které vede k dalšímu kroku:

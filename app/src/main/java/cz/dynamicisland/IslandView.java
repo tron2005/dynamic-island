@@ -905,6 +905,7 @@ public class IslandView extends ViewGroup {
         // Kompaktní: ikona vlevo, čas / průběh / krátký text vpravo.
         lcIcon.setImageDrawable(liveIcon(n));
         if (n.system) lcIcon.setColorFilter(getContext().getColor(R.color.island_yellow));
+        else if (n.accent != 0) lcIcon.setColorFilter(n.accent);
         else lcIcon.clearColorFilter();
         lcChrono.setVisibility(GONE);
         lcValue.setVisibility(GONE);
@@ -918,10 +919,11 @@ public class IslandView extends ViewGroup {
             lcRing.setProgress(n.progressFraction());
             lcRing.setVisibility(VISIBLE);
         } else {
-            CharSequence v = !TextUtils.isEmpty(n.title) ? n.title : n.text;
+            CharSequence v = n.compactValue != null ? n.compactValue : !TextUtils.isEmpty(n.title) ? n.title : n.text;
             lcValue.setText(v);
             int c = n.system ? getContext().getColor(R.color.island_yellow)
                     : n.isNavigation() ? getContext().getColor(R.color.island_green) : Color.WHITE;
+            if (n.valueColor != 0) c = n.valueColor;
             lcValue.setTextColor(c);
             lcValue.setVisibility(TextUtils.isEmpty(v) ? GONE : VISIBLE);
         }
@@ -936,6 +938,8 @@ public class IslandView extends ViewGroup {
             leHeaderChrono.setVisibility(VISIBLE);
         } else if (n.hasProgress()) {
             leHeaderRight.setText(getContext().getString(R.string.battery_level, Math.round(n.progressFraction() * 100)));
+        } else if (n.headerValue != null) {
+            leHeaderRight.setText(n.headerValue);
         }
         Drawable big = n.icon != null ? n.icon : liveIcon(n);
         leIcon.setImageDrawable(big);

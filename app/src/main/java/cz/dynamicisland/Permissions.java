@@ -57,6 +57,12 @@ final class Permissions {
         }
     }
 
+    /** Kalendář: kvůli času, názvu a odkazu nejbližší události. */
+    static boolean calendar(Context c) {
+        return c.checkSelfPermission(android.Manifest.permission.READ_CALENDAR)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED;
+    }
+
     /** Bluetooth („Zařízení v okolí“): kvůli názvu a baterii připojených sluchátek. */
     static boolean bluetooth(Context c) {
         return c.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT)
