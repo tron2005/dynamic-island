@@ -316,6 +316,14 @@
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
                     android:text="@string/test_meeting" />
+
+                <Button
+                    android:id="@+id/test_unlock"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="@string/test_unlock" />
             </LinearLayout>
         </LinearLayout>
 

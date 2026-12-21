@@ -171,6 +171,13 @@ public class IslandView extends ViewGroup {
     private android.animation.ObjectAnimator mcSpin;
     private int skin = SKIN_DEFAULT, artShape = SHAPE_ROUNDED, playerBg = BG_BLACK;
     private boolean artLogo;
+    /** Vpravo v malém ostrůvku: sloupce, vlna, tečky (EqualizerView.STYLE_*), název skladby, nebo nic. */
+    static final int VIZ_BARS = 0, VIZ_WAVE = 1, VIZ_DOTS = 2, VIZ_TITLE = 3, VIZ_NONE = 4;
+    /** Barva přehrávače: podle obalu alba, podle tapety, bílá. */
+    static final int COLOR_ART = 0, COLOR_WALLPAPER = 1, COLOR_WHITE = 2;
+    private int viz = VIZ_BARS, playerColor = COLOR_ART;
+    private boolean straightTimeline;
+    private TextView mcTitle;
     private MediaInfo boundMedia;
     /** Zmenšený obal alba – roztažený přes ostrůvek dává měkké rozmazané pozadí. */
     private android.graphics.Bitmap blurArt;
@@ -248,6 +255,7 @@ public class IslandView extends ViewGroup {
 
         mcArt = mediaCompact.findViewById(R.id.art);
         mcEq = mediaCompact.findViewById(R.id.eq);
+        mcTitle = mediaCompact.findViewById(R.id.title);
 
         meHeader = mediaExpanded.findViewById(R.id.header);
         meHeaderIcon = mediaExpanded.findViewById(R.id.header_icon);
@@ -504,7 +512,11 @@ public class IslandView extends ViewGroup {
                 // Krátký text vpravo („Zapnuto“, „za 9 min“) se má vejít celý: ostrůvek kvůli němu kousek
                 // povyroste. Dlouhé názvy se dál zkrátí, aby ostrůvek nezabral celou lištu.
                 int side = compactSide;
-                if (lcValue.getVisibility() == VISIBLE) {
+                if (mode == Mode.MEDIA_COMPACT && viz == VIZ_TITLE) {
+                    int need = textWidth(mcTitle) + mediaCompact.getPaddingRight() + dp(4);
+                    side = Math.max(compactSide, Math.min(need, compactSide + dp(48)));
+                    mcTitle.setMaxWidth(Math.max(dp(24), side - mediaCompact.getPaddingRight() - dp(4)));
+                } else if (lcValue.getVisibility() == VISIBLE) {
                     int need = textWidth(lcValue) + liveCompact.getPaddingRight() + dp(4);
                     side = Math.max(compactSide, Math.min(need, compactSide + dp(40)));
                 }
@@ -881,7 +893,7 @@ public class IslandView extends ViewGroup {
             bgPaint.setAlpha(Math.round(a * 0x8C));   // ztmavit, ať je text čitelný
             canvas.drawRoundRect(pill, r, r, bgPaint);
         } else if (playerBg == BG_COLOR && boundMedia != null) {
-            int c = boundMedia.accent;
+            int c = playerAccent(boundMedia.accent);
             int top = Color.rgb(Math.round(Color.red(c) * 0.55f), Math.round(Color.green(c) * 0.55f),
                     Math.round(Color.blue(c) * 0.55f));
             bgPaint.setShader(new android.graphics.LinearGradient(pill.left, pill.top, pill.right, pill.bottom,
@@ -948,6 +960,29 @@ public class IslandView extends ViewGroup {
             }
         });
         wobbleAnim.start();
+    }
+
+    /** Další úpravy přehrávače: co je vpravo v malém ostrůvku, tvar časové osy a barva. */
+    public void setPlayerExtras(int viz, boolean straightTimeline, int color) {
+        if (viz == this.viz && straightTimeline == this.straightTimeline && color == playerColor) return;
+        boolean vizChanged = viz != this.viz;
+        this.viz = viz;
+        this.straightTimeline = straightTimeline;
+        playerColor = color;
+        meProgress.setWavy(!straightTimeline);
+        for (SkinPanel p : skinPanels) {
+            if (p != null && p.id == SKIN_VINYL) p.progress.setWavy(!straightTimeline);
+        }
+        if (boundMedia != null) bindMedia(boundMedia);
+        if (vizChanged && mode == Mode.MEDIA_COMPACT) refreshSize();
+        invalidate();
+    }
+
+    /** Barva přehrávače podle volby: obal alba, tapeta (Material You), nebo bílá. */
+    private int playerAccent(int art) {
+        if (playerColor == COLOR_WHITE) return Color.WHITE;
+        if (playerColor == COLOR_WALLPAPER) return getContext().getColor(android.R.color.system_accent1_200);
+        return art;
     }
 
     /** Ukazovat vlastní tlačítka hudební aplikace (oblíbit, náhodně…) v rozbaleném přehrávači. */
@@ -1095,7 +1130,7 @@ public class IslandView extends ViewGroup {
             if (vinyl != null) {
                 vinyl.setArt(mi.art, mi.accent);
                 vinyl.setPlaying(mi.playing);
-                progress.setColor(mi.accent);
+                progress.setColor(playerAccent(mi.accent));
             }
             play.setImageResource(mi.playing ? R.drawable.ic_pause : R.drawable.ic_play);
             progress.setPlaying(mi.playing);
@@ -1248,11 +1283,25 @@ public class IslandView extends ViewGroup {
         if (skinPanels[skin] != null) skinPanels[skin].bind(mi);
         setPlayMargin(mePlay, bindCustoms(mi, meCustom1, meCustom2, true) ? dp(18) : dp(28));
         updateCompactSpin(mi.playing);
-        mcEq.setColor(skin == SKIN_RETRO ? RETRO_GREEN : skin == SKIN_CASSETTE ? CASSETTE_ORANGE : mi.accent);
+        int accent = playerAccent(mi.accent);
+        mcEq.setColor(skin == SKIN_RETRO ? RETRO_GREEN : skin == SKIN_CASSETTE ? CASSETTE_ORANGE : accent);
         mcEq.setPlaying(mi.playing);
-        meEq.setColor(mi.accent);
+        mcEq.setStyle(viz == VIZ_WAVE ? EqualizerView.STYLE_WAVE : viz == VIZ_DOTS ? EqualizerView.STYLE_DOTS
+                : EqualizerView.STYLE_BARS);
+        mcEq.setVisibility(viz == VIZ_TITLE || viz == VIZ_NONE ? GONE : VISIBLE);
+        CharSequence song = !TextUtils.isEmpty(mi.title) ? mi.title : mi.appName;
+        if (viz == VIZ_TITLE) {
+            if (song != null && !song.toString().contentEquals(mcTitle.getText())) mcTitle.setText(song);
+            mcTitle.setTextColor(skin == SKIN_RETRO ? RETRO_GREEN : Color.WHITE);
+            mcTitle.setVisibility(VISIBLE);
+            mcTitle.setSelected(true);      // běžící text jede jen u „vybraného“ pole
+        } else {
+            mcTitle.setVisibility(GONE);
+            mcTitle.setSelected(false);
+        }
+        meEq.setColor(accent);
         meEq.setPlaying(mi.playing);
-        meProgress.setColor(mi.accent);
+        meProgress.setColor(accent);
         meProgress.setPlaying(mi.playing);
         meHeaderIcon.setImageDrawable(mi.appIcon);
         meHeaderLeft.setText(mi.appName);

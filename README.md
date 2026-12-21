@@ -7,9 +7,9 @@ Vyladěno pro Pixel 11 Pro, podporuje i Pixel 8 až 10 a Samsung Galaxy S22 až 
 | Stav | Co ukazuje | Gesta |
 |---|---|---|
 | **Kroužek** | černý kroužek kolem kamery (volitelně, *Vždy ukazovat kroužek*) | – |
-| **Hudba – kompaktní** | obal alba vlevo, ekvalizér v barvě obalu vpravo | klepnutí / tah dolů = rozbalit, švih doleva/doprava = další/předchozí skladba, podržení = otevřít aplikaci |
+| **Hudba – kompaktní** | obal alba vlevo, vpravo sloupce, vlna, tečky nebo běžící název skladby (na výběr) | klepnutí / tah dolů = rozbalit, švih doleva/doprava = další/předchozí skladba, podržení = otevřít aplikaci |
 | **Hudba – rozbalená** | aplikace, název, interpret, vlnitá časová osa (lze přetáčet), ⏮ ⏯ ⏭ a tlačítka hudební aplikace (třeba náhodně a oblíbit u Spotify) | klepnutí = otevřít aplikaci, tah nahoru nebo dotyk mimo = sbalit |
-| **Vzhled přehrávače** | skiny Výchozí, Retro (zelený displej, vizualizér), Kazeta (točící se cívky) a Deska (gramofon); u Výchozího kulatý obal, pozadí z rozmazaného obalu nebo v jeho barvě a logo aplikace na obalu | *Vzhled* → Přehrávač hudby, tlačítka Ukázat náhled a Obnovit původní vzhled |
+| **Vzhled přehrávače** | skiny Výchozí, Retro (zelený displej, vizualizér), Kazeta (točící se cívky) a Deska (gramofon); u Výchozího kulatý obal, pozadí z rozmazaného obalu nebo v jeho barvě a logo aplikace na obalu; vlnitá nebo rovná časová osa, barva podle obalu, tapety nebo bílá | *Vzhled* → Přehrávač hudby, tlačítka Ukázat náhled a Obnovit původní vzhled |
 | **Oznámení** | ikona/avatar, titulek, text (u chatů poslední zpráva), akční tlačítka; víc oznámení za sebou ukáže „1 z 3“ a nové oznámení ostrůvek krátce zavlní | klepnutí = otevřít, tah nahoru (rychlý i pomalý) = zavřít, přejetí doleva / doprava = starší / novější oznámení, podržení = připnout |
 | **Špendlík** | text, odkaz nebo fotka připnutá přes *Sdílet → Připnout do ostrůvku*; v malém ostrůvku červený špendlík a pár slov, po rozbalení celý text nebo náhled fotky; ustoupí hudbě, na zamčené obrazovce se neukazuje | klepnutí = rozbalit (Kopírovat, Otevřít odkaz, Odepnout), klepnutí na rozbalený nebo podržení = celý obsah v okně |
 | **Hlasitost** | proužek hlasitosti místo systémového panelu (zapíná se v *Funkce*; ve fotoaparátu, při hovoru a na zamčené obrazovce zůstává systémový) | tažení po proužku = doladit, klepnutí = systémový panel, tah nahoru = zavřít |
@@ -24,6 +24,7 @@ Vyladěno pro Pixel 11 Pro, podporuje i Pixel 8 až 10 a Samsung Galaxy S22 až 
 | **Sluchátka a Bluetooth** | ikona sluchátek, reproduktoru nebo auta, název a baterie; upozornění na slabou baterii sluchátek (zapíná se v *Funkce*, zeptá se na povolení Bluetooth) | klepnutí / tah nahoru = zavřít |
 | **Svítilna** | žlutá ikona + „Zapnuto“, dokud svítí | klepnutí = vypnout |
 | **Systémové události** | režim zvonění, Nerušit, režim letadlo, slabá baterie, nabito, odpojení nabíječky, Wi-Fi, VPN, hotspot, instalace a aktualizace aplikací, kamera nebo mikrofon v použití (zelená / oranžová tečka); každou jde zapnout zvlášť | klepnutí / tah nahoru = zavřít |
+| **Přehled po odemknutí** | „3 nová oznámení“, od koho, nejbližší schůzka a baterie; volitelně předtím otevírající se zámek | klepnutí = lišta oznámení, tah nahoru = zavřít |
 | **Nezhasínat displej** | ☕ s odpočtem; zapíná se dlaždicí v rychlém nastavení (5 min → 15 min → 30 min → 1 h → bez omezení) | klepnutí = vypnout |
 | **Prázdný ostrůvek** | nic (je neviditelný kolem kamery) | vlastní gesta: klepnutí, dvojité klepnutí, podržení a přejetí dolů, doleva a doprava; akce na výběr (lišta oznámení, rychlé nastavení, svítilna, hudba, snímek obrazovky, zamknout, nezhasínat, přepínání aplikací, fotoaparát, libovolná aplikace) – *Funkce* → Gesta na ostrůvku |
 

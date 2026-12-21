@@ -89,6 +89,16 @@
             android:taskAffinity=""
             android:theme="@style/Translucent" />
 
+        <!-- Na zamčené obrazovce: požádá o odemknutí a pak otevře aplikaci z ostrůvku. -->
+        <activity
+            android:name=".UnlockActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@style/Translucent" />
+
         <!-- Vykresluje ostrůvek jako overlay přístupnosti (jediný typ okna, který smí kreslit přes stavový řádek). -->
         <service
             android:name=".IslandService"

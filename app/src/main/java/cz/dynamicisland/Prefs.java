@@ -26,6 +26,12 @@ final class Prefs {
     static final String ALWAYS_SHOW = "always_show";
     static final String HAPTICS = "haptics";
     static final String SHOW_ON_LOCK = "show_on_lock";
+    /** Po odemknutí na chvíli ukázat, co přišlo, nejbližší schůzku a baterii. */
+    static final String UNLOCK_SUMMARY = "unlock_summary";
+    /** Po odemknutí se v ostrůvku krátce otevře zámek. */
+    static final String UNLOCK_ANIM = "unlock_anim";
+    /** Síla vibrací: 0 jemná, 1 střední, 2 výrazná. */
+    static final String HAPTIC_STRENGTH = "haptic_strength";
     /** Sluchátka a Bluetooth – vypnuto, dokud uživatel nepovolí Bluetooth. */
     static final String BLUETOOTH = "show_bluetooth";
     /** Zvonící budík a doběhlá minutka. */
@@ -46,6 +52,12 @@ final class Prefs {
     static final String ART_SHAPE = "art_shape";
     static final String PLAYER_BG = "player_bg";
     static final String ART_LOGO = "art_logo";
+    /** Vpravo v malém ostrůvku s hudbou: IslandView.VIZ_*. */
+    static final String PLAYER_VIZ = "player_viz";
+    /** Časová osa: 0 vlnitá, 1 rovná. */
+    static final String PLAYER_TIMELINE = "player_timeline";
+    /** Barva přehrávače: IslandView.COLOR_*. */
+    static final String PLAYER_COLOR = "player_color";
     /** Vlastní tlačítka hudební aplikace (oblíbit, náhodně…) v rozbaleném přehrávači. */
     static final String MEDIA_ACTIONS = "media_actions";
     /** Tlačítka hlasitosti ukážou proužek v ostrůvku místo systémového panelu (volitelné). */
@@ -117,11 +129,13 @@ final class Prefs {
 
     /** Přepínače, které jsou po instalaci vypnuté: buď ruší často, nebo jsou jen pro někoho. */
     private static final Set<String> OFF_BY_DEFAULT = new HashSet<>(Arrays.asList(
-            ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS, BLUETOOTH, CALENDAR, USE_SHIZUKU, ART_LOGO, VOLUME));
+            ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS, BLUETOOTH, CALENDAR, USE_SHIZUKU, ART_LOGO, VOLUME,
+            UNLOCK_SUMMARY, UNLOCK_ANIM));
 
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
-    boolean showOnLock, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService, shizukuOtp;
-    int calendarLead, edgeStyle, playerSkin, artShape, playerBg;
+    int hapticStrength;
+    boolean showOnLock, unlockSummary, unlockAnim, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService, shizukuOtp;
+    int calendarLead, edgeStyle, playerSkin, artShape, playerBg, playerViz, playerTimeline, playerColor;
     boolean artLogo, mediaActions, volume;
     boolean edgeOnNotif, edgeOnCharging, edgeOnMusic;
     /** Vlastní gesta prázdného ostrůvku v pořadí {@link Gestures#KEYS}. */
@@ -196,6 +210,9 @@ final class Prefs {
         p.alwaysShow = b(s, ALWAYS_SHOW);
         p.haptics = b(s, HAPTICS);
         p.showOnLock = b(s, SHOW_ON_LOCK);
+        p.unlockSummary = b(s, UNLOCK_SUMMARY);
+        p.unlockAnim = b(s, UNLOCK_ANIM);
+        p.hapticStrength = s.getInt(HAPTIC_STRENGTH, 1);
         p.bluetooth = b(s, BLUETOOTH);
         p.alarms = b(s, ALARMS);
         p.calendar = b(s, CALENDAR);
@@ -206,6 +223,9 @@ final class Prefs {
         p.artShape = s.getInt(ART_SHAPE, IslandView.SHAPE_ROUNDED);
         p.playerBg = s.getInt(PLAYER_BG, IslandView.BG_BLACK);
         p.artLogo = b(s, ART_LOGO);
+        p.playerViz = s.getInt(PLAYER_VIZ, IslandView.VIZ_BARS);
+        p.playerTimeline = s.getInt(PLAYER_TIMELINE, 0);
+        p.playerColor = s.getInt(PLAYER_COLOR, IslandView.COLOR_ART);
         p.mediaActions = b(s, MEDIA_ACTIONS);
         p.volume = b(s, VOLUME);
         p.edgeOnNotif = b(s, EDGE_ON_NOTIF);

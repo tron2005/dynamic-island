@@ -184,6 +184,32 @@ final class CalendarWatcher {
         handler.postDelayed(tick, Math.max(1000, nextWake - now + 300));
     }
 
+    /** Nejbližší událost (ještě nezačala) v příštích {@code withinMs} – pro přehled po odemknutí. */
+    static final class Next {
+        String title;
+        long begin;
+    }
+
+    static Next next(Context ctx, long withinMs) {
+        long now = System.currentTimeMillis();
+        Uri.Builder b = Instances.CONTENT_URI.buildUpon();
+        ContentUris.appendId(b, now);
+        ContentUris.appendId(b, now + withinMs);
+        String sel = Instances.ALL_DAY + "=0 AND " + Instances.VISIBLE + "=1 AND " + Instances.BEGIN + ">" + now + " AND "
+                + "(" + Instances.STATUS + " IS NULL OR " + Instances.STATUS + "!=" + Instances.STATUS_CANCELED + ") AND "
+                + "(" + Instances.SELF_ATTENDEE_STATUS + " IS NULL OR "
+                + Instances.SELF_ATTENDEE_STATUS + "!=" + CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED + ")";
+        try (Cursor c = ctx.getContentResolver().query(b.build(), PROJECTION, sel, null, Instances.BEGIN + " ASC")) {
+            if (c == null || !c.moveToFirst()) return null;
+            Next n = new Next();
+            n.begin = c.getLong(1);
+            n.title = c.getString(3);
+            return n;
+        } catch (RuntimeException e) {          // bez povolení nebo chyba poskytovatele – přehled bez schůzky
+            return null;
+        }
+    }
+
     /** Kdy se změní text („9 min“ → „8 min“ → „Teď“) nebo kdy událost zmizí. */
     private static long nextChange(long begin, long until, long now) {
         if (now >= begin) return until;

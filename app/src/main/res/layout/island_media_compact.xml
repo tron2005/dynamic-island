@@ -21,4 +21,17 @@
         android:id="@+id/eq"
         android:layout_width="16dp"
         android:layout_height="12dp" />
+
+    <!-- Volba „Název skladby“: běžící text místo ekvalizéru. -->
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="marquee"
+        android:fontFamily="google-sans-medium"
+        android:textColor="#FFFFFFFF"
+        android:textSize="13sp"
+        android:marqueeRepeatLimit="marquee_forever"
+        android:singleLine="true"
+        android:visibility="gone" />
 </LinearLayout>

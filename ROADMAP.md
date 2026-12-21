@@ -15,18 +15,15 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 ### Malé (dvě až tři do jedné verze)
 
 - **Schovat při stažené liště oznámení**, aby ostrůvek nepřekážel. *Odloženo:* test na Pixelu s Androidem 17 (21. 12. 2026) ukázal, že systém při stažení ani zavření lišty službě nic nepošle, dokud nesmí číst obsah oken. A to aplikace záměrně nedělá. Zkusit později jinou cestu, třeba přes Shizuku.
-- **Animace zámku** po odemknutí telefonu.
-- **Vibrace podrobněji**: síla a u čeho ostrůvek vibruje.
+- **Vibrace podrobněji** (síla je ve verzi 1.21.0): u čeho ostrůvek vibruje.
 - **Ikona aplikace a písmo na výběr.**
 
 ### Střední
 
-- **Další úpravy přehrávače** (skiny Retro, Kazeta a Deska, tvar obalu, pozadí a logo jsou ve verzi 1.17.0):
+- **Další úpravy přehrávače** (skiny a tvar obalu jsou ve verzi 1.17.0, vizualizér, časová osa a barvy ve verzi 1.21.0):
   - Další tvary obalu: „sušenka“ nebo květ.
-  - Vizualizér: sloupce, vlna, tečky, nebo vypnutý. Normálně jen animace v rytmu přehrávání. Skutečný vizualizér, který reaguje na hudbu, by byl volitelný a potřebuje oprávnění k mikrofonu (Android to tak vyžaduje, i když se nic nenahrává). Na Pixelu je potřeba vyzkoušet, jestli dostane zvuk.
-  - Časová osa: vlnitá, nebo rovná.
-  - Barvy: podle obalu alba, podle tapety, nebo vlastní.
-  - Co je vidět v malém ostrůvku: obal a vizualizér, nebo obal a běžící název skladby.
+  - Skutečný vizualizér, který reaguje na hudbu: volitelný, potřebuje oprávnění k mikrofonu (Android to tak vyžaduje, i když se nic nenahrává). Na Pixelu je potřeba vyzkoušet, jestli dostane zvuk.
+  - Vlastní barva přehrávače.
 - **Další styly animace lemu** (Thor, Neon a Duha jsou ve verzi 1.12.0): „Oheň“ (plápolající okraj), „Polární záře“ (jemné vlnění), případně vlastní barva. Spouštět i při zvonícím budíku a příchozím hovoru.
 - **Obrázky v oznámeních** a nastavitelný počet řádků textu.
 - **Vzhled**: záře v barvě obalu alba kolem rozbaleného ostrůvku, průhlednost, obrys, stín, zaoblení, rychlost animací, velikost písma.
@@ -40,8 +37,6 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 ### Větší
 
 - **Dvě aktivity naráz**: druhá jako malá bublina vedle ostrůvku, nebo každá z jedné strany kamery.
-- **Přehled po odemknutí**: na chvíli ukáže zmeškané zprávy, nejbližší událost z kalendáře a baterii.
-- **Ostrůvek na zamčené obrazovce** (hudba, minutka, navigace).
 - **Odpověď na zprávu** přímo z ostrůvku.
 - **Texty písní** (potřebuje internet a externí službu s texty).
 - **Poznámky z ostrůvku**: rychle napsat poznámku nebo nahrát hlas. Nejdřív rozmyslet, jestli to do ostrůvku patří.

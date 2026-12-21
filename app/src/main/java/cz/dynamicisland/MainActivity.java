@@ -191,6 +191,8 @@ public class MainActivity extends Activity {
                 R.string.opt_calendar_lead, v -> getString(R.string.cal_lead_value, v), IslandService.PREVIEW_NONE);
         calendarLead = lead;
         refreshCalendarLead();
+        addSwitch(features, Prefs.UNLOCK_SUMMARY, R.string.opt_unlock_summary, R.string.opt_unlock_summary_sub);
+        addSwitch(features, Prefs.UNLOCK_ANIM, R.string.opt_unlock_anim, R.string.opt_unlock_anim_sub);
         sp.registerOnSharedPreferenceChangeListener(prefListener);
         TextView[] systemSub = new TextView[1];
         switchRefreshers.add(Rows.addSwitchWithMore(this, sp, features, Prefs.SYSTEM, R.string.opt_system, systemSub,
@@ -211,6 +213,13 @@ public class MainActivity extends Activity {
         addSwitch(behavior, Prefs.SHOW_ON_LOCK, R.string.opt_on_lock, R.string.opt_on_lock_sub);
         addSwitch(behavior, Prefs.ALWAYS_SHOW, R.string.opt_always_show, R.string.opt_always_show_sub);
         addSwitch(behavior, Prefs.HAPTICS, R.string.opt_haptics, R.string.opt_haptics_sub);
+        Runnable[] strength = new Runnable[1];
+        strength[0] = addChoiceRow(behavior, R.string.opt_haptic_strength, Prefs.HAPTIC_STRENGTH,
+                new int[]{R.string.haptic_light, R.string.haptic_normal, R.string.haptic_strong}, 1, () -> {
+                    strength[0].run();
+                    withService(IslandService::previewHaptic);
+                });
+        strength[0].run();
 
         ViewGroup timing = findViewById(R.id.timing_sliders);
         Rows.addSlider(this, sp, timing, Prefs.NOTIF_SECONDS, Prefs.DEF_NOTIF_SECONDS, 2, 12,
@@ -232,6 +241,7 @@ public class MainActivity extends Activity {
         findViewById(R.id.test_bluetooth).setOnClickListener(v -> withService(IslandService::testBluetooth));
         findViewById(R.id.test_alarm).setOnClickListener(v -> withService(IslandService::testAlarm));
         findViewById(R.id.test_meeting).setOnClickListener(v -> withService(IslandService::testMeeting));
+        findViewById(R.id.test_unlock).setOnClickListener(v -> withService(IslandService::testUnlockSummary));
         tabNames = new String[TAB_LABELS.length];
         for (int i = 0; i < tabNames.length; i++) tabNames[i] = getString(TAB_LABELS[i]);
         setupAbout();
@@ -427,6 +437,13 @@ public class MainActivity extends Activity {
                 new int[]{R.string.bg_black, R.string.bg_blur, R.string.bg_color}));
         logoRefresher = Rows.addSwitch(this, sp, opts, Prefs.ART_LOGO, R.string.art_logo, R.string.art_logo_sub);
         switchRefreshers.add(logoRefresher);
+        // Tohle platí pro všechny skiny (malý ostrůvek), nebo pro výchozí a desku (osa, barva).
+        playerRefreshers.add(addChoiceRow(card, R.string.player_viz, Prefs.PLAYER_VIZ,
+                new int[]{R.string.viz_bars, R.string.viz_wave, R.string.viz_dots, R.string.viz_title, R.string.viz_none}));
+        playerRefreshers.add(addChoiceRow(card, R.string.player_timeline, Prefs.PLAYER_TIMELINE,
+                new int[]{R.string.timeline_wavy, R.string.timeline_straight}));
+        playerRefreshers.add(addChoiceRow(card, R.string.player_color, Prefs.PLAYER_COLOR,
+                new int[]{R.string.color_art, R.string.color_wallpaper, R.string.color_white}));
         // Platí pro všechny skiny, proto mimo úpravy výchozího vzhledu.
         actionsRefresher = Rows.addSwitch(this, sp, card, Prefs.MEDIA_ACTIONS, R.string.media_actions,
                 R.string.media_actions_sub);
@@ -463,6 +480,9 @@ public class MainActivity extends Activity {
                 .putInt(Prefs.PLAYER_BG, IslandView.BG_BLACK)
                 .putBoolean(Prefs.ART_LOGO, false)
                 .putBoolean(Prefs.MEDIA_ACTIONS, true)
+                .putInt(Prefs.PLAYER_VIZ, IslandView.VIZ_BARS)
+                .putInt(Prefs.PLAYER_TIMELINE, 0)
+                .putInt(Prefs.PLAYER_COLOR, IslandView.COLOR_ART)
                 .apply();
         logoRefresher.run();
         actionsRefresher.run();
@@ -477,7 +497,10 @@ public class MainActivity extends Activity {
                 || sp.getInt(Prefs.ART_SHAPE, IslandView.SHAPE_ROUNDED) != IslandView.SHAPE_ROUNDED
                 || sp.getInt(Prefs.PLAYER_BG, IslandView.BG_BLACK) != IslandView.BG_BLACK
                 || sp.getBoolean(Prefs.ART_LOGO, false)
-                || !sp.getBoolean(Prefs.MEDIA_ACTIONS, true);
+                || !sp.getBoolean(Prefs.MEDIA_ACTIONS, true)
+                || sp.getInt(Prefs.PLAYER_VIZ, IslandView.VIZ_BARS) != IslandView.VIZ_BARS
+                || sp.getInt(Prefs.PLAYER_TIMELINE, 0) != 0
+                || sp.getInt(Prefs.PLAYER_COLOR, IslandView.COLOR_ART) != IslandView.COLOR_ART;
     }
 
     private void refreshPlayer() {
@@ -495,6 +518,16 @@ public class MainActivity extends Activity {
      * @return obnovení zvýraznění vybraného tlačítka
      */
     private Runnable addChoiceRow(ViewGroup parent, int label, String key, int[] names) {
+        return addChoiceRow(parent, label, key, names, 0, () -> {
+            refreshPlayer();
+            // Volba pro malý ostrůvek se ukáže na malém ostrůvku, ostatní na rozbaleném přehrávači.
+            withService(Prefs.PLAYER_VIZ.equals(key) ? IslandService::previewPlayerCompact
+                    : IslandService::previewPlayer);
+        });
+    }
+
+    /** Totéž s vlastní výchozí hodnotou a s tím, co se má stát po výběru. */
+    private Runnable addChoiceRow(ViewGroup parent, int label, String key, int[] names, int def, Runnable onPick) {
         TextView title = new TextView(this, null, 0, R.style.RowSubtitle);
         title.setText(label);
         title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
@@ -517,12 +550,11 @@ public class MainActivity extends Activity {
             buttons[i] = b;
             b.setOnClickListener(v -> {
                 sp.edit().putInt(key, value).apply();
-                refreshPlayer();
-                withService(IslandService::previewPlayer);
+                onPick.run();
             });
         }
         return () -> {
-            int sel = sp.getInt(key, 0);
+            int sel = sp.getInt(key, def);
             for (int i = 0; i < buttons.length; i++) {
                 boolean selected = i == sel;
                 buttons[i].setSelected(selected);

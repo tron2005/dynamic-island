@@ -118,6 +118,12 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private MediaInfo media, testMedia;
     private long lastPlayingAt;
     private NotifInfo popup, incomingCall, ongoingCall;
+    private static final String SUMMARY_KEY = "system-summary";
+    /** Oznámení, která přišla při zamčeném nebo zhasnutém telefonu (pro přehled po odemknutí). */
+    private final LinkedHashMap<String, NotifInfo> missed = new LinkedHashMap<>();
+    /** Kdy telefon zhasl (elapsedRealtime), 0 = svítí. */
+    private long lockedAt;
+    private final Runnable unlockSummary = () -> showUnlockSummary(false);
     /**
      * Oznámení, která přišla za sebou, dokud ostrůvek nějaké ukazuje (od nejstaršího po nejnovější).
      * {@link #popup} je to, které je právě vidět. Přejetím do strany se mezi nimi listuje.
@@ -214,6 +220,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             switch (a) {
                 case Intent.ACTION_SCREEN_OFF:
                     screenOn = false;
+                    if (lockedAt == 0) lockedAt = SystemClock.elapsedRealtime();
                     clearPopups();
                     charging = false;
                     mediaExpanded = false;
@@ -226,6 +233,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 case Intent.ACTION_USER_PRESENT:
                     screenOn = true;
                     if (calendarWatcher != null) calendarWatcher.refresh();   // při zhasnutém displeji mohl spát
+                    if (Intent.ACTION_USER_PRESENT.equals(a) || !isKeyguardLocked()) onUnlocked();
                     updateState();
                     break;
                 case Intent.ACTION_POWER_CONNECTED:
@@ -299,6 +307,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         prefs = Prefs.load(this);
         updateKeyFilter();
         handler.post(() -> refreshPin(false));
+        handler.post(this::restoreKeepAwake);
         PowerManager pm = getSystemService(PowerManager.class);
         screenOn = pm == null || pm.isInteractive();
 
@@ -436,6 +445,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         handler.removeCallbacksAndMessages(null);
         if (awakeStep >= 0) {
             awakeStep = -1;
+            awakeStore().edit().clear().apply();
             refreshAwakeTile();
         }
         if (bluetooth != null) {
@@ -799,6 +809,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private void updateState() {
         if (island == null) return;
         island.setPlayerStyle(prefs.playerSkin, prefs.artShape, prefs.playerBg, prefs.artLogo);
+        island.setPlayerExtras(prefs.playerViz, prefs.playerTimeline == 1, prefs.playerColor);
         island.setAppActions(prefs.mediaActions);
         NotifInfo lv = currentLive();
         if (lv == null) liveExpanded = false;
@@ -963,6 +974,12 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     void onNotificationPosted(NotifInfo n) {
         if (!n.test) RecentApps.note(this, n.packageName);   // i když je aplikace vypnutá, ať jde najít
+        if (!n.test && (!screenOn || isKeyguardLocked()) && prefs != null && prefs.enabled && prefs.notifications
+                && !prefs.noNotif.contains(n.packageName)) {
+            missed.remove(n.key);                 // další zpráva ve stejném vlákně – na konec
+            missed.put(n.key, n);
+            if (missed.size() > 50) missed.remove(missed.keySet().iterator().next());
+        }
         if (island == null || !prefs.enabled || !prefs.notifications || !screenOn) return;
         if (isKeyguardLocked()) return;               // obsah oznámení nepatří na zamčenou obrazovku
         if (prefs.noNotif.contains(n.packageName) || hiddenInForegroundApp()) return;
@@ -1104,6 +1121,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     void onNotificationRemoved(String key) {
+        missed.remove(key);                       // přečtené nebo zavřené na zamčené obrazovce se nepočítá
         boolean changed = live.remove(key) != null;
         if (incomingCall != null && key.equals(incomingCall.key)) {
             incomingCall = null;
@@ -1264,6 +1282,115 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 Log.w(TAG, "Svítilnu nelze vypnout", e);
             }
         }
+    }
+
+    // ------------------------------------------------------------------ přehled po odemknutí
+
+    /** Telefon je odemčený: po delší pauze nebo když mezitím něco přišlo, ukázat přehled. */
+    private void onUnlocked() {
+        long away = lockedAt == 0 ? 0 : SystemClock.elapsedRealtime() - lockedAt;
+        boolean fresh = lockedAt != 0;
+        lockedAt = 0;
+        boolean anim = fresh && prefs != null && prefs.unlockAnim;
+        if (anim) playUnlockAnim();
+        if (prefs != null && prefs.unlockSummary && (!missed.isEmpty() || away >= 60_000)) {
+            handler.removeCallbacks(unlockSummary);
+            handler.postDelayed(unlockSummary, anim ? UNLOCK_ANIM_MS + 150 : 600);   // až doběhne odemknutí
+        } else {
+            missed.clear();
+        }
+    }
+
+    /** Tlačítko Vyzkoušet: animace zámku a přehled s ukázkovými oznámeními (schůzka a baterie skutečné). */
+    void testUnlockSummary() {
+        playUnlockAnim();
+        handler.removeCallbacks(unlockSummary);
+        handler.postDelayed(() -> showUnlockSummary(true), UNLOCK_ANIM_MS + 150);
+    }
+
+    private static final long UNLOCK_ANIM_MS = 1300;
+
+    /** Zavřený zámek se po chvíli otevře a zezelená („Odemčeno“), pak ostrůvek zmizí. */
+    private void playUnlockAnim() {
+        if (island == null || !prefs.enabled || !screenOn) return;
+        island.bindStatus(R.drawable.ic_lock, WHITE, null, "", WHITE);
+        presentStatus(UNLOCK_ANIM_MS);
+        handler.postDelayed(() -> {
+            if (!statusShowing || island.getMode() != Mode.STATUS) return;
+            int green = getColor(R.color.island_green);
+            island.bindStatus(R.drawable.ic_unlock, green, null, getString(R.string.unlocked), green);
+            island.refreshSize();
+            island.wobble();
+        }, 380);
+    }
+
+    /** Ukázka síly vibrací po výběru v nastavení (nová hodnota se načte až po uložení). */
+    void previewHaptic() {
+        handler.postDelayed(() -> haptic(HapticFeedbackConstants.CONFIRM), 150);
+    }
+
+    private void showUnlockSummary(boolean sample) {
+        if (island == null || !screenOn || isKeyguardLocked()) return;
+        int count;
+        List<String> apps = new ArrayList<>();
+        if (sample) {
+            count = 3;
+            apps.add(getString(R.string.summary_sample_apps));
+        } else {
+            count = missed.size();
+            // Aplikace od nejnovější: „WhatsApp 2 · Gmail“, nejvýš tři.
+            LinkedHashMap<String, Integer> byApp = new LinkedHashMap<>();
+            List<NotifInfo> list = new ArrayList<>(missed.values());
+            for (int i = list.size() - 1; i >= 0; i--) {
+                String name = list.get(i).appName != null ? list.get(i).appName.toString() : list.get(i).packageName;
+                Integer c = byApp.get(name);
+                byApp.put(name, c == null ? 1 : c + 1);
+            }
+            for (Map.Entry<String, Integer> e : byApp.entrySet()) {
+                if (apps.size() == 3) {
+                    apps.add(getString(R.string.summary_more));
+                    break;
+                }
+                apps.add(e.getValue() > 1 ? e.getKey() + " " + e.getValue() : e.getKey());
+            }
+        }
+        NotifInfo latest = null;
+        for (NotifInfo m : missed.values()) latest = m;
+        missed.clear();
+
+        NotifInfo n = new NotifInfo();
+        n.system = true;
+        n.test = sample;
+        n.key = SUMMARY_KEY;
+        n.packageName = getPackageName();
+        n.appName = getString(R.string.summary_title);
+        n.appIcon = getDrawable(R.drawable.ic_unlock);
+        n.icon = !sample && latest != null && latest.appIcon != null ? latest.appIcon : getDrawable(R.drawable.ic_unlock);
+        n.title = count > 0 ? getResources().getQuantityString(R.plurals.summary_count, count, count)
+                : getString(R.string.summary_nothing);
+        List<String> lines = new ArrayList<>();
+        if (!apps.isEmpty()) lines.add(TextUtils.join(" · ", apps));
+        if (prefs.calendar && Permissions.calendar(this)) {
+            CalendarWatcher.Next ev = CalendarWatcher.next(this, 12 * 3600_000L);
+            if (ev != null) {
+                String title = TextUtils.isEmpty(ev.title) ? getString(R.string.summary_event) : ev.title;
+                long min = (ev.begin - System.currentTimeMillis() + 59_999) / 60_000;
+                lines.add(min < 60 ? getString(R.string.summary_event_in, title, min)
+                        : getString(R.string.summary_event_at, title, DateFormat.getTimeFormat(this).format(ev.begin)));
+            }
+        }
+        BatteryManager bm = getSystemService(BatteryManager.class);
+        boolean charging = bm != null && bm.isCharging();
+        lines.add(getString(charging ? R.string.summary_battery_charging : R.string.summary_battery, batteryLevel()));
+        n.text = TextUtils.join("\n", lines);
+        if (count > 0) {
+            n.actions.add(new NotifInfo.Action(getString(R.string.summary_show), null, () -> {
+                dismissShownPopup();
+                performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
+            }));
+        }
+        showPopup(n);
+        haptic(HapticFeedbackConstants.CLOCK_TICK);
     }
 
     // ------------------------------------------------------------------ systémové události
@@ -1623,13 +1750,37 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     void startKeepAwake(int step) {
-        awakeStep = step;
         long dur = AWAKE_STEPS[step];
-        boolean unlimited = dur == Long.MAX_VALUE;
-        awakeUntil = unlimited ? Long.MAX_VALUE : System.currentTimeMillis() + dur;
+        applyKeepAwake(step, dur == Long.MAX_VALUE ? Long.MAX_VALUE : System.currentTimeMillis() + dur, true);
+    }
+
+    /** Uložený stav Nezhasínat – zvlášť od nastavení, ať zápis nespouští přepočet ostrůvku ani se nezálohuje. */
+    private SharedPreferences awakeStore() {
+        return getSharedPreferences("keep_awake", MODE_PRIVATE);
+    }
+
+    /**
+     * Po aktualizaci aplikace (nebo když ji systém restartuje) pokračovat v Nezhasínat, pokud ještě neuplynulo.
+     * Při zhasnutém displeji ne – zhasnutí je povel „už nepotřebuju svítit“.
+     */
+    private void restoreKeepAwake() {
+        SharedPreferences s = awakeStore();
+        int step = s.getInt("step", -1);
+        long until = s.getLong("until", 0);
+        boolean valid = step >= 0 && step < AWAKE_STEPS.length
+                && (until == Long.MAX_VALUE || until > System.currentTimeMillis() + 1000);
+        if (valid && screenOn && island != null) applyKeepAwake(step, until, false);
+        else if (step >= 0) s.edit().clear().apply();
+    }
+
+    private void applyKeepAwake(int step, long until, boolean feedback) {
+        awakeStep = step;
+        awakeUntil = until;
+        boolean unlimited = until == Long.MAX_VALUE;
         setKeepScreenOn(true);
         handler.removeCallbacks(awakeEnd);
-        if (!unlimited) handler.postDelayed(awakeEnd, dur);
+        if (!unlimited) handler.postDelayed(awakeEnd, Math.max(0, until - System.currentTimeMillis()));
+        awakeStore().edit().putInt("step", step).putLong("until", until).apply();
 
         NotifInfo a = new NotifInfo();
         a.system = true;
@@ -1648,13 +1799,14 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         }
         live.put(AWAKE_KEY, a);
         updateState();
-        haptic(HapticFeedbackConstants.CONFIRM);
+        if (feedback) haptic(HapticFeedbackConstants.CONFIRM);
         refreshAwakeTile();
     }
 
     void stopKeepAwake() {
         if (awakeStep < 0) return;
         awakeStep = -1;
+        awakeStore().edit().clear().apply();
         handler.removeCallbacks(awakeEnd);
         setKeepScreenOn(false);
         live.remove(AWAKE_KEY);
@@ -1700,6 +1852,11 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 break;
             case NOTIFICATION:
                 NotifInfo n = popup;
+                if (n != null && SUMMARY_KEY.equals(n.key)) {
+                    dismissShownPopup();
+                    if (!n.actions.isEmpty()) performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
+                    break;
+                }
                 if (n != null && !n.test) {
                     sendPending(n.contentIntent);
                     if (n.autoCancel) NotificationListener.cancel(n.key);
@@ -1712,10 +1869,10 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 updateState();
                 break;
             case CALL_COMPACT:
-                if (ongoingCall != null) sendPending(ongoingCall.contentIntent);
+                if (ongoingCall != null) sendPendingDirect(ongoingCall.contentIntent);
                 break;
             case CALL_INCOMING:
-                if (incomingCall != null) sendPending(incomingCall.contentIntent);
+                if (incomingCall != null) sendPendingDirect(incomingCall.contentIntent);
                 break;
             case LIVE_COMPACT: {
                 NotifInfo lv = currentLive();
@@ -1903,7 +2060,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private void startFromIsland(Intent i) {
         try {
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(i);
+            startActivity(isKeyguardLocked() ? UnlockActivity.forIntent(this, i) : i);
         } catch (RuntimeException e) {
             Log.w(TAG, "Gesto: aplikaci nejde otevřít", e);
         }
@@ -2175,7 +2332,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             updateState();
             return;
         }
-        sendPending(answer ? c.answerIntent : (c.declineIntent != null ? c.declineIntent : c.hangUpIntent));
+        sendPendingDirect(answer ? c.answerIntent : (c.declineIntent != null ? c.declineIntent : c.hangUpIntent));
     }
 
     /** Rozbalený ostrůvek se po nastavené době sám zavře (nebo nikdy, když to uživatel chce). */
@@ -2210,12 +2367,49 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     private void haptic(int constant) {
-        if (prefs != null && prefs.haptics && island != null) island.haptic(constant);
+        if (prefs == null || !prefs.haptics || island == null) return;
+        if (prefs.hapticStrength == 0) {
+            // Jemná: všechno jen jako tiknutí, odmítnutí zůstává rozpoznatelné.
+            island.haptic(constant == HapticFeedbackConstants.REJECT ? constant : HapticFeedbackConstants.CLOCK_TICK);
+        } else if (prefs.hapticStrength == 2) {
+            android.os.VibratorManager vm = getSystemService(android.os.VibratorManager.class);
+            android.os.Vibrator v = vm != null ? vm.getDefaultVibrator() : null;
+            if (v == null || !v.hasVibrator()) {
+                island.haptic(constant);
+                return;
+            }
+            int effect = constant == HapticFeedbackConstants.REJECT ? android.os.VibrationEffect.EFFECT_DOUBLE_CLICK
+                    : constant == HapticFeedbackConstants.CLOCK_TICK ? android.os.VibrationEffect.EFFECT_CLICK
+                    : android.os.VibrationEffect.EFFECT_HEAVY_CLICK;
+            // Jako dotyková odezva: řídí se systémovým nastavením síly vibrací při dotyku.
+            v.vibrate(android.os.VibrationEffect.createPredefined(effect),
+                    android.os.VibrationAttributes.createForUsage(android.os.VibrationAttributes.USAGE_TOUCH));
+        } else {
+            island.haptic(constant);
+        }
     }
 
     // ------------------------------------------------------------------ spouštění aplikací
 
+    /**
+     * Otevře, co PendingIntent nese. Na zamčené obrazovce jde okno aplikace přes {@link UnlockActivity}
+     * (nejdřív odemknout), akce bez okna (pauza, další skladba) běží hned.
+     */
     private boolean sendPending(PendingIntent pi) {
+        if (pi == null) return false;
+        if (pi.isActivity() && isKeyguardLocked()) {
+            try {
+                startActivity(UnlockActivity.forPending(this, pi));
+                return true;
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Odemknutí nejde vyvolat", e);
+            }
+        }
+        return sendPendingDirect(pi);
+    }
+
+    /** Bez odemykání – pro hovory, jejichž obrazovka se ukáže i přes zámek. */
+    private boolean sendPendingDirect(PendingIntent pi) {
         if (pi == null) return false;
         try {
             ActivityOptions o = ActivityOptions.makeBasic();
@@ -2232,13 +2426,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (mi == null || mi.test) return;
         if (sendPending(mi.sessionActivity)) return;
         Intent i = getPackageManager().getLaunchIntentForPackage(mi.packageName);
-        if (i == null) return;
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        try {
-            startActivity(i);
-        } catch (RuntimeException e) {
-            Log.w(TAG, "Nelze otevřít " + mi.packageName, e);
-        }
+        if (i != null) startFromIsland(i);
     }
 
     // ------------------------------------------------------------------ diagnostika
@@ -2384,6 +2572,14 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         mediaExpanded = true;
         handler.removeCallbacks(collapseTimeout);
         handler.postDelayed(collapseTimeout, 10_000);
+        updateState();
+    }
+
+    /** Náhled malého ostrůvku s hudbou (volba „V malém ostrůvku vpravo“). */
+    void previewPlayerCompact() {
+        testMedia();
+        mediaExpanded = false;
+        handler.removeCallbacks(collapseTimeout);
         updateState();
     }
 

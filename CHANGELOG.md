@@ -2,6 +2,14 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.21.0 — 21. 12. 2026
+- Přehled po odemknutí: po odemknutí ostrůvek na pár vteřin ukáže, kolik oznámení mezitím přišlo a od koho, nejbližší schůzku a baterii. Klepnutím otevřeš lištu oznámení. Zapíná se ve Funkcích, vyzkoušet ho jde na Přehledu tlačítkem Odemknutí. → Funkce
+- Animace po odemknutí: v ostrůvku se na chvilku otevře zámek a zezelená. Zapíná se ve Funkcích. → Funkce
+- Přehrávač: vpravo v malém ostrůvku si vybereš sloupce, vlnu, tečky, běžící název skladby, nebo nic. Časová osa může být vlnitá nebo rovná a barva podle obalu alba, podle tapety, nebo bílá. → Vzhled
+- Síla vibrací: jemná, střední, nebo výrazná. → Vzhled
+- Na zamčené obrazovce klepnutí na hudbu, minutku nebo jinou aktivitu nejdřív požádá o odemknutí (třeba otiskem prstu) a pak aplikaci otevře. Dřív se otevřela schovaná za zámkem a nebylo nic vidět. Pauza, další skladba a přijetí hovoru dál fungují bez odemykání.
+- Nezhasínat displej vydrží aktualizaci aplikace a běží dál se zbývajícím časem.
+
 ## 1.20.0 — 21. 12. 2026
 - Záloha nastavení: tlačítkem Uložit do souboru uložíš vzhled, funkce, gesta, výběr aplikací i kalibraci. Místo si vybereš sám, třeba Disk Google. Po přeinstalování nebo na novém telefonu nastavení načteš tlačítkem Načíst ze souboru. → O aplikaci
 - Před načtením se aplikace zeptá a ukáže, z jakého dne a telefonu záloha je. Záloha z jiného telefonu nepřepíše jeho kalibraci ostrůvku. Kalendář a Bluetooth bez povolení zůstanou vypnuté a aplikace ti řekne, které funkce máš zapnout znovu. → O aplikaci
