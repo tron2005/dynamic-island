@@ -166,6 +166,8 @@ final class Backup {
             r.needPermission.add(c.getString(R.string.opt_bluetooth));
         }
         e.apply();
+        // Světlý nebo tmavý vzhled si pamatuje systém: po obnovení ho nastavit znovu.
+        Ui.applyTheme(c, Prefs.sp(c).getInt(Prefs.APP_THEME, 0));
         return r;
     }
 

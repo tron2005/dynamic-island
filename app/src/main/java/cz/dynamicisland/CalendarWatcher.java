@@ -240,11 +240,11 @@ final class CalendarWatcher {
             long minutes = (left + 59_999) / 60_000;
             n.compactValue = ctx.getString(R.string.cal_in_short, minutes);
             n.headerValue = ctx.getString(R.string.cal_in, minutes);
-            n.valueColor = ctx.getColor(R.color.island_orange);
+            n.valueColor = Palette.get(ctx, R.color.island_orange);
         } else {
             n.compactValue = ctx.getString(R.string.cal_now);
             n.headerValue = ctx.getString(R.string.cal_started);
-            n.valueColor = ctx.getColor(R.color.island_green);
+            n.valueColor = Palette.get(ctx, R.color.island_green);
         }
 
         n.accent = color != 0 ? (color | 0xFF000000) : 0;

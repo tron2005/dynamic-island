@@ -117,7 +117,7 @@ public class NotificationListener extends NotificationListenerService {
         boolean clockApp = sbn.getPackageName().toLowerCase(java.util.Locale.ROOT).contains("clock");
         if (!Notification.CATEGORY_ALARM.equals(n.category) && !clockApp) return false;
         info.alarm = true;
-        info.accent = ctx.getColor(R.color.island_orange);
+        info.accent = Palette.get(ctx, R.color.island_orange);
         info.chrono = false;   // minutka po doběhnutí počítá čas navíc – v ostrůvku stačí tlačítka
         if (TextUtils.isEmpty(info.title) && TextUtils.isEmpty(info.text)) {
             info.title = info.appName;

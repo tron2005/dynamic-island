@@ -38,6 +38,10 @@ final class Prefs {
     static final String LOOK_OPACITY = "look_opacity";
     static final String LOOK_TEXT = "look_text";
     static final String ART_GLOW = "art_glow";
+    /** Barvy ostrůvku: {@link Palette#VIVID} pestré, {@link Palette#WALLPAPER} podle tapety. */
+    static final String ISLAND_COLORS = "island_colors";
+    /** Vzhled nastavení: 0 podle telefonu, 1 světlý, 2 tmavý ({@link Ui#applyTheme}). */
+    static final String APP_THEME = "app_theme";
     static final float[] CORNERS_VALUES = {0.55f, 1f, 1.5f};
     static final float[] SPEED_VALUES = {0.7f, 1f, 1.4f};
     static final float[] OPACITY_VALUES = {1f, 0.9f, 0.75f};
@@ -154,7 +158,7 @@ final class Prefs {
             UNLOCK_SUMMARY, UNLOCK_ANIM, AMBIENT_MUSIC, ART_GLOW));
 
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
-    int hapticStrength, notifLines;
+    int hapticStrength, notifLines, islandColors;
     boolean notifPictures, ambientMusic, artGlow;
     float lookCorners, lookSpeed, lookOpacity, lookText;
     boolean showOnLock, unlockSummary, unlockAnim, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService, shizukuOtp;
@@ -244,6 +248,8 @@ final class Prefs {
         p.notifPictures = b(s, NOTIF_PICTURES);
         p.ambientMusic = b(s, AMBIENT_MUSIC);
         p.artGlow = b(s, ART_GLOW);
+        p.islandColors = s.getInt(ISLAND_COLORS, Palette.VIVID);
+        Palette.set(p.islandColors);   // barvy čte i ostrůvek a oznámení, které nemají Prefs po ruce
         p.lookCorners = pick(CORNERS_VALUES, s.getInt(LOOK_CORNERS, 1));
         p.lookSpeed = pick(SPEED_VALUES, s.getInt(LOOK_SPEED, 1));
         p.lookOpacity = pick(OPACITY_VALUES, s.getInt(LOOK_OPACITY, 0));

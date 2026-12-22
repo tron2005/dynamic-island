@@ -254,6 +254,8 @@ public class MainActivity extends Activity {
             row[0].run();
         }
 
+        setupColors();
+
         ViewGroup timing = findViewById(R.id.timing_sliders);
         Rows.addSlider(this, sp, timing, Prefs.NOTIF_SECONDS, Prefs.DEF_NOTIF_SECONDS, 2, 12,
                 R.string.timing_notification, v -> v + " s", IslandService.PREVIEW_NONE);
@@ -601,6 +603,43 @@ public class MainActivity extends Activity {
                 buttons[i].setTextColor(getColor(selected ? R.color.on_accent : R.color.on_tonal));
             }
         };
+    }
+
+    /** Karta Barvy: barvy ostrůvku (s náhledem na nabíjení) a světlý nebo tmavý vzhled nastavení. */
+    private void setupColors() {
+        ViewGroup card = findViewById(R.id.card_colors);
+        Runnable[] palette = new Runnable[1];
+        TextView[] paletteSub = new TextView[1];
+        Runnable paletteRow = addChoiceRow(card, R.string.colors_island, Prefs.ISLAND_COLORS,
+                new int[]{R.string.colors_vivid, R.string.color_wallpaper}, Palette.VIVID, () -> {
+                    palette[0].run();
+                    withService(IslandService::previewColors);
+                });
+        paletteSub[0] = addHint(card);
+        palette[0] = () -> {
+            paletteRow.run();
+            paletteSub[0].setText(sp.getInt(Prefs.ISLAND_COLORS, Palette.VIVID) == Palette.WALLPAPER
+                    ? R.string.colors_wallpaper_sub : R.string.colors_vivid_sub);
+        };
+        palette[0].run();
+
+        Runnable[] theme = new Runnable[1];
+        theme[0] = addChoiceRow(card, R.string.app_theme, Prefs.APP_THEME,
+                new int[]{R.string.app_theme_system, R.string.app_theme_light, R.string.app_theme_dark}, 0, () -> {
+                    theme[0].run();
+                    // Systém pak nastavení sám překreslí ve zvoleném vzhledu (záložka zůstane otevřená).
+                    Ui.applyTheme(this, sp.getInt(Prefs.APP_THEME, 0));
+                });
+        addHint(card).setText(R.string.app_theme_sub);
+        theme[0].run();
+    }
+
+    /** Vysvětlivka pod řadou voleb. */
+    private TextView addHint(ViewGroup parent) {
+        TextView hint = new TextView(this, null, 0, R.style.RowSubtitle);
+        hint.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 4));
+        parent.addView(hint);
+        return hint;
     }
 
     private void setupEdge() {

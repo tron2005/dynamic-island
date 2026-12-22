@@ -47,6 +47,18 @@ final class Ui {
         if (Math.abs(size - t.getTextSize()) > 0.5f) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
     }
 
+    /**
+     * Vzhled nastavení: 0 podle telefonu, 1 vždy světlý, 2 vždy tmavý. Systém si volbu pamatuje
+     * i po restartu a otevřené obrazovky sám překreslí. Ostrůvek je tmavý vždy.
+     */
+    static void applyTheme(Context c, int theme) {
+        android.app.UiModeManager um = c.getSystemService(android.app.UiModeManager.class);
+        if (um == null) return;
+        um.setApplicationNightMode(theme == 1 ? android.app.UiModeManager.MODE_NIGHT_NO
+                : theme == 2 ? android.app.UiModeManager.MODE_NIGHT_YES
+                : android.app.UiModeManager.MODE_NIGHT_AUTO);
+    }
+
     static int dp(Context c, float v) {
         return Math.round(v * c.getResources().getDisplayMetrics().density);
     }

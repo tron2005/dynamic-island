@@ -50,8 +50,8 @@ android {
         minSdk 34
         targetSdk 34
         // Při každém vydání zvýšit obojí; versionName = tag na GitHubu bez „v“.
-        versionCode 31
-        versionName '1.22.1'
+        versionCode 32
+        versionName '1.23.0'
     }
 
     signingConfigs {

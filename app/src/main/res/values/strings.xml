@@ -280,6 +280,16 @@
     <string name="color_art">Podle obalu</string>
     <string name="color_wallpaper">Podle tapety</string>
     <string name="color_white">Bílá</string>
+    <string name="section_colors">Barvy</string>
+    <string name="colors_island">Barvy ostrůvku</string>
+    <string name="colors_vivid">Pestré</string>
+    <string name="colors_vivid_sub">Každá událost má svou barvu: nabíjení zelenou, minutka oranžovou, stahování modrou.</string>
+    <string name="colors_wallpaper_sub">Ukazatele, ikony a hodnoty dostanou barvy tvé tapety. Varování zůstanou červená a hovor zelený.</string>
+    <string name="app_theme">Vzhled nastavení</string>
+    <string name="app_theme_system">Podle telefonu</string>
+    <string name="app_theme_light">Světlý</string>
+    <string name="app_theme_dark">Tmavý</string>
+    <string name="app_theme_sub">Barvy nastavení se vždy berou z tapety. Ostrůvek zůstává tmavý.</string>
     <string name="bg_black">Černé</string>
     <string name="bg_blur">Rozmazaný obal</string>
     <string name="bg_color">Barva obalu</string>

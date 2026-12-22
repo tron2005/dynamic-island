@@ -25,6 +25,11 @@ public class BatteryView extends View {
         fill.setColor(context.getColor(R.color.island_green));
     }
 
+    public void setFillColor(int color) {
+        fill.setColor(color);
+        invalidate();
+    }
+
     public void setLevel(int level) {
         this.level = Math.max(0, Math.min(100, level));
         invalidate();

@@ -64,6 +64,15 @@
             android:id="@+id/card_behavior"
             style="@style/Card" />
 
+        <!-- Barvy: ostrůvek pestrý nebo podle tapety, nastavení světlé nebo tmavé (MainActivity.setupColors). -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/section_colors" />
+
+        <LinearLayout
+            android:id="@+id/card_colors"
+            style="@style/Card" />
+
         <!-- Časování -->
         <TextView
             style="@style/Section"

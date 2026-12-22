@@ -1524,13 +1524,13 @@ public class IslandView extends ViewGroup {
     }
 
     public void bindLive(NotifInfo n) {
-        int timerColor = getContext().getColor(R.color.island_orange);
-        int progressColor = getContext().getColor(R.color.island_blue);
+        int timerColor = Palette.get(getContext(), R.color.island_orange);
+        int progressColor = Palette.get(getContext(), R.color.island_blue);
 
         // Kompaktní: ikona vlevo, čas / průběh / krátký text vpravo.
         lcIcon.setImageDrawable(liveIcon(n));
         if (n.accent != 0) lcIcon.setColorFilter(n.accent);
-        else if (n.system) lcIcon.setColorFilter(getContext().getColor(R.color.island_yellow));
+        else if (n.system) lcIcon.setColorFilter(Palette.get(getContext(), R.color.island_yellow));
         else lcIcon.clearColorFilter();
         lcChrono.setVisibility(GONE);
         lcValue.setVisibility(GONE);
@@ -1546,8 +1546,8 @@ public class IslandView extends ViewGroup {
         } else {
             CharSequence v = n.compactValue != null ? n.compactValue : !TextUtils.isEmpty(n.title) ? n.title : n.text;
             lcValue.setText(v);
-            int c = n.system ? getContext().getColor(R.color.island_yellow)
-                    : n.isNavigation() ? getContext().getColor(R.color.island_green) : Color.WHITE;
+            int c = n.system ? Palette.get(getContext(), R.color.island_yellow)
+                    : n.isNavigation() ? Palette.get(getContext(), R.color.island_green) : Color.WHITE;
             if (n.valueColor != 0) c = n.valueColor;
             lcValue.setTextColor(c);
             lcValue.setVisibility(TextUtils.isEmpty(v) ? GONE : VISIBLE);
@@ -1560,6 +1560,7 @@ public class IslandView extends ViewGroup {
         leHeaderRight.setText("");
         if (n.chrono) {
             setChrono(leHeaderChrono, n);
+            leHeaderChrono.setTextColor(timerColor);
             leHeaderChrono.setVisibility(VISIBLE);
         } else if (n.hasProgress()) {
             leHeaderRight.setText(getContext().getString(R.string.battery_level, Math.round(n.progressFraction() * 100)));
@@ -1613,6 +1614,10 @@ public class IslandView extends ViewGroup {
     public void bindCharging(int level) {
         chLabel.setText(R.string.charging);
         chLevel.setText(getContext().getString(R.string.battery_level, level));
+        int green = Palette.get(getContext(), R.color.island_green);
+        chBolt.setColorFilter(green);
+        chLevel.setTextColor(green);
+        chBattery.setFillColor(green);
         chBattery.setLevel(level);
     }
 

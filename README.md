@@ -19,6 +19,7 @@ Vyladěno pro Pixel 11 Pro, podporuje i Pixel 8 až 10 a Samsung Galaxy S22 až 
 | **Živé aktivity** | minutka a stopky (odpočet vpravo), navigace (šipka + vzdálenost), stahování a doručení (kroužek průběhu); po rozbalení text, průběh a tlačítka aplikace | klepnutí / tah dolů = rozbalit, klepnutí na rozbalenou = otevřít aplikaci, podržení = otevřít aplikaci |
 | **Budík a minutka** | zvonící budík nebo doběhlá minutka rozbalí ostrůvek s tlačítky aplikace Hodiny (Odložit, Vypnout) | tlačítko = odložit / vypnout, klepnutí = otevřít Hodiny, tah nahoru = zmenšit |
 | **Události z kalendáře** | pár minut před schůzkou „za 9 min“, pak „Teď“; po rozbalení název, čas a místo, u online schůzky (Meet, Teams, Zoom) tlačítko Připojit (zapíná se v *Funkce*, zeptá se na přístup ke kalendáři) | klepnutí = rozbalit, klepnutí na rozbalenou = otevřít v kalendáři, Skrýt = už neukazovat |
+| **Barvy** | ostrůvek pestrý (každá událost svou barvou), nebo v barvách tapety (varování zůstanou červená, hovor zelený); nastavení světlé, tmavé, nebo podle telefonu, vždy v barvách tapety | *Vzhled* → Barvy, po přepnutí ukázka nabíjení |
 | **Animace lemu** | animovaný okraj kolem ostrůvku při novém oznámení, nabíjení nebo spuštění hudby a další skladbě: Thor (blesk), Neon (pulzující záře), Duha (obíhající barvy), Oheň (plamínky) a Polární záře; volitelně i při zvonícím budíku a příchozím hovoru; výchozí je vypnuto | *Vzhled* → Animace lemu, tlačítko Vyzkoušet |
 | **Pokročilé (Shizuku)** | volitelné, jen se [Shizuku](https://shizuku.rikka.app/): bez dvojitých oznámení (vypne systémová vyskakovací oznámení), hlídání služby ostrůvku a ověřovací kódy (Android 15+ je jinak ostrůvku skryje); Shizuku stačí jednou, pak to funguje i po restartu | *Funkce* → úplně dole |
 | **Sluchátka a Bluetooth** | ikona sluchátek, reproduktoru nebo auta, název a baterie; upozornění na slabou baterii sluchátek (zapíná se v *Funkce*, zeptá se na povolení Bluetooth) | klepnutí / tah nahoru = zavřít |
@@ -127,6 +128,7 @@ bez ní už nepůjde vydat aktualizaci, kterou by telefon nainstaloval přes st�
 - `IslandService` – služba přístupnosti; jen ta smí přidat okno `TYPE_ACCESSIBILITY_OVERLAY`, které kreslí přes
   stavový řádek a výřez kamery. Skládá stav z hudby, oznámení, hovorů a nabíjení. Obsah obrazovky nečte
   (`canRetrieveWindowContent=false`), sleduje jen, která aplikace je v popředí.
+- `Palette` – barvy ostrůvku: pestré, nebo odstíny tapety (Material You) místo modré, zelené, oranžové, žluté a fialové.
 - `IslandView` – černá pilulka s pružinovou animací, ořez obsahu tvarem ostrůvku, odhalení obsahu s rozmazáním.
   Okno má v klidu přesně velikost ostrůvku, takže zbytek stavového řádku zůstává normálně ovladatelný.
 - `MediaTracker` – `MediaSessionManager`: vybírá právě hrající relaci, barvu ekvalizéru bere z obalu alba.

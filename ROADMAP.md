@@ -28,7 +28,6 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 - **Vzhled, další volby** (zaoblení, průhlednost, rychlost, písmo a záře přehrávače jsou ve verzi 1.22.0): obrys, stín.
   - Barva a průhlednost zvlášť ve dne a v noci, jemný efekt při dotyku.
   - Animace: styl rozbalení a odskok, s živým náhledem.
-- **Barvy nastavení podle tapety** (Material You), světlý a tmavý režim.
 - **Stav služby**: kdy systém ostrůvek ukončil a kdy se sám vrátil, plus tlačítko na vypnutí úspory baterie pro ostrůvek.
 - **Výběr aplikací, další volby** (základ je ve verzi 1.9.0): vlastní barva pro aplikaci a „rozbalit živou aktivitu hned“.
 - **Anglický překlad.**

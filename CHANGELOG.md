@@ -2,6 +2,10 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.23.0 — 22. 12. 2026
+- Barvy podle tapety: ve Vzhledu, v nové kartě Barvy, přepneš ostrůvek z Pestrých barev na Podle tapety. Nabíjení, minutka, stahování, Bluetooth a další události pak svítí v barvách tvé tapety. Varování zůstanou červená, hovor zelený a kamera s mikrofonem v barvách jako v systému. Po přepnutí se hned ukáže ukázka nabíjení. → Vzhled
+- Vzhled nastavení: světlý, tmavý, nebo podle telefonu. Barvy nastavení se dál berou z tapety, ostrůvek je vždy tmavý. → Vzhled
+
 ## 1.22.1 — 21. 12. 2026
 - Galaxy S26: ostrůvek sedí na kameru hned po instalaci. Systém tu hlásí kameru o kousek níž, než skutečně je, aplikace to teď sama opraví. Pokud sis ostrůvek už posunul ručně, posun se jednou vynuluje, aby se oprava nesečetla. S26 je v seznamu vyzkoušených telefonů.
 - Tlačítka v nastavení: když se dlouhé slovo nevejde (třeba „Sloupce“ nebo „Odemknutí“ na Samsungu), písmo se trochu zmenší, místo aby se slovo rozdělilo na dva řádky. Tlačítka v řadě Vyzkoušet už nesjíždějí níž.

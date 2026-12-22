@@ -626,7 +626,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         }
         haptic(HapticFeedbackConstants.CONFIRM);
         if (island == null || !screenOn) return;
-        int green = getColor(R.color.island_green);
+        int green = tone(R.color.island_green);
         island.bindStatus(R.drawable.ic_copy, green, getString(R.string.pin_copied), p.preview(this), green);
         presentStatus(STATUS_MS);
     }
@@ -653,7 +653,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             return;
         }
         if (island == null || !screenOn) return;
-        int green = getColor(R.color.island_green);
+        int green = tone(R.color.island_green);
         island.bindStatus(R.drawable.ic_copy, green, getString(R.string.otp_copied), code, green);
         presentStatus(STATUS_MS);
     }
@@ -1079,7 +1079,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     void testEdge(int style) {
         if (island == null || style == IslandGlow.OFF) return;
         String[] names = getResources().getStringArray(R.array.edge_styles);
-        island.bindStatus(R.drawable.ic_bolt, getColor(R.color.island_blue), getString(R.string.edge_title),
+        island.bindStatus(R.drawable.ic_bolt, tone(R.color.island_blue), getString(R.string.edge_title),
                 names[style], WHITE);
         presentStatus(IslandGlow.duration(style) + 900);
         playEdge(style, 380);
@@ -1239,6 +1239,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         p.lowPriority = true;   // hudba, minutka i navigace mají přednost
         p.key = PRIVACY_KEY;
         p.packageName = getPackageName();
+        // Stejné barvy jako systémový indikátor kamery a mikrofonu – nemění se podle tapety.
         int color = getColor(cam ? R.color.island_green : R.color.island_orange);
         int icon = cam ? R.drawable.ic_videocam : R.drawable.ic_mic;
         p.appName = getString(R.string.privacy_title);
@@ -1273,8 +1274,13 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (prefs.evHotspot) presentHotspot(state == HOTSPOT_ON);
     }
 
+    /** Barva události: pestrá, nebo podle tapety (Vzhled → Barvy). Červená varování se nemění. */
+    private int tone(int res) {
+        return Palette.get(this, res);
+    }
+
     private void presentHotspot(boolean on) {
-        int c = on ? getColor(R.color.island_blue) : GREY;
+        int c = on ? tone(R.color.island_blue) : GREY;
         showStatus(R.drawable.ic_hotspot, c, getString(R.string.st_hotspot),
                 getString(on ? R.string.state_on : R.string.state_off), c, STATUS_MS);
     }
@@ -1357,7 +1363,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         presentStatus(UNLOCK_ANIM_MS);
         handler.postDelayed(() -> {
             if (!statusShowing || island.getMode() != Mode.STATUS) return;
-            int green = getColor(R.color.island_green);
+            int green = tone(R.color.island_green);
             island.bindStatus(R.drawable.ic_unlock, green, null, getString(R.string.unlocked), green);
             island.refreshSize();
             island.wobble();
@@ -1482,7 +1488,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             value = getString(R.string.ringer_silent);
         } else if (mode == AudioManager.RINGER_MODE_VIBRATE) {
             icon = R.drawable.ic_vibrate;
-            color = getColor(R.color.island_orange);
+            color = tone(R.color.island_orange);
             value = getString(R.string.ringer_vibrate);
         } else {
             icon = R.drawable.ic_bell;
@@ -1510,14 +1516,14 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     private void presentDnd(boolean on) {
-        int c = on ? getColor(R.color.island_purple) : WHITE;
+        int c = on ? tone(R.color.island_purple) : WHITE;
         showStatus(R.drawable.ic_dnd, c, getString(R.string.st_dnd),
                 getString(on ? R.string.state_on : R.string.state_off), c, STATUS_MS);
         haptic(HapticFeedbackConstants.CLOCK_TICK);
     }
 
     private void presentAirplane(boolean on) {
-        int c = on ? getColor(R.color.island_orange) : WHITE;
+        int c = on ? tone(R.color.island_orange) : WHITE;
         showStatus(R.drawable.ic_airplane, c, getString(R.string.st_airplane),
                 getString(on ? R.string.state_on : R.string.state_off), c, STATUS_MS);
     }
@@ -1562,7 +1568,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     private void presentBatteryFull(int level) {
-        int green = getColor(R.color.island_green);
+        int green = tone(R.color.island_green);
         showStatus(R.drawable.ic_battery_full, green, getString(R.string.st_full),
                 getString(R.string.battery_level, level), green, 3000);
         haptic(HapticFeedbackConstants.CONFIRM);
@@ -1591,7 +1597,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             return;
         }
         showStatus(icon, appLabel(pkg), getString(update ? R.string.st_app_updated : R.string.st_app_installed),
-                getColor(R.color.island_green), 3000);
+                tone(R.color.island_green), 3000);
     }
 
     // Wi-Fi a VPN: hlásí se jen ustálená změna, ne krátké přepnutí sítě.
@@ -1664,7 +1670,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     private void presentNetwork(boolean wifi, boolean up) {
-        int on = getColor(wifi ? R.color.island_blue : R.color.island_green);
+        int on = tone(wifi ? R.color.island_blue : R.color.island_green);
         int icon = wifi ? (up ? R.drawable.ic_wifi : R.drawable.ic_wifi_off) : R.drawable.ic_vpn;
         showStatus(icon, up ? on : GREY, getString(wifi ? R.string.st_wifi : R.string.st_vpn),
                 getString(up ? R.string.st_connected : R.string.st_disconnected), up ? on : GREY, STATUS_MS);
@@ -1696,7 +1702,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     /** @param low upozornění na slabou baterii sluchátek („Slabá 20 %“) */
     private void presentBluetooth(BluetoothWatcher.Info d, boolean connected, boolean low, long durationMs) {
         if (island == null || !screenOn) return;
-        int blue = getColor(R.color.island_blue);
+        int blue = tone(R.color.island_blue);
         CharSequence value;
         int color;
         if (!connected) {
@@ -1704,7 +1710,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             color = GREY;
         } else if (d.battery >= 0) {
             value = getString(low ? R.string.bt_low : R.string.battery_level, d.battery);
-            color = getColor(d.battery <= 20 ? R.color.island_orange : R.color.island_green);
+            color = d.battery <= 20 ? getColor(R.color.island_orange) : tone(R.color.island_green);
         } else {
             value = getString(R.string.st_connected);
             color = blue;
@@ -2567,6 +2573,11 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         handler.postDelayed(this::testNotification, 150);
     }
 
+    /** Náhled barev ostrůvku: nabíjení ukáže baterii i hodnotu v nové barvě. */
+    void previewColors() {
+        handler.postDelayed(this::testCharging, 150);
+    }
+
     void testNotification() {
         NotifInfo n = new NotifInfo();
         n.test = true;
@@ -2706,8 +2717,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
      */
     boolean testEvents() {
         stopDemo();
-        if (prefs.evTorch) demoSteps.add(() -> showStatus(R.drawable.ic_flashlight, getColor(R.color.island_yellow),
-                getString(R.string.torch_title), getString(R.string.torch_on), getColor(R.color.island_yellow), 2500));
+        if (prefs.evTorch) demoSteps.add(() -> showStatus(R.drawable.ic_flashlight, tone(R.color.island_yellow),
+                getString(R.string.torch_title), getString(R.string.torch_on), tone(R.color.island_yellow), 2500));
         if (prefs.evRinger) demoSteps.add(() -> presentRinger(AudioManager.RINGER_MODE_VIBRATE));
         if (prefs.evDnd) demoSteps.add(() -> presentDnd(true));
         if (prefs.evHotspot) demoSteps.add(() -> presentHotspot(true));
@@ -2758,7 +2769,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     void testAlarm() {
         NotifInfo n = testLive("test-alarm", R.drawable.ic_alarm, R.string.test_alarm_title, R.string.test_alarm_text);
         n.alarm = true;
-        n.accent = getColor(R.color.island_orange);
+        n.accent = tone(R.color.island_orange);
         n.actions.clear();
         n.actions.add(new NotifInfo.Action(getString(R.string.test_alarm_snooze), null));
         n.actions.add(new NotifInfo.Action(getString(R.string.test_alarm_stop), null));
@@ -2773,7 +2784,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         NotifInfo n = testLive("test-meeting", R.drawable.ic_event, R.string.test_meeting_title,
                 R.string.test_meeting_text);
         n.calendar = true;
-        n.accent = getColor(R.color.island_blue);
+        n.accent = tone(R.color.island_blue);
         android.graphics.drawable.Drawable big = getDrawable(R.drawable.ic_event);
         if (big != null) {
             big = big.mutate();
@@ -2782,7 +2793,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         n.icon = big;
         n.compactValue = getString(R.string.cal_in_short, 5);
         n.headerValue = getString(R.string.cal_in, 5);
-        n.valueColor = getColor(R.color.island_orange);
+        n.valueColor = tone(R.color.island_orange);
         n.actions.clear();
         n.actions.add(new NotifInfo.Action(getString(R.string.cal_join), null));
         n.actions.add(new NotifInfo.Action(getString(R.string.cal_hide), null));
