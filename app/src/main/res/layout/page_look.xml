@@ -64,7 +64,7 @@
             android:id="@+id/card_behavior"
             style="@style/Card" />
 
-        <!-- Barvy: ostrůvek pestrý nebo podle tapety, nastavení světlé nebo tmavé (MainActivity.setupColors). -->
+        <!-- Barvy: ostrůvek pestrý nebo podle tapety, nastavení světlé nebo tmavé (SettingsActivity.setupColors). -->
         <TextView
             style="@style/Section"
             android:text="@string/section_colors" />
@@ -88,7 +88,7 @@
                 android:orientation="vertical" />
         </LinearLayout>
 
-        <!-- Přehrávač hudby: skin a úpravy výchozího vzhledu; řádky doplní MainActivity.setupPlayer(). -->
+        <!-- Přehrávač hudby: skin a úpravy výchozího vzhledu; řádky doplní SettingsActivity.setupPlayer(). -->
         <TextView
             style="@style/Section"
             android:text="@string/player_title" />

@@ -17,7 +17,7 @@
         <include layout="@layout/page_about" />
     </FrameLayout>
 
-    <!-- Spodní lišta se záložkami; položky přidává MainActivity. -->
+    <!-- Spodní lišta se záložkami; položky přidává SettingsActivity. -->
     <LinearLayout
         android:id="@+id/nav"
         android:layout_width="match_parent"

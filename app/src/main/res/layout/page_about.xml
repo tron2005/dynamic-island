@@ -58,7 +58,7 @@
                 android:text="@string/wizard_rerun" />
         </LinearLayout>
 
-        <!-- Záloha nastavení do souboru (MainActivity.setupBackup). -->
+        <!-- Záloha nastavení do souboru (SettingsActivity.setupBackup). -->
         <TextView
             style="@style/Section"
             android:text="@string/section_backup" />

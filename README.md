@@ -2,7 +2,7 @@
 
 Vyladěno pro Pixel 11 Pro, podporuje i Pixel 8 až 10 a Samsung Galaxy S22 až S26 (Android 14 a novější).
 
-Česky a anglicky: telefon nastavený česky dostane češtinu, každý jiný jazyk angličtinu. Přepnout jde i v aplikaci (*Vzhled* → Barvy → Jazyk) nebo v systémovém nastavení jazyka aplikace.
+Česky a anglicky: telefon nastavený česky dostane češtinu, každý jiný jazyk angličtinu. Přepnout jde i v aplikaci (*Vzhled* → Barvy, ikona a jazyk → Jazyk) nebo v systémovém nastavení jazyka aplikace.
 Texty jsou v `app/src/main/res/values/strings.xml` (angličtina, výchozí) a `values-cs/strings.xml` (čeština), novinky v `CHANGELOG.md` a `CHANGELOG.en.md`.
 
 Živý „ostrůvek“ kolem průstřelu přední kamery. Plynule se přetváří (pružinová animace) mezi stavy:
@@ -25,6 +25,7 @@ Texty jsou v `app/src/main/res/values/strings.xml` (angličtina, výchozí) a `v
 | **Události z kalendáře** | pár minut před schůzkou „za 9 min“, pak „Teď“; po rozbalení název, čas a místo, u online schůzky (Meet, Teams, Zoom) tlačítko Připojit (zapíná se v *Funkce*, zeptá se na přístup ke kalendáři) | klepnutí = rozbalit, klepnutí na rozbalenou = otevřít v kalendáři, Skrýt = už neukazovat |
 | **Stav ostrůvku** | na Přehledu: od kdy ostrůvek běží, kdy ho systém naposledy ukončil (s důvodem, třeba málo paměti) a za jak dlouho se sám vrátil; Historie za 7 dní; Běh na pozadí bez omezení, když ho systém ukončuje | *Přehled* → Oprávnění, tlačítko Historie |
 | **Barvy** | ostrůvek pestrý (každá událost svou barvou), nebo v barvách tapety (varování zůstanou červená, hovor zelený); nastavení světlé, tmavé, nebo podle telefonu, vždy v barvách tapety | *Vzhled* → Barvy, po přepnutí ukázka nabíjení |
+| **Ikona a písmo** | ikona aplikace Výchozí, Tmavá, Barevná nebo Prostá; písmo v ostrůvku Výchozí, Úzké, Patkové nebo Strojové | *Vzhled* → Barvy, ikona a jazyk; písmo v kartě Chování |
 | **Animace lemu** | animovaný okraj kolem ostrůvku při novém oznámení, nabíjení nebo spuštění hudby a další skladbě: Thor (blesk), Neon (pulzující záře), Duha (obíhající barvy), Oheň (plamínky) a Polární záře; u Thora, Neonu a Ohně barva původní, podle tapety nebo jedna ze sedmi vlastních; volitelně i při zvonícím budíku a příchozím hovoru; výchozí je vypnuto | *Vzhled* → Animace lemu, tlačítko Vyzkoušet |
 | **Pokročilé (Shizuku)** | volitelné, jen se [Shizuku](https://shizuku.rikka.app/): bez dvojitých oznámení (vypne systémová vyskakovací oznámení), hlídání služby ostrůvku, schování vybraných ikon stavového řádku a ověřovací kódy (Android 15+ je jinak ostrůvku skryje); Shizuku stačí jednou, pak to funguje i po restartu | *Funkce* → úplně dole |
 | **Sluchátka a Bluetooth** | ikona sluchátek, reproduktoru nebo auta, název a baterie; upozornění na slabou baterii sluchátek (zapíná se v *Funkce*, zeptá se na povolení Bluetooth) | klepnutí / tah nahoru = zavřít |

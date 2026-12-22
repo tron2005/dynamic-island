@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barevná ikona: přechod z modré do fialové. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="315"
+        android:endColor="#FFB36BFF"
+        android:startColor="#FF4C7DFF" />
+</shape>

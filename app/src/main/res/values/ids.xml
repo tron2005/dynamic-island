@@ -2,4 +2,5 @@
 <resources>
     <item name="tag_anim" type="id" />
     <item name="orig_text_size" type="id" />
+    <item name="orig_typeface" type="id" />
 </resources>

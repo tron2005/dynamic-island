@@ -105,7 +105,7 @@
                 android:text="@string/awake_add_tile" />
         </LinearLayout>
 
-        <!-- Špendlík přes Sdílet; stav a tlačítka obsluhuje MainActivity.setupPin(). -->
+        <!-- Špendlík přes Sdílet; stav a tlačítka obsluhuje SettingsActivity.setupPin(). -->
         <TextView
             style="@style/Section"
             android:text="@string/section_pin" />
@@ -153,7 +153,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Vlastní gesta prázdného ostrůvku; řádky doplní MainActivity.setupGestures(). -->
+        <!-- Vlastní gesta prázdného ostrůvku; řádky doplní SettingsActivity.setupGestures(). -->
         <TextView
             style="@style/Section"
             android:text="@string/section_gestures" />

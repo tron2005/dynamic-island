@@ -27,7 +27,7 @@ final class Changelog {
 
     static final class Item {
         final String text;
-        /** Index záložky v MainActivity, nebo -1. */
+        /** Index záložky v SettingsActivity, nebo -1. */
         final int tab;
 
         Item(String text, int tab) {

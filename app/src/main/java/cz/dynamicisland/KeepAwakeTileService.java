@@ -25,7 +25,7 @@ public class KeepAwakeTileService extends TileService {
         IslandService s = IslandService.get();
         if (s == null) {
             // Bez služby to nejde – otevři aplikaci, kde je vidět, co zapnout.
-            Intent i = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            Intent i = new Intent(this, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivityAndCollapse(PendingIntent.getActivity(this, 0, i, PendingIntent.FLAG_IMMUTABLE));
             return;
         }

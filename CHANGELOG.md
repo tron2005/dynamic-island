@@ -2,6 +2,10 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.30.0 — 22. 12. 2026
+- Ikona aplikace na výběr: Výchozí, Tmavá, Barevná a Prostá. Najdeš ji ve Vzhledu v kartě Barvy, ikona a jazyk. Po změně se nastavení na chvilku zavře a znovu otevře. Jestli máš ikonu na ploše, telefon ji tam možná smaže, pak ji přidej znovu ze seznamu aplikací. → Vzhled
+- Druh písma v ostrůvku: Výchozí, Úzké, Patkové nebo Strojové. Najdeš ho v Chování pod velikostí písma a každá změna se hned ukáže na ukázkovém oznámení. → Vzhled
+
 ## 1.29.0 — 22. 12. 2026
 - Přehrávač ve vlastní barvě: k barvě podle obalu, podle tapety a bílé přibyla Vlastní se šesti barevnými kolečky. Barví časovou osu, vizualizér a záři obalu. → Vzhled
 - Nové tvary obalu alba: Sušenka (kruh s jemnými vlnkami) a Květ (osm oblých lístků). Platí pro rozbalený i malý přehrávač. → Vzhled

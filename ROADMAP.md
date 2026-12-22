@@ -13,7 +13,6 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 ### Malé (dvě až tři do jedné verze)
 
 - **Schovat při stažené liště oznámení**, aby ostrůvek nepřekážel. *Odloženo:* test na Pixelu s Androidem 17 (21. 12. 2026) ukázal, že systém při stažení ani zavření lišty službě nic nepošle, dokud nesmí číst obsah oken. A to aplikace záměrně nedělá. Zkusit později jinou cestu, třeba přes Shizuku.
-- **Ikona aplikace a písmo na výběr.**
 
 ### Střední
 

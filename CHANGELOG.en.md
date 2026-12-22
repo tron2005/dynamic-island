@@ -2,6 +2,10 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.30.0 — 22 Dec 2026
+- Choose the app icon: Default, Dark, Colourful or Simple, in Look under Colours, icon and language. After a change, settings close for a moment and open again. If the icon is on your home screen, your phone may remove it, so just add it again from the app list. → Look
+- Island font: Default, Narrow, Serif or Mono, in Behaviour below the text size. Every change shows right away on a sample notification. → Look
+
 ## 1.29.0 — 22 Dec 2026
 - Player in your own colour: next to the album art colour, the wallpaper colour and white there's now Custom with six colour dots. It colours the timeline, the visualizer and the art glow. → Look
 - New album art shapes: Cookie (a circle with gentle waves) and Flower (eight round petals). They apply to both the expanded and the small player. → Look

@@ -36,9 +36,13 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /** Nastavení ve čtyřech záložkách: Přehled, Funkce, Vzhled a O aplikaci. */
-public class MainActivity extends Activity {
+public class SettingsActivity extends Activity {
 
     private static final String STATE_TAB = "tab";
+    /** Otevřít rovnou tuhle záložku (po změně ikony se nastavení spustí znovu). */
+    static final String EXTRA_TAB = "cz.dynamicisland.TAB";
+    /** Po spuštění posunout Vzhled k výběru ikony. */
+    static final String EXTRA_SHOW_ICON = "cz.dynamicisland.SHOW_ICON";
     private static final int REQ_BLUETOOTH = 1;
     private static final int REQ_CALENDAR = 2;
     /** Volba „Ukázat předem“ je vidět jen se zapnutým kalendářem. */
@@ -284,6 +288,13 @@ public class MainActivity extends Activity {
                     });
             row[0].run();
         }
+        Runnable[] font = new Runnable[1];
+        font[0] = addChoiceRow(behavior, R.string.island_font, Prefs.ISLAND_FONT,
+                new int[]{R.string.look_default, R.string.font_condensed, R.string.font_serif, R.string.font_mono}, 0, () -> {
+                    font[0].run();
+                    withService(IslandService::previewNotification);
+                });
+        font[0].run();
 
         setupColors();
 
@@ -704,6 +715,77 @@ public class MainActivity extends Activity {
                 });
         addHint(card).setText(R.string.app_language_sub);
         lang[0].run();
+
+        setupAppIcon(card);
+    }
+
+    /** Řada ikon s náhledem; vybraná má zvýrazněný rámeček. */
+    private void setupAppIcon(ViewGroup card) {
+        TextView title = new TextView(this, null, 0, R.style.RowSubtitle);
+        title.setText(R.string.app_icon);
+        title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+        title.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 8));
+        card.addView(title);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        card.addView(row);
+        int current = AppIcon.current(this);
+        for (int i = 0; i < AppIcon.ICONS.length; i++) {
+            int icon = i;
+            LinearLayout cell = new LinearLayout(this);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+            int pad = Ui.dp(this, 6);
+            cell.setPadding(pad, pad, pad, pad);
+            cell.setBackgroundResource(i == current ? R.drawable.bg_button_tonal : 0);
+            cell.setSelected(i == current);
+            cell.setContentDescription(getString(AppIcon.NAMES[i]));
+            ImageView img = new ImageView(this);
+            img.setImageResource(AppIcon.ICONS[i]);
+            int size = Ui.dp(this, 52);
+            cell.addView(img, new LinearLayout.LayoutParams(size, size));
+            TextView label = new TextView(this, null, 0, R.style.RowSubtitle);
+            label.setText(AppIcon.NAMES[i]);
+            label.setGravity(android.view.Gravity.CENTER);
+            label.setPadding(0, Ui.dp(this, 4), 0, 0);
+            cell.addView(label);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i > 0) lp.setMarginStart(Ui.dp(this, 6));
+            row.addView(cell, lp);
+            cell.setOnClickListener(v -> {
+                if (icon != AppIcon.current(this)) confirmAppIcon(icon);
+            });
+        }
+        addHint(card).setText(R.string.app_icon_sub);
+        if (getIntent().getBooleanExtra(EXTRA_SHOW_ICON, false)) {
+            getIntent().removeExtra(EXTRA_SHOW_ICON);
+            row.post(() -> {
+                ScrollView page = (ScrollView) pages[TAB_LOOK];
+                android.graphics.Rect r = new android.graphics.Rect();
+                row.getDrawingRect(r);
+                page.offsetDescendantRectToMyCoords(row, r);
+                page.scrollTo(0, Math.max(0, r.top - Ui.dp(this, 120)));
+                Toast.makeText(this, R.string.app_icon_done, Toast.LENGTH_SHORT).show();
+            });
+        }
+    }
+
+    /**
+     * Změna ikony: systém nastavení otevřené přes starou ikonu zavře, proto ho hned otevřeme přes novou
+     * na stejném místě. Na plochu upozornit předem: Pixel tam starou ikonu smaže.
+     */
+    private void confirmAppIcon(int icon) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.app_icon_confirm_title)
+                .setMessage(R.string.app_icon_confirm)
+                .setPositiveButton(R.string.app_icon_change, (d, w) -> {
+                    AppIcon.set(this, icon);
+                    startActivity(AppIcon.launch(this, icon).putExtra(EXTRA_TAB, TAB_LOOK)
+                            .putExtra(EXTRA_SHOW_ICON, true));
+                    finish();
+                })
+                .setNegativeButton(R.string.backup_cancel, null)
+                .show();
     }
 
     /** Vysvětlivka pod řadou voleb. */
@@ -1202,7 +1284,7 @@ public class MainActivity extends Activity {
             nav.addView(item);
             navItems[i] = item;
         }
-        selectTab(state != null ? state.getInt(STATE_TAB, TAB_HOME) : TAB_HOME);
+        selectTab(state != null ? state.getInt(STATE_TAB, TAB_HOME) : getIntent().getIntExtra(EXTRA_TAB, TAB_HOME));
     }
 
     private void selectTab(int index) {

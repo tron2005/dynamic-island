@@ -51,7 +51,7 @@
                 android:text="@string/add_tile" />
         </LinearLayout>
 
-        <!-- Tip: jedna rada, jak ostrůvek ovládat (gesta lidé sami neobjeví). Plní MainActivity.setupTips(). -->
+        <!-- Tip: jedna rada, jak ostrůvek ovládat (gesta lidé sami neobjeví). Plní SettingsActivity.setupTips(). -->
         <LinearLayout
             android:id="@+id/card_tip"
             style="@style/Card"
@@ -186,7 +186,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Stav ostrůvku: od kdy běží a jestli ho systém neukončil (MainActivity.refreshService). -->
+            <!-- Stav ostrůvku: od kdy běží a jestli ho systém neukončil (SettingsActivity.refreshService). -->
             <LinearLayout
                 android:id="@+id/row_service"
                 android:layout_width="match_parent"

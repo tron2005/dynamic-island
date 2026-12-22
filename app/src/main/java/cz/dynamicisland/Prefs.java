@@ -37,6 +37,8 @@ final class Prefs {
     static final String LOOK_SPEED = "look_speed";
     static final String LOOK_OPACITY = "look_opacity";
     static final String LOOK_TEXT = "look_text";
+    /** Druh písma v ostrůvku ({@link IslandView#FONT_DEFAULT}…). */
+    static final String ISLAND_FONT = "island_font";
     static final String ART_GLOW = "art_glow";
     /** Barvy ostrůvku: {@link Palette#VIVID} pestré, {@link Palette#WALLPAPER} podle tapety. */
     static final String ISLAND_COLORS = "island_colors";
@@ -177,6 +179,7 @@ final class Prefs {
     int hapticStrength, notifLines, islandColors;
     boolean notifPictures, ambientMusic, artGlow, twoActivities;
     float lookCorners, lookSpeed, lookOpacity, lookText;
+    int islandFont;
     boolean showOnLock, unlockSummary, unlockAnim, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService, shizukuOtp;
     boolean shizukuHideIcons;
     Set<String> hiddenIcons;
@@ -277,6 +280,7 @@ final class Prefs {
         p.lookSpeed = pick(SPEED_VALUES, s.getInt(LOOK_SPEED, 1));
         p.lookOpacity = pick(OPACITY_VALUES, s.getInt(LOOK_OPACITY, 0));
         p.lookText = pick(TEXT_VALUES, s.getInt(LOOK_TEXT, 1));
+        p.islandFont = s.getInt(ISLAND_FONT, IslandView.FONT_DEFAULT);
         int li = s.getInt(NOTIF_LINES, 1);
         p.notifLines = NOTIF_LINES_VALUES[Math.max(0, Math.min(NOTIF_LINES_VALUES.length - 1, li))];
         p.bluetooth = b(s, BLUETOOTH);

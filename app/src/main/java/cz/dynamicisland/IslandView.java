@@ -909,6 +909,42 @@ public class IslandView extends ViewGroup {
         invalidate();
     }
 
+    public static final int FONT_DEFAULT = 0, FONT_CONDENSED = 1, FONT_SERIF = 2, FONT_MONO = 3;
+    /** Písma, která má každý Android (na jiném telefonu se nic neztratí). */
+    private static final String[] FONT_FAMILIES = {null, "sans-serif-condensed", "serif", "monospace"};
+    private int font = FONT_DEFAULT;
+
+    /** Druh písma všech textů v ostrůvku. */
+    public void setFont(int font) {
+        if (font < 0 || font >= FONT_FAMILIES.length) font = FONT_DEFAULT;
+        if (font == this.font) return;
+        this.font = font;
+        applyFont(this);
+        for (SkinPanel p : skinPanels) {
+            if (p != null && p.root.getParent() == null) applyFont(p.root);
+        }
+        sizes.clear();
+        refreshSize();
+        invalidate();
+    }
+
+    /** Původní písmo si každý text pamatuje (tučnost, kurzíva), ať jde vrátit a nové písmo má stejnou váhu. */
+    private void applyFont(View v) {
+        if (v instanceof TextView) {
+            TextView t = (TextView) v;
+            Object o = t.getTag(R.id.orig_typeface);
+            android.graphics.Typeface orig = o instanceof android.graphics.Typeface ? (android.graphics.Typeface) o
+                    : t.getTypeface() != null ? t.getTypeface() : android.graphics.Typeface.DEFAULT;
+            t.setTag(R.id.orig_typeface, orig);
+            t.setTypeface(font == FONT_DEFAULT ? orig : android.graphics.Typeface.create(
+                    android.graphics.Typeface.create(FONT_FAMILIES[font], android.graphics.Typeface.NORMAL),
+                    orig.getWeight() > 0 ? Math.min(1000, orig.getWeight()) : 400, orig.isItalic()));
+        } else if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) applyFont(g.getChildAt(i));
+        }
+    }
+
     /** Velikost písma: původní velikost si každý text pamatuje, ať se zvětšení nesčítá. */
     private void scaleText(View v) {
         if (v instanceof TextView) {
@@ -1007,6 +1043,7 @@ public class IslandView extends ViewGroup {
             View now = skinPanels[skin] != null ? skinPanels[skin].root : mediaExpanded;
             content.put(Mode.MEDIA_EXPANDED, now);
             if (textScale != 1f) scaleText(now);
+            if (font != FONT_DEFAULT) applyFont(now);
             sizes.remove(Mode.MEDIA_EXPANDED);
             if (mode == Mode.MEDIA_EXPANDED && old != now) {
                 cancelContentAnim(old);
@@ -1505,6 +1542,7 @@ public class IslandView extends ViewGroup {
             chip.setBackgroundResource(R.drawable.bg_island_chip);
             chip.setPadding(dp(12), 0, dp(12), 0);
             chip.setOnClickListener(v -> onClick.accept(index));
+            if (font != FONT_DEFAULT) applyFont(chip);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(40), 1f);
             if (i > 0) lp.setMarginStart(dp(8));
             container.addView(chip, lp);
