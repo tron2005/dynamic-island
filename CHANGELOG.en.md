@@ -2,6 +2,9 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.28.0 — 22 Dec 2026
+- Hide status bar icons: with Advanced (Shizuku) choose which system icons disappear so they don't clash with the island, such as Do Not Disturb, vibrate, alarm, Bluetooth or Wi-Fi. You see the change right away. When you turn the island off, the icons come back, and anything you hid yourself elsewhere stays as it was. → Features
+
 ## 1.27.0 — 22 Dec 2026
 - More vibration options: below Haptic feedback choose whether the island vibrates on controls, when charging and on events (ringer, Do Not Disturb, low battery…). The strength and these options only show when feedback is on. → Look
 - Edge colour: for Thor, Neon and Fire choose the original colour, a colour from your wallpaper or one of seven custom ones. Every change plays the edge right away. → Look

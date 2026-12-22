@@ -5,8 +5,6 @@ Přidáváme postupně, po jedné nebo dvou funkcích na verzi. Hotové věci se
 ## Další na řadě (navržené pořadí)
 
 1. **Pixel 8 až 10 a Samsung Galaxy S22 až S26**: přednastavení pro jednotlivé modely a návody pro Samsung, podrobně v části [Rozšíření na další telefony](#rozšíření-na-další-telefony).
-2. **Shizuku, další funkce** (základ je ve verzi 1.11.0, ověřovací kódy v 1.15.0, knihovna Shizuku API 13.1.5):
-   - Skrýt ikony stavového řádku, které ostrůvek zakrývá. Je potřeba vyzkoušet, nemusí fungovat na každé verzi Androidu.
 
 ## Další nápady
 
@@ -41,7 +39,7 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 
 ### Co nepůjde nebo se nevyplatí
 
-- **Odsouvání hodin a ikon stavového řádku do stran**: nejde ani se Shizuku, potřeboval by root. Šlo by jen překrýt skutečné hodiny vlastními, ale to je křehké a nevyplatí se. Skrytí ikon je v plánu Shizuku.
+- **Odsouvání hodin a ikon stavového řádku do stran**: nejde ani se Shizuku, potřeboval by root. Šlo by jen překrýt skutečné hodiny vlastními, ale to je křehké a nevyplatí se. Schovat vybrané ikony umí od verze 1.28.0 Pokročilé (Shizuku).
 - **Jas v ostrůvku**: jas se mění ve stažené liště, kde ostrůvek stejně není vidět.
 - **Propojení s Taskerem a podobnými aplikacemi**: rozhodnuto, že ne.
 

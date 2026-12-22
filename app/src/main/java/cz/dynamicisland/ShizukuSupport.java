@@ -5,6 +5,7 @@ import android.app.AppOpsManager;
 import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Handler;
@@ -14,6 +15,14 @@ import android.text.TextUtils;
 import android.util.Log;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import rikka.shizuku.Shizuku;
@@ -197,8 +206,86 @@ final class ShizukuSupport {
      */
     static void apply(Context c, Prefs p, boolean serviceRunning) {
         if (!canWriteSettings(c)) return;
-        boolean hide = p.useShizuku && p.shizukuNoHeadsUp && p.enabled && p.notifications && serviceRunning;
-        setHeadsUp(c, !hide);
+        boolean active = p.useShizuku && p.enabled && serviceRunning;
+        setHeadsUp(c, !(active && p.shizukuNoHeadsUp && p.notifications));
+        setHiddenIcons(c, active && p.shizukuHideIcons ? slots(p.hiddenIcons) : Collections.emptySet());
+    }
+
+    // ---- Ikony stavového řádku ----
+
+    /** Systémový seznam skrytých ikon (ten samý mění i System UI Tuner). */
+    private static final String ICON_LIST = "icon_blacklist";
+    /** Co Android skrývá, dokud seznam nikdo nenastavil. */
+    private static final Set<String> ICON_LIST_DEFAULT = Set.of("rotate", "headset");
+    /** Kde si pamatujeme, které ikony jsme do seznamu přidali my (nezálohuje se). */
+    private static final String ICON_STORE = "hidden_icons_state";
+
+    /** Skupiny ikon na výběr, v pořadí v nabídce. */
+    static final String[] ICON_KEYS = {"zen", "ringer", "alarm", "bluetooth", "headset", "location", "work",
+            "vpn", "hotspot", "data_saver", "wifi", "mobile"};
+    static final int[] ICON_NAMES = {R.string.icon_zen, R.string.icon_ringer, R.string.icon_alarm,
+            R.string.icon_bluetooth, R.string.icon_headset, R.string.icon_location, R.string.icon_work,
+            R.string.icon_vpn, R.string.icon_hotspot, R.string.icon_data_saver, R.string.icon_wifi,
+            R.string.icon_mobile};
+    private static final String[][] ICON_SLOTS = {{"zen"}, {"volume", "mute"}, {"alarm_clock"}, {"bluetooth"},
+            {"headset"}, {"location"}, {"managed_profile"}, {"vpn"}, {"hotspot"}, {"data_saver"}, {"wifi"},
+            {"mobile", "stacked_mobile"}};
+    /** Výchozí výběr: Nerušit a vibrace ukazuje při změně i ostrůvek, budík svítí často zbytečně. */
+    static final Set<String> ICON_DEFAULTS = Set.of("zen", "ringer", "alarm");
+
+    private static Set<String> slots(Set<String> keys) {
+        Set<String> out = new LinkedHashSet<>();
+        for (int i = 0; i < ICON_KEYS.length; i++) {
+            if (keys.contains(ICON_KEYS[i])) Collections.addAll(out, ICON_SLOTS[i]);
+        }
+        return out;
+    }
+
+    /** Názvy vybraných skupin v pořadí nabídky, oddělené čárkou. */
+    static String iconNames(Context c, Set<String> keys) {
+        List<String> names = new ArrayList<>();
+        for (int i = 0; i < ICON_KEYS.length; i++) {
+            if (keys.contains(ICON_KEYS[i])) names.add(c.getString(ICON_NAMES[i]));
+        }
+        return TextUtils.join(", ", names);
+    }
+
+    /**
+     * Do systémového seznamu přidá jen ikony, které v něm ještě nejsou, a zapamatuje si je. Při vracení
+     * odebere zase jen ty své: co si uživatel skryl sám (třeba Tunerem), zůstane, jak bylo.
+     */
+    private static synchronized void setHiddenIcons(Context c, Set<String> want) {
+        SharedPreferences st = c.getSharedPreferences(ICON_STORE, Context.MODE_PRIVATE);
+        Set<String> ours = new HashSet<>(st.getStringSet("added", Collections.emptySet()));
+        if (ours.isEmpty() && want.isEmpty()) return;   // funkci nikdo nepoužívá: seznamu se vůbec nedotknout
+        ContentResolver cr = c.getContentResolver();
+        String raw = Settings.Secure.getString(cr, ICON_LIST);
+        boolean wasDefault = ours.isEmpty() ? raw == null : st.getBoolean("was_default", false);
+        Set<String> list = new LinkedHashSet<>();
+        for (String s : (raw == null ? TextUtils.join(",", ICON_LIST_DEFAULT) : raw).split(",")) {
+            if (!s.trim().isEmpty()) list.add(s.trim());
+        }
+        for (Iterator<String> it = ours.iterator(); it.hasNext(); ) {
+            String s = it.next();
+            if (!want.contains(s)) {
+                list.remove(s);
+                it.remove();
+            }
+        }
+        for (String s : want) if (list.add(s)) ours.add(s);
+        // Seznam, který dřív nebyl nastavený, vrátit na „nenastaveno“, ať se dál řídí výchozím chováním Androidu.
+        String out = ours.isEmpty() && wasDefault && list.equals(ICON_LIST_DEFAULT) ? null : TextUtils.join(",", list);
+        if (!Objects.equals(out, raw)) {
+            try {
+                Settings.Secure.putString(cr, ICON_LIST, out);
+                Log.i(TAG, "Skryté ikony stavového řádku: " + out);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Nelze změnit skryté ikony", e);
+                return;
+            }
+        }
+        if (ours.isEmpty()) st.edit().clear().apply();
+        else st.edit().putStringSet("added", ours).putBoolean("was_default", wasDefault).apply();
     }
 
     static boolean headsUpHidden(Context c) {
@@ -249,6 +336,8 @@ final class ShizukuSupport {
                 + ", bez dvojitých oznámení: " + (p.shizukuNoHeadsUp ? "ano" : "ne")
                 + " (systémová " + (headsUpHidden(c) ? "vypnutá" : "zapnutá") + ")"
                 + ", hlídat službu: " + (p.shizukuKeepService ? "ano" : "ne")
+                + ", schovat ikony: " + (p.shizukuHideIcons ? TextUtils.join("+", slots(p.hiddenIcons)) : "ne")
+                + " (systém: " + Settings.Secure.getString(c.getContentResolver(), ICON_LIST) + ")"
                 + ", ověřovací kódy: " + (p.shizukuOtp ? "ano" : "ne")
                 + (otpNeeded() ? " (" + (otpAllowed(c) ? "odemčené" : "skryté") + ")" : "");
     }

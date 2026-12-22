@@ -2,6 +2,9 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.28.0 — 22. 12. 2026
+- Schovat ikony stavového řádku: s Pokročilým (Shizuku) vybereš, které systémové ikony mají zmizet, ať se nepletou ostrůvku. Na výběr jsou třeba Nerušit, vibrace, budík, Bluetooth nebo Wi-Fi. Změna je vidět hned. Když ostrůvek vypneš, ikony se vrátí, a co sis schoval jinde sám, zůstane, jak bylo. → Funkce
+
 ## 1.27.0 — 22. 12. 2026
 - Vibrace podrobněji: pod Haptickou odezvou si vybereš, jestli má ostrůvek vibrovat při ovládání, při nabíjení a při událostech (zvonění, Nerušit, slabá baterie…). Síla a tyhle volby jsou vidět, jen když je odezva zapnutá. → Vzhled
 - Barva lemu: u Thora, Neonu a Ohně si vybereš původní barvu, barvu podle tapety, nebo jednu ze sedmi vlastních. Každá změna lem hned přehraje. → Vzhled

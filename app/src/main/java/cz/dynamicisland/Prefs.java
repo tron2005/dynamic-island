@@ -72,6 +72,9 @@ final class Prefs {
     static final String USE_SHIZUKU = "use_shizuku";
     static final String SHIZUKU_NO_HEADSUP = "shizuku_no_headsup";
     static final String SHIZUKU_KEEP_SERVICE = "shizuku_keep_service";
+    static final String SHIZUKU_HIDE_ICONS = "shizuku_hide_icons";
+    /** Které skupiny ikon stavového řádku schovat ({@link ShizukuSupport#ICON_KEYS}). */
+    static final String HIDDEN_ICONS = "hidden_icons";
     static final String SHIZUKU_OTP = "shizuku_otp";
     /** Animace lemu: styl (IslandGlow.OFF…) a kdy se spouští. */
     static final String EDGE_STYLE = "edge_style";
@@ -165,7 +168,7 @@ final class Prefs {
     /** Přepínače, které jsou po instalaci vypnuté: buď ruší často, nebo jsou jen pro někoho. */
     private static final Set<String> OFF_BY_DEFAULT = new HashSet<>(Arrays.asList(
             ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS, BLUETOOTH, CALENDAR, USE_SHIZUKU, ART_LOGO, VOLUME,
-            UNLOCK_SUMMARY, UNLOCK_ANIM, AMBIENT_MUSIC, ART_GLOW));
+            UNLOCK_SUMMARY, UNLOCK_ANIM, AMBIENT_MUSIC, ART_GLOW, SHIZUKU_HIDE_ICONS));
 
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
     boolean hapticTouch, hapticCharging, hapticEvents;
@@ -173,6 +176,8 @@ final class Prefs {
     boolean notifPictures, ambientMusic, artGlow, twoActivities;
     float lookCorners, lookSpeed, lookOpacity, lookText;
     boolean showOnLock, unlockSummary, unlockAnim, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService, shizukuOtp;
+    boolean shizukuHideIcons;
+    Set<String> hiddenIcons;
     int edgeColorMode, edgeColor;
     int calendarLead, edgeStyle, playerSkin, artShape, playerBg, playerViz, playerTimeline, playerColor;
     boolean artLogo, mediaActions, volume;
@@ -300,6 +305,8 @@ final class Prefs {
         p.shizukuNoHeadsUp = b(s, SHIZUKU_NO_HEADSUP);
         p.shizukuKeepService = b(s, SHIZUKU_KEEP_SERVICE);
         p.shizukuOtp = b(s, SHIZUKU_OTP);
+        p.shizukuHideIcons = b(s, SHIZUKU_HIDE_ICONS);
+        p.hiddenIcons = new HashSet<>(s.getStringSet(HIDDEN_ICONS, ShizukuSupport.ICON_DEFAULTS));
         p.noNotif = appSet(s, APPS_NO_NOTIF);
         p.noActivity = appSet(s, APPS_NO_ACTIVITY);
         p.hideIn = appSet(s, APPS_HIDE_IN);

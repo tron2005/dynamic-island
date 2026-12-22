@@ -54,8 +54,10 @@ public class MainActivity extends Activity {
         if (Prefs.USE_SHIZUKU.equals(key) || Prefs.SHIZUKU_OTP.equals(key)) {
             ShizukuSupport.syncOtpAsync(this, this::refreshShizuku);
         }
+        if (Prefs.HIDDEN_ICONS.equals(key) && this.iconsSummary != null) refreshIconsSummary();
         if (Prefs.USE_SHIZUKU.equals(key) || Prefs.SHIZUKU_NO_HEADSUP.equals(key)
-                || Prefs.SHIZUKU_KEEP_SERVICE.equals(key) || Prefs.SHIZUKU_OTP.equals(key)) {
+                || Prefs.SHIZUKU_KEEP_SERVICE.equals(key) || Prefs.SHIZUKU_OTP.equals(key)
+                || Prefs.SHIZUKU_HIDE_ICONS.equals(key) || Prefs.HIDDEN_ICONS.equals(key)) {
             // Služba to udělá taky; tady pro případ, že zrovna neběží (vypnutí musí vrátit systém).
             ShizukuSupport.apply(this, Prefs.load(this), IslandService.get() != null);
             if (p.getBoolean(Prefs.USE_SHIZUKU, false)) ShizukuSupport.ensureAccessibility(this);
@@ -65,7 +67,7 @@ public class MainActivity extends Activity {
 
     // Pokročilé (Shizuku)
     private View shizukuBody;
-    private TextView shizukuStatus, shizukuNote, shizukuRunning, shizukuOtpState;
+    private TextView shizukuStatus, shizukuNote, shizukuRunning, shizukuOtpState, iconsSummary;
     private Button shizukuAction;
     private final List<View> shizukuFeatureRows = new ArrayList<>();
     private int shizukuState = -1;
@@ -813,6 +815,11 @@ public class MainActivity extends Activity {
         };
         switchRefreshers.add(Rows.addSwitch(this, sp, features, Prefs.SHIZUKU_NO_HEADSUP, R.string.shizuku_no_headsup,
                 R.string.shizuku_no_headsup_sub, ready));
+        TextView[] iconsSub = new TextView[1];
+        switchRefreshers.add(Rows.addSwitchWithMore(this, sp, features, Prefs.SHIZUKU_HIDE_ICONS, R.string.shizuku_icons,
+                iconsSub, v -> pickHiddenIcons(), ready));
+        iconsSummary = iconsSub[0];
+        refreshIconsSummary();
         switchRefreshers.add(Rows.addSwitch(this, sp, features, Prefs.SHIZUKU_KEEP_SERVICE, R.string.shizuku_keep,
                 R.string.shizuku_keep_sub, ready));
         if (ShizukuSupport.otpNeeded()) {
@@ -1037,6 +1044,42 @@ public class MainActivity extends Activity {
         } catch (ActivityNotFoundException e) {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/")));
         }
+    }
+
+    private void refreshIconsSummary() {
+        java.util.Set<String> keys = Prefs.load(this).hiddenIcons;
+        iconsSummary.setText(keys.isEmpty() ? getString(R.string.shizuku_icons_none)
+                : getString(R.string.shizuku_icons_sub, ShizukuSupport.iconNames(this, keys)));
+    }
+
+    /**
+     * Výběr ikon ke schování. Každá změna se hned projeví ve stavovém řádku (to je náhled);
+     * kdo něco vybere a přepínač ještě nemá zapnutý, tomu ho Hotovo zapne.
+     */
+    private void pickHiddenIcons() {
+        java.util.Set<String> chosen = new java.util.HashSet<>(Prefs.load(this).hiddenIcons);
+        String[] keys = ShizukuSupport.ICON_KEYS;
+        CharSequence[] names = new CharSequence[keys.length];
+        boolean[] checked = new boolean[keys.length];
+        for (int i = 0; i < keys.length; i++) {
+            names[i] = getString(ShizukuSupport.ICON_NAMES[i]);
+            checked[i] = chosen.contains(keys[i]);
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.shizuku_icons_pick)
+                .setMultiChoiceItems(names, checked, (d, which, on) -> {
+                    if (on) chosen.add(keys[which]);
+                    else chosen.remove(keys[which]);
+                    sp.edit().putStringSet(Prefs.HIDDEN_ICONS, new java.util.HashSet<>(chosen)).apply();
+                })
+                .setPositiveButton(R.string.app_done, (d, w) -> {
+                    if (!chosen.isEmpty() && ShizukuSupport.canWriteSettings(this)
+                            && !sp.getBoolean(Prefs.SHIZUKU_HIDE_ICONS, false)) {
+                        sp.edit().putBoolean(Prefs.SHIZUKU_HIDE_ICONS, true).apply();
+                        for (Runnable r : switchRefreshers) r.run();
+                    }
+                })
+                .show();
     }
 
     /** Jednou přes Shizuku povolit změnu systémových nastavení; potom už Shizuku není potřeba. */

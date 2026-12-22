@@ -84,6 +84,11 @@ final class Rows {
      */
     static Runnable addSwitchWithMore(Context c, SharedPreferences sp, ViewGroup parent, String key, int title,
                                       TextView[] subtitleOut, View.OnClickListener onMore) {
+        return addSwitchWithMore(c, sp, parent, key, title, subtitleOut, onMore, null);
+    }
+
+    static Runnable addSwitchWithMore(Context c, SharedPreferences sp, ViewGroup parent, String key, int title,
+                                      TextView[] subtitleOut, View.OnClickListener onMore, Guard guard) {
         View row = LayoutInflater.from(c).inflate(R.layout.row_switch_more, parent, false);
         ((TextView) row.findViewById(R.id.title)).setText(title);
         subtitleOut[0] = row.findViewById(R.id.subtitle);
@@ -92,7 +97,14 @@ final class Rows {
         toggle.setContentDescription(c.getString(title));
         Runnable refresh = () -> toggle.setChecked(sp.getBoolean(key, Prefs.defaultBool(key)));
         refresh.run();
-        toggle.setOnClickListener(v -> sp.edit().putBoolean(key, toggle.isChecked()).apply());
+        toggle.setOnClickListener(v -> {
+            boolean on = toggle.isChecked();
+            if (guard != null && !guard.allow(on)) {
+                toggle.setChecked(!on);
+                return;
+            }
+            sp.edit().putBoolean(key, on).apply();
+        });
         parent.addView(row);
         return refresh;
     }
