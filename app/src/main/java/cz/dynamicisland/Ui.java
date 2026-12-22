@@ -100,6 +100,40 @@ final class Ui {
         v.setClipToOutline(true);
     }
 
+    static final int SHAPE_COOKIE = 0, SHAPE_FLOWER = 1;
+
+    /**
+     * Ořez do tvaru „sušenka“ (kruh s dvanácti mělkými vlnkami) nebo „květ“ (osm oblých lístků).
+     * Ořez podle libovolné cesty umí Android od verze 13.
+     */
+    static void shape(View v, int kind) {
+        v.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline o) {
+                o.setPath(shapePath(kind, view.getWidth(), view.getHeight()));
+            }
+        });
+        v.setClipToOutline(true);
+        v.invalidateOutline();
+    }
+
+    static android.graphics.Path shapePath(int kind, float w, float h) {
+        android.graphics.Path p = new android.graphics.Path();
+        float cx = w / 2f, cy = h / 2f, r = Math.min(w, h) / 2f;
+        int lobes = kind == SHAPE_COOKIE ? 12 : 8;
+        double depth = kind == SHAPE_COOKIE ? 0.045 : 0.11;   // o kolik se okraj v prohlubni zanoří (× poloměr × 2)
+        int steps = 240;
+        for (int i = 0; i < steps; i++) {
+            double t = 2 * Math.PI * i / steps;
+            double k = 1 - depth * (1 - Math.cos(lobes * t));
+            float x = (float) (cx + r * k * Math.cos(t)), y = (float) (cy + r * k * Math.sin(t));
+            if (i == 0) p.moveTo(x, y);
+            else p.lineTo(x, y);
+        }
+        p.close();
+        return p;
+    }
+
     static void size(View v, int w, int h) {
         ViewGroup.LayoutParams lp = v.getLayoutParams();
         if (lp.width == w && lp.height == h) return;

@@ -517,7 +517,7 @@ public class MainActivity extends Activity {
         card.addView(opts);
         playerDefaultOpts = opts;
         playerRefreshers.add(addChoiceRow(opts, R.string.player_shape, Prefs.ART_SHAPE,
-                new int[]{R.string.shape_rounded, R.string.shape_circle}));
+                new int[]{R.string.shape_rounded, R.string.shape_circle, R.string.shape_cookie, R.string.shape_flower}));
         playerRefreshers.add(addChoiceRow(opts, R.string.player_bg, Prefs.PLAYER_BG,
                 new int[]{R.string.bg_black, R.string.bg_blur, R.string.bg_color}));
         logoRefresher = Rows.addSwitch(this, sp, opts, Prefs.ART_LOGO, R.string.art_logo, R.string.art_logo_sub);
@@ -528,7 +528,18 @@ public class MainActivity extends Activity {
         playerRefreshers.add(addChoiceRow(card, R.string.player_timeline, Prefs.PLAYER_TIMELINE,
                 new int[]{R.string.timeline_wavy, R.string.timeline_straight}));
         playerRefreshers.add(addChoiceRow(card, R.string.player_color, Prefs.PLAYER_COLOR,
-                new int[]{R.string.color_art, R.string.color_wallpaper, R.string.color_white}));
+                new int[]{R.string.color_art, R.string.color_wallpaper, R.string.color_white, R.string.edge_color_custom}));
+        LinearLayout playerSwatchRow = new LinearLayout(this);
+        Runnable playerSwatches = addSwatchRow(card, playerSwatchRow, Prefs.PLAYER_CUSTOM_COLOR,
+                IslandGlow.SWATCHES.length - 1, () -> {
+                    refreshPlayer();
+                    withService(IslandService::previewPlayer);
+                });
+        playerRefreshers.add(() -> {
+            playerSwatchRow.setVisibility(sp.getInt(Prefs.PLAYER_COLOR, IslandView.COLOR_ART)
+                    == IslandView.COLOR_CUSTOM ? View.VISIBLE : View.GONE);
+            playerSwatches.run();
+        });
         switchRefreshers.add(Rows.addSwitch(this, sp, card, Prefs.ART_GLOW, R.string.opt_art_glow,
                 R.string.opt_art_glow_sub, on -> {
                     handler.postDelayed(() -> withService(IslandService::previewPlayer), 150);
@@ -738,32 +749,49 @@ public class MainActivity extends Activity {
                     test.run();
                 });
         LinearLayout row = new LinearLayout(this);
+        Runnable swatches = addSwatchRow(box, row, Prefs.EDGE_COLOR, IslandGlow.SWATCHES.length, () -> {
+            edgeColorRefresh.run();
+            test.run();
+        });
+        edgeColorRefresh = () -> {
+            mode[0].run();
+            boolean custom = sp.getInt(Prefs.EDGE_COLOR_MODE, 0) == 2;
+            row.setVisibility(custom ? View.VISIBLE : View.GONE);
+            swatches.run();
+        };
+        edgeColorRefresh.run();
+        switchRefreshers.add(edgeColorRefresh);
+    }
+
+    private static final int[] SWATCH_NAMES = {R.string.edge_c_red, R.string.edge_c_orange, R.string.edge_c_yellow,
+            R.string.edge_c_green, R.string.edge_c_blue, R.string.edge_c_purple, R.string.edge_c_white};
+
+    /**
+     * Řada barevných koleček ({@link IslandGlow#SWATCHES}, prvních {@code count}); klepnutí uloží pořadí
+     * barvy pod {@code key}. Viditelnost řady řídí volající.
+     * @return obnovení kroužku u vybrané barvy
+     */
+    private Runnable addSwatchRow(ViewGroup parent, LinearLayout row, String key, int count, Runnable onPick) {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setPadding(0, Ui.dp(this, 4), 0, 0);
-        box.addView(row);
-        int[] names = {R.string.edge_c_red, R.string.edge_c_orange, R.string.edge_c_yellow, R.string.edge_c_green,
-                R.string.edge_c_blue, R.string.edge_c_purple, R.string.edge_c_white};
-        View[] dots = new View[IslandGlow.SWATCHES.length];
-        for (int i = 0; i < dots.length; i++) {
+        parent.addView(row);
+        View[] dots = new View[count];
+        for (int i = 0; i < count; i++) {
             int index = i;
             android.widget.FrameLayout cell = new android.widget.FrameLayout(this);
             row.addView(cell, new LinearLayout.LayoutParams(0, Ui.dp(this, 48), 1f));
             View dot = new View(this);
             int size = Ui.dp(this, 34);
             cell.addView(dot, new android.widget.FrameLayout.LayoutParams(size, size, android.view.Gravity.CENTER));
-            cell.setContentDescription(getString(names[i]));
+            cell.setContentDescription(getString(SWATCH_NAMES[i]));
             cell.setOnClickListener(v -> {
-                sp.edit().putInt(Prefs.EDGE_COLOR, index).apply();
-                edgeColorRefresh.run();
-                test.run();
+                sp.edit().putInt(key, index).apply();
+                onPick.run();
             });
             dots[i] = dot;
         }
-        edgeColorRefresh = () -> {
-            mode[0].run();
-            boolean custom = sp.getInt(Prefs.EDGE_COLOR_MODE, 0) == 2;
-            row.setVisibility(custom ? View.VISIBLE : View.GONE);
-            int sel = sp.getInt(Prefs.EDGE_COLOR, 0);
+        Runnable refresh = () -> {
+            int sel = sp.getInt(key, 0);
             for (int i = 0; i < dots.length; i++) {
                 android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
                 d.setShape(android.graphics.drawable.GradientDrawable.OVAL);
@@ -775,8 +803,8 @@ public class MainActivity extends Activity {
                 ((View) dots[i].getParent()).setSelected(i == sel);
             }
         };
-        edgeColorRefresh.run();
-        switchRefreshers.add(edgeColorRefresh);
+        refresh.run();
+        return refresh;
     }
 
     private void refreshEdge() {

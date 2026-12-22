@@ -165,7 +165,7 @@ public class IslandView extends ViewGroup {
 
     // Skiny rozbaleného přehrávače a úpravy výchozího vzhledu.
     public static final int SKIN_DEFAULT = 0, SKIN_RETRO = 1, SKIN_CASSETTE = 2, SKIN_VINYL = 3, SKIN_COUNT = 4;
-    public static final int SHAPE_ROUNDED = 0, SHAPE_CIRCLE = 1;
+    public static final int SHAPE_ROUNDED = 0, SHAPE_CIRCLE = 1, SHAPE_COOKIE = 2, SHAPE_FLOWER = 3;
     public static final int BG_BLACK = 0, BG_BLUR = 1, BG_COLOR = 2;
     private static final int RETRO_GREEN = 0xFF46FF6E, CASSETTE_ORANGE = 0xFFF08A2C;
     /** Rozbalený přehrávač pro každý skin kromě výchozího (index = číslo skinu). */
@@ -177,8 +177,8 @@ public class IslandView extends ViewGroup {
     /** Vpravo v malém ostrůvku: sloupce, vlna, tečky (EqualizerView.STYLE_*), název skladby, nebo nic. */
     static final int VIZ_BARS = 0, VIZ_WAVE = 1, VIZ_DOTS = 2, VIZ_TITLE = 3, VIZ_NONE = 4;
     /** Barva přehrávače: podle obalu alba, podle tapety, bílá. */
-    static final int COLOR_ART = 0, COLOR_WALLPAPER = 1, COLOR_WHITE = 2;
-    private int viz = VIZ_BARS, playerColor = COLOR_ART;
+    static final int COLOR_ART = 0, COLOR_WALLPAPER = 1, COLOR_WHITE = 2, COLOR_CUSTOM = 3;
+    private int viz = VIZ_BARS, playerColor = COLOR_ART, playerCustom;
     private boolean straightTimeline;
     private TextView mcTitle;
     private MediaInfo boundMedia;
@@ -1000,8 +1000,7 @@ public class IslandView extends ViewGroup {
         artShape = shape;
         playerBg = bg;
         artLogo = logo;
-        if (shape == SHAPE_CIRCLE) Ui.circle(meArt);
-        else Ui.round(meArt, dp(12));
+        applyArtShape(meArt, shape, dp(12));
         applyCompactArtShape();
         if (skinChanged) {
             View old = content.get(Mode.MEDIA_EXPANDED);
@@ -1060,12 +1059,14 @@ public class IslandView extends ViewGroup {
     }
 
     /** Další úpravy přehrávače: co je vpravo v malém ostrůvku, tvar časové osy a barva. */
-    public void setPlayerExtras(int viz, boolean straightTimeline, int color) {
-        if (viz == this.viz && straightTimeline == this.straightTimeline && color == playerColor) return;
+    public void setPlayerExtras(int viz, boolean straightTimeline, int color, int custom) {
+        if (viz == this.viz && straightTimeline == this.straightTimeline && color == playerColor
+                && custom == playerCustom) return;
         boolean vizChanged = viz != this.viz;
         this.viz = viz;
         this.straightTimeline = straightTimeline;
         playerColor = color;
+        playerCustom = custom;
         meProgress.setWavy(!straightTimeline);
         for (SkinPanel p : skinPanels) {
             if (p != null && p.id == SKIN_VINYL) p.progress.setWavy(!straightTimeline);
@@ -1075,9 +1076,12 @@ public class IslandView extends ViewGroup {
         invalidate();
     }
 
-    /** Barva přehrávače podle volby: obal alba, tapeta (Material You), nebo bílá. */
+    /** Barva přehrávače podle volby: obal alba, tapeta (Material You), bílá, nebo vlastní. */
     private int playerAccent(int art) {
         if (playerColor == COLOR_WHITE) return Color.WHITE;
+        if (playerColor == COLOR_CUSTOM) {
+            return 0xFF000000 | IslandGlow.SWATCHES[Math.max(0, Math.min(IslandGlow.SWATCHES.length - 1, playerCustom))];
+        }
         if (playerColor == COLOR_WALLPAPER) return getContext().getColor(android.R.color.system_accent1_200);
         return art;
     }
@@ -1127,9 +1131,15 @@ public class IslandView extends ViewGroup {
 
     /** Malý obal v kompaktním přehrávači: Deska = vždy kruh, ostatní skiny zaoblený čtverec, výchozí podle volby. */
     private void applyCompactArtShape() {
-        boolean circle = skin == SKIN_VINYL || (skin == SKIN_DEFAULT && artShape == SHAPE_CIRCLE);
-        if (circle) Ui.circle(mcArt);
-        else Ui.round(mcArt, mcArt.getLayoutParams().width * 0.28f);
+        int shape = skin == SKIN_VINYL ? SHAPE_CIRCLE : skin == SKIN_DEFAULT ? artShape : SHAPE_ROUNDED;
+        applyArtShape(mcArt, shape, mcArt.getLayoutParams().width * 0.28f);
+    }
+
+    private static void applyArtShape(View art, int shape, float corner) {
+        if (shape == SHAPE_CIRCLE) Ui.circle(art);
+        else if (shape == SHAPE_COOKIE) Ui.shape(art, Ui.SHAPE_COOKIE);
+        else if (shape == SHAPE_FLOWER) Ui.shape(art, Ui.SHAPE_FLOWER);
+        else Ui.round(art, corner);
     }
 
     /** U skinu Deska se malý obal při hraní točí; jinak stojí. Mimo malý přehrávač se netočí (šetří baterii). */

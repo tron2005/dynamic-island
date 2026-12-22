@@ -2,6 +2,10 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.29.0 — 22 Dec 2026
+- Player in your own colour: next to the album art colour, the wallpaper colour and white there's now Custom with six colour dots. It colours the timeline, the visualizer and the art glow. → Look
+- New album art shapes: Cookie (a circle with gentle waves) and Flower (eight round petals). They apply to both the expanded and the small player. → Look
+
 ## 1.28.0 — 22 Dec 2026
 - Hide status bar icons: with Advanced (Shizuku) choose which system icons disappear so they don't clash with the island, such as Do Not Disturb, vibrate, alarm, Bluetooth or Wi-Fi. You see the change right away. When you turn the island off, the icons come back, and anything you hid yourself elsewhere stays as it was. → Features
 

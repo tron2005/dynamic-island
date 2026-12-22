@@ -2,6 +2,10 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.29.0 — 22. 12. 2026
+- Přehrávač ve vlastní barvě: k barvě podle obalu, podle tapety a bílé přibyla Vlastní se šesti barevnými kolečky. Barví časovou osu, vizualizér a záři obalu. → Vzhled
+- Nové tvary obalu alba: Sušenka (kruh s jemnými vlnkami) a Květ (osm oblých lístků). Platí pro rozbalený i malý přehrávač. → Vzhled
+
 ## 1.28.0 — 22. 12. 2026
 - Schovat ikony stavového řádku: s Pokročilým (Shizuku) vybereš, které systémové ikony mají zmizet, ať se nepletou ostrůvku. Na výběr jsou třeba Nerušit, vibrace, budík, Bluetooth nebo Wi-Fi. Změna je vidět hned. Když ostrůvek vypneš, ikony se vrátí, a co sis schoval jinde sám, zůstane, jak bylo. → Funkce
 

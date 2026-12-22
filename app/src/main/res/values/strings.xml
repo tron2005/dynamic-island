@@ -294,6 +294,8 @@
     <string name="player_shape">Album art shape</string>
     <string name="shape_rounded">Rounded</string>
     <string name="shape_circle">Circle</string>
+    <string name="shape_cookie">Cookie</string>
+    <string name="shape_flower">Flower</string>
     <string name="player_bg">Background</string>
     <string name="player_viz">In the small island on the right</string>
     <string name="viz_bars">Bars</string>

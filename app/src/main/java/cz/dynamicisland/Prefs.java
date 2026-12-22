@@ -92,6 +92,8 @@ final class Prefs {
     static final String PLAYER_TIMELINE = "player_timeline";
     /** Barva přehrávače: IslandView.COLOR_*. */
     static final String PLAYER_COLOR = "player_color";
+    /** Pořadí barvy z {@link IslandGlow#SWATCHES} pro „Vlastní“ barvu přehrávače. */
+    static final String PLAYER_CUSTOM_COLOR = "player_custom_color";
     /** Vlastní tlačítka hudební aplikace (oblíbit, náhodně…) v rozbaleném přehrávači. */
     static final String MEDIA_ACTIONS = "media_actions";
     /** Tlačítka hlasitosti ukážou proužek v ostrůvku místo systémového panelu (volitelné). */
@@ -179,7 +181,7 @@ final class Prefs {
     boolean shizukuHideIcons;
     Set<String> hiddenIcons;
     int edgeColorMode, edgeColor;
-    int calendarLead, edgeStyle, playerSkin, artShape, playerBg, playerViz, playerTimeline, playerColor;
+    int calendarLead, edgeStyle, playerSkin, artShape, playerBg, playerViz, playerTimeline, playerColor, playerCustomColor;
     boolean artLogo, mediaActions, volume;
     boolean edgeOnNotif, edgeOnCharging, edgeOnMusic, edgeOnAlarm, edgeOnCall;
     /** Vlastní gesta prázdného ostrůvku v pořadí {@link Gestures#KEYS}. */
@@ -292,6 +294,7 @@ final class Prefs {
         p.playerViz = s.getInt(PLAYER_VIZ, IslandView.VIZ_BARS);
         p.playerTimeline = s.getInt(PLAYER_TIMELINE, 0);
         p.playerColor = s.getInt(PLAYER_COLOR, IslandView.COLOR_ART);
+        p.playerCustomColor = s.getInt(PLAYER_CUSTOM_COLOR, 0);
         p.mediaActions = b(s, MEDIA_ACTIONS);
         p.volume = b(s, VOLUME);
         p.edgeOnNotif = b(s, EDGE_ON_NOTIF);

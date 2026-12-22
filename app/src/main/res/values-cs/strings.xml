@@ -298,6 +298,8 @@
     <string name="player_shape">Tvar obalu alba</string>
     <string name="shape_rounded">Zaoblený</string>
     <string name="shape_circle">Kruh</string>
+    <string name="shape_cookie">Sušenka</string>
+    <string name="shape_flower">Květ</string>
     <string name="player_bg">Pozadí</string>
     <string name="player_viz">V malém ostrůvku vpravo</string>
     <string name="viz_bars">Sloupce</string>

@@ -846,7 +846,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private void updateState() {
         if (island == null) return;
         island.setPlayerStyle(prefs.playerSkin, prefs.artShape, prefs.playerBg, prefs.artLogo);
-        island.setPlayerExtras(prefs.playerViz, prefs.playerTimeline == 1, prefs.playerColor);
+        island.setPlayerExtras(prefs.playerViz, prefs.playerTimeline == 1, prefs.playerColor, prefs.playerCustomColor);
         island.setNotificationStyle(prefs.notifLines, prefs.notifPictures);
         island.setLook(prefs.lookCorners, prefs.lookSpeed, prefs.lookOpacity, prefs.lookText, prefs.artGlow);
         island.setGlowTint(edgeTint());
