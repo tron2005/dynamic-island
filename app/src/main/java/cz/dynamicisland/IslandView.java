@@ -939,12 +939,12 @@ public class IslandView extends ViewGroup {
     public static final int EDGE_NONE = 0, EDGE_OUTLINE = 1, EDGE_SHADOW = 2, EDGE_BOTH = 3;
     public static final int MOTION_SMOOTH = 0, MOTION_DEFAULT = 1, MOTION_BOUNCY = 2;
     public static final int ISLAND_BLACK = 0, ISLAND_GREY = 1, ISLAND_WALLPAPER = 2;
-    /** Noc pro „Jinak v noci“: od 22 do 7 hodin. */
-    static final int NIGHT_FROM = 22, NIGHT_TO = 7;
     private static final int SHADOW_DP = 8;
     private int edge = EDGE_NONE, motion = MOTION_DEFAULT, bgDay = ISLAND_BLACK, bgNight = ISLAND_BLACK;
     private boolean nightLook;
     private float opacityNight = 1f;
+    /** Noc pro „Jinak v noci“ (hodiny, výchozí od 22 do 7). */
+    private int nightFrom = 22, nightTo = 7;
     /** Náhled denního (0) nebo nočního (1) vzhledu do {@link #forcedUntil}; -1 = podle hodin. */
     private int forcedNight = -1;
     private long forcedUntil;
@@ -953,10 +953,13 @@ public class IslandView extends ViewGroup {
     private float fillOpacity = 1f;
 
     /**
-     * Obrys a stín, styl rozbalení a barva rozbaleného ostrůvku, v noci (22–7 h) případně jiná barva
-     * a průhlednost.
+     * Obrys a stín, styl rozbalení a barva rozbaleného ostrůvku, v noci (od {@code from} do {@code to}
+     * hodin) případně jiná barva a průhlednost.
      */
-    public void setLookExtras(int edge, int motion, int bg, boolean night, int bgNight, float opacityNight) {
+    public void setLookExtras(int edge, int motion, int bg, boolean night, int bgNight, float opacityNight,
+                              int from, int to) {
+        nightFrom = from;
+        nightTo = to;
         boolean shadowWas = hasShadow();
         this.edge = edge;
         this.motion = motion;
@@ -985,7 +988,7 @@ public class IslandView extends ViewGroup {
         if (!nightLook) return false;
         if (forcedNight >= 0 && android.os.SystemClock.uptimeMillis() < forcedUntil) return forcedNight == 1;
         int h = java.time.LocalTime.now().getHour();
-        return h >= NIGHT_FROM || h < NIGHT_TO;
+        return nightFrom > nightTo ? h >= nightFrom || h < nightTo : h >= nightFrom && h < nightTo;
     }
 
     /** Vybere barvu a průhlednost pro tuhle chvíli; volá se při každé změně velikosti ostrůvku. */
@@ -1181,17 +1184,61 @@ public class IslandView extends ViewGroup {
         wobbleAnim.addUpdateListener(a -> {
             float t = (float) a.getAnimatedValue();
             float k = (float) Math.sin(t * Math.PI * 3) * (1f - t);
-            setScaleX(1f + 0.045f * k);
-            setScaleY(1f + 0.025f * k);
+            wobbleX = 1f + 0.045f * k;
+            wobbleY = 1f + 0.025f * k;
+            applyScale();
         });
         wobbleAnim.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(android.animation.Animator animation) {
-                setScaleX(1f);
-                setScaleY(1f);
+                wobbleX = wobbleY = 1f;
+                applyScale();
             }
         });
         wobbleAnim.start();
+    }
+
+    private float press = 1f, wobbleX = 1f, wobbleY = 1f;
+    private boolean pressEffect = true;
+    private android.animation.ValueAnimator pressAnim;
+
+    /** Odezva na dotyk: malý ostrůvek se pod prstem jemně zmáčkne a pružně vrátí. */
+    public void setPressEffect(boolean on) {
+        if (on == pressEffect) return;
+        pressEffect = on;
+        if (!on) {
+            if (pressAnim != null) pressAnim.cancel();
+            press = 1f;
+            applyScale();
+        }
+    }
+
+    private void applyScale() {
+        setScaleX(press * wobbleX);
+        setScaleY(press * wobbleY);
+    }
+
+    private static boolean pressable(Mode m) {
+        return m == Mode.MEDIA_COMPACT || m == Mode.LIVE_COMPACT || m == Mode.CALL_COMPACT
+                || m == Mode.CHARGING || m == Mode.STATUS;
+    }
+
+    private void animatePress(boolean down) {
+        float target = down ? 0.95f : 1f;
+        if (Math.abs(press - target) < 0.001f) return;
+        if (pressAnim != null) pressAnim.cancel();
+        if (down) {
+            setPivotX(centerX);
+            setPivotY(topY + curH / 2f);
+        }
+        pressAnim = android.animation.ValueAnimator.ofFloat(press, target);
+        pressAnim.setDuration(down ? 110 : 340);
+        pressAnim.setInterpolator(down ? decel : springBouncy);
+        pressAnim.addUpdateListener(a -> {
+            press = (float) a.getAnimatedValue();
+            applyScale();
+        });
+        pressAnim.start();
     }
 
     private ImageView nPicture;
@@ -1458,7 +1505,9 @@ public class IslandView extends ViewGroup {
             downX = ev.getRawX();
             downY = ev.getRawY();
             dragging = false;
+            if (pressEffect && pressable(mode)) animatePress(true);
         }
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) animatePress(false);
         if (action == MotionEvent.ACTION_MOVE && !dragging && !seekGesture) {
             float dx = ev.getRawX() - downX, dy = ev.getRawY() - downY;
             boolean vertical = Math.abs(dy) > dp(12) && Math.abs(dy) > Math.abs(dx) * 1.5f;

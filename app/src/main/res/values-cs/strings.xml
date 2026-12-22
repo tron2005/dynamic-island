@@ -210,7 +210,11 @@
     <string name="look_bg_black">Černá</string>
     <string name="look_bg_grey">Šedá</string>
     <string name="look_night">Jinak v noci</string>
-    <string name="look_night_sub">Od 22 do 7 hodin může mít rozbalený ostrůvek vlastní barvu a pozadí, třeba plně černé, aby ve tmě tolik nesvítil.</string>
+    <string name="look_night_sub">V noci může mít rozbalený ostrůvek vlastní barvu a pozadí, třeba plně černé, aby ve tmě tolik nesvítil.</string>
+    <string name="look_press">Odezva na dotyk</string>
+    <string name="look_press_sub">Malý ostrůvek se pod prstem jemně zmáčkne, ať je poznat, že dotyk zaznamenal.</string>
+    <string name="look_night_from">Noc začíná</string>
+    <string name="look_night_to">Noc končí</string>
     <string name="look_bg_night">Barva v noci</string>
     <string name="look_opacity_night">Pozadí v noci</string>
     <string name="opt_art_glow">Záře kolem přehrávače</string>

@@ -2,6 +2,10 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.33.0 — 22. 12. 2026
+- Odezva na dotyk: malý ostrůvek se pod prstem jemně zmáčkne a pružně vrátí, ať je poznat, že dotyk zaznamenal. Vypnout jde ve Vzhledu v Chování. → Vzhled
+- Noc podle tebe: u volby Jinak v noci si vybereš, kdy noc začíná (20 až 23 hodin) a kdy končí (5 až 8 hodin). → Vzhled
+
 ## 1.32.0 — 22. 12. 2026
 - Obrys a stín: ve Vzhledu v Chování dáš ostrůvku jemný obrys, který ho oddělí od tmavé obrazovky, stín pro světlou, nebo obojí. Prázdná pilulka u kamery zůstává bez nich. → Vzhled
 - Barva rozbaleného ostrůvku: Černá, Šedá, nebo Podle tapety. Malý ostrůvek kolem kamery zůstává černý. → Vzhled

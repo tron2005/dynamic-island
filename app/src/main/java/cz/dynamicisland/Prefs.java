@@ -49,6 +49,13 @@ final class Prefs {
     static final String LOOK_NIGHT = "look_night";
     static final String LOOK_BG_NIGHT = "look_bg_night";
     static final String LOOK_OPACITY_NIGHT = "look_opacity_night";
+    /** Od kolika a do kolika hodin je noc: index do NIGHT_FROM_VALUES a NIGHT_TO_VALUES. */
+    static final String LOOK_NIGHT_FROM = "look_night_from";
+    static final String LOOK_NIGHT_TO = "look_night_to";
+    static final int[] NIGHT_FROM_VALUES = {20, 21, 22, 23};
+    static final int[] NIGHT_TO_VALUES = {5, 6, 7, 8};
+    /** Malý ostrůvek se pod prstem jemně zmáčkne. */
+    static final String LOOK_PRESS = "look_press";
     static final String ART_GLOW = "art_glow";
     /** Barvy ostrůvku: {@link Palette#VIVID} pestré, {@link Palette#WALLPAPER} podle tapety. */
     static final String ISLAND_COLORS = "island_colors";
@@ -193,8 +200,8 @@ final class Prefs {
     int hapticStrength, notifLines, islandColors;
     boolean notifPictures, ambientMusic, artGlow, twoActivities;
     float lookCorners, lookSpeed, lookOpacity, lookText, lookOpacityNight;
-    int islandFont, lookEdge, lookMotion, lookBg, lookBgNight;
-    boolean lookNight;
+    int islandFont, lookEdge, lookMotion, lookBg, lookBgNight, nightFrom, nightTo;
+    boolean lookNight, lookPress;
     boolean showOnLock, unlockSummary, unlockAnim, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService, shizukuOtp;
     boolean shizukuHideIcons;
     Set<String> hiddenIcons;
@@ -341,6 +348,9 @@ final class Prefs {
         p.lookNight = b(s, LOOK_NIGHT);
         p.lookBgNight = s.getInt(LOOK_BG_NIGHT, IslandView.ISLAND_BLACK);
         p.lookOpacityNight = pick(OPACITY_VALUES, s.getInt(LOOK_OPACITY_NIGHT, 0));
+        p.nightFrom = NIGHT_FROM_VALUES[Math.max(0, Math.min(NIGHT_FROM_VALUES.length - 1, s.getInt(LOOK_NIGHT_FROM, 2)))];
+        p.nightTo = NIGHT_TO_VALUES[Math.max(0, Math.min(NIGHT_TO_VALUES.length - 1, s.getInt(LOOK_NIGHT_TO, 2)))];
+        p.lookPress = b(s, LOOK_PRESS);
         int li = s.getInt(NOTIF_LINES, 1);
         p.notifLines = NOTIF_LINES_VALUES[Math.max(0, Math.min(NOTIF_LINES_VALUES.length - 1, li))];
         p.bluetooth = b(s, BLUETOOTH);

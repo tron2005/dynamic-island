@@ -2,6 +2,10 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.33.0 — 22 Dec 2026
+- Touch response: the small island gives a gentle squeeze under your finger and springs back, so you can tell it noticed the touch. Turn it off in Look under Behaviour. → Look
+- Your own night: with Different at night, choose when night starts (8 to 11 pm) and when it ends (5 to 8 am). → Look
+
 ## 1.32.0 — 22 Dec 2026
 - Outline and shadow: in Look under Behaviour give the island a fine outline that sets it apart from dark screens, a shadow for light ones, or both. The empty pill around the camera stays without them. → Look
 - Expanded island colour: Black, Grey or From wallpaper. The small island around the camera stays black. → Look

@@ -281,6 +281,8 @@ public class SettingsActivity extends Activity {
                 R.string.look_speed_fast, R.string.look_default, R.string.look_speed_slow);
         lookRow(behavior, R.string.look_motion, Prefs.LOOK_MOTION, IslandView.MOTION_DEFAULT, previewLook,
                 R.string.look_motion_smooth, R.string.look_default, R.string.look_motion_bouncy);
+        switchRefreshers.add(Rows.addSwitch(this, sp, behavior, Prefs.LOOK_PRESS, R.string.look_press,
+                R.string.look_press_sub));
         lookRow(behavior, R.string.look_text, Prefs.LOOK_TEXT, 1, previewLook,
                 R.string.look_text_small, R.string.look_default, R.string.look_text_big);
         lookRow(behavior, R.string.island_font, Prefs.ISLAND_FONT, IslandView.FONT_DEFAULT, previewLook,
@@ -304,6 +306,8 @@ public class SettingsActivity extends Activity {
                     return true;
                 }));
         behavior.addView(nightMore);
+        lookRow(nightMore, R.string.look_night_from, Prefs.LOOK_NIGHT_FROM, 2, () -> { }, hours(Prefs.NIGHT_FROM_VALUES));
+        lookRow(nightMore, R.string.look_night_to, Prefs.LOOK_NIGHT_TO, 2, () -> { }, hours(Prefs.NIGHT_TO_VALUES));
         lookRow(nightMore, R.string.look_bg_night, Prefs.LOOK_BG_NIGHT, IslandView.ISLAND_BLACK, previewNight,
                 R.string.look_bg_black, R.string.look_bg_grey, R.string.color_wallpaper);
         lookRow(nightMore, R.string.look_opacity_night, Prefs.LOOK_OPACITY_NIGHT, 0, previewNight,
@@ -655,6 +659,22 @@ public class SettingsActivity extends Activity {
 
     /** Řada voleb vzhledu ostrůvku: po výběru se hned ukáže náhled. */
     private void lookRow(ViewGroup parent, int label, String key, int def, Runnable preview, int... names) {
+        CharSequence[] texts = new CharSequence[names.length];
+        for (int i = 0; i < names.length; i++) texts[i] = getText(names[i]);
+        lookRow(parent, label, key, def, preview, texts);
+    }
+
+    /** Celé hodiny podle zvyklostí jazyka aplikace (20:00, nebo 8:00 PM). */
+    private CharSequence[] hours(int[] values) {
+        java.time.format.DateTimeFormatter f = java.time.format.DateTimeFormatter
+                .ofLocalizedTime(java.time.format.FormatStyle.SHORT)
+                .withLocale(getResources().getConfiguration().getLocales().get(0));
+        CharSequence[] out = new CharSequence[values.length];
+        for (int i = 0; i < values.length; i++) out[i] = java.time.LocalTime.of(values[i], 0).format(f);
+        return out;
+    }
+
+    private void lookRow(ViewGroup parent, int label, String key, int def, Runnable preview, CharSequence[] names) {
         Runnable[] row = new Runnable[1];
         row[0] = addChoiceRow(parent, label, key, names, def, () -> {
             row[0].run();
@@ -665,6 +685,14 @@ public class SettingsActivity extends Activity {
 
     /** Totéž s vlastní výchozí hodnotou a s tím, co se má stát po výběru. */
     private Runnable addChoiceRow(ViewGroup parent, int label, String key, int[] names, int def, Runnable onPick) {
+        CharSequence[] texts = new CharSequence[names.length];
+        for (int i = 0; i < names.length; i++) texts[i] = getText(names[i]);
+        return addChoiceRow(parent, label, key, texts, def, onPick);
+    }
+
+    /** Totéž s hotovými popisky (třeba časy). */
+    private Runnable addChoiceRow(ViewGroup parent, int label, String key, CharSequence[] names, int def,
+                                  Runnable onPick) {
         TextView title = new TextView(this, null, 0, R.style.RowSubtitle);
         title.setText(label);
         title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);

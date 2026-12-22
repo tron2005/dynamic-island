@@ -208,7 +208,11 @@
     <string name="look_bg_black">Black</string>
     <string name="look_bg_grey">Grey</string>
     <string name="look_night">Different at night</string>
-    <string name="look_night_sub">From 10 pm to 7 am the expanded island can have its own colour and background, for example solid black so it does not glare in the dark.</string>
+    <string name="look_night_sub">The expanded island can have its own colour and background at night, for example solid black so it does not glare in the dark.</string>
+    <string name="look_press">Touch response</string>
+    <string name="look_press_sub">The small island gives a gentle squeeze under your finger, so you can tell it noticed the touch.</string>
+    <string name="look_night_from">Night starts</string>
+    <string name="look_night_to">Night ends</string>
     <string name="look_bg_night">Colour at night</string>
     <string name="look_opacity_night">Background at night</string>
     <string name="opt_art_glow">Glow around the player</string>
