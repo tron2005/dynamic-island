@@ -184,11 +184,26 @@ public class SettingsActivity extends Activity {
         lines[0].run();
         addSwitch(features, Prefs.CALLS, R.string.opt_calls, R.string.opt_calls_sub);
         addSwitch(features, Prefs.LIVE, R.string.opt_live, R.string.opt_live_sub);
+        // Co má přednost a kde je druhá aktivita: vidět, jen když jsou dvě aktivity zapnuté.
+        LinearLayout twoMore = new LinearLayout(this);
+        twoMore.setOrientation(LinearLayout.VERTICAL);
+        Runnable twoShow = () -> twoMore.setVisibility(
+                sp.getBoolean(Prefs.TWO_ACTIVITIES, Prefs.defaultBool(Prefs.TWO_ACTIVITIES)) ? View.VISIBLE : View.GONE);
         switchRefreshers.add(Rows.addSwitch(this, sp, features, Prefs.TWO_ACTIVITIES, R.string.opt_two_activities,
                 R.string.opt_two_activities_sub, on -> {
+                    features.post(twoShow);
                     if (on) withService(IslandService::testTwoActivities);   // hned ukázat bublinu
                     return true;
                 }));
+        features.addView(twoMore);
+        Runnable twoPreview = () -> withService(IslandService::testTwoActivities);
+        lookRow(twoMore, R.string.two_first, Prefs.TWO_FIRST, 0, twoPreview,
+                R.string.two_first_live, R.string.two_first_media);
+        lookRow(twoMore, R.string.two_place, Prefs.TWO_PLACE, 0, twoPreview,
+                R.string.two_place_bubble, R.string.two_place_split);
+        addHint(twoMore).setText(R.string.two_place_sub);
+        switchRefreshers.add(twoShow);
+        twoShow.run();
         addSwitch(features, Prefs.CHARGING, R.string.opt_charging, R.string.opt_charging_sub);
         addSwitch(features, Prefs.VOLUME, R.string.opt_volume, R.string.opt_volume_sub);
         // Sluchátka a Bluetooth: zapnout jde, až když uživatel povolí Bluetooth.

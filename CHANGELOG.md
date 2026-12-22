@@ -2,6 +2,10 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.34.0 — 22. 12. 2026
+- Dvě aktivity na obou stranách kamery: místo bubliny může být vlevo od kamery obal alba nebo hovor a vpravo minutka, navigace nebo stahování s časem. Klepnutím na stranu rozbalíš tu, na kterou klepneš. → Funkce
+- Co má přednost: když hraje hudba a běží minutka, vybereš si, jestli ostrůvek ukáže hlavně živou aktivitu, nebo hudbu. Obě volby jsou ve Funkcích pod Dvěma aktivitami naráz a každá změna se hned ukáže. → Funkce
+
 ## 1.33.0 — 22. 12. 2026
 - Odezva na dotyk: malý ostrůvek se pod prstem jemně zmáčkne a pružně vrátí, ať je poznat, že dotyk zaznamenal. Vypnout jde ve Vzhledu v Chování. → Vzhled
 - Noc podle tebe: u volby Jinak v noci si vybereš, kdy noc začíná (20 až 23 hodin) a kdy končí (5 až 8 hodin). → Vzhled

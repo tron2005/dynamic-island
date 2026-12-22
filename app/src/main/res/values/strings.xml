@@ -610,6 +610,13 @@ In settings turn on the switch and confirm with Allow.</string>
     <string name="allow">Allow</string>
     <string name="opt_two_activities">Two activities at once</string>
     <string name="opt_two_activities_sub">When two things run at the same time, for example music and a timer, the second one shows as a small bubble next to the island. Tap it to expand, hold it to open the app.</string>
+    <string name="two_first">What comes first</string>
+    <string name="two_first_live">Live activity</string>
+    <string name="two_first_media">Music</string>
+    <string name="two_place">The other activity</string>
+    <string name="two_place_bubble">In a bubble</string>
+    <string name="two_place_split">Other side of the camera</string>
+    <string name="two_place_sub">Other side of the camera: music or a call on the left, a timer, navigation or download on the right. Tap a side to expand it. Calls always come first.</string>
     <string name="bubble_desc">Second activity: %s</string>
     <string name="test_two">Two activities</string>
     <string name="svc_title">Island status</string>

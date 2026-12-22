@@ -829,6 +829,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             return Mode.CALL_COMPACT;
         }
         boolean media = mediaVisible(mi);
+        // Dvě aktivity naráz s předností hudby: minutka a další jdou do bubliny nebo na druhou stranu.
+        if (media && prefs.twoActivities && prefs.mediaFirst) return Mode.MEDIA_COMPACT;
         if (liveVisible(lv) && !(lv.lowPriority && media)) return Mode.LIVE_COMPACT;
         if (media) return Mode.MEDIA_COMPACT;
         nothingToShow = !calibrating && !isKeyguardLocked();
@@ -871,7 +873,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (m != Mode.MEDIA_EXPANDED && mediaExpanded && !mediaVisible(currentMedia())) mediaExpanded = false;
         island.setCalibrationTint(calibrating);
         if (m != island.getMode()) Log.d(TAG, "režim " + island.getMode() + " → " + m + " (popředí " + foregroundPkg + ")");
-        island.setMode(m);
+        island.setMode(m, splitSecond(m));
         island.setEmptyGestures(prefs.gesturesActive && nothingToShow,
                 !Gestures.NONE.equals(prefs.gesture(Gestures.DOUBLE)));
         if (m == Mode.LIVE_EXPANDED) island.refreshSize();
@@ -904,9 +906,16 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         }
     }
 
+    /** Druhá aktivita na druhé straně kamery (volba Dvě aktivity naráz → Na druhé straně kamery). */
+    private Mode splitSecond(Mode m) {
+        if (!prefs.twoActivities || !prefs.twoSplit || !isCompact(m)) return null;
+        Object second = secondActivity(m);
+        return second instanceof MediaInfo ? Mode.MEDIA_COMPACT : second instanceof NotifInfo ? Mode.LIVE_COMPACT : null;
+    }
+
     private void updateBubble(Mode m) {
         if (bubble == null) return;
-        Object second = prefs.twoActivities && isCompact(m) ? secondActivity(m) : null;
+        Object second = prefs.twoActivities && !prefs.twoSplit && isCompact(m) ? secondActivity(m) : null;
         bubbleFor = second;
         if (second == null) {
             setBubbleShown(false);

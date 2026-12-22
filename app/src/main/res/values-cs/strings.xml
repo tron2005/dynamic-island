@@ -612,6 +612,13 @@ V nastavení zapni přepínač a potvrď Povolit.</string>
     <string name="allow">Povolit</string>
     <string name="opt_two_activities">Dvě aktivity naráz</string>
     <string name="opt_two_activities_sub">Když běží dvě věci najednou, třeba hudba a minutka, druhá se ukáže jako malá bublina vedle ostrůvku. Klepnutím ji rozbalíš, podržením otevřeš aplikaci.</string>
+    <string name="two_first">Co má přednost</string>
+    <string name="two_first_live">Živá aktivita</string>
+    <string name="two_first_media">Hudba</string>
+    <string name="two_place">Druhá aktivita</string>
+    <string name="two_place_bubble">V bublině</string>
+    <string name="two_place_split">Na druhé straně kamery</string>
+    <string name="two_place_sub">Na druhé straně kamery: vlevo je hudba nebo hovor, vpravo minutka, navigace nebo stahování. Klepnutím na stranu ji rozbalíš. Hovor má přednost vždy.</string>
     <string name="bubble_desc">Druhá aktivita: %s</string>
     <string name="test_two">Dvě aktivity</string>
     <string name="svc_title">Stav ostrůvku</string>

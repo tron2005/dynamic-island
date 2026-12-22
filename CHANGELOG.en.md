@@ -2,6 +2,10 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.34.0 — 22 Dec 2026
+- Two activities on both sides of the camera: instead of a bubble, the album art or a call can sit left of the camera and a timer, navigation or download with its time on the right. Tap a side to expand that one. → Features
+- What comes first: when music plays and a timer runs, choose whether the island mainly shows the live activity or the music. Both options are in Features under Two activities at once, and every change shows right away. → Features
+
 ## 1.33.0 — 22 Dec 2026
 - Touch response: the small island gives a gentle squeeze under your finger and springs back, so you can tell it noticed the touch. Turn it off in Look under Behaviour. → Look
 - Your own night: with Different at night, choose when night starts (8 to 11 pm) and when it ends (5 to 8 am). → Look

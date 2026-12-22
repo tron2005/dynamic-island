@@ -348,7 +348,7 @@ public class IslandView extends ViewGroup {
             public boolean onSingleTapUp(MotionEvent e) {
                 if (doubleTapArmed()) return true;   // počkat, jestli nepřijde druhé klepnutí
                 performClick();
-                host.onIslandTap(mode);
+                host.onIslandTap(touchMode(e.getX()));
                 return true;
             }
 
@@ -356,7 +356,7 @@ public class IslandView extends ViewGroup {
             public boolean onSingleTapConfirmed(MotionEvent e) {
                 if (!doubleTapArmed()) return false;
                 performClick();
-                host.onIslandTap(mode);
+                host.onIslandTap(touchMode(e.getX()));
                 return true;
             }
 
@@ -371,7 +371,7 @@ public class IslandView extends ViewGroup {
             @Override
             public void onLongPress(MotionEvent e) {
                 host.onIslandHaptic(HapticFeedbackConstants.LONG_PRESS);
-                host.onIslandLongPress(mode);
+                host.onIslandLongPress(touchMode(e.getX()));
             }
         });
         final float minFling = dp(350);
@@ -379,11 +379,11 @@ public class IslandView extends ViewGroup {
             @Override
             public boolean onFling(MotionEvent e1, MotionEvent e2, float vx, float vy) {
                 if (Math.abs(vy) > Math.abs(vx) && Math.abs(vy) > minFling) {
-                    host.onIslandSwipe(mode, vy < 0);
+                    host.onIslandSwipe(touchMode(downLocalX), vy < 0);
                     return true;
                 }
                 if (Math.abs(vx) > Math.abs(vy) * 1.5f && Math.abs(vx) > minFling) {
-                    host.onIslandSwipeSide(mode, vx < 0);
+                    host.onIslandSwipeSide(sideSwipeMode(), vx < 0);
                     return true;
                 }
                 return false;
@@ -523,6 +523,12 @@ public class IslandView extends ViewGroup {
             case MEDIA_COMPACT:
             case CALL_COMPACT:
             case LIVE_COMPACT: {
+                if (split != null && m == mode) {
+                    int side = splitSide();
+                    w = even(baseH + 2 * side);
+                    h = Math.round(baseH);
+                    break;
+                }
                 // Krátký text vpravo („Zapnuto“, „za 9 min“) se má vejít celý: ostrůvek kvůli němu kousek
                 // povyroste. Dlouhé názvy se dál zkrátí, aby ostrůvek nezabral celou lištu.
                 int side = compactSide;
@@ -665,18 +671,35 @@ public class IslandView extends ViewGroup {
     // ------------------------------------------------------------------ přechody
 
     public void setMode(Mode m) {
-        if (m == mode) return;
+        setMode(m, null);
+    }
+
+    /**
+     * Stav ostrůvku; {@code second} je druhá aktivita, která se ukáže na druhé straně kamery
+     * (jen když jsou obě malé: hudba, hovor, živá aktivita).
+     */
+    public void setMode(Mode m, Mode second) {
+        if (second != null && (second == m || !compactMode(m) || !compactMode(second))) second = null;
+        if (m == mode && second == split) return;
         Mode old = mode;
+        Mode oldSplit = split;
         mode = m;
-        if (old == Mode.MEDIA_COMPACT || m == Mode.MEDIA_COMPACT) {
+        split = second;
+        applySplitLayout();
+        if (old == Mode.MEDIA_COMPACT || m == Mode.MEDIA_COMPACT
+                || oldSplit == Mode.MEDIA_COMPACT || second == Mode.MEDIA_COMPACT) {
             updateCompactSpin(boundMedia != null && boundMedia.playing);
         }
-        hideContent(content.get(old));
-        View nv = content.get(m);
+        View oldMain = content.get(old), oldSecond = oldSplit != null ? content.get(oldSplit) : null;
+        View nv = content.get(m), newSecond = second != null ? content.get(second) : null;
+        // Co zůstává vidět (třeba hudba, která byla druhá a teď je hlavní), se znovu nevynořuje.
+        if (oldMain != null && oldMain != nv && oldMain != newSecond) hideContent(oldMain);
+        if (oldSecond != null && oldSecond != nv && oldSecond != newSecond) hideContent(oldSecond);
         if (nv != null) {
             measureFor(m);
-            showContent(nv, m.isExpanded() ? 110 : 70);
+            if (nv != oldMain && nv != oldSecond) showContent(nv, m.isExpanded() ? 110 : 70);
         }
+        if (newSecond != null && newSecond != oldMain && newSecond != oldSecond) showContent(newSecond, 70);
         if (old == Mode.HIDDEN && curA < 0.05f) {
             // Vynoř se z kamery.
             curW = curH = baseH;
@@ -847,7 +870,7 @@ public class IslandView extends ViewGroup {
         for (Map.Entry<Mode, View> e : content.entrySet()) {
             View v = e.getValue();
             if (v.getVisibility() == GONE) continue;
-            int[] s = sizeOf(e.getKey());
+            int[] s = sizeOf(e.getKey() == split ? mode : e.getKey());
             v.measure(MeasureSpec.makeMeasureSpec(s[0], MeasureSpec.EXACTLY),
                     MeasureSpec.makeMeasureSpec(s[1], MeasureSpec.EXACTLY));
         }
@@ -860,10 +883,11 @@ public class IslandView extends ViewGroup {
         for (Map.Entry<Mode, View> e : content.entrySet()) {
             View v = e.getValue();
             if (v.getVisibility() == GONE) continue;
-            int[] s = sizeOf(e.getKey());
+            int[] s = sizeOf(e.getKey() == split ? mode : e.getKey());
             int left = Math.round(centerX - s[0] / 2f);
             v.layout(left, top, left + s[0], top + s[1]);
         }
+        clipSplit();
     }
 
     @Override
@@ -1198,6 +1222,99 @@ public class IslandView extends ViewGroup {
         wobbleAnim.start();
     }
 
+    // ------------------------------------------------------------------ dvě aktivity z obou stran kamery
+
+    /** Druhá aktivita na druhé straně kamery (jen u malého ostrůvku), jinak null. */
+    private Mode split;
+    private final android.graphics.Rect splitClip = new android.graphics.Rect();
+
+    private static boolean compactMode(Mode m) {
+        return m == Mode.MEDIA_COMPACT || m == Mode.LIVE_COMPACT || m == Mode.CALL_COMPACT;
+    }
+
+    /** Vlevo je hudba (obal alba), bez hudby hovor. */
+    private Mode splitLeft() {
+        return mode == Mode.MEDIA_COMPACT || split == Mode.MEDIA_COMPACT ? Mode.MEDIA_COMPACT : Mode.CALL_COMPACT;
+    }
+
+    /** Vpravo je živá aktivita (ikona a čas), bez ní hovor. */
+    private Mode splitRight() {
+        return mode == Mode.LIVE_COMPACT || split == Mode.LIVE_COMPACT ? Mode.LIVE_COMPACT : Mode.CALL_COMPACT;
+    }
+
+    /** Na kterou aktivitu dotyk míří: při rozdělení podle strany kamery. */
+    private Mode touchMode(float x) {
+        if (split == null) return mode;
+        return x < centerX ? splitLeft() : splitRight();
+    }
+
+    /** Švih do strany přepíná skladby, takže při rozdělení patří hudbě. */
+    private Mode sideSwipeMode() {
+        return split != null && splitLeft() == Mode.MEDIA_COMPACT ? Mode.MEDIA_COMPACT : mode;
+    }
+
+    /** Šířka jedné strany rozděleného ostrůvku: vejde se obal nebo ikona s časem. */
+    private int splitSide() {
+        int icon = lcIcon.getLayoutParams().width, gap = dp(6);
+        int callNeed = ccIcon.getLayoutParams().width + gap + textWidth(ccChrono) + dp(4);
+        int left = splitLeft() == Mode.MEDIA_COMPACT ? compactSide : callCompact.getPaddingLeft() + callNeed;
+        int right;
+        if (splitRight() == Mode.LIVE_COMPACT) {
+            int info = lcValue.getVisibility() == VISIBLE ? textWidth(lcValue)
+                    : lcChrono.getVisibility() == VISIBLE ? textWidth(lcChrono)
+                    : lcRing.getVisibility() == VISIBLE ? lcRing.getLayoutParams().width : 0;
+            right = liveCompact.getPaddingRight() + (lcIcon.getVisibility() == GONE ? 0 : icon + gap) + info + dp(4);
+        } else {
+            right = callCompact.getPaddingRight() + callNeed;
+        }
+        int side = sideFor(left, right);
+        lcValue.setMaxWidth(Math.max(dp(24), side - liveCompact.getPaddingRight() - icon - gap - dp(4)));
+        return side;
+    }
+
+    /**
+     * Malé stavy při rozdělení: hovor a živá aktivita mají ikonu a čas u sebe na své straně, hudbě
+     * stačí obal (pravá půlka se ořízne v {@link #clipSplit()}).
+     */
+    private void applySplitLayout() {
+        Mode left = split != null ? splitLeft() : null, right = split != null ? splitRight() : null;
+        splitRole((ViewGroup) liveCompact, lcIcon, right == Mode.LIVE_COMPACT ? Gravity.END : 0);
+        splitRole((ViewGroup) callCompact, ccIcon,
+                left == Mode.CALL_COMPACT ? Gravity.START : right == Mode.CALL_COMPACT ? Gravity.END : 0);
+    }
+
+    private void splitRole(ViewGroup v, View icon, int side) {
+        boolean on = side != 0;
+        ((android.widget.LinearLayout) v).setGravity(Gravity.CENTER_VERTICAL | (side == Gravity.END ? Gravity.END : Gravity.START));
+        for (int i = 0; i < v.getChildCount(); i++) {
+            View c = v.getChildAt(i);
+            if (c instanceof android.widget.Space) c.setVisibility(on ? GONE : VISIBLE);
+        }
+        MarginLayoutParams lp = (MarginLayoutParams) icon.getLayoutParams();
+        int margin = on ? dp(6) : 0;
+        if (lp.getMarginEnd() != margin) {
+            lp.setMarginEnd(margin);
+            icon.setLayoutParams(lp);
+        }
+    }
+
+    /** Každá strana ukáže jen svou půlku, ať se obsah obou aktivit nepřekrývá. */
+    private void clipSplit() {
+        for (Mode m : new Mode[]{Mode.MEDIA_COMPACT, Mode.LIVE_COMPACT, Mode.CALL_COMPACT}) {
+            View v = content.get(m);
+            if (v == null) continue;
+            boolean shown = split != null && (m == mode || m == split);
+            if (!shown) {
+                if (v.getClipBounds() != null) v.setClipBounds(null);
+                continue;
+            }
+            int half = v.getWidth() / 2;
+            if (m == splitLeft()) splitClip.set(0, 0, half, v.getHeight());
+            else splitClip.set(half, 0, v.getWidth(), v.getHeight());
+            v.setClipBounds(splitClip);
+        }
+    }
+
     private float press = 1f, wobbleX = 1f, wobbleY = 1f;
     private boolean pressEffect = true;
     private android.animation.ValueAnimator pressAnim;
@@ -1337,7 +1454,7 @@ public class IslandView extends ViewGroup {
 
     /** U skinu Deska se malý obal při hraní točí; jinak stojí. Mimo malý přehrávač se netočí (šetří baterii). */
     private void updateCompactSpin(boolean playing) {
-        boolean spin = skin == SKIN_VINYL && playing && mode == Mode.MEDIA_COMPACT;
+        boolean spin = skin == SKIN_VINYL && playing && (mode == Mode.MEDIA_COMPACT || split == Mode.MEDIA_COMPACT);
         if (spin) {
             if (mcSpin == null) {
                 mcSpin = android.animation.ObjectAnimator.ofFloat(mcArt, View.ROTATION, 0f, 360f);
@@ -1504,6 +1621,7 @@ public class IslandView extends ViewGroup {
                     || (mode == Mode.VOLUME && hits(volBar, ev, dp(14)));
             downX = ev.getRawX();
             downY = ev.getRawY();
+            downLocalX = ev.getX();
             dragging = false;
             if (pressEffect && pressable(mode)) animatePress(true);
         }
@@ -1527,13 +1645,13 @@ public class IslandView extends ViewGroup {
         // Pomalý tah: švih to není, ale prst ujel jasně nahoru nebo dolů – platí stejně jako švih.
         if (action == MotionEvent.ACTION_UP && dragging && !flung && !seekGesture && mode == before) {
             float dx = ev.getRawX() - downX, dy = ev.getRawY() - downY;
-            if (Math.abs(dy) > dp(28) && Math.abs(dy) > Math.abs(dx) * 1.5f) host.onIslandSwipe(mode, dy < 0);
-            else if (Math.abs(dx) > dp(40) && Math.abs(dx) > Math.abs(dy) * 1.5f) host.onIslandSwipeSide(mode, dx < 0);
+            if (Math.abs(dy) > dp(28) && Math.abs(dy) > Math.abs(dx) * 1.5f) host.onIslandSwipe(touchMode(downLocalX), dy < 0);
+            else if (Math.abs(dx) > dp(40) && Math.abs(dx) > Math.abs(dy) * 1.5f) host.onIslandSwipeSide(sideSwipeMode(), dx < 0);
         }
         return handled;
     }
 
-    private float downX, downY;
+    private float downX, downY, downLocalX;
     /** Prst se táhne svisle – tlačítka uvnitř dostanou zrušení, ať se tah nebere jako klepnutí. */
     private boolean dragging;
 

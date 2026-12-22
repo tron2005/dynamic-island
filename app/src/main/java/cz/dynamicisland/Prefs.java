@@ -61,6 +61,9 @@ final class Prefs {
     static final String ISLAND_COLORS = "island_colors";
     /** Dvě aktivity naráz: druhá (hudba, minutka…) jako bublina vedle malého ostrůvku. */
     static final String TWO_ACTIVITIES = "two_activities";
+    /** Dvě aktivity naráz: co má přednost (0 živá aktivita, 1 hudba) a kde je ta druhá (0 bublina, 1 druhá strana kamery). */
+    static final String TWO_FIRST = "two_first";
+    static final String TWO_PLACE = "two_place";
     /** Vzhled nastavení: 0 podle telefonu, 1 světlý, 2 tmavý ({@link Ui#applyTheme}). */
     static final String APP_THEME = "app_theme";
     static final String APP_LANGUAGE = "app_language";   // 0 podle telefonu, 1 čeština, 2 angličtina
@@ -198,7 +201,7 @@ final class Prefs {
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
     boolean hapticTouch, hapticCharging, hapticEvents;
     int hapticStrength, notifLines, islandColors;
-    boolean notifPictures, ambientMusic, artGlow, twoActivities;
+    boolean notifPictures, ambientMusic, artGlow, twoActivities, mediaFirst, twoSplit;
     float lookCorners, lookSpeed, lookOpacity, lookText, lookOpacityNight;
     int islandFont, lookEdge, lookMotion, lookBg, lookBgNight, nightFrom, nightTo;
     boolean lookNight, lookPress;
@@ -335,6 +338,8 @@ final class Prefs {
         p.ambientMusic = b(s, AMBIENT_MUSIC);
         p.artGlow = b(s, ART_GLOW);
         p.twoActivities = b(s, TWO_ACTIVITIES);
+        p.mediaFirst = s.getInt(TWO_FIRST, 0) == 1;
+        p.twoSplit = s.getInt(TWO_PLACE, 0) == 1;
         p.islandColors = s.getInt(ISLAND_COLORS, Palette.VIVID);
         Palette.set(p.islandColors);   // barvy čte i ostrůvek a oznámení, které nemají Prefs po ruce
         p.lookCorners = pick(CORNERS_VALUES, s.getInt(LOOK_CORNERS, 1));
