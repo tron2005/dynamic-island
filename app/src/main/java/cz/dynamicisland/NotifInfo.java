@@ -61,6 +61,8 @@ final class NotifInfo {
     boolean calendar;
     /** Barva ikony (např. barva kalendáře); 0 = bílá. */
     int accent;
+    /** Vlastní barva aplikace z výběru aplikací (ARGB), 0 = výchozí barvy; doplní služba. */
+    int appColor;
     /** Krátký stav vpravo v kompaktním ostrůvku („9 min“) a v hlavičce rozbaleného („za 9 min“). */
     CharSequence compactValue, headerValue;
     /** Barva krátkého stavu; 0 = bílá. */

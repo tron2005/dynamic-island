@@ -118,7 +118,11 @@ final class Prefs {
     static final String APPS_NO_ACTIVITY = "apps_no_activity";
     /** V těchto aplikacích se ostrůvek úplně schová. */
     static final String APPS_HIDE_IN = "apps_hide_in";
-    static final String[] APP_RULE_KEYS = {APPS_NO_NOTIF, APPS_NO_ACTIVITY, APPS_HIDE_IN};
+    /** Živé aktivity těchto aplikací se při spuštění hned rozbalí. */
+    static final String APPS_EXPAND = "apps_expand";
+    static final String[] APP_RULE_KEYS = {APPS_NO_NOTIF, APPS_NO_ACTIVITY, APPS_HIDE_IN, APPS_EXPAND};
+    /** Vlastní barva aplikace: položky „balíček=pořadí barvy“ z {@link IslandGlow#SWATCHES}. */
+    static final String APP_COLORS = "app_colors";
 
     // Systémové události (obrazovka Systémové události).
     static final String EV_TORCH = "ev_torch";
@@ -190,7 +194,9 @@ final class Prefs {
     /** Vlastní gesta prázdného ostrůvku v pořadí {@link Gestures#KEYS}. */
     String[] gestures;
     boolean gesturesActive;
-    Set<String> noNotif, noActivity, hideIn;
+    Set<String> noNotif, noActivity, hideIn, expandApps;
+    /** Balíček → pořadí barvy z {@link IslandGlow#SWATCHES}. */
+    java.util.Map<String, Integer> appColors;
     boolean evTorch, evRinger, evDnd, evAirplane, evBatteryLow, evBatteryFull, evUnplugged, evWifi, evVpn, evApps;
     boolean evHotspot, evPrivacy;
     int offsetX, offsetY, sizeAdjust, compactWidthDp, notifSeconds, expandedSeconds, calRef;
@@ -229,7 +235,43 @@ final class Prefs {
     static Set<String> customizedApps(SharedPreferences s) {
         Set<String> all = new HashSet<>();
         for (String k : APP_RULE_KEYS) all.addAll(s.getStringSet(k, Collections.emptySet()));
+        all.addAll(appColors(s).keySet());
         return all;
+    }
+
+    static java.util.Map<String, Integer> appColors(SharedPreferences s) {
+        java.util.Map<String, Integer> map = new java.util.HashMap<>();
+        for (String e : s.getStringSet(APP_COLORS, Collections.emptySet())) {
+            int eq = e.lastIndexOf('=');
+            if (eq <= 0) continue;
+            try {
+                int i = Integer.parseInt(e.substring(eq + 1));
+                if (i >= 0 && i < IslandGlow.SWATCHES.length) map.put(e.substring(0, eq), i);
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return map;
+    }
+
+    /** Vlastní barva aplikace jako pořadí v {@link IslandGlow#SWATCHES}, -1 = výchozí barvy. */
+    static int appColor(SharedPreferences s, String pkg) {
+        Integer i = appColors(s).get(pkg);
+        return i != null ? i : -1;
+    }
+
+    static void setAppColor(SharedPreferences s, String pkg, int index) {
+        Set<String> set = new HashSet<>();
+        for (String e : s.getStringSet(APP_COLORS, Collections.emptySet())) {
+            if (!e.startsWith(pkg + "=")) set.add(e);
+        }
+        if (index >= 0) set.add(pkg + "=" + index);
+        s.edit().putStringSet(APP_COLORS, set).apply();
+    }
+
+    /** Barva aplikace pro ostrůvek (ARGB), 0 = výchozí barvy. */
+    int appColorArgb(String pkg) {
+        Integer i = pkg != null ? appColors.get(pkg) : null;
+        return i != null ? 0xFF000000 | IslandGlow.SWATCHES[i] : 0;
     }
 
     static void resetApp(SharedPreferences s, String pkg) {
@@ -239,6 +281,7 @@ final class Prefs {
             if (set.remove(pkg)) e.putStringSet(k, set);
         }
         e.apply();
+        if (appColor(s, pkg) >= 0) setAppColor(s, pkg, -1);
     }
 
     String gesture(String key) {
@@ -317,6 +360,8 @@ final class Prefs {
         p.noNotif = appSet(s, APPS_NO_NOTIF);
         p.noActivity = appSet(s, APPS_NO_ACTIVITY);
         p.hideIn = appSet(s, APPS_HIDE_IN);
+        p.expandApps = appSet(s, APPS_EXPAND);
+        p.appColors = appColors(s);
         p.evTorch = b(s, EV_TORCH);
         p.evRinger = b(s, EV_RINGER);
         p.evDnd = b(s, EV_DND);

@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -47,6 +48,49 @@ final class Rows {
             sp.edit().putBoolean(key, on).apply();
         });
         parent.addView(row);
+        return refresh;
+    }
+
+    static final int[] SWATCH_NAMES = {R.string.edge_c_red, R.string.edge_c_orange, R.string.edge_c_yellow,
+            R.string.edge_c_green, R.string.edge_c_blue, R.string.edge_c_purple, R.string.edge_c_white};
+
+    /**
+     * Řada barevných koleček ({@link IslandGlow#SWATCHES}) do připraveného řádku. S {@code withDefault}
+     * je první prázdné kolečko „výchozí barvy“ (hodnota -1).
+     * @return obnovení kroužku u vybrané barvy
+     */
+    static Runnable addSwatches(Context c, LinearLayout row, int count, boolean withDefault,
+                                java.util.function.IntSupplier selected, java.util.function.IntConsumer onPick) {
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, Ui.dp(c, 4), 0, 0);
+        int first = withDefault ? -1 : 0;
+        View[] dots = new View[count - first];
+        for (int i = first; i < count; i++) {
+            int value = i;
+            android.widget.FrameLayout cell = new android.widget.FrameLayout(c);
+            row.addView(cell, new LinearLayout.LayoutParams(0, Ui.dp(c, 48), 1f));
+            View dot = new View(c);
+            int size = Ui.dp(c, 34);
+            cell.addView(dot, new android.widget.FrameLayout.LayoutParams(size, size, android.view.Gravity.CENTER));
+            cell.setContentDescription(c.getString(i < 0 ? R.string.app_color_default : SWATCH_NAMES[i]));
+            cell.setOnClickListener(v -> onPick.accept(value));
+            dots[i - first] = dot;
+        }
+        Runnable refresh = () -> {
+            int sel = selected.getAsInt();
+            for (int i = first; i < count; i++) {
+                android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+                d.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                d.setColor(i < 0 ? 0 : 0xFF000000 | IslandGlow.SWATCHES[i]);
+                // Vybraná barva má výrazný kroužek, ostatní jen jemný obrys (aby byla vidět i bílá na světlém).
+                if (i == sel) d.setStroke(Ui.dp(c, 3), c.getColor(R.color.text_primary));
+                else d.setStroke(Ui.dp(c, i < 0 ? 2 : 1), c.getColor(i < 0 ? R.color.text_secondary : R.color.divider));
+                View dot = dots[i - first];
+                dot.setBackground(d);
+                ((View) dot.getParent()).setSelected(i == sel);
+            }
+        };
+        refresh.run();
         return refresh;
     }
 

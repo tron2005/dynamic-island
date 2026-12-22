@@ -2,6 +2,10 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.31.0 — 22 Dec 2026
+- App colour: in Features under Apps give any app its own colour. Its timer, progress and icon in live activities and the edge for its notifications then glow in that colour. The Try button shows a sample timer. → Features
+- Expand live activity right away: for chosen apps a new timer, navigation or delivery shows expanded first and shrinks after a while. It doesn't expand inside the app itself. → Features
+
 ## 1.30.0 — 22 Dec 2026
 - Choose the app icon: Default, Dark, Colourful or Simple, in Look under Colours, icon and language. After a change, settings close for a moment and open again. If the icon is on your home screen, your phone may remove it, so just add it again from the app list. → Look
 - Island font: Default, Narrow, Serif or Mono, in Behaviour below the text size. Every change shows right away on a sample notification. → Look

@@ -1585,12 +1585,14 @@ public class IslandView extends ViewGroup {
     }
 
     public void bindLive(NotifInfo n) {
-        int timerColor = Palette.get(getContext(), R.color.island_orange);
-        int progressColor = Palette.get(getContext(), R.color.island_blue);
+        // Vlastní barva aplikace přebije výchozí barvy minutky, průběhu a ikony.
+        int timerColor = n.appColor != 0 ? n.appColor : Palette.get(getContext(), R.color.island_orange);
+        int progressColor = n.appColor != 0 ? n.appColor : Palette.get(getContext(), R.color.island_blue);
 
         // Kompaktní: ikona vlevo, čas / průběh / krátký text vpravo.
         lcIcon.setImageDrawable(liveIcon(n));
-        if (n.accent != 0) lcIcon.setColorFilter(n.accent);
+        if (n.appColor != 0 && n.smallIcon != null && !n.isNavigation()) lcIcon.setColorFilter(n.appColor);
+        else if (n.accent != 0) lcIcon.setColorFilter(n.accent);
         else if (n.system) lcIcon.setColorFilter(Palette.get(getContext(), R.color.island_yellow));
         else lcIcon.clearColorFilter();
         lcChrono.setVisibility(GONE);
@@ -1609,6 +1611,7 @@ public class IslandView extends ViewGroup {
             lcValue.setText(v);
             int c = n.system ? Palette.get(getContext(), R.color.island_yellow)
                     : n.isNavigation() ? Palette.get(getContext(), R.color.island_green) : Color.WHITE;
+            if (n.appColor != 0) c = n.appColor;
             if (n.valueColor != 0) c = n.valueColor;
             lcValue.setTextColor(c);
             lcValue.setVisibility(TextUtils.isEmpty(v) ? GONE : VISIBLE);

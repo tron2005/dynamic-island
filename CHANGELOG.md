@@ -2,6 +2,10 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.31.0 — 22. 12. 2026
+- Barva aplikace: ve Funkcích v Aplikacích vybereš kterékoli aplikaci vlastní barvu. Její minutka, průběh a ikona v živé aktivitě a lem u jejích oznámení pak svítí v té barvě. Tlačítko Vyzkoušet ukáže ukázkovou minutku. → Funkce
+- Živou aktivitu hned rozbalit: u vybraných aplikací se nová minutka, navigace nebo doručení ukáže nejdřív rozbalená a po chvíli se zmenší. Uvnitř té aplikace se nerozbaluje. → Funkce
+
 ## 1.30.0 — 22. 12. 2026
 - Ikona aplikace na výběr: Výchozí, Tmavá, Barevná a Prostá. Najdeš ji ve Vzhledu v kartě Barvy, ikona a jazyk. Po změně se nastavení na chvilku zavře a znovu otevře. Jestli máš ikonu na ploše, telefon ji tam možná smaže, pak ji přidej znovu ze seznamu aplikací. → Vzhled
 - Druh písma v ostrůvku: Výchozí, Úzké, Patkové nebo Strojové. Najdeš ho v Chování pod velikostí písma a každá změna se hned ukáže na ukázkovém oznámení. → Vzhled

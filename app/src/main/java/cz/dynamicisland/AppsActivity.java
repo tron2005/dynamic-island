@@ -15,11 +15,13 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.text.Collator;
 import java.text.Normalizer;
@@ -177,6 +179,34 @@ public class AppsActivity extends Activity {
         Rows.addToggle(this, box, R.string.app_opt_hide, R.string.app_opt_hide_sub,
                 Prefs.appRule(sp, Prefs.APPS_HIDE_IN, a.pkg),
                 on -> Prefs.setAppRule(sp, Prefs.APPS_HIDE_IN, a.pkg, on));
+        Rows.addToggle(this, box, R.string.app_opt_expand, R.string.app_opt_expand_sub,
+                Prefs.appRule(sp, Prefs.APPS_EXPAND, a.pkg),
+                on -> Prefs.setAppRule(sp, Prefs.APPS_EXPAND, a.pkg, on));
+
+        // Vlastní barva: prázdné kolečko = výchozí barvy; výběr se hned ukáže na ukázkové minutce.
+        TextView colorTitle = new TextView(this, null, 0, R.style.RowTitle);
+        colorTitle.setText(R.string.app_opt_color);
+        colorTitle.setPadding(0, Ui.dp(this, 12), 0, 0);
+        box.addView(colorTitle);
+        TextView colorSub = new TextView(this, null, 0, R.style.RowSubtitle);
+        colorSub.setText(R.string.app_opt_color_sub);
+        box.addView(colorSub);
+        LinearLayout swatches = new LinearLayout(this);
+        box.addView(swatches);
+        Runnable[] refresh = new Runnable[1];
+        refresh[0] = Rows.addSwatches(this, swatches, IslandGlow.SWATCHES.length, true,
+                () -> Prefs.appColor(sp, a.pkg), i -> {
+                    Prefs.setAppColor(sp, a.pkg, i);
+                    refresh[0].run();
+                    preview(a);
+                });
+        Button tryIt = new Button(this, null, 0, R.style.TonalButton);
+        tryIt.setText(R.string.edge_test);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.topMargin = Ui.dp(this, 8);
+        box.addView(tryIt, tlp);
+        tryIt.setOnClickListener(v -> preview(a));
         AlertDialog.Builder b = new AlertDialog.Builder(this)
                 .setTitle(a.label)
                 .setView(box)
@@ -186,6 +216,17 @@ public class AppsActivity extends Activity {
             b.setNeutralButton(R.string.slider_default, (d, w) -> Prefs.resetApp(sp, a.pkg));
         }
         b.show();
+    }
+
+    /** Ukázková minutka „od“ této aplikace: v její barvě, a když se má hned rozbalit, tak rozbalená. */
+    private void preview(App a) {
+        IslandService s = IslandService.get();
+        if (s == null) {
+            Toast.makeText(this, R.string.need_service, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        // Služba čte volby z nastavení; zápis výše je asynchronní, proto chvilku počkat.
+        list.postDelayed(() -> s.previewAppLive(a.pkg, a.label, a.icon), 150);
     }
 
     /** Krátký popis voleb aplikace, null = nic nezměněno. */
@@ -198,6 +239,8 @@ public class AppsActivity extends Activity {
         else if (noNotif) parts.add(getString(R.string.app_no_notif));
         else if (noActivity) parts.add(getString(R.string.app_no_activity));
         if (hide) parts.add(getString(R.string.app_hides));
+        if (Prefs.appRule(sp, Prefs.APPS_EXPAND, pkg)) parts.add(getString(R.string.app_expands));
+        if (Prefs.appColor(sp, pkg) >= 0) parts.add(getString(R.string.app_colored));
         if (parts.isEmpty()) return null;
         String s = String.join(" · ", parts);
         return Character.toUpperCase(s.charAt(0)) + s.substring(1);

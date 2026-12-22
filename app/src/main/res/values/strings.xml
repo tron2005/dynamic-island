@@ -64,6 +64,13 @@
     <string name="app_opt_activity_sub">Playback, timer, stopwatch, navigation and download progress</string>
     <string name="app_opt_hide">Hide the island in this app</string>
     <string name="app_opt_hide_sub">The island disappears while the app is open. Handy for games or the camera.</string>
+    <string name="app_opt_expand">Expand live activity right away</string>
+    <string name="app_opt_expand_sub">When the app starts a timer, navigation or delivery, the island first shows it expanded and shrinks it after a while.</string>
+    <string name="app_opt_color">App colour</string>
+    <string name="app_opt_color_sub">Colour of the timer, progress and icon in live activities and of the edge for notifications. The empty circle means default colours.</string>
+    <string name="app_color_default">Default colours</string>
+    <string name="app_expands">expands right away</string>
+    <string name="app_colored">own colour</string>
     <string name="app_done">Done</string>
     <string name="opt_bluetooth">Headphones and Bluetooth</string>
     <string name="opt_bluetooth_sub">Connected headphones, speaker or car, and headphone battery. Asks for the Bluetooth permission.</string>

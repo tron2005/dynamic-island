@@ -66,6 +66,13 @@
     <string name="app_opt_activity_sub">Přehrávání, minutka, stopky, navigace a průběh stahování</string>
     <string name="app_opt_hide">Schovat ostrůvek v aplikaci</string>
     <string name="app_opt_hide_sub">Když je aplikace otevřená, ostrůvek zmizí. Hodí se třeba pro hry nebo fotoaparát.</string>
+    <string name="app_opt_expand">Živou aktivitu hned rozbalit</string>
+    <string name="app_opt_expand_sub">Když aplikace spustí minutku, navigaci nebo doručení, ostrůvek ji nejdřív ukáže rozbalenou a po chvíli ji zmenší.</string>
+    <string name="app_opt_color">Barva aplikace</string>
+    <string name="app_opt_color_sub">Barva minutky, průběhu a ikony v živé aktivitě a lemu u oznámení. Prázdné kolečko znamená výchozí barvy.</string>
+    <string name="app_color_default">Výchozí barvy</string>
+    <string name="app_expands">rozbalí se hned</string>
+    <string name="app_colored">vlastní barva</string>
     <string name="app_done">Hotovo</string>
     <string name="opt_bluetooth">Sluchátka a Bluetooth</string>
     <string name="opt_bluetooth_sub">Připojení sluchátek, reproduktoru nebo auta a baterie sluchátek. Zeptá se na povolení Bluetooth.</string>

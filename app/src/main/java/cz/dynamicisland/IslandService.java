@@ -150,6 +150,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     /** Živé aktivity podle klíče oznámení, v pořadí, v jakém začaly. */
     private final Map<String, NotifInfo> live = new LinkedHashMap<>();
     private NotifInfo boundLive;
+    private int boundLiveColor;
     private CameraManager cameraManager;
     private final Set<String> torchesOn = new HashSet<>();
     private int lastBatteryLevel = -1;
@@ -850,13 +851,18 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         island.setNotificationStyle(prefs.notifLines, prefs.notifPictures);
         island.setLook(prefs.lookCorners, prefs.lookSpeed, prefs.lookOpacity, prefs.lookText, prefs.artGlow);
         island.setFont(prefs.islandFont);
-        island.setGlowTint(edgeTint());
+        island.setGlowTint(currentEdgeTint());
         island.setAppActions(prefs.mediaActions);
         NotifInfo lv = currentLive();
         if (lv == null) liveExpanded = false;
-        if (lv != boundLive) {
+        int lvColor = lv != null && !lv.system ? prefs.appColorArgb(lv.packageName) : 0;
+        if (lv != boundLive || lvColor != boundLiveColor) {
             boundLive = lv;
-            if (lv != null) island.bindLive(lv);
+            boundLiveColor = lvColor;
+            if (lv != null) {
+                lv.appColor = lvColor;
+                island.bindLive(lv);
+            }
         }
         Mode m = computeMode();
         if (m != Mode.MEDIA_EXPANDED && mediaExpanded && !mediaVisible(currentMedia())) mediaExpanded = false;
@@ -1183,7 +1189,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         while (popups.size() > MAX_POPUPS) popups.remove(0);
         displayPopup(n, replacing);
         if (replacing) island.wobble();   // nové oznámení, zatímco už jedno svítí
-        if (prefs.edgeOnNotif) playEdge(prefs.edgeStyle, 140);
+        if (prefs.edgeOnNotif) playEdge(prefs.edgeStyle, 140, n.system ? 0 : prefs.appColorArgb(n.packageName));
     }
 
     /** Ukáže jedno z oznámení ve frontě (bez přidávání) a obnoví čas do zavření. */
@@ -1242,11 +1248,18 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     private int edgeStyle;
     private String lastTrack;
+    /** Barva aplikace pro právě hrající lem (ARGB), 0 = barva z nastavení. */
+    private int edgeAppColor;
     private final Runnable edgeRunnable = () -> {
         if (island == null) return;
-        island.setGlowTint(edgeTint());
+        island.setGlowTint(currentEdgeTint());
         island.playGlow(edgeStyle);
     };
+
+    /** Lem oznámení od aplikace s vlastní barvou má její barvu, jinak barvu z nastavení. */
+    private int currentEdgeTint() {
+        return edgeAppColor != 0 ? edgeAppColor & 0xFFFFFF : edgeTint();
+    }
 
     /** Barva lemu z nastavení (RGB), -1 = původní barvy stylu. */
     private int edgeTint() {
@@ -1258,8 +1271,13 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     /** Animovaný lem – chvilku po rozbalení, ať obkreslí už větší ostrůvek. */
     private void playEdge(int style, long delayMs) {
+        playEdge(style, delayMs, 0);
+    }
+
+    private void playEdge(int style, long delayMs, int appColor) {
         if (style == IslandGlow.OFF || island == null) return;
         edgeStyle = style;
+        edgeAppColor = appColor;
         handler.removeCallbacks(edgeRunnable);
         handler.postDelayed(edgeRunnable, delayMs);
     }
@@ -1302,6 +1320,12 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (n.alarm && (prev == null || !prev.alarm)) {
             alarmOpen = true;                    // nově zvoní – rozbalit s tlačítky
             handler.removeCallbacks(collapseTimeout);
+        }
+        // Výběr aplikací: živou aktivitu téhle aplikace hned rozbalit (ne v ní samé, tam ji uživatel vidí).
+        if (prev == null && !n.system && !n.alarm && prefs.expandApps.contains(n.packageName) && screenOn
+                && !n.packageName.equals(foregroundPkg) && currentLive() == n) {
+            liveExpanded = true;
+            scheduleCollapse();
         }
         updateState();
     }
@@ -2956,6 +2980,24 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     private final Runnable clearTestTimer = () -> onLiveEnded("test-timer");
+    private final Runnable clearTestApp = () -> onLiveEnded("test-app");
+
+    /** Ukázka z výběru aplikací: minutka „od“ dané aplikace, v její barvě a případně hned rozbalená. */
+    void previewAppLive(String pkg, CharSequence name, android.graphics.drawable.Drawable icon) {
+        NotifInfo n = testLive("test-app", R.drawable.ic_timer, R.string.test_timer_title, R.string.test_timer_text);
+        n.packageName = pkg;
+        n.appName = name;
+        if (icon != null) n.appIcon = icon;
+        n.category = android.app.Notification.CATEGORY_ALARM;
+        n.chrono = true;
+        n.chronoCountDown = true;
+        n.when = System.currentTimeMillis() + 30_000;
+        live.remove(n.key);        // pokaždé jako nová, ať jde vyzkoušet i rozbalení
+        liveExpanded = false;
+        onLiveNotification(n);
+        handler.removeCallbacks(clearTestApp);
+        handler.postDelayed(clearTestApp, 15_000);
+    }
 
     void testTimer() {
         NotifInfo n = testLive("test-timer", R.drawable.ic_timer, R.string.test_timer_title, R.string.test_timer_text);
