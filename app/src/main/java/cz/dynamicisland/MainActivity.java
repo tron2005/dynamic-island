@@ -99,7 +99,7 @@ public class MainActivity extends Activity {
     private int shownAwakeStep = -2;
 
     private SharedPreferences sp;
-    private TextView statusAccessibility, statusNotifications, statusBattery, deviceInfo, diagnostics;
+    private TextView statusAccessibility, statusNotifications, statusBattery, statusService, deviceInfo, diagnostics;
     private Button btnAccessibility, btnNotifications, btnBattery;
     private final Device device = Device.detect();
     private TextView eventsSummary, appsSummary;
@@ -139,7 +139,8 @@ public class MainActivity extends Activity {
         findViewById(R.id.btn_app_info).setOnClickListener(v -> Permissions.openAppInfo(this));
         statusBattery = findViewById(R.id.status_battery);
         btnBattery = findViewById(R.id.btn_battery);
-        findViewById(R.id.row_battery).setVisibility(Device.strictBattery() ? View.VISIBLE : View.GONE);
+        statusService = findViewById(R.id.status_service);
+        findViewById(R.id.btn_service_history).setOnClickListener(v -> showServiceHistory());
         btnBattery.setOnClickListener(v -> {
             if (Permissions.background(this)) Permissions.openAppInfo(this);
             else Permissions.requestBackground(this);
@@ -1128,16 +1129,65 @@ public class MainActivity extends Activity {
         // Rada „systém povolení blokuje“ je potřeba jen do chvíle, než je vše povolené.
         findViewById(R.id.setup_help).setVisibility(acc && notif ? View.GONE : View.VISIBLE);
 
-        if (Device.strictBattery()) {
-            boolean bg = Permissions.background(this);
-            statusBattery.setText(bg ? R.string.status_battery_on : R.string.status_battery_off);
-            statusBattery.setTextColor(getColor(bg ? R.color.ok : R.color.error));
-            btnBattery.setText(bg ? R.string.open : R.string.allow);
-        }
+        boolean bg = Permissions.background(this);
+        statusBattery.setText(bg ? R.string.status_battery_on : R.string.status_battery_off);
+        statusBattery.setTextColor(getColor(bg ? R.color.ok : R.color.error));
+        btnBattery.setText(bg ? R.string.open : R.string.allow);
+        refreshService(acc, bg);
 
         Cutout c = Cutout.detect(this);
         deviceInfo.setText(getString(R.string.two_lines, device.summary(this), getString(R.string.device_info,
                 Build.VERSION.RELEASE, Math.round(c.cx), Math.round(c.cy), Math.round(c.radius * 2), c.source)));
+    }
+
+    /**
+     * Stav ostrůvku na Přehledu: od kdy běží a kdy ho systém naposledy ukončil. Běh na pozadí se ukáže
+     * na telefonech, které aplikace uspávají, a na ostatních, jakmile systém ostrůvek ukončil.
+     */
+    private void refreshService(boolean acc, boolean bg) {
+        List<ServiceLog.Event> h = ServiceLog.history(this);
+        ServiceLog.Event stop = ServiceLog.lastUnwanted(h);
+        findViewById(R.id.row_battery).setVisibility(Device.strictBattery() || stop != null ? View.VISIBLE : View.GONE);
+        boolean running = acc && IslandService.get() != null;
+        findViewById(R.id.row_service).setVisibility(running ? View.VISIBLE : View.GONE);
+        if (!running) return;
+        String since = ServiceLog.since(this, ServiceLog.runningSince(h));
+        if (stop == null) {
+            statusService.setText(getString(R.string.svc_ok, since));
+            statusService.setTextColor(getColor(R.color.ok));
+            return;
+        }
+        ServiceLog.Event back = ServiceLog.startAfter(h, stop);
+        String at = ServiceLog.when(this, stop.time);
+        String after = back != null ? ServiceLog.after(this, back.time - stop.time) : null;
+        StringBuilder t = new StringBuilder(getString(R.string.svc_running, since)).append(' ');
+        if (stop.kind == ServiceLog.CRASH) {
+            t.append(back != null ? getString(R.string.svc_crash_back, at, after) : getString(R.string.svc_crash, at));
+        } else {
+            String why = ServiceLog.reason(this, stop);
+            why = why.isEmpty() ? "" : getString(R.string.svc_why, why);
+            t.append(back != null ? getString(R.string.svc_system_back, at, why, after)
+                    : getString(R.string.svc_system, at, why));
+        }
+        int count = 0;
+        for (ServiceLog.Event e : h) if (e.isUnwanted()) count++;
+        if (count > 1) t.append(' ').append(getString(R.string.svc_times, count));
+        if (!bg && stop.kind == ServiceLog.SYSTEM) t.append(' ').append(getString(R.string.svc_battery_hint));
+        statusService.setText(t);
+        statusService.setTextColor(getColor(R.color.text_secondary));
+    }
+
+    /** Okno Historie: spuštění, ukončení a návraty ostrůvku za 7 dní, případně tlačítko pro běh na pozadí. */
+    private void showServiceHistory() {
+        List<String> lines = ServiceLog.lines(this, ServiceLog.history(this));
+        AlertDialog.Builder b = new AlertDialog.Builder(this)
+                .setTitle(R.string.svc_history_title)
+                .setMessage(lines.isEmpty() ? getString(R.string.svc_history_empty) : String.join("\n", lines))
+                .setPositiveButton(R.string.pin_close, null);
+        if (!Permissions.background(this)) {
+            b.setNeutralButton(R.string.svc_history_allow, (d, w) -> Permissions.requestBackground(this));
+        }
+        b.show();
     }
 
     private void requestTile(Class<?> service, int label, int icon) {

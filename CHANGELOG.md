@@ -2,6 +2,11 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.24.0 — 22. 12. 2026
+- Stav ostrůvku: na Přehledu uvidíš, od kdy ostrůvek běží a jestli ho systém za posledních 7 dní neukončil. Když ano, dozvíš se kdy, proč (třeba málo paměti) a za jak dlouho se sám vrátil. → Přehled
+- Tlačítko Historie ukáže spuštění, ukončení, návraty, restarty telefonu a aktualizace za 7 dní. Když telefon ostrůvek omezuje, je tam i tlačítko Povolit běh na pozadí. → Přehled
+- Běh na pozadí se na Přehledu nově ukáže na každém telefonu, jakmile systém ostrůvek ukončí. Na Samsungu a dalších přísných telefonech je tam jako dřív pořád. → Přehled
+
 ## 1.23.0 — 22. 12. 2026
 - Barvy podle tapety: ve Vzhledu, v nové kartě Barvy, přepneš ostrůvek z Pestrých barev na Podle tapety. Nabíjení, minutka, stahování, Bluetooth a další události pak svítí v barvách tvé tapety. Varování zůstanou červená, hovor zelený a kamera s mikrofonem v barvách jako v systému. Po přepnutí se hned ukáže ukázka nabíjení. → Vzhled
 - Vzhled nastavení: světlý, tmavý, nebo podle telefonu. Barvy nastavení se dál berou z tapety, ostrůvek je vždy tmavý. → Vzhled

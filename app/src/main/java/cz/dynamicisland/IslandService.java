@@ -297,6 +297,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     protected void onServiceConnected() {
         super.onServiceConnected();
         instance = this;
+        ServiceLog.started(this);
         // Pojistka k accessibility_config.xml: bez zpoždění, ať se neztrácí, která aplikace je otevřená.
         AccessibilityServiceInfo info = getServiceInfo();
         if (info != null && info.notificationTimeout != 0) {
@@ -431,6 +432,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     @Override
     public boolean onUnbind(Intent intent) {
         cleanup();
+        // Při aktualizaci aplikace systém službu jen odpojí a znovu připojí – to není vypnutí.
+        if (!Permissions.accessibility(this)) ServiceLog.turnedOff(this);
         return super.onUnbind(intent);
     }
 

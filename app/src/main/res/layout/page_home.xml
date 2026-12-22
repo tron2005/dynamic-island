@@ -186,6 +186,44 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- Stav ostrůvku: od kdy běží a jestli ho systém neukončil (MainActivity.refreshService). -->
+            <LinearLayout
+                android:id="@+id/row_service"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <View style="@style/Divider" />
+
+                <LinearLayout
+                    style="@style/Row"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/RowTitle"
+                            android:text="@string/svc_title" />
+
+                        <TextView
+                            android:id="@+id/status_service"
+                            style="@style/RowSubtitle" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btn_service_history"
+                        style="@style/TonalButton"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/svc_history" />
+                </LinearLayout>
+            </LinearLayout>
+
             <!-- Rada pro případ, že systém povolení blokuje; po povolení obou se schová. -->
             <LinearLayout
                 android:id="@+id/setup_help"
