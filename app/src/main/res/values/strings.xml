@@ -537,6 +537,10 @@ V nastavení zapni přepínač a potvrď Povolit.</string>
     <string name="status_battery_on">Bez omezení – telefon ostrůvek neuspí</string>
     <string name="status_battery_off">Omezeno – telefon může ostrůvek na pozadí uspat</string>
     <string name="allow">Povolit</string>
+    <string name="opt_two_activities">Dvě aktivity naráz</string>
+    <string name="opt_two_activities_sub">Když běží dvě věci najednou, třeba hudba a minutka, druhá se ukáže jako malá bublina vedle ostrůvku. Klepnutím ji rozbalíš, podržením otevřeš aplikaci.</string>
+    <string name="bubble_desc">Druhá aktivita: %s</string>
+    <string name="test_two">Dvě aktivity</string>
     <string name="svc_title">Stav ostrůvku</string>
     <string name="svc_history">Historie</string>
     <string name="svc_ok">Běží od %1$s. Za posledních 7 dní ho systém ani jednou neukončil.</string>

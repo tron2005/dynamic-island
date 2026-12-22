@@ -16,6 +16,7 @@ Vyladěno pro Pixel 11 Pro, podporuje i Pixel 8 až 10 a Samsung Galaxy S22 až 
 | **Příchozí hovor** | volající + červené/zelené tlačítko (CallStyle: Telefon Google, WhatsApp, Signal…) | klepnutí = obrazovka hovoru |
 | **Probíhající hovor** | zelené sluchátko + délka hovoru | klepnutí = obrazovka hovoru |
 | **Nabíjení** | ⚡ Nabíjení · 85 % s ikonou baterie, po chvíli „Nabito v 15:40“ (když to telefon umí odhadnout) | klepnutí / tah nahoru = zavřít |
+| **Dvě aktivity naráz** | když běží dvě věci najednou (hudba a minutka, hovor a navigace…), druhá je malá černá bublina vedle ostrůvku: obal alba, nebo ikona s kroužkem průběhu (vypíná se v *Funkce*) | klepnutí = rozbalit, podržení = otevřít aplikaci |
 | **Živé aktivity** | minutka a stopky (odpočet vpravo), navigace (šipka + vzdálenost), stahování a doručení (kroužek průběhu); po rozbalení text, průběh a tlačítka aplikace | klepnutí / tah dolů = rozbalit, klepnutí na rozbalenou = otevřít aplikaci, podržení = otevřít aplikaci |
 | **Budík a minutka** | zvonící budík nebo doběhlá minutka rozbalí ostrůvek s tlačítky aplikace Hodiny (Odložit, Vypnout) | tlačítko = odložit / vypnout, klepnutí = otevřít Hodiny, tah nahoru = zmenšit |
 | **Události z kalendáře** | pár minut před schůzkou „za 9 min“, pak „Teď“; po rozbalení název, čas a místo, u online schůzky (Meet, Teams, Zoom) tlačítko Připojit (zapíná se v *Funkce*, zeptá se na přístup ke kalendáři) | klepnutí = rozbalit, klepnutí na rozbalenou = otevřít v kalendáři, Skrýt = už neukazovat |
@@ -129,6 +130,7 @@ bez ní už nepůjde vydat aktualizaci, kterou by telefon nainstaloval přes st�
 - `IslandService` – služba přístupnosti; jen ta smí přidat okno `TYPE_ACCESSIBILITY_OVERLAY`, které kreslí přes
   stavový řádek a výřez kamery. Skládá stav z hudby, oznámení, hovorů a nabíjení. Obsah obrazovky nečte
   (`canRetrieveWindowContent=false`), sleduje jen, která aplikace je v popředí.
+- `BubbleView` – bublina s druhou aktivitou ve vlastním malém okně vedle ostrůvku (obsah ostrůvku se ořezává jeho tvarem).
 - `ServiceLog` – stav služby: vlastní záznam spuštění a vypnutí plus důvody ukončení procesu, které si pamatuje Android (`getHistoricalProcessExitReasons`).
 - `Palette` – barvy ostrůvku: pestré, nebo odstíny tapety (Material You) místo modré, zelené, oranžové, žluté a fialové.
 - `IslandView` – černá pilulka s pružinovou animací, ořez obsahu tvarem ostrůvku, odhalení obsahu s rozmazáním.

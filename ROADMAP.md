@@ -33,7 +33,7 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 
 ### Větší
 
-- **Dvě aktivity naráz**: druhá jako malá bublina vedle ostrůvku, nebo každá z jedné strany kamery.
+- **Dvě aktivity naráz, další volby** (bublina vedle ostrůvku je ve verzi 1.25.0): každá aktivita z jedné strany kamery, výběr, co má přednost.
 - **Texty písní** (potřebuje internet a externí službu s texty).
 - **Poznámky z ostrůvku**: rychle napsat poznámku nebo nahrát hlas. Nejdřív rozmyslet, jestli to do ostrůvku patří.
 

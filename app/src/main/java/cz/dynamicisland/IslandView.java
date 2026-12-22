@@ -675,6 +675,11 @@ public class IslandView extends ViewGroup {
         requestLayout();
     }
 
+    /** Kam ostrůvek míří (konec animace): left, top, right, bottom v souřadnicích displeje. */
+    public float[] targetBounds() {
+        return new float[]{centerX - toW / 2f, topY, centerX + toW / 2f, topY + toH};
+    }
+
     /** Obsah aktuálního stavu se změnil – přeměř a případně dorovnej velikost. */
     public void refreshSize() {
         if (mode == Mode.HIDDEN || mode == Mode.IDLE) return;

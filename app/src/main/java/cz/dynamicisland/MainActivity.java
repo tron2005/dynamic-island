@@ -178,6 +178,11 @@ public class MainActivity extends Activity {
         lines[0].run();
         addSwitch(features, Prefs.CALLS, R.string.opt_calls, R.string.opt_calls_sub);
         addSwitch(features, Prefs.LIVE, R.string.opt_live, R.string.opt_live_sub);
+        switchRefreshers.add(Rows.addSwitch(this, sp, features, Prefs.TWO_ACTIVITIES, R.string.opt_two_activities,
+                R.string.opt_two_activities_sub, on -> {
+                    if (on) withService(IslandService::testTwoActivities);   // hned ukázat bublinu
+                    return true;
+                }));
         addSwitch(features, Prefs.CHARGING, R.string.opt_charging, R.string.opt_charging_sub);
         addSwitch(features, Prefs.VOLUME, R.string.opt_volume, R.string.opt_volume_sub);
         // Sluchátka a Bluetooth: zapnout jde, až když uživatel povolí Bluetooth.
@@ -272,6 +277,7 @@ public class MainActivity extends Activity {
         findViewById(R.id.test_media).setOnClickListener(v -> withService(IslandService::testMedia));
         findViewById(R.id.test_call).setOnClickListener(v -> withService(IslandService::testCall));
         findViewById(R.id.test_charging).setOnClickListener(v -> withService(IslandService::testCharging));
+        findViewById(R.id.test_two).setOnClickListener(v -> withService(IslandService::testTwoActivities));
         findViewById(R.id.test_timer).setOnClickListener(v -> withService(IslandService::testTimer));
         findViewById(R.id.test_download).setOnClickListener(v -> withService(IslandService::testDownload));
         findViewById(R.id.test_bluetooth).setOnClickListener(v -> withService(IslandService::testBluetooth));

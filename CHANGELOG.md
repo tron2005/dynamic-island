@@ -2,6 +2,10 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.25.0 — 22. 12. 2026
+- Dvě aktivity naráz: když běží dvě věci najednou, třeba hudba a minutka, ostrůvek ukáže jednu a druhá se objeví jako malá černá bublina vedle něj. Hudba v ní má obal alba, minutka nebo stahování svou ikonu s kroužkem průběhu. → Přehled
+- Klepnutím bublinu rozbalíš, podržením otevřeš její aplikaci. Vyzkoušet jde na Přehledu tlačítkem Dvě aktivity, vypnout ve Funkcích. → Funkce
+
 ## 1.24.0 — 22. 12. 2026
 - Stav ostrůvku: na Přehledu uvidíš, od kdy ostrůvek běží a jestli ho systém za posledních 7 dní neukončil. Když ano, dozvíš se kdy, proč (třeba málo paměti) a za jak dlouho se sám vrátil. → Přehled
 - Tlačítko Historie ukáže spuštění, ukončení, návraty, restarty telefonu a aktualizace za 7 dní. Když telefon ostrůvek omezuje, je tam i tlačítko Povolit běh na pozadí. → Přehled

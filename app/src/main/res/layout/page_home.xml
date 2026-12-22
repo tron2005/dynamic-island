@@ -288,6 +288,8 @@
                     style="@style/TonalButton"
                     android:layout_width="0dp"
                     android:layout_weight="1"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
                     android:text="@string/test_call" />
 
                 <Button
@@ -296,7 +298,20 @@
                     android:layout_width="0dp"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
                     android:text="@string/test_charging" />
+
+                <!-- Dvě aktivity naráz: hudba v bublině vedle minutky. -->
+                <Button
+                    android:id="@+id/test_two"
+                    style="@style/TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:text="@string/test_two" />
             </LinearLayout>
 
             <LinearLayout

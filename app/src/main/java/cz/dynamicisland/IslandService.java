@@ -62,7 +62,7 @@ import static cz.dynamicisland.IslandView.Mode;
  * Služba skládá stav z hudby, oznámení, hovorů a nabíjení a říká IslandView, co ukázat.
  */
 public class IslandService extends AccessibilityService implements IslandView.Host,
-        MediaTracker.Listener, SharedPreferences.OnSharedPreferenceChangeListener {
+        MediaTracker.Listener, SharedPreferences.OnSharedPreferenceChangeListener, BubbleView.Listener {
 
     private static final String TAG = "DynamicIsland";
     private static volatile IslandService instance;
@@ -74,6 +74,12 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     /** Vykreslovací okno: přes celou šířku displeje, nikdy nepřijímá dotyky. */
     private static final int RENDER_FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
             | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+            | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+            | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+            | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED;
+
+    /** Okno bubliny s druhou aktivitou: malé, dotyky bere samo. */
+    private static final int BUBBLE_FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
             | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
             | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
             | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED;
@@ -106,10 +112,17 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private WindowManager wm;
-    private WindowManager.LayoutParams lp, touchLp;
+    private WindowManager.LayoutParams lp, touchLp, bubbleLp;
     private IslandView island;
     private View touchView;
     private boolean attached, touchAttached, receiverRegistered, displayListenerRegistered;
+    /** Druhá aktivita vedle ostrůvku (Dvě aktivity naráz): co ukazuje – MediaInfo, nebo NotifInfo. */
+    private BubbleView bubble;
+    private boolean bubbleAttached;
+    private Object bubbleFor;
+    private Drawable bubbleIconSource;
+    private int bubbleIconTint;
+    private android.animation.ValueAnimator bubbleMove;
     private Prefs prefs;
     private Cutout cutout;
     private String geometryKey;
@@ -427,6 +440,14 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         } catch (RuntimeException e) {
             Log.e(TAG, "Overlay se nepodařilo přidat", e);
         }
+        bubble = new BubbleView(this, this);
+        bubbleLp = overlayParams(1, BUBBLE_FLAGS | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, "DynamicIslandBubble");
+        try {
+            wm.addView(bubble, bubbleLp);
+            bubbleAttached = true;
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Bublinu se nepodařilo přidat", e);
+        }
     }
 
     @Override
@@ -501,6 +522,14 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             cameraManager = null;
         }
         Prefs.sp(this).unregisterOnSharedPreferenceChangeListener(this);
+        if (bubbleMove != null) bubbleMove.cancel();
+        if (bubbleAttached) {
+            try {
+                wm.removeViewImmediate(bubble);
+            } catch (RuntimeException ignored) {
+            }
+            bubbleAttached = false;
+        }
         if (touchAttached) {
             try {
                 wm.removeViewImmediate(touchView);
@@ -707,6 +736,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     @Override
     public void onTouchBounds(int left, int top, int width, int height, boolean touchable) {
+        // Ostrůvek mění šířku (delší text vpravo…) – bublina se posune s ním.
+        if (bubble != null && bubble.isUp()) positionBubble(true);
         if (touchLp == null) return;
         touchLp.x = left;
         touchLp.y = top;
@@ -833,6 +864,147 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (m == Mode.LIVE_EXPANDED) island.refreshSize();
         handler.removeCallbacks(progressTick);
         if (m == Mode.MEDIA_EXPANDED) handler.post(progressTick);
+        updateBubble(m);
+    }
+
+    // ------------------------------------------------------------------ dvě aktivity naráz
+
+    private static boolean isCompact(Mode m) {
+        return m == Mode.MEDIA_COMPACT || m == Mode.LIVE_COMPACT || m == Mode.CALL_COMPACT;
+    }
+
+    /** Co ustoupilo tomu, co ukazuje malý ostrůvek: hudba, nebo živá aktivita (minutka, špendlík…). */
+    private Object secondActivity(Mode m) {
+        MediaInfo mi = currentMedia();
+        NotifInfo lv = currentLive();
+        boolean media = mediaVisible(mi);
+        boolean liveOk = liveVisible(lv);
+        switch (m) {
+            case CALL_COMPACT:
+                return liveOk ? lv : media ? mi : null;
+            case LIVE_COMPACT:
+                return media ? mi : null;
+            case MEDIA_COMPACT:
+                return liveOk ? lv : null;
+            default:
+                return null;
+        }
+    }
+
+    private void updateBubble(Mode m) {
+        if (bubble == null) return;
+        Object second = prefs.twoActivities && isCompact(m) ? secondActivity(m) : null;
+        bubbleFor = second;
+        if (second == null) {
+            setBubbleShown(false);
+            return;
+        }
+        if (second instanceof MediaInfo) {
+            bubble.bindMedia((MediaInfo) second);
+        } else {
+            NotifInfo n = (NotifInfo) second;
+            CharSequence label = !TextUtils.isEmpty(n.title) ? n.title : n.appName;
+            bubble.bindLive(label, bubbleIcon(n), n.hasProgress() ? n.progressFraction() : -1f,
+                    tone(R.color.island_blue));
+        }
+        positionBubble(bubble.isUp());
+        setBubbleShown(true);
+    }
+
+    /** Ikona živé aktivity pro bublinu: vlastní kopie, ať obarvení nezmění ikonu v ostrůvku. */
+    private Drawable bubbleIcon(NotifInfo n) {
+        Drawable src;
+        boolean tint;
+        if (n.isNavigation() && n.icon != null) {
+            src = n.icon;
+            tint = false;
+        } else if (n.smallIcon != null) {
+            src = n.smallIcon;
+            tint = true;
+        } else {
+            src = n.appIcon;
+            tint = false;
+        }
+        int color = !tint ? 0 : n.accent != 0 ? n.accent : n.chrono ? tone(R.color.island_orange)
+                : n.system ? tone(R.color.island_yellow) : WHITE;
+        if (src == bubbleIconSource && color == bubbleIconTint && bubbleIconCopy != null) return bubbleIconCopy;
+        Drawable.ConstantState cs = src != null ? src.getConstantState() : null;
+        Drawable d = cs != null ? cs.newDrawable(getResources()).mutate() : src;
+        if (d != null && tint && cs != null) d.setTint(color);
+        bubbleIconSource = src;
+        bubbleIconTint = color;
+        bubbleIconCopy = d;
+        return d;
+    }
+
+    private Drawable bubbleIconCopy;
+
+    private void setBubbleShown(boolean show) {
+        if (!bubbleAttached || show == bubble.isUp()) return;
+        bubble.setShown(show, 240);
+        bubbleLp.flags = show ? BUBBLE_FLAGS : BUBBLE_FLAGS | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+        updateBubbleWindow();
+    }
+
+    /** Bublina vpravo vedle malého ostrůvku (když tam není místo, vlevo), stejně vysoká jako ostrůvek. */
+    private void positionBubble(boolean animate) {
+        if (!bubbleAttached || island == null || !isCompact(island.getMode())) return;
+        float[] b = island.targetBounds();
+        int size = Math.max(1, Math.round(b[3] - b[1]));
+        int gap = Ui.dp(this, 6);
+        int screenW = island.getWidth() > 0 ? island.getWidth() : getResources().getDisplayMetrics().widthPixels;
+        int x = Math.round(b[2]) + gap;
+        if (x + size > screenW - Ui.dp(this, 2)) x = Math.round(b[0]) - gap - size;
+        boolean resized = bubbleLp.width != size || bubbleLp.height != size;
+        bubbleLp.width = size;
+        bubbleLp.height = size;
+        bubbleLp.y = Math.round(b[1]);
+        if (bubbleMove != null) bubbleMove.cancel();
+        if (animate && !resized && bubbleLp.x != x) {
+            android.animation.ValueAnimator a = android.animation.ValueAnimator.ofInt(bubbleLp.x, x);
+            a.setDuration(Math.round(300 * prefs.lookSpeed));
+            a.setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f));
+            a.addUpdateListener(v -> {
+                bubbleLp.x = (int) v.getAnimatedValue();
+                updateBubbleWindow();
+            });
+            bubbleMove = a;
+            a.start();
+        } else {
+            bubbleLp.x = x;
+            updateBubbleWindow();
+        }
+    }
+
+    private void updateBubbleWindow() {
+        if (!bubbleAttached) return;
+        try {
+            wm.updateViewLayout(bubble, bubbleLp);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "updateViewLayout(bubble)", e);
+        }
+    }
+
+    /** Klepnutí na bublinu rozbalí její aktivitu, jako by byla v ostrůvku. */
+    @Override
+    public void onBubbleTap() {
+        if (bubbleFor instanceof MediaInfo) onIslandTap(Mode.MEDIA_COMPACT);
+        else if (bubbleFor instanceof NotifInfo) onIslandTap(Mode.LIVE_COMPACT);
+    }
+
+    /** Podržení otevře aplikaci druhé aktivity. */
+    @Override
+    public void onBubbleLongPress() {
+        Object f = bubbleFor;
+        if (f == null) return;
+        haptic(HapticFeedbackConstants.LONG_PRESS);
+        onIslandLongPress(f instanceof MediaInfo ? Mode.MEDIA_COMPACT : Mode.LIVE_COMPACT);
+    }
+
+    /** Ukázka: hraje hudba a k tomu běží minutka – minutka v ostrůvku, hudba v bublině vedle. */
+    void testTwoActivities() {
+        testMedia();
+        handler.postDelayed(this::testTimer, 600);
     }
 
     void setCalibrating(boolean on) {
