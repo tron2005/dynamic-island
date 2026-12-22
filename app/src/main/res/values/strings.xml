@@ -195,6 +195,22 @@
     <string name="haptic_light">Light</string>
     <string name="haptic_normal">Medium</string>
     <string name="haptic_strong">Strong</string>
+    <string name="haptic_touch">Vibrate on controls</string>
+    <string name="haptic_touch_sub">Taps, holds, swipes and buttons in the island</string>
+    <string name="haptic_charging">Vibrate when charging</string>
+    <string name="haptic_charging_sub">Plugging in the charger and a full battery</string>
+    <string name="haptic_events">Vibrate on events</string>
+    <string name="haptic_events_sub">Ringer mode, Do Not Disturb, low battery, summary after unlocking and music around you</string>
+    <string name="edge_color">Edge colour</string>
+    <string name="edge_color_original">Original</string>
+    <string name="edge_color_custom">Custom</string>
+    <string name="edge_c_red">Red</string>
+    <string name="edge_c_orange">Orange</string>
+    <string name="edge_c_yellow">Yellow</string>
+    <string name="edge_c_green">Green</string>
+    <string name="edge_c_blue">Blue</string>
+    <string name="edge_c_purple">Purple</string>
+    <string name="edge_c_white">White</string>
     <plurals name="summary_count">
         <item quantity="one">%d new notification</item>
         <item quantity="other">%d new notifications</item>
@@ -235,7 +251,7 @@
     <string name="opt_always_show">Always show the ring around the camera</string>
     <string name="opt_always_show_sub">Even when nothing is happening</string>
     <string name="opt_haptics">Haptic feedback</string>
-    <string name="opt_haptics_sub">A click when expanding, holding and confirming an action</string>
+    <string name="opt_haptics_sub">Gentle island vibrations. Below you choose the strength and when to vibrate.</string>
     <string name="opt_on_lock">On the lock screen</string>
     <string name="opt_on_lock_sub">Music, timer and more even before unlocking. Notification content is never shown there.</string>
 

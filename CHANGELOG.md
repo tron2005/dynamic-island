@@ -2,6 +2,13 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.27.0 — 22. 12. 2026
+- Vibrace podrobněji: pod Haptickou odezvou si vybereš, jestli má ostrůvek vibrovat při ovládání, při nabíjení a při událostech (zvonění, Nerušit, slabá baterie…). Síla a tyhle volby jsou vidět, jen když je odezva zapnutá. → Vzhled
+- Barva lemu: u Thora, Neonu a Ohně si vybereš původní barvu, barvu podle tapety, nebo jednu ze sedmi vlastních. Každá změna lem hned přehraje. → Vzhled
+- Oprava: Nezhasínat displej po aktualizaci aplikace zase běží dál. Android při aktualizaci ostrůvek na chvilku odpojí a Nezhasínat se tím vypnulo.
+- Oprava: s vypnutou haptickou odezvou už ostrůvek nezavibruje při podržení a dvojitém klepnutí.
+- Oprava: okno Co je nového se po aktualizaci ukáže i tehdy, když nastavení otevřeš z posledních aplikací. Když telefon obrazovku mezitím obnoví (třeba po změně jazyka), ukáže se znovu, dokud ho nezavřeš.
+
 ## 1.26.0 — 22. 12. 2026
 - Aplikace umí anglicky: nastavení, ostrůvek, průvodce i novinky. Telefon nastavený česky zůstává v češtině, každý jiný jazyk dostane angličtinu. → Vzhled
 - Jazyk: ve Vzhledu v kartě Barvy přepneš mezi Podle telefonu, Čeština a English, aniž bys měnil jazyk celého telefonu. → Vzhled

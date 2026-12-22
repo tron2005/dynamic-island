@@ -31,6 +31,13 @@ final class IslandGlow {
     private static final int[] AURORA_COLORS = {
             0xFF00E5A0, 0xFF00B8D4, 0xFF7C4DFF, 0xFF00C853, 0xFF18FFFF, 0xFF00E5A0};
 
+    /** Vlastní barvy lemu (Thor, Neon, Oheň): červená, oranžová, žlutá, zelená, modrá, fialová, bílá. */
+    static final int[] SWATCHES = {0xFF5252, 0xFF9100, 0xFFD740, 0x69F0AE, 0x40C4FF, 0xB388FF, 0xFFFFFF};
+    /** Které styly jde přebarvit (Duha a Polární záře mají barvy dané). */
+    static boolean tintable(int style) {
+        return style == THOR || style == NEON || style == FIRE;
+    }
+
     private static final int[] RAINBOW_COLORS = {
             0xFFFF5252, 0xFFFFB300, 0xFFFFEB3B, 0xFF69F0AE, 0xFF40C4FF, 0xFF7C4DFF, 0xFFFF4081, 0xFFFF5252};
 
@@ -52,6 +59,7 @@ final class IslandGlow {
     private float rainbowCx = Float.NaN, rainbowCy = Float.NaN;
 
     private int style = OFF;
+    private int tint = -1;          // vlastní barva lemu (RGB), -1 = barvy stylu
     private float t = -1f;          // 0..1 během animace, jinak záporné
     private ValueAnimator anim;
 
@@ -110,6 +118,26 @@ final class IslandGlow {
         a.start();
     }
 
+    /** @param rgb barva bez průhlednosti, nebo -1 pro původní barvy stylu */
+    void setTint(int rgb) {
+        tint = rgb;
+    }
+
+    /** Záře: vlastní barva, nebo původní barva stylu. */
+    private int main(int def) {
+        return tint < 0 ? def : tint;
+    }
+
+    /** Jádro a jiskry: vlastní barva zesvětlená do bílé, nebo původní. */
+    private int light(int def, float white) {
+        if (tint < 0) return def;
+        int r = (tint >> 16) & 0xFF, g = (tint >> 8) & 0xFF, b = tint & 0xFF;
+        r += Math.round((255 - r) * white);
+        g += Math.round((255 - g) * white);
+        b += Math.round((255 - b) * white);
+        return (r << 16) | (g << 8) | b;
+    }
+
     void cancel() {
         if (anim != null) anim.cancel();
         t = -1f;
@@ -156,10 +184,10 @@ final class IslandGlow {
         float flick = 0.7f + 0.3f * (float) (Math.sin(t * 83) * Math.sin(t * 31 + 1.3));
         glow.setShader(null);
         glow.setStrokeWidth(9 * dp);
-        glow.setColor(0xFF4A12 | (Math.round(255 * env * flick) << 24));
+        glow.setColor(main(0xFF4A12) | (Math.round(255 * env * flick) << 24));
         core.setShader(null);
         core.setStrokeWidth(2.2f * dp);
-        core.setColor(0xFFD54F | (Math.round(255 * env) << 24));
+        core.setColor(light(0xFFD54F, 0.35f) | (Math.round(255 * env) << 24));
         c.drawPath(outline, glow);
         c.drawPath(outline, core);
         measure.setPath(outline, false);
@@ -173,7 +201,7 @@ final class IslandGlow {
             float noise = 0.5f + 0.5f * (float) Math.sin(i * 12.9898 + t * 46 + (i % 3) * 2.1);
             float h = (2f + 6f * noise) * dp * env;
             float nx = -tan[1], ny = tan[0];          // kolmo ven z obrysu
-            int col = noise > 0.6f ? 0xFFE082 : 0xFF7043;
+            int col = noise > 0.6f ? light(0xFFE082, 0.3f) : main(0xFF7043);
             flame.setColor(col | (Math.round(220 * env * (0.4f + 0.6f * noise)) << 24));
             c.drawLine(pos[0], pos[1], pos[0] + nx * h, pos[1] + ny * h, flame);
         }
@@ -260,10 +288,10 @@ final class IslandGlow {
         int a = Math.round(255 * Math.max(0f, Math.min(1f, alpha)));
         glow.setShader(null);
         glow.setStrokeWidth(6 * dp);
-        glow.setColor(0x4DA3FF | (Math.round(a * 0.85f) << 24));
+        glow.setColor(main(0x4DA3FF) | (Math.round(a * 0.85f) << 24));
         core.setShader(null);
         core.setStrokeWidth(1.6f * dp);
-        core.setColor(0xE6F4FF | (a << 24));
+        core.setColor(light(0xE6F4FF, 0.55f) | (a << 24));
     }
 
     /** Klikatá jiskřivá čára po obrysu mezi vzdálenostmi {@code from} a {@code to}. */
@@ -299,7 +327,7 @@ final class IslandGlow {
     private void flash(Canvas c, float d, float strength) {
         measure.getPosTan(d, pos, tan);
         dot.setShader(null);
-        dot.setColor(0xBFE6FF | (Math.round(200 * strength) << 24));
+        dot.setColor(light(0xBFE6FF, 0.4f) | (Math.round(200 * strength) << 24));
         c.drawCircle(pos[0], pos[1], (6 + 10 * strength) * dp, dot);
     }
 
@@ -311,10 +339,10 @@ final class IslandGlow {
         float a = env * pulse;
         glow.setShader(null);
         glow.setStrokeWidth(8 * dp);
-        glow.setColor(0xFF2BD6 | (Math.round(255 * a) << 24));
+        glow.setColor(main(0xFF2BD6) | (Math.round(255 * a) << 24));
         core.setShader(null);
         core.setStrokeWidth(2 * dp);
-        core.setColor(0xFFD1F5 | (Math.round(255 * env) << 24));
+        core.setColor(light(0xFFD1F5, 0.4f) | (Math.round(255 * env) << 24));
         c.drawPath(outline, glow);
         c.drawPath(outline, core);
     }

@@ -176,6 +176,13 @@
                 android:layout_width="match_parent"
                 android:layout_marginTop="12dp" />
 
+            <!-- Barva lemu: jen u stylů, které jdou přebarvit (Thor, Neon, Oheň). -->
+            <LinearLayout
+                android:id="@+id/edge_color"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
             <Button
                 android:id="@+id/edge_test"
                 style="@style/TonalButton"

@@ -60,6 +60,9 @@ public class IslandView extends ViewGroup {
         /** Výška vykreslovacího okna (to je vždy přes celou šířku displeje a nikdy se vodorovně nehýbe). */
         void onRenderHeight(int height);
 
+        /** Vibrace při dotyku: služba ví, jestli je zapnutá a jak silná. */
+        void onIslandHaptic(int constant);
+
         /** Oblast neviditelného dotykového okna v souřadnicích displeje. */
         void onTouchBounds(int left, int top, int width, int height, boolean touchable);
 
@@ -351,14 +354,14 @@ public class IslandView extends ViewGroup {
             @Override
             public boolean onDoubleTap(MotionEvent e) {
                 if (!doubleTapArmed()) return false;
-                haptic(HapticFeedbackConstants.CONTEXT_CLICK);
+                host.onIslandHaptic(HapticFeedbackConstants.CONTEXT_CLICK);
                 host.onIslandDoubleTap(mode);
                 return true;
             }
 
             @Override
             public void onLongPress(MotionEvent e) {
-                haptic(HapticFeedbackConstants.LONG_PRESS);
+                host.onIslandHaptic(HapticFeedbackConstants.LONG_PRESS);
                 host.onIslandLongPress(mode);
             }
         });
@@ -1269,6 +1272,11 @@ public class IslandView extends ViewGroup {
 
     private boolean doubleTapArmed() {
         return emptyDoubleTap && emptyTouchNow();
+    }
+
+    /** Vlastní barva lemu (RGB), -1 = barvy stylu. */
+    public void setGlowTint(int rgb) {
+        glow.setTint(rgb);
     }
 
     public void playGlow(int style) {

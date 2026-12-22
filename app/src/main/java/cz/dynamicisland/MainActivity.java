@@ -233,14 +233,37 @@ public class MainActivity extends Activity {
         addSwitch(behavior, Prefs.HIDE_IN_APP, R.string.opt_hide_in_app, R.string.opt_hide_in_app_sub);
         addSwitch(behavior, Prefs.SHOW_ON_LOCK, R.string.opt_on_lock, R.string.opt_on_lock_sub);
         addSwitch(behavior, Prefs.ALWAYS_SHOW, R.string.opt_always_show, R.string.opt_always_show_sub);
-        addSwitch(behavior, Prefs.HAPTICS, R.string.opt_haptics, R.string.opt_haptics_sub);
+        // Síla a „u čeho vibrovat“ jsou vidět, jen když je haptická odezva zapnutá.
+        LinearLayout hapticMore = new LinearLayout(this);
+        hapticMore.setOrientation(LinearLayout.VERTICAL);
+        Runnable hapticShow = () -> hapticMore.setVisibility(
+                sp.getBoolean(Prefs.HAPTICS, Prefs.defaultBool(Prefs.HAPTICS)) ? View.VISIBLE : View.GONE);
+        switchRefreshers.add(Rows.addSwitch(this, sp, behavior, Prefs.HAPTICS, R.string.opt_haptics,
+                R.string.opt_haptics_sub, on -> {
+                    behavior.post(hapticShow);
+                    if (on) withService(IslandService::previewHaptic);
+                    return true;
+                }));
+        behavior.addView(hapticMore);
         Runnable[] strength = new Runnable[1];
-        strength[0] = addChoiceRow(behavior, R.string.opt_haptic_strength, Prefs.HAPTIC_STRENGTH,
+        strength[0] = addChoiceRow(hapticMore, R.string.opt_haptic_strength, Prefs.HAPTIC_STRENGTH,
                 new int[]{R.string.haptic_light, R.string.haptic_normal, R.string.haptic_strong}, 1, () -> {
                     strength[0].run();
                     withService(IslandService::previewHaptic);
                 });
         strength[0].run();
+        Rows.Guard preview = on -> {
+            if (on) withService(IslandService::previewHaptic);
+            return true;
+        };
+        switchRefreshers.add(Rows.addSwitch(this, sp, hapticMore, Prefs.HAPTIC_TOUCH, R.string.haptic_touch,
+                R.string.haptic_touch_sub, preview));
+        switchRefreshers.add(Rows.addSwitch(this, sp, hapticMore, Prefs.HAPTIC_CHARGING, R.string.haptic_charging,
+                R.string.haptic_charging_sub, preview));
+        switchRefreshers.add(Rows.addSwitch(this, sp, hapticMore, Prefs.HAPTIC_EVENTS, R.string.haptic_events,
+                R.string.haptic_events_sub, preview));
+        switchRefreshers.add(hapticShow);
+        hapticShow.run();
 
         // Vzhled ostrůvku: každá změna se hned ukáže na ukázkovém oznámení.
         int[][] look = {
@@ -288,19 +311,25 @@ public class MainActivity extends Activity {
         for (int i = 0; i < tabNames.length; i++) tabNames[i] = getString(TAB_LABELS[i]);
         setupAbout();
         setupTabs(savedInstanceState);
-        if (savedInstanceState == null) onLaunch();
+        // Po aktualizaci může Android obnovit nastavení z posledních aplikací (s uloženým stavem):
+        // okno novinek se má ukázat i tehdy, jen průvodce se znovu nespouští.
+        onLaunch(savedInstanceState != null);
     }
 
     // ------------------------------------------------------------------ průvodce a novinky
 
-    /** Při prvním spuštění průvodce, po aktualizaci okno Co je nového. */
-    private void onLaunch() {
+    /**
+     * Při prvním spuštění průvodce, po aktualizaci okno Co je nového (jen jednou pro každou verzi).
+     * @param restored obnovení obrazovky (otočení, změna vzhledu nebo jazyka, návrat z posledních aplikací)
+     */
+    private void onLaunch(boolean restored) {
         String current = versionName();
         if (!sp.getBoolean(Prefs.ONBOARDING_DONE, false)) {
             if (Permissions.all(this)) {
                 // Stávající uživatel, který má vše povolené – průvodce nepotřebuje.
                 sp.edit().putBoolean(Prefs.ONBOARDING_DONE, true).apply();
             } else {
+                if (restored) return;
                 sp.edit().putString(Prefs.LAST_SEEN_VERSION, current).apply();
                 startActivity(new Intent(this, WizardActivity.class));
                 return;
@@ -308,10 +337,12 @@ public class MainActivity extends Activity {
         }
         String last = sp.getString(Prefs.LAST_SEEN_VERSION, null);
         if (current.equals(last)) return;
-        sp.edit().putString(Prefs.LAST_SEEN_VERSION, current).apply();
-        if (last == null && !isUpdate()) return;   // čerstvá instalace (třeba ze zálohy) – novinky nejsou potřeba
         List<Changelog.Section> sections = Changelog.newerThan(Changelog.load(this, tabNames), last, 3);
-        if (sections.isEmpty()) return;
+        // Čerstvá instalace (třeba ze zálohy) novinky nepotřebuje.
+        if ((last == null && !isUpdate()) || sections.isEmpty()) {
+            sp.edit().putString(Prefs.LAST_SEEN_VERSION, current).apply();
+            return;
+        }
 
         Set<String> newTabs = new HashSet<>(sp.getStringSet(Prefs.NEW_TABS, Collections.emptySet()));
         for (Changelog.Section sec : sections) {
@@ -321,10 +352,13 @@ public class MainActivity extends Activity {
         }
         sp.edit().putStringSet(Prefs.NEW_TABS, newTabs).apply();
         updateNavDots();
-        showWhatsNew(sections);
+        showWhatsNew(sections, current);
     }
 
-    private void showWhatsNew(List<Changelog.Section> sections) {
+    /** Okno novinek; přečtené je až po zavření, takže když Android obrazovku mezitím obnoví, ukáže se znovu. */
+    private AlertDialog whatsNew;
+
+    private void showWhatsNew(List<Changelog.Section> sections, String version) {
         int pad = Math.round(24 * getResources().getDisplayMetrics().density);
         LinearLayout list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -340,7 +374,12 @@ public class MainActivity extends Activity {
                 .setTitle(R.string.whats_new_title)
                 .setView(scroll)
                 .setPositiveButton(R.string.whats_new_ok, null)
+                .setOnDismissListener(d -> {
+                    whatsNew = null;
+                    sp.edit().putString(Prefs.LAST_SEEN_VERSION, version).apply();
+                })
                 .create();
+        whatsNew = dialog[0];
         dialog[0].show();
     }
 
@@ -399,7 +438,8 @@ public class MainActivity extends Activity {
             R.id.edge_opt_4, R.id.edge_opt_5};
     private static final int[] EDGE_DESC = {R.string.edge_desc_off, R.string.edge_desc_thor, R.string.edge_desc_neon,
             R.string.edge_desc_rainbow, R.string.edge_desc_fire, R.string.edge_desc_aurora};
-    private View edgeTest, edgeTriggers;
+    private View edgeTest, edgeTriggers, edgeColor;
+    private Runnable edgeColorRefresh;
     private TextView edgeDesc;
 
     /** Animace lemu: výběr stylu, popis, Vyzkoušet a kdy se má spouštět. */
@@ -674,6 +714,7 @@ public class MainActivity extends Activity {
             });
         }
         edgeTest.setOnClickListener(v -> withService(s -> s.testEdge(sp.getInt(Prefs.EDGE_STYLE, IslandGlow.OFF))));
+        setupEdgeColor();
         ViewGroup triggers = (ViewGroup) edgeTriggers;
         addSwitch(triggers, Prefs.EDGE_ON_NOTIF, R.string.edge_on_notif, R.string.edge_on_notif_sub);
         addSwitch(triggers, Prefs.EDGE_ON_CHARGING, R.string.edge_on_charging, R.string.edge_on_charging_sub);
@@ -681,6 +722,59 @@ public class MainActivity extends Activity {
         addSwitch(triggers, Prefs.EDGE_ON_ALARM, R.string.edge_on_alarm, R.string.edge_on_alarm_sub);
         addSwitch(triggers, Prefs.EDGE_ON_CALL, R.string.edge_on_call, R.string.edge_on_call_sub);
         refreshEdge();
+    }
+
+    /** Barva lemu: původní, podle tapety, nebo vlastní z kroužků. Každá změna lem hned přehraje. */
+    private void setupEdgeColor() {
+        ViewGroup box = findViewById(R.id.edge_color);
+        edgeColor = box;
+        Runnable test = () -> withService(s -> s.testEdge(sp.getInt(Prefs.EDGE_STYLE, IslandGlow.OFF)));
+        Runnable[] mode = new Runnable[1];
+        mode[0] = addChoiceRow(box, R.string.edge_color, Prefs.EDGE_COLOR_MODE,
+                new int[]{R.string.edge_color_original, R.string.color_wallpaper, R.string.edge_color_custom}, 0, () -> {
+                    edgeColorRefresh.run();
+                    test.run();
+                });
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, Ui.dp(this, 4), 0, 0);
+        box.addView(row);
+        int[] names = {R.string.edge_c_red, R.string.edge_c_orange, R.string.edge_c_yellow, R.string.edge_c_green,
+                R.string.edge_c_blue, R.string.edge_c_purple, R.string.edge_c_white};
+        View[] dots = new View[IslandGlow.SWATCHES.length];
+        for (int i = 0; i < dots.length; i++) {
+            int index = i;
+            android.widget.FrameLayout cell = new android.widget.FrameLayout(this);
+            row.addView(cell, new LinearLayout.LayoutParams(0, Ui.dp(this, 48), 1f));
+            View dot = new View(this);
+            int size = Ui.dp(this, 34);
+            cell.addView(dot, new android.widget.FrameLayout.LayoutParams(size, size, android.view.Gravity.CENTER));
+            cell.setContentDescription(getString(names[i]));
+            cell.setOnClickListener(v -> {
+                sp.edit().putInt(Prefs.EDGE_COLOR, index).apply();
+                edgeColorRefresh.run();
+                test.run();
+            });
+            dots[i] = dot;
+        }
+        edgeColorRefresh = () -> {
+            mode[0].run();
+            boolean custom = sp.getInt(Prefs.EDGE_COLOR_MODE, 0) == 2;
+            row.setVisibility(custom ? View.VISIBLE : View.GONE);
+            int sel = sp.getInt(Prefs.EDGE_COLOR, 0);
+            for (int i = 0; i < dots.length; i++) {
+                android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+                d.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                d.setColor(0xFF000000 | IslandGlow.SWATCHES[i]);
+                // Vybraná barva má výrazný kroužek, ostatní jen jemný obrys (aby byla vidět i bílá na světlém).
+                if (i == sel) d.setStroke(Ui.dp(this, 3), getColor(R.color.text_primary));
+                else d.setStroke(Ui.dp(this, 1), getColor(R.color.divider));
+                dots[i].setBackground(d);
+                ((View) dots[i].getParent()).setSelected(i == sel);
+            }
+        };
+        edgeColorRefresh.run();
+        switchRefreshers.add(edgeColorRefresh);
     }
 
     private void refreshEdge() {
@@ -697,6 +791,7 @@ public class MainActivity extends Activity {
         boolean on = style != IslandGlow.OFF;
         edgeTest.setVisibility(on ? View.VISIBLE : View.GONE);
         edgeTriggers.setVisibility(on ? View.VISIBLE : View.GONE);
+        edgeColor.setVisibility(IslandGlow.tintable(style) ? View.VISIBLE : View.GONE);
     }
 
     private void setupShizuku() {
@@ -968,6 +1063,12 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (whatsNew != null) {
+            // Obrazovka zaniká (otočení, obnovení…): okno zavřít, ale novinky nechat nepřečtené.
+            whatsNew.setOnDismissListener(null);
+            whatsNew.dismiss();
+            whatsNew = null;
+        }
         sp.unregisterOnSharedPreferenceChangeListener(prefListener);
         try {
             rikka.shizuku.Shizuku.removeBinderReceivedListener(shizukuReceived);

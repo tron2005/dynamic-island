@@ -15,7 +15,6 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 ### Malé (dvě až tři do jedné verze)
 
 - **Schovat při stažené liště oznámení**, aby ostrůvek nepřekážel. *Odloženo:* test na Pixelu s Androidem 17 (21. 12. 2026) ukázal, že systém při stažení ani zavření lišty službě nic nepošle, dokud nesmí číst obsah oken. A to aplikace záměrně nedělá. Zkusit později jinou cestu, třeba přes Shizuku.
-- **Vibrace podrobněji** (síla je ve verzi 1.21.0): u čeho ostrůvek vibruje.
 - **Ikona aplikace a písmo na výběr.**
 
 ### Střední
@@ -24,7 +23,6 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
   - Další tvary obalu: „sušenka“ nebo květ.
   - Skutečný vizualizér, který reaguje na hudbu: volitelný, potřebuje oprávnění k mikrofonu (Android to tak vyžaduje, i když se nic nenahrává). Na Pixelu je potřeba vyzkoušet, jestli dostane zvuk.
   - Vlastní barva přehrávače.
-- **Animace lemu ve vlastní barvě** (Oheň a Polární záře jsou ve verzi 1.22.0).
 - **Vzhled, další volby** (zaoblení, průhlednost, rychlost, písmo a záře přehrávače jsou ve verzi 1.22.0): obrys, stín.
   - Barva a průhlednost zvlášť ve dne a v noci, jemný efekt při dotyku.
   - Animace: styl rozbalení a odskok, s živým náhledem.

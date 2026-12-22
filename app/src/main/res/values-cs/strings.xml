@@ -197,6 +197,22 @@
     <string name="haptic_light">Jemná</string>
     <string name="haptic_normal">Střední</string>
     <string name="haptic_strong">Výrazná</string>
+    <string name="haptic_touch">Vibrovat při ovládání</string>
+    <string name="haptic_touch_sub">Klepnutí, podržení, přejetí a tlačítka v ostrůvku</string>
+    <string name="haptic_charging">Vibrovat při nabíjení</string>
+    <string name="haptic_charging_sub">Připojení nabíječky a nabitá baterie</string>
+    <string name="haptic_events">Vibrovat při událostech</string>
+    <string name="haptic_events_sub">Režim zvonění, Nerušit, slabá baterie, přehled po odemknutí a hudba z okolí</string>
+    <string name="edge_color">Barva lemu</string>
+    <string name="edge_color_original">Původní</string>
+    <string name="edge_color_custom">Vlastní</string>
+    <string name="edge_c_red">Červená</string>
+    <string name="edge_c_orange">Oranžová</string>
+    <string name="edge_c_yellow">Žlutá</string>
+    <string name="edge_c_green">Zelená</string>
+    <string name="edge_c_blue">Modrá</string>
+    <string name="edge_c_purple">Fialová</string>
+    <string name="edge_c_white">Bílá</string>
     <plurals name="summary_count">
         <item quantity="one">%d nové oznámení</item>
         <item quantity="few">%d nová oznámení</item>
@@ -239,7 +255,7 @@
     <string name="opt_always_show">Vždy ukazovat kroužek kolem kamery</string>
     <string name="opt_always_show_sub">I když se zrovna nic neděje</string>
     <string name="opt_haptics">Haptická odezva</string>
-    <string name="opt_haptics_sub">Cvaknutí při rozbalení, podržení a potvrzení akce</string>
+    <string name="opt_haptics_sub">Jemné vibrace ostrůvku. Níže vybereš sílu a u čeho má vibrovat.</string>
     <string name="opt_on_lock">Na zamčené obrazovce</string>
     <string name="opt_on_lock_sub">Hudba, minutka a další i před odemknutím. Obsah oznámení se tam neukazuje nikdy.</string>
 

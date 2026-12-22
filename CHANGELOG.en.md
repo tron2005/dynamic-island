@@ -2,6 +2,13 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.27.0 — 22 Dec 2026
+- More vibration options: below Haptic feedback choose whether the island vibrates on controls, when charging and on events (ringer, Do Not Disturb, low battery…). The strength and these options only show when feedback is on. → Look
+- Edge colour: for Thor, Neon and Fire choose the original colour, a colour from your wallpaper or one of seven custom ones. Every change plays the edge right away. → Look
+- Fix: Keep screen on keeps running after an app update again. Android briefly disconnects the island during an update, which turned Keep screen on off.
+- Fix: with haptic feedback off, the island no longer vibrates on hold and double tap.
+- Fix: the What's new window now shows after an update even when you open the settings from recent apps. If the phone rebuilds the screen meanwhile (for example after a language change), it shows again until you close it.
+
 ## 1.26.0 — 22 Dec 2026
 - The app speaks English: settings, the island, the setup guide and What's new. Phones set to Czech keep Czech, every other language gets English. → Look
 - Language: in Look, in the Colours card, you can switch between Follow phone, Čeština and English without changing the language of the whole phone. → Look

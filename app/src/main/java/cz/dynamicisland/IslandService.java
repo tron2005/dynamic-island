@@ -469,7 +469,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         handler.removeCallbacksAndMessages(null);
         if (awakeStep >= 0) {
             awakeStep = -1;
-            awakeStore().edit().clear().apply();
+            // Android službu při aktualizaci aplikace odpojí a hned zase připojí: stav nemazat,
+            // jen poznamenat kdy, ať se Nezhasínat obnoví (ale ne po hodinách vypnuté služby).
+            awakeStore().edit().putLong("paused", System.currentTimeMillis()).apply();
             holdScreen(false);
             refreshAwakeTile();
         }
@@ -847,6 +849,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         island.setPlayerExtras(prefs.playerViz, prefs.playerTimeline == 1, prefs.playerColor);
         island.setNotificationStyle(prefs.notifLines, prefs.notifPictures);
         island.setLook(prefs.lookCorners, prefs.lookSpeed, prefs.lookOpacity, prefs.lookText, prefs.artGlow);
+        island.setGlowTint(edgeTint());
         island.setAppActions(prefs.mediaActions);
         NotifInfo lv = currentLive();
         if (lv == null) liveExpanded = false;
@@ -1239,8 +1242,18 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private int edgeStyle;
     private String lastTrack;
     private final Runnable edgeRunnable = () -> {
-        if (island != null) island.playGlow(edgeStyle);
+        if (island == null) return;
+        island.setGlowTint(edgeTint());
+        island.playGlow(edgeStyle);
     };
+
+    /** Barva lemu z nastavení (RGB), -1 = původní barvy stylu. */
+    private int edgeTint() {
+        if (prefs == null || prefs.edgeColorMode == 0) return -1;
+        if (prefs.edgeColorMode == 1) return getColor(android.R.color.system_accent1_300) & 0xFFFFFF;   // sytější než barvy ostrůvku, ať je lem vidět
+        int i = prefs.edgeColor;
+        return IslandGlow.SWATCHES[i >= 0 && i < IslandGlow.SWATCHES.length ? i : 0];
+    }
 
     /** Animovaný lem – chvilku po rozbalení, ať obkreslí už větší ostrůvek. */
     private void playEdge(int style, long delayMs) {
@@ -1519,7 +1532,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         n.text = text;
         n.contentIntent = open;
         showPopup(n);
-        haptic(HapticFeedbackConstants.CLOCK_TICK);
+        haptic(HapticFeedbackConstants.CLOCK_TICK, HAPTIC_EVENT);
     }
 
     /** Tlačítko Vyzkoušet: animace zámku a přehled s ukázkovými oznámeními (schůzka a baterie skutečné). */
@@ -1547,7 +1560,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     /** Ukázka síly vibrací po výběru v nastavení (nová hodnota se načte až po uložení). */
     void previewHaptic() {
-        handler.postDelayed(() -> haptic(HapticFeedbackConstants.CONFIRM), 150);
+        handler.postDelayed(() -> haptic(HapticFeedbackConstants.CONFIRM, HAPTIC_ALWAYS), 150);
     }
 
     private void showUnlockSummary(boolean sample) {
@@ -1611,7 +1624,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             }));
         }
         showPopup(n);
-        haptic(HapticFeedbackConstants.CLOCK_TICK);
+        haptic(HapticFeedbackConstants.CLOCK_TICK, HAPTIC_EVENT);
     }
 
     // ------------------------------------------------------------------ systémové události
@@ -1671,7 +1684,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             value = getString(R.string.ringer_normal);
         }
         showStatus(icon, color, null, value, color, STATUS_MS);
-        haptic(HapticFeedbackConstants.CLOCK_TICK);
+        haptic(HapticFeedbackConstants.CLOCK_TICK, HAPTIC_EVENT);
     }
 
     private int dndState() {
@@ -1694,7 +1707,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         int c = on ? tone(R.color.island_purple) : WHITE;
         showStatus(R.drawable.ic_dnd, c, getString(R.string.st_dnd),
                 getString(on ? R.string.state_on : R.string.state_off), c, STATUS_MS);
-        haptic(HapticFeedbackConstants.CLOCK_TICK);
+        haptic(HapticFeedbackConstants.CLOCK_TICK, HAPTIC_EVENT);
     }
 
     private void presentAirplane(boolean on) {
@@ -1739,14 +1752,14 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         int red = getColor(R.color.island_red);
         showStatus(R.drawable.ic_battery_alert, red, getString(R.string.battery_low),
                 getString(R.string.battery_level, level), red, 4000);
-        haptic(HapticFeedbackConstants.REJECT);
+        haptic(HapticFeedbackConstants.REJECT, HAPTIC_EVENT);
     }
 
     private void presentBatteryFull(int level) {
         int green = tone(R.color.island_green);
         showStatus(R.drawable.ic_battery_full, green, getString(R.string.st_full),
                 getString(R.string.battery_level, level), green, 3000);
-        haptic(HapticFeedbackConstants.CONFIRM);
+        haptic(HapticFeedbackConstants.CONFIRM, HAPTIC_CHARGING);
     }
 
     private void presentUnplugged(int level) {
@@ -1924,7 +1937,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             handler.postDelayed(chargeEstimate, 500);
         }
         updateState();
-        haptic(HapticFeedbackConstants.CONFIRM);
+        haptic(HapticFeedbackConstants.CONFIRM, HAPTIC_CHARGING);
         if (prefs.edgeOnCharging) playEdge(prefs.edgeStyle, 140);
     }
 
@@ -1988,8 +2001,10 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         SharedPreferences s = awakeStore();
         int step = s.getInt("step", -1);
         long until = s.getLong("until", 0);
+        long paused = s.getLong("paused", 0);
         boolean valid = step >= 0 && step < AWAKE_STEPS.length
-                && (until == Long.MAX_VALUE || until > System.currentTimeMillis() + 1000);
+                && (until == Long.MAX_VALUE || until > System.currentTimeMillis() + 1000)
+                && (paused == 0 || System.currentTimeMillis() - paused < 120_000);
         // Na zamčené obrazovce (i se spořičem, který se počítá jako rozsvícený displej) neobnovovat:
         // zámek displeje by jinak držel rozsvícený zamčený telefon.
         if (valid && screenOn && island != null && !isKeyguardLocked()) applyKeepAwake(step, until, false);
@@ -2003,7 +2018,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         setKeepScreenOn(true);
         handler.removeCallbacks(awakeEnd);
         if (!unlimited) handler.postDelayed(awakeEnd, Math.max(0, until - System.currentTimeMillis()));
-        awakeStore().edit().putInt("step", step).putLong("until", until).apply();
+        awakeStore().edit().putInt("step", step).putLong("until", until).remove("paused").apply();
 
         NotifInfo a = new NotifInfo();
         a.system = true;
@@ -2622,8 +2637,23 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         updateState();
     }
 
+    /** Druhy vibrací, které jdou v nastavení vypnout zvlášť (ALWAYS = ukázka síly v nastavení). */
+    static final int HAPTIC_TOUCH = 0, HAPTIC_CHARGING = 1, HAPTIC_EVENT = 2, HAPTIC_ALWAYS = -1;
+
+    /** Vibrace při ovládání ostrůvku (klepnutí, podržení, přejetí, tlačítka). */
     private void haptic(int constant) {
+        haptic(constant, HAPTIC_TOUCH);
+    }
+
+    @Override
+    public void onIslandHaptic(int constant) {
+        haptic(constant, HAPTIC_TOUCH);
+    }
+
+    private void haptic(int constant, int kind) {
         if (prefs == null || !prefs.haptics || island == null) return;
+        if (kind == HAPTIC_TOUCH && !prefs.hapticTouch || kind == HAPTIC_CHARGING && !prefs.hapticCharging
+                || kind == HAPTIC_EVENT && !prefs.hapticEvents) return;
         if (prefs.hapticStrength == 0) {
             // Jemná: všechno jen jako tiknutí, odmítnutí zůstává rozpoznatelné.
             island.haptic(constant == HapticFeedbackConstants.REJECT ? constant : HapticFeedbackConstants.CLOCK_TICK);

@@ -56,6 +56,10 @@ final class Prefs {
     static final String UNLOCK_ANIM = "unlock_anim";
     /** Síla vibrací: 0 jemná, 1 střední, 2 výrazná. */
     static final String HAPTIC_STRENGTH = "haptic_strength";
+    /** U čeho vibrovat (jen když je zapnutá Haptická odezva). */
+    static final String HAPTIC_TOUCH = "haptic_touch";
+    static final String HAPTIC_CHARGING = "haptic_charging";
+    static final String HAPTIC_EVENTS = "haptic_events";
     /** Sluchátka a Bluetooth – vypnuto, dokud uživatel nepovolí Bluetooth. */
     static final String BLUETOOTH = "show_bluetooth";
     /** Zvonící budík a doběhlá minutka. */
@@ -71,6 +75,9 @@ final class Prefs {
     static final String SHIZUKU_OTP = "shizuku_otp";
     /** Animace lemu: styl (IslandGlow.OFF…) a kdy se spouští. */
     static final String EDGE_STYLE = "edge_style";
+    /** Barva lemu: 0 původní, 1 podle tapety, 2 vlastní (EDGE_COLOR = index v IslandGlow.SWATCHES). */
+    static final String EDGE_COLOR_MODE = "edge_color_mode";
+    static final String EDGE_COLOR = "edge_color";
     /** Vzhled rozbaleného přehrávače: skin, tvar obalu, pozadí a logo aplikace na obalu. */
     static final String PLAYER_SKIN = "player_skin";
     static final String ART_SHAPE = "art_shape";
@@ -161,10 +168,12 @@ final class Prefs {
             UNLOCK_SUMMARY, UNLOCK_ANIM, AMBIENT_MUSIC, ART_GLOW));
 
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
+    boolean hapticTouch, hapticCharging, hapticEvents;
     int hapticStrength, notifLines, islandColors;
     boolean notifPictures, ambientMusic, artGlow, twoActivities;
     float lookCorners, lookSpeed, lookOpacity, lookText;
     boolean showOnLock, unlockSummary, unlockAnim, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService, shizukuOtp;
+    int edgeColorMode, edgeColor;
     int calendarLead, edgeStyle, playerSkin, artShape, playerBg, playerViz, playerTimeline, playerColor;
     boolean artLogo, mediaActions, volume;
     boolean edgeOnNotif, edgeOnCharging, edgeOnMusic, edgeOnAlarm, edgeOnCall;
@@ -244,6 +253,9 @@ final class Prefs {
         p.hideInApp = b(s, HIDE_IN_APP);
         p.alwaysShow = b(s, ALWAYS_SHOW);
         p.haptics = b(s, HAPTICS);
+        p.hapticTouch = b(s, HAPTIC_TOUCH);
+        p.hapticCharging = b(s, HAPTIC_CHARGING);
+        p.hapticEvents = b(s, HAPTIC_EVENTS);
         p.showOnLock = b(s, SHOW_ON_LOCK);
         p.unlockSummary = b(s, UNLOCK_SUMMARY);
         p.unlockAnim = b(s, UNLOCK_ANIM);
@@ -266,6 +278,8 @@ final class Prefs {
         p.calendarLead = s.getInt(CALENDAR_LEAD, DEF_CALENDAR_LEAD);
         p.useShizuku = b(s, USE_SHIZUKU);
         p.edgeStyle = s.getInt(EDGE_STYLE, IslandGlow.OFF);
+        p.edgeColorMode = s.getInt(EDGE_COLOR_MODE, 0);
+        p.edgeColor = s.getInt(EDGE_COLOR, 0);
         p.playerSkin = s.getInt(PLAYER_SKIN, IslandView.SKIN_DEFAULT);
         p.artShape = s.getInt(ART_SHAPE, IslandView.SHAPE_ROUNDED);
         p.playerBg = s.getInt(PLAYER_BG, IslandView.BG_BLACK);
