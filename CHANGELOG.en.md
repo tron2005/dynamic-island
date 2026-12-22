@@ -2,6 +2,12 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.32.0 — 22 Dec 2026
+- Outline and shadow: in Look under Behaviour give the island a fine outline that sets it apart from dark screens, a shadow for light ones, or both. The empty pill around the camera stays without them. → Look
+- Expanded island colour: Black, Grey or From wallpaper. The small island around the camera stays black. → Look
+- Different at night: from 10 pm to 7 am the expanded island can have its own colour and background, for example solid black so it does not glare in the dark. The preview shows the night look at any time. → Look
+- Expand style: Smooth without a bounce, Default with a small bounce, or Bouncy for a springier expand. Every change shows right away on a sample notification. → Look
+
 ## 1.31.0 — 22 Dec 2026
 - App colour: in Features under Apps give any app its own colour. Its timer, progress and icon in live activities and the edge for its notifications then glow in that colour. The Try button shows a sample timer. → Features
 - Expand live activity right away: for chosen apps a new timer, navigation or delivery shows expanded first and shrinks after a while. It doesn't expand inside the app itself. → Features
@@ -11,7 +17,7 @@
 - Island font: Default, Narrow, Serif or Mono, in Behaviour below the text size. Every change shows right away on a sample notification. → Look
 
 ## 1.29.0 — 22 Dec 2026
-- Player in your own colour: next to the album art colour, the wallpaper colour and white there's now Custom with six colour dots. It colours the timeline, the visualizer and the art glow. → Look
+- Player in your own colour: next to the album art colour, the wallpaper colour and white there's now Custom with six colour dots. It colours the timeline, the visualizer and the art glow, and with the Art colour background the player background too. → Look
 - New album art shapes: Cookie (a circle with gentle waves) and Flower (eight round petals). They apply to both the expanded and the small player. → Look
 
 ## 1.28.0 — 22 Dec 2026

@@ -11,6 +11,12 @@
         <item name="android:backgroundDimEnabled">false</item>
     </style>
 
+    <!-- Jen pro okno ostrůvku: výraznější stín (volba Obrys a stín), jinak beze změny motivu. -->
+    <style name="IslandLighting" parent="">
+        <item name="android:ambientShadowAlpha">0.14</item>
+        <item name="android:spotShadowAlpha">0.45</item>
+    </style>
+
     <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>

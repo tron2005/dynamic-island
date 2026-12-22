@@ -39,6 +39,16 @@ final class Prefs {
     static final String LOOK_TEXT = "look_text";
     /** Druh písma v ostrůvku ({@link IslandView#FONT_DEFAULT}…). */
     static final String ISLAND_FONT = "island_font";
+    /** Obrys a stín: 0 nic, 1 obrys, 2 stín, 3 obojí. */
+    static final String LOOK_EDGE = "look_edge";
+    /** Styl rozbalení: 0 plynulý, 1 výchozí s odskokem, 2 pružný. */
+    static final String LOOK_MOTION = "look_motion";
+    /** Barva rozbaleného ostrůvku: 0 černá, 1 šedá, 2 podle tapety. */
+    static final String LOOK_BG = "look_bg";
+    /** V noci (22–7 h) jiná barva a průhlednost rozbaleného ostrůvku. */
+    static final String LOOK_NIGHT = "look_night";
+    static final String LOOK_BG_NIGHT = "look_bg_night";
+    static final String LOOK_OPACITY_NIGHT = "look_opacity_night";
     static final String ART_GLOW = "art_glow";
     /** Barvy ostrůvku: {@link Palette#VIVID} pestré, {@link Palette#WALLPAPER} podle tapety. */
     static final String ISLAND_COLORS = "island_colors";
@@ -176,14 +186,15 @@ final class Prefs {
     /** Přepínače, které jsou po instalaci vypnuté: buď ruší často, nebo jsou jen pro někoho. */
     private static final Set<String> OFF_BY_DEFAULT = new HashSet<>(Arrays.asList(
             ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS, BLUETOOTH, CALENDAR, USE_SHIZUKU, ART_LOGO, VOLUME,
-            UNLOCK_SUMMARY, UNLOCK_ANIM, AMBIENT_MUSIC, ART_GLOW, SHIZUKU_HIDE_ICONS));
+            UNLOCK_SUMMARY, UNLOCK_ANIM, AMBIENT_MUSIC, ART_GLOW, SHIZUKU_HIDE_ICONS, LOOK_NIGHT));
 
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
     boolean hapticTouch, hapticCharging, hapticEvents;
     int hapticStrength, notifLines, islandColors;
     boolean notifPictures, ambientMusic, artGlow, twoActivities;
-    float lookCorners, lookSpeed, lookOpacity, lookText;
-    int islandFont;
+    float lookCorners, lookSpeed, lookOpacity, lookText, lookOpacityNight;
+    int islandFont, lookEdge, lookMotion, lookBg, lookBgNight;
+    boolean lookNight;
     boolean showOnLock, unlockSummary, unlockAnim, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService, shizukuOtp;
     boolean shizukuHideIcons;
     Set<String> hiddenIcons;
@@ -324,6 +335,12 @@ final class Prefs {
         p.lookOpacity = pick(OPACITY_VALUES, s.getInt(LOOK_OPACITY, 0));
         p.lookText = pick(TEXT_VALUES, s.getInt(LOOK_TEXT, 1));
         p.islandFont = s.getInt(ISLAND_FONT, IslandView.FONT_DEFAULT);
+        p.lookEdge = s.getInt(LOOK_EDGE, IslandView.EDGE_NONE);
+        p.lookMotion = s.getInt(LOOK_MOTION, IslandView.MOTION_DEFAULT);
+        p.lookBg = s.getInt(LOOK_BG, IslandView.ISLAND_BLACK);
+        p.lookNight = b(s, LOOK_NIGHT);
+        p.lookBgNight = s.getInt(LOOK_BG_NIGHT, IslandView.ISLAND_BLACK);
+        p.lookOpacityNight = pick(OPACITY_VALUES, s.getInt(LOOK_OPACITY_NIGHT, 0));
         int li = s.getInt(NOTIF_LINES, 1);
         p.notifLines = NOTIF_LINES_VALUES[Math.max(0, Math.min(NOTIF_LINES_VALUES.length - 1, li))];
         p.bluetooth = b(s, BLUETOOTH);

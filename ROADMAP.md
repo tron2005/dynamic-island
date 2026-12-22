@@ -18,9 +18,7 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 
 - **Další úpravy přehrávače** (skiny a tvar obalu jsou ve verzi 1.17.0, vizualizér, časová osa a barvy ve verzi 1.21.0, vlastní barva a tvary Sušenka a Květ ve verzi 1.29.0):
   - Skutečný vizualizér, který reaguje na hudbu: volitelný, potřebuje oprávnění k mikrofonu (Android to tak vyžaduje, i když se nic nenahrává). Na Pixelu je potřeba vyzkoušet, jestli dostane zvuk.
-- **Vzhled, další volby** (zaoblení, průhlednost, rychlost, písmo a záře přehrávače jsou ve verzi 1.22.0): obrys, stín.
-  - Barva a průhlednost zvlášť ve dne a v noci, jemný efekt při dotyku.
-  - Animace: styl rozbalení a odskok, s živým náhledem.
+- **Vzhled, další volby** (zaoblení, průhlednost, rychlost a záře přehrávače jsou ve verzi 1.22.0, písmo ve verzi 1.30.0, obrys, stín, barva, noční vzhled a styl rozbalení ve verzi 1.32.0): jemný efekt při dotyku, noc podle vlastních hodin.
 
 ### Větší
 

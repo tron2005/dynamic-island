@@ -403,7 +403,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     private void createOverlay() {
-        island = new IslandView(this, this);
+        island = new IslandView(new android.view.ContextThemeWrapper(this, R.style.IslandLighting), this);
         lp = overlayParams(WindowManager.LayoutParams.MATCH_PARENT, RENDER_FLAGS, "DynamicIsland");
 
         // Dotyky z neviditelného okna se přepočtou do souřadnic displeje (= vykreslovacího okna,
@@ -851,6 +851,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         island.setNotificationStyle(prefs.notifLines, prefs.notifPictures);
         island.setLook(prefs.lookCorners, prefs.lookSpeed, prefs.lookOpacity, prefs.lookText, prefs.artGlow);
         island.setFont(prefs.islandFont);
+        island.setLookExtras(prefs.lookEdge, prefs.lookMotion, prefs.lookBg, prefs.lookNight, prefs.lookBgNight,
+                prefs.lookOpacityNight);
         island.setGlowTint(currentEdgeTint());
         island.setAppActions(prefs.mediaActions);
         NotifInfo lv = currentLive();
@@ -2801,6 +2803,12 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     /** Náhled po změně počtu řádků (nová hodnota se načte až po uložení). */
     void previewNotification() {
         handler.postDelayed(this::testNotification, 150);
+    }
+
+    /** Náhled barvy a průhlednosti rozbaleného ostrůvku ve dne, nebo v noci, ať je zrovna kolik chce hodin. */
+    void previewLook(boolean night) {
+        if (island != null) island.previewDayNight(night);
+        previewNotification();
     }
 
     /** Náhled barev ostrůvku: nabíjení ukáže baterii i hodnotu v nové barvě. */

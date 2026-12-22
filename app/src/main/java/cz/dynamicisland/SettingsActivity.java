@@ -272,29 +272,44 @@ public class SettingsActivity extends Activity {
         hapticShow.run();
 
         // Vzhled ostrůvku: každá změna se hned ukáže na ukázkovém oznámení.
-        int[][] look = {
-                {R.string.look_corners, R.string.look_corners_square, R.string.look_default, R.string.look_corners_round},
-                {R.string.look_speed, R.string.look_speed_fast, R.string.look_default, R.string.look_speed_slow},
-                {R.string.look_opacity, R.string.look_opacity_full, R.string.look_opacity_90, R.string.look_opacity_75},
-                {R.string.look_text, R.string.look_text_small, R.string.look_default, R.string.look_text_big}};
-        String[] lookKeys = {Prefs.LOOK_CORNERS, Prefs.LOOK_SPEED, Prefs.LOOK_OPACITY, Prefs.LOOK_TEXT};
-        int[] lookDefaults = {1, 1, 0, 1};
-        for (int i = 0; i < look.length; i++) {
-            Runnable[] row = new Runnable[1];
-            row[0] = addChoiceRow(behavior, look[i][0], lookKeys[i], new int[]{look[i][1], look[i][2], look[i][3]},
-                    lookDefaults[i], () -> {
-                        row[0].run();
-                        withService(IslandService::previewNotification);
-                    });
-            row[0].run();
-        }
-        Runnable[] font = new Runnable[1];
-        font[0] = addChoiceRow(behavior, R.string.island_font, Prefs.ISLAND_FONT,
-                new int[]{R.string.look_default, R.string.font_condensed, R.string.font_serif, R.string.font_mono}, 0, () -> {
-                    font[0].run();
-                    withService(IslandService::previewNotification);
-                });
-        font[0].run();
+        Runnable previewLook = () -> withService(IslandService::previewNotification);
+        Runnable previewDay = () -> withService(svc -> svc.previewLook(false));
+        Runnable previewNight = () -> withService(svc -> svc.previewLook(true));
+        lookRow(behavior, R.string.look_corners, Prefs.LOOK_CORNERS, 1, previewLook,
+                R.string.look_corners_square, R.string.look_default, R.string.look_corners_round);
+        lookRow(behavior, R.string.look_speed, Prefs.LOOK_SPEED, 1, previewLook,
+                R.string.look_speed_fast, R.string.look_default, R.string.look_speed_slow);
+        lookRow(behavior, R.string.look_motion, Prefs.LOOK_MOTION, IslandView.MOTION_DEFAULT, previewLook,
+                R.string.look_motion_smooth, R.string.look_default, R.string.look_motion_bouncy);
+        lookRow(behavior, R.string.look_text, Prefs.LOOK_TEXT, 1, previewLook,
+                R.string.look_text_small, R.string.look_default, R.string.look_text_big);
+        lookRow(behavior, R.string.island_font, Prefs.ISLAND_FONT, IslandView.FONT_DEFAULT, previewLook,
+                R.string.look_default, R.string.font_condensed, R.string.font_serif, R.string.font_mono);
+        lookRow(behavior, R.string.look_edge, Prefs.LOOK_EDGE, IslandView.EDGE_NONE, previewLook,
+                R.string.look_edge_none, R.string.look_edge_outline, R.string.look_edge_shadow, R.string.look_edge_both);
+        addHint(behavior).setText(R.string.look_edge_sub);
+        lookRow(behavior, R.string.look_bg, Prefs.LOOK_BG, IslandView.ISLAND_BLACK, previewDay,
+                R.string.look_bg_black, R.string.look_bg_grey, R.string.color_wallpaper);
+        lookRow(behavior, R.string.look_opacity, Prefs.LOOK_OPACITY, 0, previewDay,
+                R.string.look_opacity_full, R.string.look_opacity_90, R.string.look_opacity_75);
+        // V noci jinak: noční barva a průhlednost jsou vidět, jen když je volba zapnutá.
+        LinearLayout nightMore = new LinearLayout(this);
+        nightMore.setOrientation(LinearLayout.VERTICAL);
+        Runnable nightShow = () -> nightMore.setVisibility(
+                sp.getBoolean(Prefs.LOOK_NIGHT, Prefs.defaultBool(Prefs.LOOK_NIGHT)) ? View.VISIBLE : View.GONE);
+        switchRefreshers.add(Rows.addSwitch(this, sp, behavior, Prefs.LOOK_NIGHT, R.string.look_night,
+                R.string.look_night_sub, on -> {
+                    behavior.post(nightShow);
+                    behavior.post(on ? previewNight : previewDay);
+                    return true;
+                }));
+        behavior.addView(nightMore);
+        lookRow(nightMore, R.string.look_bg_night, Prefs.LOOK_BG_NIGHT, IslandView.ISLAND_BLACK, previewNight,
+                R.string.look_bg_black, R.string.look_bg_grey, R.string.color_wallpaper);
+        lookRow(nightMore, R.string.look_opacity_night, Prefs.LOOK_OPACITY_NIGHT, 0, previewNight,
+                R.string.look_opacity_full, R.string.look_opacity_90, R.string.look_opacity_75);
+        switchRefreshers.add(nightShow);
+        nightShow.run();
 
         setupColors();
 
@@ -636,6 +651,16 @@ public class SettingsActivity extends Activity {
             withService(Prefs.PLAYER_VIZ.equals(key) ? IslandService::previewPlayerCompact
                     : IslandService::previewPlayer);
         });
+    }
+
+    /** Řada voleb vzhledu ostrůvku: po výběru se hned ukáže náhled. */
+    private void lookRow(ViewGroup parent, int label, String key, int def, Runnable preview, int... names) {
+        Runnable[] row = new Runnable[1];
+        row[0] = addChoiceRow(parent, label, key, names, def, () -> {
+            row[0].run();
+            preview.run();
+        });
+        row[0].run();
     }
 
     /** Totéž s vlastní výchozí hodnotou a s tím, co se má stát po výběru. */

@@ -110,6 +110,10 @@ public class IslandView extends ViewGroup {
     private final DecelerateInterpolator decel = new DecelerateInterpolator(1.6f);
     private final SpringInterpolator springBouncy = new SpringInterpolator(0.7f);
     private final SpringInterpolator springSoft = new SpringInterpolator(0.92f);
+    /** Styl rozbalení „S odskokem“: pružina s výraznějším překmitem. */
+    private final SpringInterpolator springExtra = new SpringInterpolator(0.55f);
+    private final Paint edgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF edgeRect = new RectF();
     private final GestureDetector tapDetector, flingDetector;
 
     // Geometrie (px, souřadnice okna = souřadnice displeje ve svislém směru).
@@ -205,6 +209,11 @@ public class IslandView extends ViewGroup {
         this.host = host;
         margin = dp(12);
         paint.setColor(Color.BLACK);
+        edgePaint.setStyle(Paint.Style.STROKE);
+        edgePaint.setStrokeWidth(1.25f * getResources().getDisplayMetrics().density);
+        edgePaint.setColor(Color.WHITE);
+        setOutlineAmbientShadowColor(Color.BLACK);
+        setOutlineSpotShadowColor(Color.BLACK);
         int accent = context.getColor(android.R.color.system_accent1_300);
         calFill.setColor((accent & 0x00FFFFFF) | 0x4D000000);
         calStroke.setColor(accent);
@@ -622,6 +631,7 @@ public class IslandView extends ViewGroup {
      */
     private void applyRender(float h, boolean animating) {
         int pad = animating ? margin : dp(2);
+        if (hasShadow()) pad = Math.max(pad, dp(SHADOW_DP + 10));
         int wh = Math.max(1, (int) Math.ceil(topY + h + pad));
         if (wh == lastRenderH) return;
         lastRenderH = wh;
@@ -711,13 +721,15 @@ public class IslandView extends ViewGroup {
         toR = r;
         toA = a;
         // Během animace je okno vysoké jako větší z obou stavů (+ rezerva na překmit pružiny).
-        applyRender(Math.max(fromH, toH) * 1.06f, true);
+        applyRender(Math.max(fromH, toH) * (motion == MOTION_BOUNCY ? 1.14f : 1.06f), true);
         applyTouch(toW, toH, mode.isTouchable());
+        pickFill();
 
-        final long duration = Math.round((grow ? 640 : 460) * speedScale);
+        final long duration = Math.round((grow ? (motion == MOTION_BOUNCY ? 760 : 640) : 460) * speedScale);
         ValueAnimator va = ValueAnimator.ofFloat(0f, 1f);
         va.setDuration(duration);
-        va.setInterpolator(grow ? springBouncy : springSoft);
+        va.setInterpolator(!grow || motion == MOTION_SMOOTH ? springSoft
+                : motion == MOTION_BOUNCY ? springExtra : springBouncy);
         va.addUpdateListener(x -> {
             float v = (float) x.getAnimatedValue();
             float lin = Math.min(1f, x.getCurrentPlayTime() / (float) duration);
@@ -727,6 +739,7 @@ public class IslandView extends ViewGroup {
             float at = toA >= fromA ? Math.min(1f, lin / 0.2f) : Math.max(0f, Math.min(1f, (lin - 0.4f) / 0.4f));
             curA = Ui.lerp(fromA, toA, at);
             setAlpha(curA);
+            applyShadow();
             invalidateOutline();
             invalidate();
         });
@@ -747,6 +760,7 @@ public class IslandView extends ViewGroup {
                 curA = toA;
                 setAlpha(curA);
                 applyRender(curH, false);
+                applyShadow();
                 invalidateOutline();
                 invalidate();
             }
@@ -866,14 +880,26 @@ public class IslandView extends ViewGroup {
             canvas.drawRoundRect(pill, r - in, r - in, calStroke);
         } else {
             // Průhlednost jen u rozbaleného ostrůvku; malá pilulka kolem kamery zůstává plná.
+            // Barva také: malá pilulka zůstává černá jako kamera, barvu dostane až rozbalený ostrůvek.
             float open = Math.max(0f, Math.min(1f, (curH - baseH * 1.2f) / (baseH * 0.8f)));
-            paint.setAlpha(Math.round(255 * (1f - (1f - opacity) * open)));
+            paint.setColor(open > 0f ? Ui.blend(Color.BLACK, fillColor, open) : Color.BLACK);
+            paint.setAlpha(Math.round(255 * (1f - (1f - fillOpacity) * open)));
             canvas.drawRoundRect(pill, r, r, paint);
             paint.setAlpha(255);
             drawPlayerBackground(canvas, r);
             drawArtGlow(canvas, r);
         }
         super.dispatchDraw(canvas);
+        if (hasOutline() && !(calibrationTint && (mode == Mode.IDLE || mode == Mode.CALIBRATE))) {
+            float f = edgeFactor();
+            if (f > 0.01f) {
+                float in = edgePaint.getStrokeWidth() / 2f;
+                edgeRect.set(pill);
+                edgeRect.inset(in, in);
+                edgePaint.setAlpha(Math.round(0x52 * f));
+                canvas.drawRoundRect(edgeRect, r - in, r - in, edgePaint);
+            }
+        }
         // Ve Vzhledu je ostrůvek v kalibraci – lem se kreslí všude kromě průhledného náhledu kamery.
         if (glow.running() && !(calibrationTint && (mode == Mode.IDLE || mode == Mode.CALIBRATE))) {
             glow.draw(canvas, pill, r);
@@ -898,6 +924,7 @@ public class IslandView extends ViewGroup {
         speedScale = speed;
         this.opacity = opacity;
         artGlow = glowArt;
+        pickFill();
         if (text != textScale) {
             textScale = text;
             scaleText(this);
@@ -907,6 +934,88 @@ public class IslandView extends ViewGroup {
             refreshSize();
         }
         invalidate();
+    }
+
+    public static final int EDGE_NONE = 0, EDGE_OUTLINE = 1, EDGE_SHADOW = 2, EDGE_BOTH = 3;
+    public static final int MOTION_SMOOTH = 0, MOTION_DEFAULT = 1, MOTION_BOUNCY = 2;
+    public static final int ISLAND_BLACK = 0, ISLAND_GREY = 1, ISLAND_WALLPAPER = 2;
+    /** Noc pro „Jinak v noci“: od 22 do 7 hodin. */
+    static final int NIGHT_FROM = 22, NIGHT_TO = 7;
+    private static final int SHADOW_DP = 8;
+    private int edge = EDGE_NONE, motion = MOTION_DEFAULT, bgDay = ISLAND_BLACK, bgNight = ISLAND_BLACK;
+    private boolean nightLook;
+    private float opacityNight = 1f;
+    /** Náhled denního (0) nebo nočního (1) vzhledu do {@link #forcedUntil}; -1 = podle hodin. */
+    private int forcedNight = -1;
+    private long forcedUntil;
+    /** Barva a průhlednost rozbaleného ostrůvku teď (ve dne, nebo v noci). */
+    private int fillColor = Color.BLACK;
+    private float fillOpacity = 1f;
+
+    /**
+     * Obrys a stín, styl rozbalení a barva rozbaleného ostrůvku, v noci (22–7 h) případně jiná barva
+     * a průhlednost.
+     */
+    public void setLookExtras(int edge, int motion, int bg, boolean night, int bgNight, float opacityNight) {
+        boolean shadowWas = hasShadow();
+        this.edge = edge;
+        this.motion = motion;
+        this.bgDay = bg;
+        this.nightLook = night;
+        this.bgNight = bgNight;
+        this.opacityNight = opacityNight;
+        pickFill();
+        if (shadowWas != hasShadow()) {
+            lastRenderH = -1;
+            applyRender(curH, anim != null && anim.isRunning());
+        }
+        applyShadow();
+        invalidate();
+    }
+
+    /** Ukázka denního, nebo nočního vzhledu na pár vteřin, ať je zrovna jakákoli denní doba. */
+    public void previewDayNight(boolean night) {
+        forcedNight = night ? 1 : 0;
+        forcedUntil = android.os.SystemClock.uptimeMillis() + 15_000;
+        pickFill();
+        invalidate();
+    }
+
+    private boolean nightNow() {
+        if (!nightLook) return false;
+        if (forcedNight >= 0 && android.os.SystemClock.uptimeMillis() < forcedUntil) return forcedNight == 1;
+        int h = java.time.LocalTime.now().getHour();
+        return h >= NIGHT_FROM || h < NIGHT_TO;
+    }
+
+    /** Vybere barvu a průhlednost pro tuhle chvíli; volá se při každé změně velikosti ostrůvku. */
+    private void pickFill() {
+        boolean night = nightNow();
+        int kind = night ? bgNight : bgDay;
+        fillColor = kind == ISLAND_GREY ? 0xFF2C2D31
+                : kind == ISLAND_WALLPAPER ? getContext().getColor(android.R.color.system_accent1_900)
+                : Color.BLACK;
+        fillOpacity = night ? opacityNight : opacity;
+    }
+
+    private boolean hasOutline() {
+        return edge == EDGE_OUTLINE || edge == EDGE_BOTH;
+    }
+
+    private boolean hasShadow() {
+        return edge == EDGE_SHADOW || edge == EDGE_BOTH;
+    }
+
+    /** Obrys a stín jen kolem ostrůvku s obsahem, ne kolem prázdné pilulky u kamery. */
+    private float edgeFactor() {
+        int[] idle = sizes.get(Mode.IDLE);
+        if (idle == null) return 1f;
+        return Math.max(0f, Math.min(1f, (curW - idle[0]) / dp(14)));
+    }
+
+    private void applyShadow() {
+        float e = hasShadow() ? dp(SHADOW_DP) * edgeFactor() : 0f;
+        if (getElevation() != e) setElevation(e);
     }
 
     public static final int FONT_DEFAULT = 0, FONT_CONDENSED = 1, FONT_SERIF = 2, FONT_MONO = 3;

@@ -2,6 +2,12 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.32.0 — 22. 12. 2026
+- Obrys a stín: ve Vzhledu v Chování dáš ostrůvku jemný obrys, který ho oddělí od tmavé obrazovky, stín pro světlou, nebo obojí. Prázdná pilulka u kamery zůstává bez nich. → Vzhled
+- Barva rozbaleného ostrůvku: Černá, Šedá, nebo Podle tapety. Malý ostrůvek kolem kamery zůstává černý. → Vzhled
+- Jinak v noci: od 22 do 7 hodin může mít rozbalený ostrůvek vlastní barvu a pozadí, třeba plně černé, aby ve tmě tolik nesvítil. Náhled ukáže noční vzhled kdykoli. → Vzhled
+- Styl rozbalení: Plynulý bez odskoku, Výchozí s malým odskokem, nebo S odskokem pro pružnější rozbalení. Každá změna se hned ukáže na ukázkovém oznámení. → Vzhled
+
 ## 1.31.0 — 22. 12. 2026
 - Barva aplikace: ve Funkcích v Aplikacích vybereš kterékoli aplikaci vlastní barvu. Její minutka, průběh a ikona v živé aktivitě a lem u jejích oznámení pak svítí v té barvě. Tlačítko Vyzkoušet ukáže ukázkovou minutku. → Funkce
 - Živou aktivitu hned rozbalit: u vybraných aplikací se nová minutka, navigace nebo doručení ukáže nejdřív rozbalená a po chvíli se zmenší. Uvnitř té aplikace se nerozbaluje. → Funkce
@@ -11,7 +17,7 @@
 - Druh písma v ostrůvku: Výchozí, Úzké, Patkové nebo Strojové. Najdeš ho v Chování pod velikostí písma a každá změna se hned ukáže na ukázkovém oznámení. → Vzhled
 
 ## 1.29.0 — 22. 12. 2026
-- Přehrávač ve vlastní barvě: k barvě podle obalu, podle tapety a bílé přibyla Vlastní se šesti barevnými kolečky. Barví časovou osu, vizualizér a záři obalu. → Vzhled
+- Přehrávač ve vlastní barvě: k barvě podle obalu, podle tapety a bílé přibyla Vlastní se šesti barevnými kolečky. Barví časovou osu, vizualizér a záři obalu, s pozadím Barva obalu i pozadí přehrávače. → Vzhled
 - Nové tvary obalu alba: Sušenka (kruh s jemnými vlnkami) a Květ (osm oblých lístků). Platí pro rozbalený i malý přehrávač. → Vzhled
 
 ## 1.28.0 — 22. 12. 2026

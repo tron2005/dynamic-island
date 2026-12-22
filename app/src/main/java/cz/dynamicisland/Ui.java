@@ -153,4 +153,12 @@ final class Ui {
     static float lerp(float a, float b, float t) {
         return a + (b - a) * t;
     }
+
+    /** Barva na cestě z {@code a} do {@code b} (t od 0 do 1), bez průhlednosti. */
+    static int blend(int a, int b, float t) {
+        return 0xFF000000
+                | Math.round(lerp((a >> 16) & 0xFF, (b >> 16) & 0xFF, t)) << 16
+                | Math.round(lerp((a >> 8) & 0xFF, (b >> 8) & 0xFF, t)) << 8
+                | Math.round(lerp(a & 0xFF, b & 0xFF, t));
+    }
 }
