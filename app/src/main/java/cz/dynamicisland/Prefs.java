@@ -44,6 +44,7 @@ final class Prefs {
     static final String TWO_ACTIVITIES = "two_activities";
     /** Vzhled nastavení: 0 podle telefonu, 1 světlý, 2 tmavý ({@link Ui#applyTheme}). */
     static final String APP_THEME = "app_theme";
+    static final String APP_LANGUAGE = "app_language";   // 0 podle telefonu, 1 čeština, 2 angličtina
     static final float[] CORNERS_VALUES = {0.55f, 1f, 1.5f};
     static final float[] SPEED_VALUES = {0.7f, 1f, 1.4f};
     static final float[] OPACITY_VALUES = {1f, 0.9f, 0.75f};

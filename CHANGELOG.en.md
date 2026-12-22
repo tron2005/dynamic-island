@@ -1,0 +1,174 @@
+# What's new
+
+<!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
+
+## 1.26.0 — 22 Dec 2026
+- The app speaks English: settings, the island, the setup guide and What's new. Phones set to Czech keep Czech, every other language gets English. → Look
+- Language: in Look, in the Colours card, you can switch between Follow phone, Čeština and English without changing the language of the whole phone. → Look
+
+## 1.25.0 — 22 Dec 2026
+- Two activities at once: when two things run at the same time, for example music and a timer, the island shows one and the other appears as a small black bubble next to it. Music shows its album art, a timer or download its icon with a progress ring. → Overview
+- Tap the bubble to expand it, hold it to open its app. Try it on Overview with the Two activities button, turn it off in Features. → Features
+
+## 1.24.0 — 22 Dec 2026
+- Island status: Overview shows since when the island has been running and whether the system stopped it in the last 7 days. If it did, you'll see when, why (for example low memory) and how soon it came back by itself. → Overview
+- The History button shows starts, stops, returns, phone restarts and updates for 7 days. If the phone restricts the island, there's also an Allow background running button. → Overview
+- Running in the background now shows on Overview on any phone as soon as the system stops the island. On Samsung and other strict phones it's always there as before. → Overview
+
+## 1.23.0 — 22 Dec 2026
+- Colours from wallpaper: in Look, in the new Colours card, switch the island from Vivid to From wallpaper. Charging, timer, downloads, Bluetooth and other events then glow in your wallpaper colours. Warnings stay red, calls green and the camera and microphone dots keep the system colours. A charging preview shows right after switching. → Look
+- Settings appearance: light, dark or follow phone. The settings colours still come from your wallpaper, the island is always dark. → Look
+
+## 1.22.1 — 21 Dec 2026
+- Galaxy S26: the island fits the camera right after installing. The system reports the camera a little lower than it really is, the app now corrects it by itself. If you had already moved the island by hand, the shift is reset once so the corrections don't add up. The S26 is on the list of tested phones.
+- Buttons in settings: when a long word doesn't fit, the text gets a little smaller instead of breaking the word onto two lines. Buttons in the Try it row no longer slide down.
+
+## 1.22.0 — 21 Dec 2026
+- Photos in notifications: when someone sends you a photo, the island shows a preview. In Features you can also set the number of notification text lines (2, 3 or 5).
+- Reply from the island: messages have a Reply button. It opens a small box, you write a reply and send it without opening the app.
+- Two new edges: Fire and Aurora. The edge can now also run when an alarm rings and on an incoming call.
+- What's playing around you: when the Pixel recognises a song nearby by itself, the island shows it for a moment (turned on in Features).
+- Island look: corners, animation speed, background transparency and text size. The player also gets a glow in the colour of the album art. Every change shows right away in a preview.
+
+## 1.21.1 — 21 Dec 2026
+- Fix: Keep screen on keeps the screen on even when the island is hidden at the moment, for example in the island settings or in an app where you hid it. Before, the phone went to sleep after a few seconds.
+
+## 1.21.0 — 21 Dec 2026
+- Summary after unlocking: after unlocking, the island shows for a few seconds how many notifications arrived meanwhile and from whom, the next meeting and the battery. Tap to open the notification shade. Turn it on in Features, try it on Overview with the Unlock button. → Features
+- Unlock animation: a padlock briefly opens in the island and turns green. Turn it on in Features. → Features
+- Player: on the right of the small island choose bars, a wave, dots, a scrolling song title or nothing. The timeline can be wavy or straight and its colour from the album art, from the wallpaper or white. → Look
+- Vibration strength: light, medium or strong. → Look
+- On the lock screen, tapping music, a timer or another activity first asks you to unlock (for example with your fingerprint) and then opens the app. Before, it opened hidden behind the lock screen. Pause, next song and answering a call still work without unlocking.
+- Keep screen on survives an app update and keeps running with the remaining time.
+
+## 1.20.0 — 21 Dec 2026
+- Settings backup: Save to file stores the look, features, gestures, app choices and calibration. You choose where, for example Google Drive. After reinstalling or on a new phone, load the settings with Load from file. → About
+- Before loading, the app asks and shows which day and phone the backup is from. A backup from another phone doesn't overwrite its island calibration. Calendar and Bluetooth without permission stay off and the app tells you which features to turn on again. → About
+
+## 1.19.0 — 21 Dec 2026
+- Pin to the island: in any app tap Share and choose Pin to the island. The text, link or photo stays in the small island as a red pin until you unpin it, even after a phone restart. Handy for a parking spot number, an address or a shopping list. → Features
+- Tap the pin to expand it with Copy, Open (for links) and Unpin. Tap or hold again to see the whole content including the photo. When music is playing, the pin makes way for it, and it isn't shown on the lock screen. Try it in Features. → Features
+
+## 1.18.1 — 21 Dec 2026
+- Fix: timers and stopwatches from the Clock app show in the island again on Android 17. Clock now sends them in a new form that the island took for an empty notification. A running timer counts down in orange, a paused one shows the remaining time in white with Resume and Reset buttons. → Overview
+
+## 1.18.0 — 21 Dec 2026
+- Several notifications in a row: when more arrive at once, the island shows “1 of 3”. Swipe left for older ones, right to go back to newer ones. Swiping up closes just that one and shows the next. → Overview
+- When a new notification arrives while the island is already showing something, it briefly wobbles so you notice. → Overview
+- Music app buttons in the expanded player: for example shuffle and like (heart) in Spotify. It shows what the app itself offers. Turn it off in the Music player card. → Look
+- Volume in the island: the volume buttons show a bar right in the island instead of the system panel, drag it to fine-tune the volume. In the camera, during calls and on the lock screen the system panel stays. Off by default. → Features
+- Overview has a card with tips on controlling the island. Show the next tip with a button, or hide them for good. → Overview
+- Before you set up the accessibility service, the app briefly explains what it needs it for and what it doesn't do with it (it doesn't read the screen, stores and sends nothing). → Overview
+- Fix: option buttons (for example the player background) are now equally tall and in one row. Before, an option with a longer name sat lower. → Look
+
+## 1.17.1 — 21 Dec 2026
+- New Restore the original look button in the Music player card: one tap resets the skin, album art shape, background and logo. It only shows when something is changed. → Look
+
+## 1.17.0 — 21 Dec 2026
+- Choose the music player look in the new Music player card. Every change shows right away in the island, and Show preview opens it any time. → Look
+- Three new skins: Retro (a green display with the time, scrolling song title, bar visualiser and raised buttons like 90s players), Cassette (the reels spin while playing and the tape winds during the song) and Vinyl (a turntable, the record with the album art in the middle spins and the tonearm moves towards the centre). With Vinyl the art in the small island spins too. → Look
+- The original look stays as Default and can be adjusted: round album art, a background from the blurred art or in its colour, and a small music app logo in the corner of the art. → Look
+
+## 1.16.0 — 21 Dec 2026
+- Your own island gestures: choose what a tap, double tap, hold and swipe down, left or right around the camera does when the island isn't showing anything. For example the torch, pausing music, a screenshot, locking the phone or opening a favourite app. With music, notifications and other content the controls stay the same. → Features
+- Short text in the small island (for example “On” for the torch) is no longer cut off, the island grows a little for it. → Overview
+
+## 1.15.0 — 21 Dec 2026
+- Verification codes: when a code arrives in a notification (SMS, e-mail, bank), the island adds a Copy button and copies the code with one tap. It recognises amounts and phone numbers and doesn't treat them as codes. → Overview
+- Android 15 and later hides codes from the island. With the new Verification codes option in Advanced (Shizuku) the island unlocks them once, Shizuku only needs to run once. Codes are never stored or sent anywhere. → Features
+- Without Shizuku, instead of “Sensitive notification content hidden” the island says “A verification code arrived” and Show in shade opens the notification with the code. → Overview
+
+## 1.14.0 — 21 Dec 2026
+- You can now dismiss a notification with a slow swipe up too, no flick needed. A slow swipe works wherever only a flick worked before (for example swiping down expands music). → Overview
+- The edge animation can also run with music: when playback starts or the next song begins. Turn it off in Edge animation with the With music option. → Look
+
+## 1.13.1 — 21 Dec 2026
+- The Try it button for Edge animation now plays the animation right in Look. Picking a style also shows straight away how it looks. → Look
+
+## 1.13.0 — 21 Dec 2026
+- New system event Camera and microphone: when an app uses them, the island shows a green (camera) or orange (microphone) dot. Face unlock and Hey Google don't count. Music and timers take priority. → Features
+- New system event Hotspot: the island briefly shows when you turn internet sharing on or off. → Features
+
+## 1.12.0 — 21 Dec 2026
+- New Edge animation: an animated edge briefly runs around the island. Choose Thor (lightning traces the island), Neon (a pulsing pink glow) or Rainbow (orbiting colours). It runs on new notifications and when charging, both can be turned off. Off by default. → Look
+- Advanced (Shizuku) shows “Ready ✓” in green and below it whether Shizuku is running right now. If it isn't, that's fine, the island doesn't need it after the first permission. → Features
+
+## 1.11.0 — 21 Dec 2026
+- New Advanced (Shizuku) section at the very bottom of Features. It's only for people who use Shizuku, without it everything works as before. It shows the status in one sentence and a button leads to the next step. → Features
+- With Shizuku: No double notifications. The system pop-up notifications are turned off, so you see each notification only once, in the island. When you turn the island off, the system ones come back. → Features
+- With Shizuku: Keep the island running. If the system turns it off by itself, for example after an update, it turns it back on. Both features work even without Shizuku running and after a phone restart. → Features
+
+## 1.10.0 — 21 Dec 2026
+- A ringing alarm or finished timer expands the island with Snooze and Stop buttons, so you can stop it without leaving the app you're in. → Features
+- New Calendar events option: a few minutes before a meeting the island shows what's coming and how soon. For online meetings (Meet, Teams, Zoom) it adds a Join button. Turn it on in Features, it asks for calendar access. → Features
+- Overview has new Alarm and Meeting previews. → Overview
+
+## 1.9.2 — 21 Dec 2026
+- Phone details now also list the apps where the island should hide and the last switches between apps. When the island doesn't hide somewhere, they show why. → About
+
+## 1.9.1 — 21 Dec 2026
+- Fix: the island didn't hide in chosen apps (for example the camera or a game) because it didn't notice the app was open. Now it notices straight away, and Hide in the source app works more reliably too. → Features
+
+## 1.9.0 — 21 Dec 2026
+- Apps in the island: for each app choose whether its notifications and music or live activities may use the island, and you can make the island hide completely in it (for example in games or the camera). Apps the island showed recently are at the top, and you can search. Calls are always shown. → Features
+
+## 1.8.0 — 21 Dec 2026
+- Position and size: next to each slider there are arrows that move the island by exactly one pixel. The Default button resets the slider. → Look
+- When you change the screen resolution in phone settings (for example on a Samsung Ultra), the island stays around the camera and your fine-tuning is recalculated. → Look
+- Report a problem: opens a GitHub report with your phone details already filled in, just describe what happened. → About
+
+## 1.7.0 — 21 Dec 2026
+- Headphones and Bluetooth: when headphones, a speaker or a car connect, the island shows its name and the battery right away if the device reports it. On disconnect it briefly shows Disconnected. Watches, mice and keyboards are skipped. Turn it on in the Features tab, the app asks for the Bluetooth permission. → Features
+- When the headphone battery drops to 20 % and then 10 %, the island lets you know. → Features
+- The Try it section has a new Headphones button that shows a connection. → Overview
+
+## 1.6.0 — 21 Dec 2026
+- The app recognises which phone it runs on: Pixel 8 to 11 and Samsung Galaxy S22 to S26. Overview shows whether the phone has been tested. → Overview
+- Phone details: copy or send them with one button in Diagnostics. They help tune the island for more models. → About
+- On phones that put background apps to sleep (for example Samsung), there's a new Running in the background row and the setup guide recommends it at the end. → Overview
+- If the phone hasn't been tested yet, position and size has a link to send the details. → Look
+
+## 1.5.0 — 21 Dec 2026
+- First-run setup guide: step by step it allows what the island needs and helps place it around the camera. Run it again any time with Run the setup guide again. → About
+- After an update a What's new window appears. The link under a change opens the tab where you'll find it, and that tab has a dot until you open it.
+
+## 1.4.0 — 21 Dec 2026
+- Settings are split into four tabs at the bottom: Overview, Features, Look and About, so there's no long scrolling. The Back button returns to Overview.
+- Keep screen on: in the Features tab choose the length (5 min, 15 min, 30 min, 1 h or no limit) and see how much time is left. The Stop button ends it straight away. → Features
+- The colour-highlighted island for calibration only shows in the Look tab, elsewhere the island behaves normally. → Look
+- The tip about restricted settings hides once everything is allowed.
+
+## 1.3.0 — 21 Dec 2026
+- System events have their own screen: choose which ones you want to see and show them all in the island with a button. → Features
+- New events: Do Not Disturb, airplane mode, battery charged, charger unplugged, Wi-Fi, VPN and a finished app install or update (handy with Obtainium). Wi-Fi, VPN and apps start off so the island doesn't disturb needlessly.
+- Keep screen on: a new Quick Settings tile keeps the screen on. Each tap extends the time (5 min, 15 min, 30 min, 1 h, no limit), the island shows a countdown and a tap on it stops it. → Features
+- Charging shows when the battery will be full, if the phone can estimate it.
+- New On the lock screen option: the island with music and timers before unlocking, or only after. → Look
+- New Timing section: how long a notification stays visible and how soon the expanded island closes itself (or never). → Look
+- Longer texts for system events no longer slide under the camera, the island widens for them.
+
+## 1.2.1 — 20 Dec 2026
+- New About section: version number, GitHub link, bug reports and what's new in each version.
+- The description of changes is now also added to GitHub releases, so Obtainium shows it with the update.
+
+## 1.2.0 — 20 Dec 2026
+- Live activities: timers and stopwatches with a countdown, navigation with an arrow and distance, downloads and deliveries with a progress ring. Tap to expand the text, progress and the app's buttons.
+- Torch: while it's on, it's visible in the island and a tap turns it off.
+- Ringer mode changes (ring, vibrate, silent) and a low battery alert at 20, 10 and 5 %.
+- A wavy timeline for music, it straightens when paused.
+- Flick left or right on the small music island to skip a song.
+- Calibration: in settings the island is tinted see-through and the camera shows through it, dragging the width shows a compact preview.
+- New Timer and Download tests, diagnostics list the running live activities.
+
+## 1.1.0 — 20 Dec 2026
+- Fixed a brief shift of the island to the left during the animation.
+- Music shows again after returning from a music app (for example Spotify) to the home screen.
+- A main switch in the app and an Island tile in Quick Settings.
+- A Diagnostics section in settings.
+
+## 1.0.0 — 20 Dec 2026
+- First version: a black island around the camera with springy animations.
+- Music: album art and equalizer, when expanded the title, artist, timeline and controls.
+- Notifications with action buttons, incoming and ongoing calls, charging.
+- Automatic camera detection and position and size calibration.
+- Hiding during full-screen videos and games and in the app that is currently playing.

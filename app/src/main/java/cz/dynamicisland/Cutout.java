@@ -55,14 +55,14 @@ final class Cutout {
                 if (!pb.isEmpty()) c.rawPath = pb;
                 if (!pb.isEmpty() && pb.top < size.y / 4f && pb.width() < size.x * 0.5f) {
                     b = pb;
-                    c.source = "tvar výřezu";
+                    c.source = ctx.getString(R.string.cut_src_path);
                 }
             }
             if (b == null) {
                 Rect r = dc.getBoundingRectTop();
                 if (!r.isEmpty()) {
                     b = new RectF(r);
-                    c.source = "obdélník výřezu";
+                    c.source = ctx.getString(R.string.cut_src_rect);
                 }
             }
         }
@@ -77,14 +77,14 @@ final class Cutout {
             float shift = c.portrait ? Device.cameraShiftY(c.radius) : 0f;
             if (shift != 0f) {
                 c.cy += shift;
-                c.source += " + oprava pro model";
+                c.source += ctx.getString(R.string.cut_src_fix);
             }
         } else {
             int sb = statusBarHeight(ctx.getResources());
             c.cx = size.x / 2f;
             c.cy = sb > 0 ? sb / 2f : 14 * density;
             c.radius = 9 * density;
-            c.source = "odhad";
+            c.source = ctx.getString(R.string.cut_src_guess);
         }
         return c;
     }

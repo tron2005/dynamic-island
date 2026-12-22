@@ -166,7 +166,7 @@ final class ServiceLog {
 
     // ------------------------------------------------------------------ texty
 
-    /** „dnes v 13:58“, „včera v 13:58“, „20. 12. v 13:58“. */
+    /** „dnes v 13:58“, „včera v 13:58“, „20. 12. v 13:58“ (datum podle jazyka: anglicky „12/20“). */
     static String when(Context c, long time) {
         return format(c, time, R.string.svc_today, R.string.svc_yesterday, R.string.svc_date);
     }
@@ -183,7 +183,9 @@ final class ServiceLog {
         int days = daysBetween(t, Calendar.getInstance());
         if (days == 0) return c.getString(today, clock);
         if (days == 1) return c.getString(yesterday, clock);
-        return c.getString(date, t.get(Calendar.DAY_OF_MONTH), t.get(Calendar.MONTH) + 1, clock);
+        java.util.Locale loc = c.getResources().getConfiguration().getLocales().get(0);
+        String day = android.icu.text.DateFormat.getInstanceForSkeleton("dM", loc).format(new Date(time));
+        return c.getString(date, day, clock);
     }
 
     private static int daysBetween(Calendar a, Calendar b) {

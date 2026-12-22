@@ -2,6 +2,10 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.26.0 — 22. 12. 2026
+- Aplikace umí anglicky: nastavení, ostrůvek, průvodce i novinky. Telefon nastavený česky zůstává v češtině, každý jiný jazyk dostane angličtinu. → Vzhled
+- Jazyk: ve Vzhledu v kartě Barvy přepneš mezi Podle telefonu, Čeština a English, aniž bys měnil jazyk celého telefonu. → Vzhled
+
 ## 1.25.0 — 22. 12. 2026
 - Dvě aktivity naráz: když běží dvě věci najednou, třeba hudba a minutka, ostrůvek ukáže jednu a druhá se objeví jako malá černá bublina vedle něj. Hudba v ní má obal alba, minutka nebo stahování svou ikonu s kroužkem průběhu. → Přehled
 - Klepnutím bublinu rozbalíš, podržením otevřeš její aplikaci. Vyzkoušet jde na Přehledu tlačítkem Dvě aktivity, vypnout ve Funkcích. → Funkce

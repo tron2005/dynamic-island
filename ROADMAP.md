@@ -29,7 +29,6 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
   - Barva a průhlednost zvlášť ve dne a v noci, jemný efekt při dotyku.
   - Animace: styl rozbalení a odskok, s živým náhledem.
 - **Výběr aplikací, další volby** (základ je ve verzi 1.9.0): vlastní barva pro aplikaci a „rozbalit živou aktivitu hned“.
-- **Anglický překlad.**
 
 ### Větší
 

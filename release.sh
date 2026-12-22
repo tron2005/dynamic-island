@@ -22,6 +22,11 @@ if [ -z "$NOTES" ]; then
   echo "V CHANGELOG.md chybí sekce „## $VERSION — datum“ s novinkami." >&2
   exit 1
 fi
+# Anglické novinky (aplikace v angličtině je ukazuje v okně What's new).
+if [ -z "$(awk -v v="$VERSION" '/^## / { p = ($2 == v); next } p' CHANGELOG.en.md | sed '/^[[:space:]]*$/d')" ]; then
+  echo "V CHANGELOG.en.md chybí sekce „## $VERSION — date“ s anglickými novinkami." >&2
+  exit 1
+fi
 if [ -n "$(git status --porcelain)" ]; then
   echo "Máš necommitnuté změny – nejdřív commitni." >&2
   exit 1

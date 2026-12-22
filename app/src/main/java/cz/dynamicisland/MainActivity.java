@@ -639,6 +639,18 @@ public class MainActivity extends Activity {
                 });
         addHint(card).setText(R.string.app_theme_sub);
         theme[0].run();
+
+        // Jazyk drží systém (dá se změnit i v nastavení aplikace), volba se jen srovná podle něj.
+        sp.edit().putInt(Prefs.APP_LANGUAGE, Ui.language(this)).apply();
+        Runnable[] lang = new Runnable[1];
+        lang[0] = addChoiceRow(card, R.string.app_language, Prefs.APP_LANGUAGE,
+                new int[]{R.string.app_language_system, R.string.lang_cs, R.string.lang_en}, 0, () -> {
+                    lang[0].run();
+                    // Nastavení se pak samo překreslí v novém jazyce (záložka zůstane otevřená).
+                    Ui.applyLanguage(this, sp.getInt(Prefs.APP_LANGUAGE, 0));
+                });
+        addHint(card).setText(R.string.app_language_sub);
+        lang[0].run();
     }
 
     /** Vysvětlivka pod řadou voleb. */
@@ -777,7 +789,7 @@ public class MainActivity extends Activity {
             apps.put(pkg, r.loadLabel(pm));
         }
         List<String> pkgs = new ArrayList<>(apps.keySet());
-        java.text.Collator col = java.text.Collator.getInstance(new java.util.Locale("cs"));
+        java.text.Collator col = java.text.Collator.getInstance(getResources().getConfiguration().getLocales().get(0));
         pkgs.sort((a, b) -> col.compare(apps.get(a).toString(), apps.get(b).toString()));
         int size = Ui.dp(this, 32), gap = Ui.dp(this, 16);
         android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<String>(this,

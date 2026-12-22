@@ -59,6 +59,23 @@ final class Ui {
                 : android.app.UiModeManager.MODE_NIGHT_AUTO);
     }
 
+    /** Jazyk aplikace: 0 podle telefonu, 1 čeština, 2 angličtina. Systém si ho pamatuje sám (Nastavení → Aplikace → Jazyk). */
+    static void applyLanguage(Context c, int lang) {
+        android.app.LocaleManager lm = c.getSystemService(android.app.LocaleManager.class);
+        if (lm == null) return;
+        lm.setApplicationLocales(lang == 1 ? android.os.LocaleList.forLanguageTags("cs")
+                : lang == 2 ? android.os.LocaleList.forLanguageTags("en")
+                : android.os.LocaleList.getEmptyLocaleList());
+    }
+
+    /** Co je teď nastavené u aplikace (mohl to změnit i systém v nastavení aplikace). */
+    static int language(Context c) {
+        android.app.LocaleManager lm = c.getSystemService(android.app.LocaleManager.class);
+        android.os.LocaleList l = lm != null ? lm.getApplicationLocales() : android.os.LocaleList.getEmptyLocaleList();
+        if (l.isEmpty()) return 0;
+        return "cs".equals(l.get(0).getLanguage()) ? 1 : 2;
+    }
+
     static int dp(Context c, float v) {
         return Math.round(v * c.getResources().getDisplayMetrics().density);
     }

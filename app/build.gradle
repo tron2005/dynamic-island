@@ -15,10 +15,13 @@ if (keystorePropsFile.exists()) {
     keystorePropsFile.withInputStream { keystoreProps.load(it) }
 }
 
-// CHANGELOG.md z kořene repozitáře se přibalí do aplikace (sekce O aplikaci → Co je nového).
+// CHANGELOG.md a CHANGELOG.en.md z kořene repozitáře se přibalí do aplikace (sekce O aplikaci → Co je nového).
 abstract class CopyChangelog extends DefaultTask {
     @InputFile
     abstract RegularFileProperty getSource()
+
+    @InputFile
+    abstract RegularFileProperty getSourceEn()
 
     @OutputDirectory
     abstract DirectoryProperty getOutputDir()
@@ -28,11 +31,13 @@ abstract class CopyChangelog extends DefaultTask {
         def out = outputDir.get().asFile
         out.mkdirs()
         new File(out, 'CHANGELOG.md').bytes = source.get().asFile.bytes
+        new File(out, 'CHANGELOG.en.md').bytes = sourceEn.get().asFile.bytes
     }
 }
 
 def copyChangelog = tasks.register('copyChangelog', CopyChangelog) {
     source.set(rootProject.file('CHANGELOG.md'))
+    sourceEn.set(rootProject.file('CHANGELOG.en.md'))
 }
 
 androidComponents {
@@ -50,8 +55,8 @@ android {
         minSdk 34
         targetSdk 34
         // Při každém vydání zvýšit obojí; versionName = tag na GitHubu bez „v“.
-        versionCode 34
-        versionName '1.25.0'
+        versionCode 35
+        versionName '1.26.0'
     }
 
     signingConfigs {

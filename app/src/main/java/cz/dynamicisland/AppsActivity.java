@@ -116,7 +116,7 @@ public class AppsActivity extends Activity {
                 }
             }
             List<App> sorted = new ArrayList<>(found.values());
-            Collator collator = Collator.getInstance(Locale.forLanguageTag("cs"));
+            Collator collator = Collator.getInstance(getResources().getConfiguration().getLocales().get(0));
             sorted.sort((a, b) -> collator.compare(a.label, b.label));
             runOnUiThread(() -> {
                 if (isDestroyed()) return;

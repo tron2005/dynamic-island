@@ -168,6 +168,7 @@ final class Backup {
         e.apply();
         // Světlý nebo tmavý vzhled si pamatuje systém: po obnovení ho nastavit znovu.
         Ui.applyTheme(c, Prefs.sp(c).getInt(Prefs.APP_THEME, 0));
+        Ui.applyLanguage(c, Prefs.sp(c).getInt(Prefs.APP_LANGUAGE, 0));
         return r;
     }
 

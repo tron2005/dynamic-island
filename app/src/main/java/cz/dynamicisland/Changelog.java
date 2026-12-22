@@ -49,11 +49,17 @@ final class Changelog {
 
     private static final Pattern TAB_MARK = Pattern.compile("\\s*→\\s*([^→]+?)\\s*$");
 
+    /** Česky pro češtinu, jinak anglicky – stejně jako texty aplikace. */
+    private static String file(Context c) {
+        String lang = c.getResources().getConfiguration().getLocales().get(0).getLanguage();
+        return "cs".equals(lang) ? "CHANGELOG.md" : "CHANGELOG.en.md";
+    }
+
     /** @param tabNames názvy záložek v pořadí jejich indexů */
     static List<Section> load(Context c, String[] tabNames) {
         List<Section> out = new ArrayList<>();
         try (BufferedReader r = new BufferedReader(
-                new InputStreamReader(c.getAssets().open("CHANGELOG.md"), StandardCharsets.UTF_8))) {
+                new InputStreamReader(c.getAssets().open(file(c)), StandardCharsets.UTF_8))) {
             String line;
             Section cur = null;
             while ((line = r.readLine()) != null) {

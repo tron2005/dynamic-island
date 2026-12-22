@@ -2,6 +2,9 @@
 
 Vyladěno pro Pixel 11 Pro, podporuje i Pixel 8 až 10 a Samsung Galaxy S22 až S26 (Android 14 a novější).
 
+Česky a anglicky: telefon nastavený česky dostane češtinu, každý jiný jazyk angličtinu. Přepnout jde i v aplikaci (*Vzhled* → Barvy → Jazyk) nebo v systémovém nastavení jazyka aplikace.
+Texty jsou v `app/src/main/res/values/strings.xml` (angličtina, výchozí) a `values-cs/strings.xml` (čeština), novinky v `CHANGELOG.md` a `CHANGELOG.en.md`.
+
 Živý „ostrůvek“ kolem průstřelu přední kamery. Plynule se přetváří (pružinová animace) mezi stavy:
 
 | Stav | Co ukazuje | Gesta |
@@ -118,7 +121,8 @@ APK vznikne v `app/build/outputs/apk/debug/app-debug.apk`.
 ## Vydání nové verze
 
 1. V `app/build.gradle` zvyš `versionCode` (o 1) a `versionName` (např. `1.0.1`).
-2. Do [CHANGELOG.md](CHANGELOG.md) přidej nahoru sekci `## <versionName> — datum` s odrážkami novinek (z ní vznikne popis vydání i seznam v aplikaci).
+2. Do [CHANGELOG.md](CHANGELOG.md) přidej nahoru sekci `## <versionName> — datum` s odrážkami novinek (z ní vznikne popis vydání i seznam v aplikaci)
+   a stejnou sekci anglicky do [CHANGELOG.en.md](CHANGELOG.en.md) (záložky: Overview, Features, Look, About). Bez obou `release.sh` skončí.
 3. Spusť `./release.sh` – sestaví podepsané APK, vytvoří tag `v<versionName>` a GitHub Release s APK
    (potřebuje přihlášené [GitHub CLI](https://cli.github.com) – na tomhle Macu je v `~/.local/bin/gh`).
 
