@@ -2,6 +2,10 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.38.1 — 23 Dec 2026
+- New full-screen analog clock (replacing the oval): the dial follows the shape of the screen, ticks point to the centre, large 12, 3, 6 and 9, a red second hand and the day next to the centre (“WED 23”). Works upright and sideways and stays clear of the camera. On the charging screen it's called Hands – rectangle. → Features
+- Fixed: when battery protection holds the charge at, say, 80 %, the island and the charging screen no longer say “Full at” with the current time.
+
 ## 1.38.0 — 23 Dec 2026
 - Charging screen: lock the phone on the charger, or let it turn off by itself, and a big clock appears with the date, battery and time until full, and the next alarm. It also starts when the phone lies flat on a table (it turns sideways) and takes over from the system screen saver. Music controls work without unlocking, and at night everything turns dark red and dim. Leave by swiping up, unlocking or unplugging. Off after install. → Features
 - Seven clock styles: simple, digital rain, sci-fi panel, digital, flip, and hands on a round or oval face. Pick one from live previews in settings, or swipe sideways on the charging screen. → Features

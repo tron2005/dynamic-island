@@ -884,5 +884,5 @@ Klepnutím ostrůvek rozbalíš, podržením otevřeš aplikaci a přejetím nah
     <string name="clock_segment">Digitálky</string>
     <string name="clock_flip">Překlápěcí</string>
     <string name="clock_round">Ručičky – kruh</string>
-    <string name="clock_oval">Ručičky – ovál</string>
+    <string name="clock_oval">Ručičky – obdélník</string>
 </resources>

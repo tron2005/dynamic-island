@@ -2278,8 +2278,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         public void run() {
             if (!charging || island == null) return;
             BatteryManager bm = getSystemService(BatteryManager.class);
-            long ms = bm != null ? bm.computeChargeTimeRemaining() : -1;
-            if (ms > 0) {
+            // Pozastavené nabíjení (ochrana baterie) vrací skoro nulový zbytek – „Nabito v teď“ by mátlo.
+            long ms = bm != null && bm.isCharging() ? bm.computeChargeTimeRemaining() : -1;
+            if (ms >= 60_000) {
                 island.setChargingLabel(fullAt(System.currentTimeMillis() + ms));
                 handler.removeCallbacks(chargingTimeout);
                 handler.postDelayed(chargingTimeout, 3000);   // ať je čas si ho přečíst

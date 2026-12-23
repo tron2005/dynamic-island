@@ -2,6 +2,10 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.38.1 — 23. 12. 2026
+- Nové ručičkové hodiny přes celý displej (místo oválu): ciferník má tvar obrazovky, rysky míří ke středu, velká čísla 12, 3, 6 a 9, červená vteřinovka a vedle středu den („ST 23“). Fungují na výšku i na šířku a vyhnou se fotoaparátu. Ve spořiči se jmenují Ručičky – obdélník. → Funkce
+- Opraveno: když ochrana baterie drží nabití třeba na 80 %, ostrůvek ani spořič už nepíšou „Nabito v“ s právě aktuálním časem.
+
 ## 1.38.0 — 23. 12. 2026
 - Spořič při nabíjení: když telefon na nabíječce zamkneš nebo sám zhasne, rozsvítí se velké hodiny s datem, baterií a časem nabití a dalším budíkem. Spustí se i na telefonu, který leží na stole (otočí se na šířku), a převezme i systémový spořič. Hudbu ovládáš bez odemčení, v noci je všechno tmavě červené a ztlumené. Odejdeš přejetím nahoru, odemčením nebo odpojením nabíječky. Po instalaci je vypnutý. → Funkce
 - Sedm vzhledů hodin: jednoduché, digitální déšť, sci-fi panel, digitálky, překlápěcí a ručičkové kulaté i oválné. Vybereš je v nastavení podle živých náhledů, ve spořiči je přepneš přejetím do strany. → Funkce

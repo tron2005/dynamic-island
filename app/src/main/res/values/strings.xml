@@ -886,5 +886,5 @@ Tap the island to expand it, hold to open the app and swipe up to close it.</str
     <string name="clock_segment">Digital</string>
     <string name="clock_flip">Flip</string>
     <string name="clock_round">Hands – round</string>
-    <string name="clock_oval">Hands – oval</string>
+    <string name="clock_oval">Hands – rectangle</string>
 </resources>

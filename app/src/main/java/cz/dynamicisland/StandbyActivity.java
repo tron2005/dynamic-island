@@ -325,8 +325,9 @@ public class StandbyActivity extends Activity {
         int level = bm != null ? bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) : -1;
         boolean plugged = plugged();
         CharSequence note = "";
-        long ms = bm != null ? bm.computeChargeTimeRemaining() : -1;
-        if (ms > 0 && level < 100) {
+        // Když ochrana baterie drží nabití (třeba na 80 %), systém vrací skoro nulový zbytek: pak čas nepsat.
+        long ms = bm != null && bm.isCharging() ? bm.computeChargeTimeRemaining() : -1;
+        if (ms >= 60_000 && level < 100) {
             note = getString(R.string.charging_full_at,
                     DateFormat.getTimeFormat(this).format(new Date(System.currentTimeMillis() + ms)));
         }

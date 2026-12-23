@@ -7,13 +7,16 @@ import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
 import android.text.TextUtils;
+import android.view.DisplayCutout;
 import android.view.View;
+import android.view.WindowInsets;
 
 import java.util.Calendar;
 import java.util.Locale;
@@ -21,7 +24,7 @@ import java.util.Random;
 
 /**
  * Hodiny spořiče v sedmi vzhledech, kreslené přímo (bez obrázků): jednoduché, digitální déšť, sci-fi panel,
- * digitálky (sedmisegmentovky), překlápěcí, ručičkové kulaté a oválné. Kromě času kreslí datum, baterii
+ * digitálky (sedmisegmentovky), překlápěcí, ručičkové kulaté a obdélníkové (přes celý displej). Kromě času kreslí datum, baterii
  * a další budík. Náhled v nastavení ({@link #setPreview}) se nehýbe.
  */
 public class StandbyClock extends View {
@@ -34,6 +37,7 @@ public class StandbyClock extends View {
     private static final Typeface TEXT = Typeface.create("google-sans-text", Typeface.NORMAL);
     private static final Typeface MONO = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD);
     private static final Typeface COND = Typeface.create("sans-serif-condensed", Typeface.BOLD);
+    private static final Typeface COND_REG = Typeface.create("sans-serif-condensed", Typeface.NORMAL);
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint t = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
@@ -195,6 +199,7 @@ public class StandbyClock extends View {
         t.setColor(color);
         t.setTextAlign(align);
         t.setLetterSpacing(0f);
+        t.setTextScaleX(1f);
         t.clearShadowLayer();
         return t;
     }
@@ -793,47 +798,151 @@ public class StandbyClock extends View {
         c.restore();
     }
 
-    // ------------------------------------------------------------------ Ručičky – ovál
+    // ------------------------------------------------------------------ Ručičky – obdélník
 
+    private static final int RED = 0xFFF2231E, HAND = 0xFFF4F4F4;
+    /** Úzké vysoké číslice jako na ručičkových hodinkách. */
+    private static final float NARROW = 0.84f;
+    private final Rect bounds = new Rect();
+    /** Výřez kamery: ciferník přes celý displej se mu vyhne (jen ve spořiči, ne v náhledu). */
+    private final Rect cutout = new Rect();
+    private int dayKey = -1;
+    private String dayShort = "", dayNum = "";
+
+    @Override
+    public WindowInsets onApplyWindowInsets(WindowInsets in) {
+        DisplayCutout dc = in.getDisplayCutout();
+        if (dc != null) {
+            cutout.set(dc.getSafeInsetLeft(), dc.getSafeInsetTop(), dc.getSafeInsetRight(), dc.getSafeInsetBottom());
+        } else {
+            cutout.setEmpty();
+        }
+        invalidate();
+        return super.onApplyWindowInsets(in);
+    }
+
+    /**
+     * Ciferník ve tvaru obrazovky: rysky jsou paprsky ze středu, které začínají na okraji obdélníku, takže jsou
+     * u dlouhých stran řidší a v rozích delší hodinové. Čísla jen 12, 3, 6 a 9, vedle středu zkratka dne a den.
+     */
     private void drawOval(Canvas c) {
-        float w = getWidth(), h = getHeight(), u = u();
-        boolean land = land();
-        float a = land ? w * 0.36f : w * 0.43f, b = land ? h * 0.43f : h * 0.3f;
-        float cx = w / 2f, cy = land ? h / 2f : h * 0.44f;
-        r.set(cx - a, cy - b, cx + a, cy + b);
-        p.setStyle(Paint.Style.FILL);
-        p.setColor(0xFF101114);
-        c.drawOval(r, p);
+        float w = getWidth(), h = getHeight(), m = u() * 0.03f;
+        boolean real = !preview;
+        float left = m + (real ? cutout.left : 0), top = m + (real ? cutout.top : 0);
+        float right = w - m - (real ? cutout.right : 0), bottom = h - m - (real ? cutout.bottom : 0);
+        float cx = (left + right) / 2f, cy = (top + bottom) / 2f;
+        float hw = (right - left) / 2f, hh = (bottom - top) / 2f, d = 2f * Math.min(hw, hh);
+        boolean land = hw > hh * 1.2f;
+
+        // Rysky.
         p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(Math.min(a, b) * 0.014f);
-        p.setColor(0xFF34363C);
-        c.drawOval(r, p);
-        r.inset(Math.min(a, b) * 0.045f, Math.min(a, b) * 0.045f);
-        p.setStrokeWidth(Math.min(a, b) * 0.006f);
-        p.setColor(0xFF24262B);
-        c.drawOval(r, p);
-        p.setStyle(Paint.Style.FILL);
-        // Tečky minut a čísla hodin kolem okraje elipsy.
-        float base = Math.min(a, b);
+        p.setStrokeCap(Paint.Cap.ROUND);
         for (int i = 0; i < 60; i++) {
-            if (i % 5 == 0) continue;
-            float deg = i * 6f, e = edge(a, b, deg) * 0.9f;
-            double rad = Math.toRadians(deg);
-            p.setColor(0x66FFFFFF);
-            c.drawCircle(cx + (float) Math.sin(rad) * e, cy - (float) Math.cos(rad) * e, base * 0.009f, p);
+            boolean quarter = i % 15 == 0, hr = i % 5 == 0;
+            float deg = i * 6f, sw = d * (quarter ? 0.016f : hr ? 0.011f : 0.006f);
+            float len = d * (quarter ? 0.07f : hr ? 0.19f : 0.065f);
+            double a = Math.toRadians(deg);
+            float sx = (float) Math.sin(a), sy = (float) -Math.cos(a);
+            float k = rectEdge(hw, hh, deg) - sw / 2f;
+            p.setStrokeWidth(sw);
+            p.setColor(quarter ? 0xFFA0A0A0 : hr ? 0xFF8C8C8C : 0xFF5C5C5C);
+            c.drawLine(cx + sx * k, cy + sy * k, cx + sx * (k - len), cy + sy * (k - len), p);
         }
-        text(LIGHT, base * 0.15f, 0xFFFFFFFF, Paint.Align.CENTER);
-        for (int i = 1; i <= 12; i++) {
-            float deg = i * 30f, e = edge(a, b, deg) * 0.8f;
-            double rad = Math.toRadians(deg);
-            drawText(c, String.valueOf(i), cx + (float) Math.sin(rad) * e,
-                    cy - (float) Math.cos(rad) * e + base * 0.055f);
+        p.setStyle(Paint.Style.FILL);
+
+        // Čísla 12, 3, 6, 9 kousek za ryskou.
+        float gap = d * 0.12f;
+        text(COND, d * 0.155f, 0xFFFFFFFF, Paint.Align.CENTER);
+        t.setTextScaleX(NARROW);
+        t.getTextBounds("12", 0, 2, bounds);
+        c.drawText("12", cx, top + gap - bounds.top, t);
+        t.getTextBounds("6", 0, 1, bounds);
+        float sixTop = bottom - gap - bounds.height();
+        c.drawText("6", cx, bottom - gap - bounds.bottom, t);
+        t.getTextBounds("3", 0, 1, bounds);
+        float mid = cy - (bounds.top + bounds.bottom) / 2f, threeLeft = right - gap - bounds.width();
+        c.drawText("3", right - gap - bounds.width() / 2f, mid, t);
+        t.getTextBounds("9", 0, 1, bounds);
+        c.drawText("9", left + gap + bounds.width() / 2f, mid, t);
+
+        // Den vpravo od středu: zkratka červeně, číslo bíle.
+        updateDay();
+        float ds = d * 0.1f, x = cx + d * 0.08f, space = ds * 0.22f;
+        text(COND_REG, ds, RED, Paint.Align.LEFT);
+        t.setTextScaleX(NARROW);
+        float numW = t.measureText(dayNum);
+        t.setTypeface(COND);
+        float dateW = t.measureText(dayShort) + space + numW, room = threeLeft - d * 0.04f - x;
+        if (dateW > room) {   // úzký displej nebo dlouhá zkratka dne: zmenšit, ať nenarazí do trojky
+            ds *= room / dateW;
+            space *= room / dateW;
+            t.setTextSize(ds);
         }
-        // Uvnitř nahoře baterie, dole datum.
-        text(MEDIUM, base * 0.075f, accent, Paint.Align.CENTER);
-        drawText(c, weekday.toString().toUpperCase(Locale.getDefault()) + " · " + dayMonth, cx, cy + b * 0.45f, a * 1.1f);
-        text(TEXT, base * 0.06f, 0xB3FFFFFF, Paint.Align.CENTER);
-        drawInfo(c, cx, cy - b * 0.36f);
-        hands(c, cx, cy, a, b);
+        t.getTextBounds(dayShort, 0, dayShort.length(), bounds);
+        float dayBase = cy - (bounds.top + bounds.bottom) / 2f;
+        c.drawText(dayShort, x, dayBase, t);
+        x += t.measureText(dayShort) + space;
+        t.setTypeface(COND_REG);
+        t.setColor(0xFFFFFFFF);
+        c.drawText(dayNum, x, dayBase, t);
+
+        // Baterie a budík nenápadně šedě: na šířku vlevo od středu, na výšku mezi středem a šestkou.
+        text(TEXT, d * 0.042f, 0xFF8C8C8C, Paint.Align.CENTER);
+        if (land) drawInfo(c, cx - hw * 0.45f, cy + t.getTextSize() * 0.35f);
+        else drawInfo(c, cx, cy + (sixTop - cy) * 0.55f);
+
+        // Ručičky: tenký krček u středu, pak silná zaoblená lišta.
+        float hourDeg = (hour % 12 + minute / 60f) * 30f, minDeg = (minute + second / 60f) * 6f, secDeg = second * 6f;
+        stick(c, cx, cy, hourDeg, d * 0.07f, d * 0.275f, d * 0.027f, d);
+        stick(c, cx, cy, minDeg, d * 0.07f, d * 0.475f, d * 0.024f, d);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeWidth(d * 0.006f);
+        p.setColor(RED);
+        c.save();
+        c.rotate(secDeg, cx, cy);
+        c.drawLine(cx, cy + d * 0.1f, cx, cy - Math.min(d * 0.52f, rectEdge(hw, hh, secDeg) - d * 0.012f), p);
+        c.restore();
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(HAND);
+        c.drawCircle(cx, cy, d * 0.026f, p);
+        p.setColor(RED);
+        c.drawCircle(cx, cy, d * 0.016f, p);
+        p.setColor(HAND);
+        c.drawCircle(cx, cy, d * 0.007f, p);
+    }
+
+    /** Vzdálenost od středu k okraji obdélníku (poloosy hw, hh) ve směru úhlu od dvanáctky. */
+    private static float rectEdge(float hw, float hh, float deg) {
+        double a = Math.toRadians(deg);
+        double sx = Math.abs(Math.sin(a)), sy = Math.abs(Math.cos(a));
+        double k = Double.MAX_VALUE;
+        if (sx > 1e-6) k = hw / sx;
+        if (sy > 1e-6) k = Math.min(k, hh / sy);
+        return (float) k;
+    }
+
+    /** Ručička jako zaoblená lišta na tenkém krčku. */
+    private void stick(Canvas c, float cx, float cy, float deg, float neck, float len, float width, float d) {
+        c.save();
+        c.rotate(deg, cx, cy);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setColor(HAND);
+        p.setStrokeWidth(d * 0.006f);
+        c.drawLine(cx, cy, cx, cy - neck, p);
+        p.setStrokeWidth(width);
+        c.drawLine(cx, cy - neck - width / 2f, cx, cy - len + width / 2f, p);
+        c.restore();
+    }
+
+    /** Zkratka dne („ST“) a číslo dne, přepočítané jen při změně data. */
+    private void updateDay() {
+        int key = cal.get(Calendar.YEAR) * 400 + cal.get(Calendar.DAY_OF_YEAR);
+        if (key == dayKey) return;
+        dayKey = key;
+        String s = android.text.format.DateFormat.format("EEE", cal).toString().replace(".", "");
+        dayShort = s.toUpperCase(Locale.getDefault());
+        dayNum = String.valueOf(cal.get(Calendar.DAY_OF_MONTH));
     }
 }
