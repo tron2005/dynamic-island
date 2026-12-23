@@ -12,6 +12,29 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 
 ### Větší
 
+- **Spořič při nabíjení (jako StandBy)**: nápad uživatele, 23. 12. 2026. Telefon na nabíječce ukáže velký ostrůvek přes celou obrazovku. Uživatel teď používá aplikaci StandBy, ale ta se spouští nespolehlivě.
+  - *Proč StandBy startuje „jak chce“*: na Pixelu je to systémový spořič (screensaver). Android ho podle svého nastavení spustí jen tehdy, když displej při nabíjení zhasne sám od sebe. Po stisku tlačítka napájení ho nespustí a nejspíš ani tehdy, když je potlačené Always-on (třeba Večerka). Je to vidět v `dumpsys dreams`: `shouldRequestOnScreenTimeout=true` a `restrictions=[ambient_display_not_suppressed]`.
+  - *Spouštění podle našich pravidel*: když telefon nabíjí, leží naležato nebo stojí ve stojánku a zamkneš ho, ostrůvek spořič rozsvítí sám. Ostrůvek běží jako služba přístupnosti, a ta smí otevřít okno i z pozadí, takže Shizuku by nemělo být potřeba. Ověřit, jestli Android 17 dovolí přitom rozsvítit displej. Záloha přes Shizuku: `cmd dreams start-dreaming`. Navíc se ostrůvek nabídne i jako běžný systémový spořič, kdo chce systémová pravidla.
+  - *Co ukazuje* (stránky přejetím, samo přepíná):
+    - Hodiny, datum, baterie s odhadem, kdy bude nabito, další budík a událost.
+    - Hudba: velký obal nebo skin Deska či Kazeta, ovládání, volitelně text písně.
+    - Živé aktivity: minutka, navigace, trénink, doručení.
+    - Oznámení.
+  - *Soukromí oznámení*:
+    - Zamčený telefon: u zpráv, SMS a e-mailů jen „Nová zpráva · WhatsApp (2)“, celý text až po odemčení (obličejem nebo otiskem, spořič zůstane).
+    - Zpravodajství (aplikace z kategorie zprávy) ukáže titulky i zamčené.
+    - Ostatní podle systémové volby citlivého obsahu na zamčené obrazovce.
+    - Ověřovací kódy nikdy.
+    - V Aplikacích v ostrůvku jde u každé aplikace zvolit: celý text, jen že přišlo, nic.
+  - *Displej*:
+    - V noci tmavé a ztlumené (hodiny podle Jinak v noci).
+    - Obsah se každou minutu nepatrně posune, aby se OLED nevypaloval.
+    - Ostrůvek nahoře se mezitím schová, ať není dvakrát.
+  - *Postup*:
+    1. Hodiny, baterie a hudba se spouštěním.
+    2. Oznámení s pravidly soukromí.
+    3. Živé aktivity, noc, systémový spořič.
+
 - **Poznámky z ostrůvku**: rychle napsat poznámku nebo nahrát hlas. Nejdřív rozmyslet, jestli to do ostrůvku patří.
 
 ### Propojení s jinými aplikacemi
