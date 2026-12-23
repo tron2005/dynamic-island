@@ -2,6 +2,9 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.37.0 — 23 Dec 2026
+- HiLight rear light (Pixel 11 Pro, Pro XL and Pro Fold): the eight LEDs on the back show what the island shows. Notifications flash in the app's colour, incoming calls pulse green, alarms and timers orange, and plugging in the charger shows how full the battery is. Pick the effect (pulse, comet, rainbow) and brightness, and it stays dark at night. Needs Shizuku running and is off after install. → Features
+
 ## 1.36.0 — 23 Dec 2026
 - Tidier settings: Features and Look are split into smaller groups, like Live activities, Shape and motion or Font. A collapsed group shows what's inside; tap it to expand. → Look
 - Search settings: at the top of Overview, Features and Look, type for example “night” or “font” and the app takes you straight to the option and briefly highlights it.

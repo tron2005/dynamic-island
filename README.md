@@ -31,6 +31,7 @@ Texty jsou v `app/src/main/res/values/strings.xml` (angličtina, výchozí) a `v
 | **Animace lemu** | animovaný okraj kolem ostrůvku při novém oznámení, nabíjení nebo spuštění hudby a další skladbě: Thor (blesk), Neon (pulzující záře), Duha (obíhající barvy), Oheň (plamínky) a Polární záře; u Thora, Neonu a Ohně barva původní, podle tapety nebo jedna ze sedmi vlastních; volitelně i při zvonícím budíku a příchozím hovoru; výchozí je vypnuto | *Vzhled* → Animace lemu, tlačítko Vyzkoušet |
 | **Nastavení** | Funkce a Vzhled v menších skupinách (třeba Živé aktivity, Tvar a pohyb, Písmo), sbalená skupina ukáže, co v ní je; hledání nahoře na Přehledu, Funkcích a ve Vzhledu najde volbu podle názvu i popisu, i bez háčků a čárek | klepnutí na skupinu = rozbalit, klepnutí na výsledek hledání = dojet k volbě a zvýraznit ji |
 | **Pokročilé (Shizuku)** | volitelné, jen se [Shizuku](https://shizuku.rikka.app/): bez dvojitých oznámení (vypne systémová vyskakovací oznámení), hlídání služby ostrůvku, schování vybraných ikon stavového řádku, ověřovací kódy (Android 15+ je jinak ostrůvku skryje) a schování ostrůvku při stažené liště oznámení; Shizuku stačí jednou, pak to funguje i po restartu – jen schování při stažené liště potřebuje Shizuku spuštěnou | *Funkce* → úplně dole |
+| **Zadní světlo** | jen Pixel 11 Pro, Pro XL a Pro Fold, přes běžící Shizuku: osm diod na zádech bliká s ostrůvkem – oznámení barvou aplikace (jen když telefon nepoužíváš), příchozí hovor zeleně, budík a minutka oranžově, po připojení nabíječky stav baterie; efekt (pulz, kometa, duha), jas, v noci tma; diody svítí jen krátce, jinak je telefon sám zhasne | *Funkce* → Zadní světlo |
 | **Sluchátka a Bluetooth** | ikona sluchátek, reproduktoru nebo auta, název a baterie; upozornění na slabou baterii sluchátek (zapíná se v *Funkce*, zeptá se na povolení Bluetooth) | klepnutí / tah nahoru = zavřít |
 | **Svítilna** | žlutá ikona + „Zapnuto“, dokud svítí | klepnutí = vypnout |
 | **Systémové události** | režim zvonění, Nerušit, režim letadlo, slabá baterie, nabito, odpojení nabíječky, Wi-Fi, VPN, hotspot, instalace a aktualizace aplikací, kamera nebo mikrofon v použití (zelená / oranžová tečka); každou jde zapnout zvlášť | klepnutí / tah nahoru = zavřít |
@@ -153,6 +154,10 @@ bez ní už nepůjde vydat aktualizaci, kterou by telefon nainstaloval přes st�
 - `ShadeWatcher` – stažená lišta oznámení (Pokročilé): přes Shizuku čte ze systémového deníku jen záznam, které okno
   dostalo vstup („NotificationShade“), nic dalšího.
 - `Sport` – vzdálenost a tempo z textu oznámení sportovních aplikací při záznamu tréninku.
+- `HiLight` – zadní světlo Pixelu 11 Pro: přes Shizuku otevře u systémové služby světel (`lights`) sezení jen na
+  dobu efektu, posílá barvy osmi diod 25× za sekundu a pak sezení zase pustí; oznámení hlídají, aby světlo
+  nesvítilo víc než 3 minuty z 10. Zkouška bez odemykání: `adb shell dumpsys activity service
+  cz.dynamicisland/.IslandService hilight [pulse|comet|rainbow|battery|call|off]`.
 - `AudioViz` – volitelný vizualizér: síla pásem zvuku, který telefon přehrává (`Visualizer` na výstupu), nic se nenahrává.
 - `Lyrics` – volitelné texty písní z [LRCLIB](https://lrclib.net): stahují se až při rozbalení přehrávače a posílá se
   jen název písničky, interpret a délka. Je to jediná věc, kvůli které má aplikace přístup k internetu.

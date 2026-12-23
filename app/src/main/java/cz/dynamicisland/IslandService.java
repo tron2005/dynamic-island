@@ -258,9 +258,13 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 case Intent.ACTION_POWER_CONNECTED:
                     handler.removeCallbacks(showChargingRunnable);
                     handler.postDelayed(showChargingRunnable, 600);
+                    handler.removeCallbacks(hlCharging);
+                    handler.postDelayed(hlCharging, 700);
                     break;
                 case Intent.ACTION_POWER_DISCONNECTED:
                     handler.removeCallbacks(showChargingRunnable);
+                    handler.removeCallbacks(hlCharging);
+                    HiLight.stop(HiLight.LEVEL_CHARGING);
                     handler.removeCallbacks(chargingTimeout);
                     handler.removeCallbacks(chargeEstimate);
                     charging = false;
@@ -325,6 +329,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         }
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         prefs = Prefs.load(this);
+        HiLight.setLevel(prefs.hlLevel);
         updateKeyFilter();
         handler.post(() -> refreshPin(false));
         handler.post(this::restoreKeepAwake);
@@ -586,6 +591,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     public void onSharedPreferenceChanged(SharedPreferences sp, String key) {
         boolean hadBluetooth = prefs != null && prefs.bluetooth;
         prefs = Prefs.load(this);
+        HiLight.setLevel(prefs.hlLevel);
+        if (!prefs.hilight) HiLight.stopAll();
         if (Prefs.VOLUME.equals(key)) updateKeyFilter();
         if (Pin.isPinKey(key)) {
             // Špendlík se ukládá po několika klíčích – obnovit jednou, až budou všechny.
@@ -957,6 +964,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     private void updateState() {
+        hlSync();
         if (island == null) return;
         island.setPlayerStyle(prefs.playerSkin, prefs.artShape, prefs.playerBg, prefs.artLogo);
         island.setPlayerExtras(prefs.playerViz, prefs.playerTimeline == 1, prefs.playerColor, prefs.playerCustomColor);
@@ -1203,6 +1211,13 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     /** Stav pro ladění: adb shell dumpsys activity service cz.dynamicisland/.IslandService */
     @Override
     protected void dump(java.io.FileDescriptor fd, java.io.PrintWriter pw, String[] args) {
+        // Zkouška zadního světla bez odemykání: … IslandService hilight [pulse|comet|rainbow|battery|call|off]
+        if (args != null && args.length > 0 && "hilight".equals(args[0])) {
+            String what = args.length > 1 ? args[1] : "pulse";
+            handler.post(() -> hlDebug(what));
+            pw.println("zadní světlo: " + what + ", použitelné=" + HiLight.usable());
+            return;
+        }
         pw.println("popředí=" + foregroundPkg + " plocha=" + homePackage());
         pw.println("režim=" + (island != null ? island.getMode() : null)
                 + " spočítaný=" + (island != null && prefs != null ? computeMode() : null));
@@ -1218,6 +1233,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                     + " kalibrace=" + calibrating + " displej=" + screenOn);
             if (shade != null) pw.println(shade.debugState());
             pw.println(AudioViz.debugState() + " (volba=" + prefs.playerVizReal + " mikrofon=" + Permissions.mic(this) + ")");
+            pw.println(HiLight.debugState() + " (volba=" + prefs.hilight + ")");
         }
         pw.println("budík=" + prefs.alarms + " rozbalený=" + alarmOpen + " kalendář=" + prefs.calendar
                 + " předem=" + prefs.calendarLead + " min povolen=" + Permissions.calendar(this)
@@ -1288,6 +1304,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     void onNotificationPosted(NotifInfo n) {
         if (!n.test) RecentApps.note(this, n.packageName);   // i když je aplikace vypnutá, ať jde najít
+        hlNotification(n);
         if (!n.test && (!screenOn || isKeyguardLocked()) && prefs != null && prefs.enabled && prefs.notifications
                 && !prefs.noNotif.contains(n.packageName)) {
             missed.remove(n.key);                 // další zpráva ve stejném vlákně – na konec
@@ -1429,6 +1446,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             updateState();
             if (replacing) island.refreshSize();
             if (fresh && prefs.edgeOnCall && prefs.calls) playEdge(prefs.edgeStyle, 140);
+            if (fresh && prefs.hilight && prefs.hlCalls) {
+                HiLight.play(this, HiLight.pulse(HiLight.CALL_GREEN, 0, 1200), HiLight.LEVEL_CALL, 60_000);
+            }
         } else {
             if (incomingCall != null && incomingCall.key.equals(n.key)) incomingCall = null;
             boolean isNew = ongoingCall == null || !ongoingCall.key.equals(n.key);
@@ -1443,6 +1463,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (island == null) return;
         NotifInfo prev = live.put(n.key, n);   // u existujícího klíče zůstává původní pořadí
         if (n.alarm && (prev == null || !prev.alarm) && prefs.edgeOnAlarm) playEdge(prefs.edgeStyle, 200);
+        if (n.alarm && (prev == null || !prev.alarm) && prefs.hilight && prefs.hlAlarms) {
+            HiLight.play(this, HiLight.pulse(HiLight.ALARM_AMBER, 0, 900), HiLight.LEVEL_ALARM, 60_000);
+        }
         if (n.alarm && (prev == null || !prev.alarm)) {
             alarmOpen = true;                    // nově zvoní – rozbalit s tlačítky
             handler.removeCallbacks(collapseTimeout);
@@ -2071,6 +2094,59 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     // ------------------------------------------------------------------ nabíjení
+
+    // ------------------------------------------------------------------ zadní světlo (HiLight)
+
+    /** Hovor přijatý nebo odmítnutý, budík vypnutý: zadní světlo hned zhasne. */
+    private void hlSync() {
+        if (HiLight.playing(HiLight.LEVEL_CALL) && incomingCall == null) HiLight.stop(HiLight.LEVEL_CALL);
+        if (HiLight.playing(HiLight.LEVEL_ALARM)) {
+            boolean ringing = false;
+            for (NotifInfo n : live.values()) ringing |= n.alarm;
+            if (!ringing) HiLight.stop(HiLight.LEVEL_ALARM);
+        }
+    }
+
+    /** V noci (hodiny podle „Jinak v noci“) zadní světlo u oznámení a nabíjení mlčí. */
+    private boolean hlNight() {
+        if (prefs == null || !prefs.hlNight) return false;
+        int h = java.time.LocalTime.now().getHour();
+        return prefs.nightFrom > prefs.nightTo ? h >= prefs.nightFrom || h < prefs.nightTo
+                : h >= prefs.nightFrom && h < prefs.nightTo;
+    }
+
+    /** Oznámení: krátce bliknout barvou aplikace, ale jen když telefon zrovna nepoužíváš. */
+    private void hlNotification(NotifInfo n) {
+        if (prefs == null || !prefs.hilight || !prefs.hlNotif || n.test || n.system) return;
+        if (prefs.noNotif.contains(n.packageName)) return;     // aplikace bez oznámení v ostrůvku nebliká ani vzadu
+        if (screenOn && !isKeyguardLocked()) return;            // displej svítí a je odemčený: vidíš ho
+        if (hlNight()) return;
+        int color = prefs.appColorArgb(n.packageName);
+        if (color == 0) color = n.color;
+        if (color == 0) color = getColor(android.R.color.system_accent1_300);
+        HiLight.play(this, HiLight.notification(prefs.hlFx, HiLight.vivid(color), false), HiLight.LEVEL_NOTIF, 4000);
+    }
+
+    private void hlDebug(String what) {
+        if ("off".equals(what)) {
+            HiLight.stopAll();
+            return;
+        }
+        int accent = HiLight.vivid(getColor(android.R.color.system_accent1_300));
+        HiLight.Effect e = "comet".equals(what) ? HiLight.notification(HiLight.FX_COMET, accent, true)
+                : "rainbow".equals(what) ? HiLight.notification(HiLight.FX_RAINBOW, accent, true)
+                : "battery".equals(what) ? HiLight.battery(batteryLevel())
+                : "call".equals(what) ? HiLight.pulse(HiLight.CALL_GREEN, 0, 1200)
+                : HiLight.notification(HiLight.FX_PULSE, accent, true);
+        HiLight.play(this, e, HiLight.LEVEL_TEST, "call".equals(what) ? 8000 : 5000);
+    }
+
+    /** Připojená nabíječka: kolik diod z osmi svítí, tolik je nabito. */
+    private final Runnable hlCharging = () -> {
+        if (prefs == null || !prefs.hilight || !prefs.hlCharging || hlNight()) return;
+        int level = batteryLevel();
+        HiLight.play(this, HiLight.battery(level), HiLight.LEVEL_CHARGING, 5000);
+    };
 
     private void showCharging(boolean test) {
         if (island == null || (!test && (!prefs.charging || !screenOn))) return;

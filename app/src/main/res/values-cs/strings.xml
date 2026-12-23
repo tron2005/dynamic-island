@@ -822,4 +822,33 @@ Klepnutím ostrůvek rozbalíš, podržením otevřeš aplikaci a přejetím nah
     <string name="search_back">Zpět</string>
     <string name="search_empty">Nic jsem nenašel. Zkus jiné slovo, třeba noc, písmo nebo vibrace.</string>
     <string name="search_all">Všechny skupiny</string>
+
+    <!-- Zadní světlo HiLight (Pixel 11 Pro) -->
+    <string name="section_hilight">Zadní světlo</string>
+    <string name="group_hilight_sum">Diody na zádech blikají s ostrůvkem: oznámení, hovor, budík, nabíjení</string>
+    <string name="hilight_on">Zadní světlo HiLight</string>
+    <string name="hilight_on_sub">Osm diod na zadní straně ukáže totéž co ostrůvek: barvu aplikace u oznámení, hovor, budík a stav baterie. Hodí se, když telefon leží displejem dolů. Potřebuje běžící Shizuku.</string>
+    <string name="hilight_ready">Připraveno, světlo ovládá ostrůvek.</string>
+    <string name="hilight_not_running">Shizuku teď neběží, takže zadní světlo nesvítí. Po restartu telefonu ji je potřeba znovu spustit.</string>
+    <string name="hilight_need_shizuku">Zadní světlo ovládá ostrůvek přes Shizuku. Nejdřív ji výše v Pokročilém zapni a povol.</string>
+    <string name="hilight_failed">Zadní světlo se nerozsvítilo. Zkus Shizuku spustit znovu.</string>
+    <string name="hilight_notif">Oznámení</string>
+    <string name="hilight_notif_sub">Bliknou barvou aplikace, jen když telefon zrovna nepoužíváš. Barvu jde změnit v Aplikacích v ostrůvku.</string>
+    <string name="hilight_calls">Příchozí hovor</string>
+    <string name="hilight_calls_sub">Zeleně pulzují, dokud telefon zvoní.</string>
+    <string name="hilight_alarms">Budík a minutka</string>
+    <string name="hilight_alarms_sub">Oranžově pulzují, dokud budík nebo minutku nevypneš.</string>
+    <string name="hilight_charging">Nabíječka</string>
+    <string name="hilight_charging_sub">Po připojení ukážou stav baterie: kolik diod z osmi svítí, tolik je nabito.</string>
+    <string name="hilight_night">V noci nesvítit</string>
+    <string name="hilight_night_sub">Oznámení a nabíjení v noci mlčí, hodiny podle volby Jinak v noci. Hovor a budík svítí vždy.</string>
+    <string name="hilight_fx">Efekt u oznámení</string>
+    <string name="hilight_fx_pulse">Pulz</string>
+    <string name="hilight_fx_comet">Kometa</string>
+    <string name="hilight_fx_rainbow">Duha</string>
+    <string name="hilight_level">Jas</string>
+    <string name="hilight_low">Nízký</string>
+    <string name="hilight_mid">Střední</string>
+    <string name="hilight_high">Vysoký</string>
+    <string name="hilight_note">Diody smí svítit jen krátce: když svítí víc než polovinu z posledních 10 minut, telefon je sám zhasne. Jinou aplikaci na zadní světlo (třeba HiLight Studio) nech vypnutou, ať se nepřetahují.</string>
 </resources>

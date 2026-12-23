@@ -104,6 +104,17 @@ final class Prefs {
     static final String PLAYER_VIZ_REAL = "player_viz_real";
     /** Texty písní z LRCLIB pod rozbaleným přehrávačem (posílá název písničky na internet). */
     static final String PLAYER_LYRICS = "player_lyrics";
+    /** Zadní světlo HiLight (Pixel 11 Pro, přes Shizuku): hlavní vypínač a u čeho svítit. */
+    static final String HILIGHT = "hilight";
+    static final String HILIGHT_NOTIF = "hilight_notif";
+    static final String HILIGHT_CALLS = "hilight_calls";
+    static final String HILIGHT_CHARGING = "hilight_charging";
+    static final String HILIGHT_ALARMS = "hilight_alarms";
+    /** V noci (stejné hodiny jako „Jinak v noci“) nesvítit, kromě hovorů a budíku. */
+    static final String HILIGHT_NIGHT = "hilight_night";
+    /** Efekt oznámení: HiLight.FX_*; jas 0 nízký, 1 střední, 2 vysoký. */
+    static final String HILIGHT_FX = "hilight_fx";
+    static final String HILIGHT_LEVEL = "hilight_level";
     /** Animace lemu: styl (IslandGlow.OFF…) a kdy se spouští. */
     static final String EDGE_STYLE = "edge_style";
     /** Barva lemu: 0 původní, 1 podle tapety, 2 vlastní (EDGE_COLOR = index v IslandGlow.SWATCHES). */
@@ -203,7 +214,7 @@ final class Prefs {
     private static final Set<String> OFF_BY_DEFAULT = new HashSet<>(Arrays.asList(
             ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS, BLUETOOTH, CALENDAR, USE_SHIZUKU, ART_LOGO, VOLUME,
             UNLOCK_SUMMARY, UNLOCK_ANIM, AMBIENT_MUSIC, ART_GLOW, SHIZUKU_HIDE_ICONS, LOOK_NIGHT,
-            PLAYER_VIZ_REAL, PLAYER_LYRICS));
+            PLAYER_VIZ_REAL, PLAYER_LYRICS, HILIGHT));
 
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
     boolean hapticTouch, hapticCharging, hapticEvents;
@@ -214,6 +225,8 @@ final class Prefs {
     boolean lookNight, lookPress;
     boolean showOnLock, unlockSummary, unlockAnim, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService, shizukuOtp;
     boolean shizukuHideIcons, shizukuHideShade, playerVizReal, playerLyrics;
+    boolean hilight, hlNotif, hlCalls, hlCharging, hlAlarms, hlNight;
+    int hlFx, hlLevel;
     Set<String> hiddenIcons;
     int edgeColorMode, edgeColor;
     int calendarLead, edgeStyle, playerSkin, artShape, playerBg, playerViz, playerTimeline, playerColor, playerCustomColor;
@@ -398,6 +411,14 @@ final class Prefs {
         p.shizukuHideShade = b(s, SHIZUKU_HIDE_SHADE);
         p.playerVizReal = b(s, PLAYER_VIZ_REAL);
         p.playerLyrics = b(s, PLAYER_LYRICS);
+        p.hilight = b(s, HILIGHT) && HiLight.supported();
+        p.hlNotif = b(s, HILIGHT_NOTIF);
+        p.hlCalls = b(s, HILIGHT_CALLS);
+        p.hlCharging = b(s, HILIGHT_CHARGING);
+        p.hlAlarms = b(s, HILIGHT_ALARMS);
+        p.hlNight = b(s, HILIGHT_NIGHT);
+        p.hlFx = s.getInt(HILIGHT_FX, HiLight.FX_PULSE);
+        p.hlLevel = s.getInt(HILIGHT_LEVEL, 1);
         p.hiddenIcons = new HashSet<>(s.getStringSet(HIDDEN_ICONS, ShizukuSupport.ICON_DEFAULTS));
         p.noNotif = appSet(s, APPS_NO_NOTIF);
         p.noActivity = appSet(s, APPS_NO_ACTIVITY);

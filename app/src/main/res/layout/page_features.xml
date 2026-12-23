@@ -242,5 +242,19 @@
         <LinearLayout
             android:id="@+id/card_shizuku"
             style="@style/Card" />
+
+        <TextView
+            android:id="@+id/section_hilight"
+            style="@style/Section"
+            android:text="@string/section_hilight">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_hilight_sum" />
+        </TextView>
+
+        <LinearLayout
+            android:id="@+id/card_hilight"
+            style="@style/Card" />
     </LinearLayout>
 </ScrollView>

@@ -326,6 +326,7 @@ public class NotificationListener extends NotificationListenerService {
         i.when = n.when != 0 ? n.when : sbn.getPostTime();
         i.contentIntent = n.contentIntent;
         i.category = n.category;
+        i.color = n.color;
         i.progressMax = e.getInt(Notification.EXTRA_PROGRESS_MAX, 0);
         i.progress = e.getInt(Notification.EXTRA_PROGRESS, 0);
         i.indeterminate = e.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE);

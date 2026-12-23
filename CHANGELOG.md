@@ -2,6 +2,9 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.37.0 — 23. 12. 2026
+- Zadní světlo HiLight (Pixel 11 Pro, Pro XL a Pro Fold): osm diod na zádech telefonu ukáže totéž co ostrůvek. Oznámení bliknou barvou aplikace, příchozí hovor pulzuje zeleně, budík a minutka oranžově a po připojení nabíječky ukážou, kolik je nabito. Vybereš efekt (pulz, kometa, duha) a jas a v noci světlo mlčí. Potřebuje běžící Shizuku a po instalaci je vypnuté. → Funkce
+
 ## 1.36.0 — 23. 12. 2026
 - Přehlednější nastavení: Funkce a Vzhled jsou rozdělené do menších skupin, třeba Živé aktivity, Tvar a pohyb nebo Písmo. Sbalená skupina ukáže, co v ní najdeš, klepnutím ji rozbalíš. → Vzhled
 - Hledání v nastavení: nahoře na Přehledu, ve Funkcích a ve Vzhledu napíšeš třeba „noc“ nebo „písmo“ a aplikace tě dovede rovnou k volbě a krátce ji zvýrazní. Háčky a čárky psát nemusíš.

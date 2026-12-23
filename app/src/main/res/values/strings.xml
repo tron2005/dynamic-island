@@ -824,4 +824,33 @@ Tap the island to expand it, hold to open the app and swipe up to close it.</str
     <string name="search_back">Back</string>
     <string name="search_empty">Nothing found. Try another word, like night, font or vibration.</string>
     <string name="search_all">All groups</string>
+
+    <!-- HiLight rear light (Pixel 11 Pro) -->
+    <string name="section_hilight">Rear light</string>
+    <string name="group_hilight_sum">The LEDs on the back flash with the island: notifications, calls, alarms, charging</string>
+    <string name="hilight_on">HiLight rear light</string>
+    <string name="hilight_on_sub">The eight LEDs on the back show what the island shows: the app colour for notifications, calls, alarms and the battery level. Handy when the phone lies face down. Needs Shizuku running.</string>
+    <string name="hilight_ready">Ready, the island controls the light.</string>
+    <string name="hilight_not_running">Shizuku isn\'t running right now, so the rear light stays off. After a phone restart it has to be started again.</string>
+    <string name="hilight_need_shizuku">The island controls the rear light through Shizuku. Turn it on and allow it in Advanced above first.</string>
+    <string name="hilight_failed">The rear light didn\'t turn on. Try starting Shizuku again.</string>
+    <string name="hilight_notif">Notifications</string>
+    <string name="hilight_notif_sub">Flash in the app\'s colour, only when you\'re not using the phone. The colour can be changed in Apps in the island.</string>
+    <string name="hilight_calls">Incoming call</string>
+    <string name="hilight_calls_sub">Pulse green while the phone rings.</string>
+    <string name="hilight_alarms">Alarm and timer</string>
+    <string name="hilight_alarms_sub">Pulse orange until you turn the alarm or timer off.</string>
+    <string name="hilight_charging">Charger</string>
+    <string name="hilight_charging_sub">When plugged in, show the battery level: as many of the eight LEDs light up as the battery is charged.</string>
+    <string name="hilight_night">Stay dark at night</string>
+    <string name="hilight_night_sub">Notifications and charging stay dark at night, hours as in Different at night. Calls and alarms always light up.</string>
+    <string name="hilight_fx">Notification effect</string>
+    <string name="hilight_fx_pulse">Pulse</string>
+    <string name="hilight_fx_comet">Comet</string>
+    <string name="hilight_fx_rainbow">Rainbow</string>
+    <string name="hilight_level">Brightness</string>
+    <string name="hilight_low">Low</string>
+    <string name="hilight_mid">Medium</string>
+    <string name="hilight_high">High</string>
+    <string name="hilight_note">The LEDs may only light briefly: if they are on for more than half of the last 10 minutes, the phone turns them off itself. Keep other rear-light apps (such as HiLight Studio) off so they don\'t fight over it.</string>
 </resources>

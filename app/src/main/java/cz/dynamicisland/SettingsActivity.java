@@ -60,6 +60,7 @@ public class SettingsActivity extends Activity {
             ShizukuSupport.syncOtpAsync(this, this::refreshShizuku);
         }
         if (Prefs.HIDDEN_ICONS.equals(key) && this.iconsSummary != null) refreshIconsSummary();
+        if (Prefs.HILIGHT.equals(key)) refreshHiLight();
         if (Prefs.USE_SHIZUKU.equals(key) || Prefs.SHIZUKU_NO_HEADSUP.equals(key)
                 || Prefs.SHIZUKU_KEEP_SERVICE.equals(key) || Prefs.SHIZUKU_OTP.equals(key)
                 || Prefs.SHIZUKU_HIDE_ICONS.equals(key) || Prefs.HIDDEN_ICONS.equals(key)
@@ -74,6 +75,9 @@ public class SettingsActivity extends Activity {
     // Pokročilé (Shizuku)
     private View shizukuBody;
     private TextView shizukuStatus, shizukuNote, shizukuRunning, shizukuOtpState, iconsSummary;
+    private View hilightBody;
+    private TextView hilightState;
+    private Button hilightOpen;
     private Button shizukuAction;
     private final List<View> shizukuFeatureRows = new ArrayList<>();
     private int shizukuState = -1;
@@ -253,6 +257,7 @@ public class SettingsActivity extends Activity {
         setupGestures();
         setupPlayer();
         setupShizuku();
+        setupHiLight();
         setupEdge();
 
         // Dřívější karta Chování ve skupinách: kdy se ukazuje, vibrace, tvar a pohyb, písmo, pozadí a obrys.
@@ -1180,6 +1185,96 @@ public class SettingsActivity extends Activity {
         for (View row : shizukuFeatureRows) row.setAlpha(ready ? 1f : 0.4f);
         shizukuNote.setVisibility(ready ? View.GONE : View.VISIBLE);
         refreshOtpState(ready);
+        refreshHiLight();
+    }
+
+    /** Zadní světlo HiLight (jen Pixel 11 Pro): hlavní vypínač, u čeho svítit, efekt, jas a zkouška. */
+    private void setupHiLight() {
+        ViewGroup card = findViewById(R.id.card_hilight);
+        View section = findViewById(R.id.section_hilight);
+        if (!HiLight.supported()) {
+            ((ViewGroup) card.getParent()).removeView(card);
+            ((ViewGroup) section.getParent()).removeView(section);
+            return;
+        }
+        // Bez Shizuku se diody ovládat nedají: zapnout až po jejím povolení výše.
+        Rows.Guard shizuku = on -> {
+            if (!on || (sp.getBoolean(Prefs.USE_SHIZUKU, false) && ShizukuSupport.state(this) == ShizukuSupport.READY)) {
+                return true;
+            }
+            Toast.makeText(this, R.string.hilight_need_shizuku, Toast.LENGTH_LONG).show();
+            return false;
+        };
+        switchRefreshers.add(Rows.addSwitch(this, sp, card, Prefs.HILIGHT, R.string.hilight_on, R.string.hilight_on_sub,
+                shizuku));
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        card.addView(body);
+        hilightBody = body;
+        hilightState = new TextView(this, null, 0, R.style.RowSubtitle);
+        hilightState.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 4));
+        body.addView(hilightState);
+        hilightOpen = new Button(this, null, 0, R.style.TonalButton);
+        hilightOpen.setText(R.string.shizuku_open);
+        hilightOpen.setOnClickListener(v -> openShizuku());
+        body.addView(hilightOpen, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        switchRefreshers.add(Rows.addSwitch(this, sp, body, Prefs.HILIGHT_NOTIF, R.string.hilight_notif,
+                R.string.hilight_notif_sub));
+        switchRefreshers.add(Rows.addSwitch(this, sp, body, Prefs.HILIGHT_CALLS, R.string.hilight_calls,
+                R.string.hilight_calls_sub));
+        switchRefreshers.add(Rows.addSwitch(this, sp, body, Prefs.HILIGHT_ALARMS, R.string.hilight_alarms,
+                R.string.hilight_alarms_sub));
+        switchRefreshers.add(Rows.addSwitch(this, sp, body, Prefs.HILIGHT_CHARGING, R.string.hilight_charging,
+                R.string.hilight_charging_sub));
+        switchRefreshers.add(Rows.addSwitch(this, sp, body, Prefs.HILIGHT_NIGHT, R.string.hilight_night,
+                R.string.hilight_night_sub));
+        lookRow(body, R.string.hilight_fx, Prefs.HILIGHT_FX, HiLight.FX_PULSE, this::testHiLight,
+                R.string.hilight_fx_pulse, R.string.hilight_fx_comet, R.string.hilight_fx_rainbow);
+        lookRow(body, R.string.hilight_level, Prefs.HILIGHT_LEVEL, 1, this::testHiLight,
+                R.string.hilight_low, R.string.hilight_mid, R.string.hilight_high);
+        Button test = new Button(this, null, 0, R.style.TonalButton);
+        test.setText(R.string.edge_test);
+        test.setOnClickListener(v -> testHiLight());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Ui.dp(this, 12);
+        body.addView(test, lp);
+        TextView note = new TextView(this, null, 0, R.style.RowSubtitle);
+        note.setText(R.string.hilight_note);
+        note.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 4));
+        body.addView(note);
+        refreshHiLight();
+    }
+
+    private void refreshHiLight() {
+        if (hilightBody == null) return;
+        boolean on = sp.getBoolean(Prefs.HILIGHT, false);
+        hilightBody.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (!on) return;
+        boolean running = ShizukuSupport.running(), ok = ShizukuSupport.permitted();
+        hilightState.setText(ok ? R.string.hilight_ready : running ? R.string.hilight_need_shizuku
+                : R.string.hilight_not_running);
+        hilightState.setTextColor(getColor(ok ? R.color.ok : R.color.text_secondary));
+        hilightOpen.setVisibility(!running && ShizukuSupport.installed(this) ? View.VISIBLE : View.GONE);
+    }
+
+    /** Krátce přehraje efekt oznámení se zvoleným jasem (o kolo déle, ať je čas otočit telefon). */
+    private void testHiLight() {
+        if (!HiLight.usable()) {
+            Toast.makeText(this, ShizukuSupport.running() ? R.string.hilight_need_shizuku : R.string.hilight_not_running,
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        HiLight.setLevel(sp.getInt(Prefs.HILIGHT_LEVEL, 1));
+        int color = HiLight.vivid(getColor(android.R.color.system_accent1_300));
+        HiLight.play(this, HiLight.notification(sp.getInt(Prefs.HILIGHT_FX, HiLight.FX_PULSE), color, true),
+                HiLight.LEVEL_TEST, 5000);
+        hilightState.postDelayed(() -> {
+            if (!isDestroyed() && HiLight.error() != null) {
+                Toast.makeText(this, R.string.hilight_failed, Toast.LENGTH_LONG).show();
+            }
+        }, 900);
     }
 
     /** Pod volbou Ověřovací kódy jedna věta: odemčené, odemykám, nebo co je potřeba. */
