@@ -175,6 +175,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     /** Adresa zařízení, jehož připojení právě ukazuje pilulka (aby se do ní doplnila baterie). */
     private String btShowing;
     private boolean screenOn = true;
+    /** Běží systémový spořič obrazovky (displej při nabíjení zhasl sám, místo zhasnutí spořič). */
+    private boolean dreaming;
     private String foregroundPkg, homePkg;
     private final Map<String, Boolean> activityCache = new HashMap<>();
 
@@ -249,6 +251,15 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                     updateState();
                     handler.removeCallbacks(standbyCheck);
                     handler.postDelayed(standbyCheck, 500);
+                    break;
+                case Intent.ACTION_DREAMING_STARTED:
+                    // Displej na nabíječce zhasl sám a Android pustil systémový spořič: náš má přednost.
+                    dreaming = true;
+                    handler.removeCallbacks(standbyCheck);
+                    handler.postDelayed(standbyCheck, 800);
+                    break;
+                case Intent.ACTION_DREAMING_STOPPED:
+                    dreaming = false;
                     break;
                 case Intent.ACTION_SCREEN_ON:
                 case Intent.ACTION_USER_PRESENT:
@@ -347,6 +358,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         IntentFilter f = new IntentFilter();
         f.addAction(Intent.ACTION_SCREEN_ON);
         f.addAction(Intent.ACTION_SCREEN_OFF);
+        f.addAction(Intent.ACTION_DREAMING_STARTED);
+        f.addAction(Intent.ACTION_DREAMING_STOPPED);
         f.addAction(Intent.ACTION_USER_PRESENT);
         f.addAction(Intent.ACTION_POWER_CONNECTED);
         f.addAction(Intent.ACTION_POWER_DISCONNECTED);
@@ -1259,6 +1272,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             if (shade != null) pw.println(shade.debugState());
             pw.println(AudioViz.debugState() + " (volba=" + prefs.playerVizReal + " mikrofon=" + Permissions.mic(this) + ")");
             pw.println(HiLight.debugState() + " (volba=" + prefs.hilight + ")");
+            pw.println("spořič: zapnutý=" + prefs.standby + " kdy=" + prefs.standbyWhen + " otevřený="
+                    + StandbyActivity.open() + " vidět=" + StandbyActivity.visible() + " nabíječka=" + batteryPlugged
+                    + " systémový spořič=" + dreaming);
         }
         pw.println("budík=" + prefs.alarms + " rozbalený=" + alarmOpen + " kalendář=" + prefs.calendar
                 + " předem=" + prefs.calendarLead + " min povolen=" + Permissions.calendar(this)
@@ -2140,7 +2156,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
      */
     private final Runnable standbyCheck = () -> {
         if (prefs == null || !prefs.standby || !batteryPlugged || StandbyActivity.open()) return;
-        if (screenOn && !isKeyguardLocked()) return;            // telefon právě používáš
+        if (screenOn && !dreaming && !isKeyguardLocked()) return;   // telefon právě používáš
         if (incomingCall != null || ongoingCall != null) return;
         for (NotifInfo n : live.values()) if (n.alarm) return;
         if (prefs.standbyWhen == StandbyActivity.WHEN_ALWAYS) {

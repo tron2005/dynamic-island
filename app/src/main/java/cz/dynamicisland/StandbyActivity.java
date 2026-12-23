@@ -578,6 +578,8 @@ public class StandbyActivity extends Activity {
             if (n[0] > 0) {
                 float x = Math.abs(sum[0] / n[0]), y = Math.abs(sum[1] / n[0]), z = Math.abs(sum[2] / n[0]);
                 result = x > 4.5f && x > y + 1.5f && z < 8.5f;
+                android.util.Log.d("DynamicIsland", String.format(Locale.ROOT,
+                        "spořič: poloha x=%.1f y=%.1f z=%.1f", sum[0] / n[0], sum[1] / n[0], sum[2] / n[0]));
             }
             if (wl != null && wl.isHeld()) wl.release();
             done.accept(result);
