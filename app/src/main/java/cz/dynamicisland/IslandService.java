@@ -2138,7 +2138,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 : "battery".equals(what) ? HiLight.battery(batteryLevel())
                 : "call".equals(what) ? HiLight.pulse(HiLight.CALL_GREEN, 0, 1200)
                 : HiLight.notification(HiLight.FX_PULSE, accent, true);
-        HiLight.play(this, e, HiLight.LEVEL_TEST, "call".equals(what) ? 8000 : 5000);
+        HiLight.play(this, e, HiLight.LEVEL_TEST, 8000);
     }
 
     /** Připojená nabíječka: kolik diod z osmi svítí, tolik je nabito. */

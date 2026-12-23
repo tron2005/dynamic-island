@@ -1269,7 +1269,7 @@ public class SettingsActivity extends Activity {
         HiLight.setLevel(sp.getInt(Prefs.HILIGHT_LEVEL, 1));
         int color = HiLight.vivid(getColor(android.R.color.system_accent1_300));
         HiLight.play(this, HiLight.notification(sp.getInt(Prefs.HILIGHT_FX, HiLight.FX_PULSE), color, true),
-                HiLight.LEVEL_TEST, 5000);
+                HiLight.LEVEL_TEST, 8000);
         hilightState.postDelayed(() -> {
             if (!isDestroyed() && HiLight.error() != null) {
                 Toast.makeText(this, R.string.hilight_failed, Toast.LENGTH_LONG).show();

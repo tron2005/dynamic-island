@@ -396,9 +396,9 @@ final class HiLight {
         };
     }
 
-    /** Efekt oznámení podle volby uživatele; při zkoušce o kolo déle, ať je čas otočit telefon. */
+    /** Efekt oznámení podle volby uživatele; zkouška trvá asi 6 s, ať je čas otočit telefon. */
     static Effect notification(int style, int rgb, boolean longer) {
-        int n = longer ? 3 : 2;
+        int n = longer ? 6 : 2;
         return style == FX_COMET ? comet(rgb, n, 900) : style == FX_RAINBOW ? rainbow(n * 1100L)
                 : pulse(rgb, n, 1100);
     }
