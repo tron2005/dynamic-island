@@ -12,6 +12,14 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 
 ### Větší
 
+- **Zadní světlo HiLight (Pixel 11 Pro, Pro XL a Pro Fold)**: ostrůvek „na zádech“. Když telefon leží displejem dolů nebo má zhasnutý displej, zadní světlo krátce ukáže to, co by ukázal ostrůvek, ve stejných barvách. Nápad uživatele (23. 12. 2026), zatím jen promyšlený:
+  - *Co by ukazovalo*: příchozí hovor (zelené pulzování po dobu zvonění), nové oznámení (krátké rozsvícení v barvě aplikace podle Voleb aplikací), doběhlá minutka nebo budík, připojení nabíječky (stav baterie jako počet rozsvícených diod z osmi), dokončené stahování nebo doručení.
+  - *Jak*: přes Shizuku jako aplikace HiLight Studio. Systémová služba světel (`lights`) na Pixelu ukazuje 8 diod (id 1–8) a otevřít ji smí jen shell. Shizuku proto musí běžet, stejně jako u schování při stažené liště.
+  - *Omezení*: světlo samo zhasne, když svítilo víc než polovinu posledních 10 minut. Proto jen krátké signály, žádné trvalé svícení ani vizualizér. Kvůli tomu i nízký jas, v noci a při Nerušit nic.
+  - *Soužití s HiLight Studio*: ostrůvek by si světlo bral s nízkou prioritou, takže jiná aplikace má přednost. Když je HiLight Studio nainstalované, upozorní, ať se nekryjí stejné události.
+  - *Nastavení*: v Pokročilém (Shizuku), po instalaci vypnuté, s tlačítkem Vyzkoušet. Na jiných telefonech se vůbec neukáže.
+  - *Riziko*: rozhraní není veřejné a Google ho může v aktualizaci změnit, ověřit jde jen na Pixelu 11 Pro.
+
 - **Poznámky z ostrůvku**: rychle napsat poznámku nebo nahrát hlas. Nejdřív rozmyslet, jestli to do ostrůvku patří.
 
 ### Propojení s jinými aplikacemi
