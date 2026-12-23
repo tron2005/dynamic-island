@@ -3,7 +3,10 @@
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
 ## 1.38.0 — 23. 12. 2026
-- Spořič při nabíjení: když telefon na nabíječce zamkneš a leží naležato (třeba ve stojánku), rozsvítí se velké hodiny s datem, baterií a časem nabití, dalším budíkem a hudbou. Hudbu ovládáš i bez odemčení, v noci je všechno tmavě červené a ztlumené. Odejdeš přejetím nahoru, otočením na výšku nebo odpojením nabíječky, podruhé tlačítkem napájení displej zhasneš. Po instalaci je vypnutý. → Funkce
+- Spořič při nabíjení: když telefon na nabíječce zamkneš nebo sám zhasne, rozsvítí se velké hodiny s datem, baterií a časem nabití a dalším budíkem. Spustí se i na telefonu, který leží na stole (otočí se na šířku), a převezme i systémový spořič. Hudbu ovládáš bez odemčení, v noci je všechno tmavě červené a ztlumené. Odejdeš přejetím nahoru, odemčením nebo odpojením nabíječky. Po instalaci je vypnutý. → Funkce
+- Sedm vzhledů hodin: jednoduché, digitální déšť, sci-fi panel, digitálky, překlápěcí a ručičkové kulaté i oválné. Vybereš je v nastavení podle živých náhledů, ve spořiči je přepneš přejetím do strany. → Funkce
+- Velký přehrávač: když hraje hudba, spořič ukáže přehrávač přes celou obrazovku ve stejném vzhledu jako ostrůvek (Výchozí, Retro, Kazeta, Deska) včetně tvaru obalu, pozadí a barvy. Přejetím do strany přepneš na hodiny, štítkem s písničkou dole zpátky.
+
 
 ## 1.37.0 — 23. 12. 2026
 - Zadní světlo HiLight (Pixel 11 Pro, Pro XL a Pro Fold): osm diod na zádech telefonu ukáže totéž co ostrůvek. Oznámení bliknou barvou aplikace, příchozí hovor pulzuje zeleně, budík a minutka oranžově a po připojení nabíječky ukážou, kolik je nabito. Vybereš efekt (pulz, kometa, duha) a jas a v noci světlo mlčí. Potřebuje běžící Shizuku a po instalaci je vypnuté. → Funkce

@@ -109,6 +109,8 @@ final class Prefs {
     static final String STANDBY = "standby";
     static final String STANDBY_WHEN = "standby_when";
     static final String STANDBY_NIGHT = "standby_night";
+    /** Vzhled hodin spořiče: StandbyClock.SIMPLE…OVAL. */
+    static final String STANDBY_CLOCK = "standby_clock";
     static final String HILIGHT = "hilight";
     static final String HILIGHT_NOTIF = "hilight_notif";
     static final String HILIGHT_CALLS = "hilight_calls";
@@ -232,7 +234,7 @@ final class Prefs {
     boolean hilight, hlNotif, hlCalls, hlCharging, hlAlarms, hlNight;
     int hlFx, hlLevel;
     boolean standby, standbyNight;
-    int standbyWhen;
+    int standbyWhen, standbyClock;
     Set<String> hiddenIcons;
     int edgeColorMode, edgeColor;
     int calendarLead, edgeStyle, playerSkin, artShape, playerBg, playerViz, playerTimeline, playerColor, playerCustomColor;
@@ -418,7 +420,8 @@ final class Prefs {
         p.playerVizReal = b(s, PLAYER_VIZ_REAL);
         p.playerLyrics = b(s, PLAYER_LYRICS);
         p.standby = b(s, STANDBY);
-        p.standbyWhen = s.getInt(STANDBY_WHEN, StandbyActivity.WHEN_LANDSCAPE);
+        p.standbyWhen = s.getInt(STANDBY_WHEN, StandbyActivity.WHEN_ALWAYS);
+        p.standbyClock = s.getInt(STANDBY_CLOCK, StandbyClock.SIMPLE);
         p.standbyNight = b(s, STANDBY_NIGHT);
         p.hilight = b(s, HILIGHT) && HiLight.supported();
         p.hlNotif = b(s, HILIGHT_NOTIF);

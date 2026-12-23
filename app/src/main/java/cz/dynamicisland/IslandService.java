@@ -1244,14 +1244,26 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             handler.post(() -> {
                 if ("standby-check".equals(what)) standbyCheck.run();
                 else if ("standby-tilt".equals(what)) {
-                    StandbyActivity.checkLandscape(this, l -> Log.d(TAG, "spořič: naležato=" + l));
+                    StandbyActivity.checkPose(this, pose -> Log.d(TAG, "spořič: poloha=" + pose));
                 }
                 else if ("standby-close".equals(what)) StandbyActivity.close();
-                else if ("standby-land".equals(what)) {         // na šířku s ukázkovou hudbou (rozložení)
-                    testMedia();
-                    startActivity(new Intent(this, StandbyActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            .putExtra(StandbyActivity.EXTRA_TEST, true).putExtra(StandbyActivity.EXTRA_LAND, true));
-                } else launchStandby("standby-test".equals(what));
+                else if (what.startsWith("standby-land") || what.startsWith("standby-port")
+                        || what.startsWith("standby-night")) {
+                    // Zkouška rozložení: …-clock = bez hudby, …-skin-N = ukázková hudba ve skinu N.
+                    if (!what.endsWith("-clock")) testMedia();
+                    int at = what.indexOf("-skin-");
+                    int skin = at >= 0 ? Integer.parseInt(what.substring(at + "-skin-".length())) : -1;
+                    Intent si = new Intent(this, StandbyActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            .putExtra(StandbyActivity.EXTRA_TEST, true).putExtra(StandbyActivity.EXTRA_SKIN, skin);
+                    if (what.startsWith("standby-port")) si.putExtra(StandbyActivity.EXTRA_PORT, true);
+                    else si.putExtra(StandbyActivity.EXTRA_LAND, true);
+                    if (what.startsWith("standby-night")) si.putExtra(StandbyActivity.EXTRA_NIGHT, true);
+                    startActivity(si);
+                } else if (what.startsWith("standby-style-")) {  // zvolit vzhled hodin (číslo)
+                    Prefs.sp(this).edit().putInt(Prefs.STANDBY_CLOCK,
+                            Integer.parseInt(what.substring("standby-style-".length()))).apply();
+                    StandbyActivity.close();
+                } else launchStandby("standby-test".equals(what), StandbyActivity.POSE_UNKNOWN);
             });
             pw.println("spořič: " + what);
             return;
@@ -1272,7 +1284,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             if (shade != null) pw.println(shade.debugState());
             pw.println(AudioViz.debugState() + " (volba=" + prefs.playerVizReal + " mikrofon=" + Permissions.mic(this) + ")");
             pw.println(HiLight.debugState() + " (volba=" + prefs.hilight + ")");
-            pw.println("spořič: zapnutý=" + prefs.standby + " kdy=" + prefs.standbyWhen + " otevřený="
+            pw.println("spořič: zapnutý=" + prefs.standby + " kdy=" + prefs.standbyWhen + " hodiny=" + prefs.standbyClock + " otevřený="
                     + StandbyActivity.open() + " vidět=" + StandbyActivity.visible() + " nabíječka=" + batteryPlugged
                     + " systémový spořič=" + dreaming);
         }
@@ -2151,29 +2163,33 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     /**
-     * Zhasnutý nebo zamčený telefon na nabíječce: otevřít spořič. U volby Naležato jen když telefon stojí
-     * nebo leží na šířku. Při hovoru a zvonícím budíku nic.
+     * Zhasnutý nebo zamčený telefon na nabíječce (nebo se právě spustil systémový spořič): otevřít náš spořič.
+     * Displejem dolů nikdy; u volby „Jen ve stojánku“ ne naplocho na stole. Při hovoru a zvonícím budíku nic.
      */
     private final Runnable standbyCheck = () -> {
-        if (prefs == null || !prefs.standby || !batteryPlugged || StandbyActivity.open()) return;
-        if (screenOn && !dreaming && !isKeyguardLocked()) return;   // telefon právě používáš
-        if (incomingCall != null || ongoingCall != null) return;
-        for (NotifInfo n : live.values()) if (n.alarm) return;
-        if (prefs.standbyWhen == StandbyActivity.WHEN_ALWAYS) {
-            launchStandby(false);
-            return;
-        }
-        StandbyActivity.checkLandscape(this, landscape -> {
-            if (landscape) launchStandby(false);
-            Log.d(TAG, "spořič: naležato=" + landscape);
+        if (!standbyAllowed()) return;
+        StandbyActivity.checkPose(this, pose -> {
+            Log.d(TAG, "spořič: poloha=" + pose + " kdy=" + (prefs != null ? prefs.standbyWhen : -1));
+            if (pose == StandbyActivity.POSE_FACE_DOWN) return;
+            if (prefs == null || prefs.standbyWhen == StandbyActivity.WHEN_STAND && pose == StandbyActivity.POSE_FLAT) return;
+            if (standbyAllowed()) launchStandby(false, pose);   // mezitím jsi ho mohl odemknout nebo odpojit
         });
     };
 
-    private void launchStandby(boolean test) {
+    private boolean standbyAllowed() {
+        if (prefs == null || !prefs.standby || !batteryPlugged || StandbyActivity.open()) return false;
+        if (screenOn && !dreaming && !isKeyguardLocked()) return false;   // telefon právě používáš
+        if (incomingCall != null || ongoingCall != null) return false;
+        for (NotifInfo n : live.values()) if (n.alarm) return false;
+        return true;
+    }
+
+    private void launchStandby(boolean test, int pose) {
         if (StandbyActivity.open()) return;
         try {
             startActivity(new Intent(this, StandbyActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                    | Intent.FLAG_ACTIVITY_NO_ANIMATION).putExtra(StandbyActivity.EXTRA_TEST, test));
+                    | Intent.FLAG_ACTIVITY_NO_ANIMATION).putExtra(StandbyActivity.EXTRA_TEST, test)
+                    .putExtra(StandbyActivity.EXTRA_POSE, pose));
         } catch (Exception e) {
             Log.w(TAG, "spořič se neotevřel", e);
         }

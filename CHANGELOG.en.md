@@ -3,7 +3,10 @@
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
 ## 1.38.0 — 23 Dec 2026
-- Charging screen: lock the phone on the charger while it lies sideways (in a stand, for example) and a big clock appears with the date, battery and time until full, the next alarm and music. Music controls work without unlocking, and at night everything turns dark red and dim. Leave by swiping up, turning the phone upright or unplugging; press the power button again to turn the screen off. Off after install. → Features
+- Charging screen: lock the phone on the charger, or let it turn off by itself, and a big clock appears with the date, battery and time until full, and the next alarm. It also starts when the phone lies flat on a table (it turns sideways) and takes over from the system screen saver. Music controls work without unlocking, and at night everything turns dark red and dim. Leave by swiping up, unlocking or unplugging. Off after install. → Features
+- Seven clock styles: simple, digital rain, sci-fi panel, digital, flip, and hands on a round or oval face. Pick one from live previews in settings, or swipe sideways on the charging screen. → Features
+- Big player: when music plays, the charging screen shows a full-screen player in the same style as the island (Default, Retro, Cassette, Vinyl), including the art shape, background and colour. Swipe sideways for the clock, tap the song label at the bottom to go back.
+
 
 ## 1.37.0 — 23 Dec 2026
 - HiLight rear light (Pixel 11 Pro, Pro XL and Pro Fold): the eight LEDs on the back show what the island shows. Notifications flash in the app's colour, incoming calls pulse green, alarms and timers orange, and plugging in the charger shows how full the battery is. Pick the effect (pulse, comet, rainbow) and brightness, and it stays dark at night. Needs Shizuku running and is off after install. → Features

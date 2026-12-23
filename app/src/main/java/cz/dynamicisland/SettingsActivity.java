@@ -61,7 +61,7 @@ public class SettingsActivity extends Activity {
         }
         if (Prefs.HIDDEN_ICONS.equals(key) && this.iconsSummary != null) refreshIconsSummary();
         if (Prefs.HILIGHT.equals(key)) refreshHiLight();
-        if (Prefs.STANDBY.equals(key)) refreshStandby();
+        if (Prefs.STANDBY.equals(key) || Prefs.STANDBY_CLOCK.equals(key)) refreshStandby();
         if (Prefs.USE_SHIZUKU.equals(key) || Prefs.SHIZUKU_NO_HEADSUP.equals(key)
                 || Prefs.SHIZUKU_KEEP_SERVICE.equals(key) || Prefs.SHIZUKU_OTP.equals(key)
                 || Prefs.SHIZUKU_HIDE_ICONS.equals(key) || Prefs.HIDDEN_ICONS.equals(key)
@@ -1259,8 +1259,13 @@ public class SettingsActivity extends Activity {
         body.setOrientation(LinearLayout.VERTICAL);
         card.addView(body);
         standbyBody = body;
-        lookRow(body, R.string.standby_when, Prefs.STANDBY_WHEN, StandbyActivity.WHEN_LANDSCAPE, () -> { },
-                R.string.standby_when_land, R.string.standby_when_always);
+        addClockPicker(body);
+        TextView playerNote = new TextView(this, null, 0, R.style.RowSubtitle);
+        playerNote.setText(R.string.standby_player_note);
+        playerNote.setPadding(0, Ui.dp(this, 10), 0, Ui.dp(this, 4));
+        body.addView(playerNote);
+        lookRow(body, R.string.standby_when, Prefs.STANDBY_WHEN, StandbyActivity.WHEN_ALWAYS, () -> { },
+                R.string.standby_when_always, R.string.standby_when_stand);
         TextView whenNote = new TextView(this, null, 0, R.style.RowSubtitle);
         whenNote.setText(R.string.standby_when_note);
         whenNote.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 4));
@@ -1295,6 +1300,97 @@ public class SettingsActivity extends Activity {
 
     private void refreshStandby() {
         if (standbyBody != null) standbyBody.setVisibility(sp.getBoolean(Prefs.STANDBY, false) ? View.VISIBLE : View.GONE);
+        refreshClockTiles();
+    }
+
+    private final List<View> clockTiles = new ArrayList<>();
+
+    /**
+     * Vzhled hodin spořiče: vodorovná řada malých živých náhledů (poměr stran jako telefon na šířku),
+     * klepnutím vybereš. Ve spořiči se přepínají i přejetím do strany.
+     */
+    private void addClockPicker(ViewGroup parent) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        Rows.addRow(parent, box);
+        TextView title = new TextView(this, null, 0, R.style.RowSubtitle);
+        title.setId(R.id.title);
+        title.setText(R.string.standby_clock);
+        title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+        title.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 2));
+        box.addView(title);
+        TextView sub = new TextView(this, null, 0, R.style.RowSubtitle);
+        sub.setText(R.string.standby_clock_sub);
+        sub.setPadding(0, 0, 0, Ui.dp(this, 8));
+        box.addView(sub);
+        android.widget.HorizontalScrollView scroll = new android.widget.HorizontalScrollView(this);
+        scroll.setHorizontalScrollBarEnabled(false);
+        scroll.setClipToPadding(false);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        scroll.addView(row);
+        box.addView(scroll);
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        float ratio = Math.max(dm.widthPixels, dm.heightPixels) / (float) Math.min(dm.widthPixels, dm.heightPixels);
+        int w = Ui.dp(this, 168), h = Math.round(w / ratio);
+        java.util.Date now = new java.util.Date();
+        java.util.Locale loc = getResources().getConfiguration().getLocales().get(0);
+        CharSequence date = android.text.format.DateFormat.format(
+                android.text.format.DateFormat.getBestDateTimePattern(loc, "EEEEdMMMM"), now);
+        CharSequence weekday = android.text.format.DateFormat.format("EEEE", now);
+        CharSequence dayMonth = android.text.format.DateFormat.format(
+                android.text.format.DateFormat.getBestDateTimePattern(loc, "dMMMM"), now);
+        clockTiles.clear();
+        for (int i = 0; i < StandbyClock.COUNT; i++) {
+            int style = i;
+            LinearLayout tile = new LinearLayout(this);
+            tile.setOrientation(LinearLayout.VERTICAL);
+            tile.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+            android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
+            int pad = Ui.dp(this, 3);
+            frame.setPadding(pad, pad, pad, pad);
+            StandbyClock clock = new StandbyClock(this);
+            clock.setPreview(true);
+            clock.setStyle(i);
+            clock.setAccent(getColor(android.R.color.system_accent1_200));
+            clock.setInfo(weekday, dayMonth, date, 80, true, "", "");
+            clock.setBackgroundColor(0xFF000000);
+            Ui.round(clock, Ui.dp(this, 10));
+            frame.addView(clock, new android.widget.FrameLayout.LayoutParams(w, h));
+            tile.addView(frame);
+            TextView name = new TextView(this, null, 0, R.style.RowSubtitle);
+            name.setText(StandbyClock.NAMES[i]);
+            name.setGravity(android.view.Gravity.CENTER);
+            name.setPadding(0, Ui.dp(this, 4), 0, 0);
+            tile.addView(name);
+            tile.setContentDescription(getText(StandbyClock.NAMES[i]));
+            tile.setTag(frame);
+            tile.setOnClickListener(v -> {
+                sp.edit().putInt(Prefs.STANDBY_CLOCK, style).apply();
+                refreshClockTiles();
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (i > 0) lp.setMarginStart(Ui.dp(this, 10));
+            row.addView(tile, lp);
+            clockTiles.add(tile);
+        }
+        refreshClockTiles();
+    }
+
+    /** Vybraný náhled orámovat barvou systému. */
+    private void refreshClockTiles() {
+        int sel = sp.getInt(Prefs.STANDBY_CLOCK, StandbyClock.SIMPLE);
+        for (int i = 0; i < clockTiles.size(); i++) {
+            View tile = clockTiles.get(i);
+            View frame = (View) tile.getTag();
+            android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+            d.setCornerRadius(Ui.dp(this, 13));
+            d.setColor(0x00000000);
+            if (i == sel) d.setStroke(Ui.dp(this, 2), getColor(android.R.color.system_accent1_400));
+            frame.setBackground(d);
+            tile.setSelected(i == sel);
+        }
     }
 
     private void refreshHiLight() {
