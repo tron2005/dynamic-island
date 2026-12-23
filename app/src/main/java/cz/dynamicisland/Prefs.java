@@ -98,6 +98,12 @@ final class Prefs {
     /** Které skupiny ikon stavového řádku schovat ({@link ShizukuSupport#ICON_KEYS}). */
     static final String HIDDEN_ICONS = "hidden_icons";
     static final String SHIZUKU_OTP = "shizuku_otp";
+    /** Schovat ostrůvek při stažené liště oznámení (ShadeWatcher, potřebuje běžící Shizuku). */
+    static final String SHIZUKU_HIDE_SHADE = "shizuku_hide_shade";
+    /** Sloupce podle skutečné hudby (AudioViz, potřebuje povolení k mikrofonu). */
+    static final String PLAYER_VIZ_REAL = "player_viz_real";
+    /** Texty písní z LRCLIB pod rozbaleným přehrávačem (posílá název písničky na internet). */
+    static final String PLAYER_LYRICS = "player_lyrics";
     /** Animace lemu: styl (IslandGlow.OFF…) a kdy se spouští. */
     static final String EDGE_STYLE = "edge_style";
     /** Barva lemu: 0 původní, 1 podle tapety, 2 vlastní (EDGE_COLOR = index v IslandGlow.SWATCHES). */
@@ -196,7 +202,8 @@ final class Prefs {
     /** Přepínače, které jsou po instalaci vypnuté: buď ruší často, nebo jsou jen pro někoho. */
     private static final Set<String> OFF_BY_DEFAULT = new HashSet<>(Arrays.asList(
             ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS, BLUETOOTH, CALENDAR, USE_SHIZUKU, ART_LOGO, VOLUME,
-            UNLOCK_SUMMARY, UNLOCK_ANIM, AMBIENT_MUSIC, ART_GLOW, SHIZUKU_HIDE_ICONS, LOOK_NIGHT));
+            UNLOCK_SUMMARY, UNLOCK_ANIM, AMBIENT_MUSIC, ART_GLOW, SHIZUKU_HIDE_ICONS, LOOK_NIGHT,
+            PLAYER_VIZ_REAL, PLAYER_LYRICS));
 
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
     boolean hapticTouch, hapticCharging, hapticEvents;
@@ -206,7 +213,7 @@ final class Prefs {
     int islandFont, lookEdge, lookMotion, lookBg, lookBgNight, nightFrom, nightTo;
     boolean lookNight, lookPress;
     boolean showOnLock, unlockSummary, unlockAnim, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService, shizukuOtp;
-    boolean shizukuHideIcons;
+    boolean shizukuHideIcons, shizukuHideShade, playerVizReal, playerLyrics;
     Set<String> hiddenIcons;
     int edgeColorMode, edgeColor;
     int calendarLead, edgeStyle, playerSkin, artShape, playerBg, playerViz, playerTimeline, playerColor, playerCustomColor;
@@ -388,6 +395,9 @@ final class Prefs {
         p.shizukuKeepService = b(s, SHIZUKU_KEEP_SERVICE);
         p.shizukuOtp = b(s, SHIZUKU_OTP);
         p.shizukuHideIcons = b(s, SHIZUKU_HIDE_ICONS);
+        p.shizukuHideShade = b(s, SHIZUKU_HIDE_SHADE);
+        p.playerVizReal = b(s, PLAYER_VIZ_REAL);
+        p.playerLyrics = b(s, PLAYER_LYRICS);
         p.hiddenIcons = new HashSet<>(s.getStringSet(HIDDEN_ICONS, ShizukuSupport.ICON_DEFAULTS));
         p.noNotif = appSet(s, APPS_NO_NOTIF);
         p.noActivity = appSet(s, APPS_NO_ACTIVITY);

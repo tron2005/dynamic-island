@@ -12,6 +12,19 @@
         android:importantForAccessibility="no"
         android:scaleType="fitCenter" />
 
+    <!-- Trénink: běžící čas vlevo u ikony, vzdálenost vpravo. -->
+    <Chronometer
+        android:id="@+id/chrono_left"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:fontFamily="google-sans-medium"
+        android:fontFeatureSettings="tnum"
+        android:singleLine="true"
+        android:textColor="#FFFFFFFF"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
     <Space
         android:layout_width="0dp"
         android:layout_height="1dp"

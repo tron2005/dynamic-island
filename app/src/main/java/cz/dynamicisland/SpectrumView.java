@@ -11,7 +11,8 @@ import java.util.Random;
 
 /**
  * Sloupcový vizualizér ve stylu starých přehrávačů: sloupce z „diod“ zelená → žlutá → červená
- * a padající špičky. Jde o animaci v rytmu přehrávání (skutečný zvuk by potřeboval mikrofon).
+ * a padající špičky. Se zapnutou volbou Podle skutečné hudby jdou podle zvuku (AudioViz), jinak
+ * je to animace v rytmu přehrávání.
  */
 public class SpectrumView extends View {
     private static final int BARS = 14, SEGMENTS = 9;
@@ -19,6 +20,8 @@ public class SpectrumView extends View {
     private static final int GREEN = 0xFF46FF6E, YELLOW = 0xFFFFD84A, RED = 0xFFFF5A4A, OFF = 0xFF15241A;
 
     private final float[] level = new float[BARS], target = new float[BARS], peak = new float[BARS];
+    /** Skutečná hudba (AudioViz), když ji Android dává. */
+    private final float[] real = new float[BARS];
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Random random = new Random();
     private boolean playing;
@@ -38,7 +41,10 @@ public class SpectrumView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         long now = SystemClock.uptimeMillis();
-        if (playing && now >= nextChange) {
+        boolean live = playing && AudioViz.read(real);
+        if (live) {
+            System.arraycopy(real, 0, target, 0, BARS);
+        } else if (playing && now >= nextChange) {
             for (int i = 0; i < BARS; i++) {
                 // Basy (vlevo) bývají silnější než výšky.
                 float bias = 1f - i / (float) BARS * 0.45f;

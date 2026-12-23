@@ -282,6 +282,31 @@ public class NotificationListener extends NotificationListenerService {
         }
     }
 
+    /** Všechny hodnoty z MetricStyle za sebou („2,35 km 5:12 /km“) – kvůli tréninku. */
+    private static String metricsText(Bundle e) {
+        ArrayList<Bundle> metrics;
+        try {
+            metrics = e.getParcelableArrayList("android.metrics", Bundle.class);
+        } catch (RuntimeException ex) {
+            return null;
+        }
+        if (metrics == null) return null;
+        StringBuilder sb = new StringBuilder();
+        for (Bundle m : metrics) {
+            Bundle v = m != null ? m.getBundle("value") : null;
+            if (v == null) continue;
+            String unit = v.getString("unit");
+            for (String key : v.keySet()) {
+                Object o = v.get(key);
+                if (o instanceof CharSequence && !"unit".equals(key)) sb.append(o).append("  ");
+                else if (o instanceof Number && "value".equals(key)) {
+                    sb.append(o).append(TextUtils.isEmpty(unit) ? "" : " " + unit).append("  ");
+                }
+            }
+        }
+        return sb.toString();
+    }
+
     /** Stejně jako běžící odpočet (Chronometer): 65 000 ms → „01:05“, 3 725 000 ms → „1:02:05“. */
     private static String duration(long ms) {
         long sec = ms / 1000;
@@ -393,6 +418,9 @@ public class NotificationListener extends NotificationListenerService {
         i.title = title;
         i.text = text;
         parseMetric(e, i);
+        if (sbn.isOngoing() || (n.flags & Notification.FLAG_FOREGROUND_SERVICE) != 0) {
+            Sport.apply(i, false, i.title, i.text, e.getCharSequence(Notification.EXTRA_SUB_TEXT), metricsText(e));
+        }
 
         if (i.callType == NotifInfo.CALL_NONE) i.picture = picture(ctx, e, msgs);
 

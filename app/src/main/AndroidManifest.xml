@@ -11,6 +11,14 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Sluchátka a Bluetooth: název připojeného zařízení a jeho baterie. Ptáme se, až když uživatel funkci zapne. -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Vizualizér podle skutečné hudby (volitelný): Android k němu vyžaduje povolení k mikrofonu,
+         i když se nic nenahrává – ostrůvek čte jen sílu pásem zvuku, který telefon právě přehrává.
+         Ptáme se, až když uživatel volbu zapne. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Texty písní (volitelné, po instalaci vypnuté): název písničky, interpret a délka se pošlou
+         službě LRCLIB (lrclib.net), až když uživatel rozbalí přehrávač. Nic jiného na internet nejde. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Události z kalendáře: jen když je uživatel zapne. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <!-- Pokročilé (Shizuku): povolí se jednou přes Shizuku („pm grant“), běžná aplikace ho nedostane. -->

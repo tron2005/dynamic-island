@@ -71,6 +71,12 @@ final class Permissions {
     }
 
     /** Kalendář: kvůli času, názvu a odkazu nejbližší události. */
+    /** Vizualizér podle skutečné hudby. */
+    static boolean mic(Context c) {
+        return c.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED;
+    }
+
     static boolean calendar(Context c) {
         return c.checkSelfPermission(android.Manifest.permission.READ_CALENDAR)
                 == android.content.pm.PackageManager.PERMISSION_GRANTED;

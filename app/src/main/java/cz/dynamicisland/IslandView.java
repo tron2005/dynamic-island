@@ -140,7 +140,10 @@ public class IslandView extends ViewGroup {
     private final ImageView calArt;
     private final EqualizerView calEq;
     private final ImageView lcIcon;
-    private final android.widget.Chronometer lcChrono;
+    private final android.widget.Chronometer lcChrono, lcChronoLeft;
+    /** Trénink s běžícím časem: čas vlevo u ikony (při rozdělení na dvě aktivity se nevejde). */
+    private boolean liveSportTime;
+    private TextView leStats;
     private final TextView lcValue;
     private final RingView lcRing;
     private final View leHeader;
@@ -230,6 +233,8 @@ public class IslandView extends ViewGroup {
         skinPanels[SKIN_RETRO] = new SkinPanel(inf, R.layout.island_media_retro, SKIN_RETRO);
         skinPanels[SKIN_CASSETTE] = new SkinPanel(inf, R.layout.island_media_cassette, SKIN_CASSETTE);
         skinPanels[SKIN_VINYL] = new SkinPanel(inf, R.layout.island_media_vinyl, SKIN_VINYL);
+        addLyrics((ViewGroup) mediaExpanded);
+        for (SkinPanel p : skinPanels) if (p != null) addLyrics((ViewGroup) p.root);
         notification = add(inf, R.layout.island_notification, Mode.NOTIFICATION);
         charging = add(inf, R.layout.island_charging, Mode.CHARGING);
         callCompact = add(inf, R.layout.island_call_compact, Mode.CALL_COMPACT);
@@ -246,6 +251,7 @@ public class IslandView extends ViewGroup {
 
         lcIcon = liveCompact.findViewById(R.id.icon);
         lcChrono = liveCompact.findViewById(R.id.chrono);
+        lcChronoLeft = liveCompact.findViewById(R.id.chrono_left);
         lcValue = liveCompact.findViewById(R.id.value);
         lcRing = liveCompact.findViewById(R.id.ring);
 
@@ -257,6 +263,7 @@ public class IslandView extends ViewGroup {
         leIcon = liveExpanded.findViewById(R.id.icon);
         leTitle = liveExpanded.findViewById(R.id.title);
         leText = liveExpanded.findViewById(R.id.text);
+        leStats = liveExpanded.findViewById(R.id.stats);
         leProgress = liveExpanded.findViewById(R.id.progress);
         leProgress.setSeekEnabled(false);
         leActions = liveExpanded.findViewById(R.id.actions);
@@ -540,6 +547,12 @@ public class IslandView extends ViewGroup {
                     int need = textWidth(lcValue) + liveCompact.getPaddingRight() + dp(4);
                     side = Math.max(compactSide, Math.min(need, compactSide + dp(40)));
                 }
+                if (mode == Mode.LIVE_COMPACT && lcChronoLeft.getVisibility() == VISIBLE) {
+                    // Trénink: vlevo ikona a čas – ostrůvek se roztáhne tak, aby se vešly obě strany.
+                    int left = liveCompact.getPaddingLeft() + lcIcon.getLayoutParams().width + dp(6)
+                            + chronoWidth(lcChronoLeft) + dp(4);
+                    side = Math.max(side, Math.min(left, compactSide + dp(40)));
+                }
                 lcValue.setMaxWidth(Math.max(dp(24), side - liveCompact.getPaddingRight() - dp(4)));
                 w = even(baseH + 2 * side);
                 h = Math.round(baseH);
@@ -602,6 +615,74 @@ public class IslandView extends ViewGroup {
         }
         float r = m.isExpanded() ? Math.min(cornerMax * cornerScale, s[1] / 2f) : s[1] / 2f;
         return new float[]{s[0], s[1], r};
+    }
+
+    // ------------------------------------------------------------------ texty písní
+
+    /** Ve všech vzhledech přehrávače stejně: řádek, který se zpívá, a pod ním další (tlumeně). */
+    private final java.util.List<TextView[]> lyricRows = new java.util.ArrayList<>();
+    private boolean lyricsShown;
+
+    private void addLyrics(ViewGroup root) {
+        LinearLayout box = new LinearLayout(getContext());
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(0, dp(10), 0, dp(2));
+        box.setVisibility(GONE);
+        TextView now = new TextView(getContext());
+        now.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
+        now.setTypeface(android.graphics.Typeface.create("google-sans-medium", android.graphics.Typeface.NORMAL));
+        now.setTextColor(Color.WHITE);
+        now.setGravity(Gravity.CENTER);
+        now.setLines(2);   // pevná výška: ostrůvek při střídání řádků necuká
+        now.setEllipsize(TextUtils.TruncateAt.END);
+        TextView next = new TextView(getContext());
+        next.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13);
+        next.setTypeface(android.graphics.Typeface.create("google-sans-text", android.graphics.Typeface.NORMAL));
+        next.setTextColor(0x80FFFFFF);
+        next.setGravity(Gravity.CENTER);
+        next.setSingleLine(true);
+        next.setEllipsize(TextUtils.TruncateAt.END);
+        box.addView(now, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        box.addView(next, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(box, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        lyricRows.add(new TextView[]{now, next});
+    }
+
+    /**
+     * Texty písní pod rozbaleným přehrávačem. {@code now} null = schovat. {@code status} = jen tlumená
+     * informace („Hledám text…“), bez dalšího řádku.
+     */
+    public void setLyrics(CharSequence now, CharSequence next, boolean status) {
+        boolean show = now != null;
+        for (TextView[] row : lyricRows) {
+            if (show) {
+                if (!TextUtils.equals(row[0].getText(), now)) row[0].setText(now);
+                CharSequence n = status ? "" : next;
+                if (!TextUtils.equals(row[1].getText(), n)) row[1].setText(n);
+                row[0].setTextColor(status ? 0x80FFFFFF : Color.WHITE);
+            }
+            View box = (View) row[0].getParent();
+            int vis = show ? VISIBLE : GONE;
+            if (box.getVisibility() != vis) box.setVisibility(vis);
+        }
+        if (show != lyricsShown) {
+            lyricsShown = show;
+            sizes.remove(Mode.MEDIA_EXPANDED);
+            if (mode == Mode.MEDIA_EXPANDED) refreshSize();
+        }
+    }
+
+    /** Šířka běžícího času: aspoň „00:00“, ať ostrůvek necuká, když se změní počet číslic. */
+    private static int chronoWidth(TextView t) {
+        int now = textWidth(t);
+        CharSequence keep = t.getText();
+        t.setText(keep != null && keep.length() > 5 ? "0:00:00" : "00:00");
+        int min = textWidth(t);
+        t.setText(keep);
+        return Math.max(now, min);
     }
 
     private static int textWidth(TextView t) {
@@ -1279,6 +1360,7 @@ public class IslandView extends ViewGroup {
     private void applySplitLayout() {
         Mode left = split != null ? splitLeft() : null, right = split != null ? splitRight() : null;
         splitRole((ViewGroup) liveCompact, lcIcon, right == Mode.LIVE_COMPACT ? Gravity.END : 0);
+        lcChronoLeft.setVisibility(liveSportTime && right != Mode.LIVE_COMPACT ? VISIBLE : GONE);
         splitRole((ViewGroup) callCompact, ccIcon,
                 left == Mode.CALL_COMPACT ? Gravity.START : right == Mode.CALL_COMPACT ? Gravity.END : 0);
     }
@@ -1872,9 +1954,20 @@ public class IslandView extends ViewGroup {
         else if (n.system) lcIcon.setColorFilter(Palette.get(getContext(), R.color.island_yellow));
         else lcIcon.clearColorFilter();
         lcChrono.setVisibility(GONE);
+        lcChronoLeft.setVisibility(GONE);
         lcValue.setVisibility(GONE);
         lcRing.setVisibility(GONE);
-        if (n.chrono) {
+        liveSportTime = n.sportDistance != null && n.chrono;
+        if (n.sportDistance != null) {
+            // Trénink: vzdálenost vpravo v barvě minutky, běžící čas vlevo u ikony.
+            lcValue.setText(n.sportDistance);
+            lcValue.setTextColor(timerColor);
+            lcValue.setVisibility(VISIBLE);
+            if (liveSportTime) {
+                setChrono(lcChronoLeft, n);
+                lcChronoLeft.setVisibility(split != null ? GONE : VISIBLE);
+            }
+        } else if (n.chrono) {
             setChrono(lcChrono, n);
             lcChrono.setTextColor(timerColor);
             lcChrono.setVisibility(VISIBLE);
@@ -1913,7 +2006,10 @@ public class IslandView extends ViewGroup {
         leTitle.setText(n.title);
         leTitle.setVisibility(TextUtils.isEmpty(n.title) ? GONE : VISIBLE);
         leText.setText(n.text);
-        leText.setVisibility(TextUtils.isEmpty(n.text) ? GONE : VISIBLE);
+        String stats = Sport.line(n);
+        leText.setVisibility(TextUtils.isEmpty(n.text) || (stats != null && n.sportTextRedundant) ? GONE : VISIBLE);
+        leStats.setText(stats);
+        leStats.setVisibility(stats == null ? GONE : VISIBLE);
         if (n.hasProgress()) {
             leProgress.setColor(progressColor);
             leProgress.setProgress(n.progressFraction());
@@ -1922,6 +2018,9 @@ public class IslandView extends ViewGroup {
             leProgress.setVisibility(GONE);
         }
         fillActions(leActions, n, host::onLiveAction);
+        // Text vpravo se mohl prodloužit (vzdálenost při tréninku roste): přeměřit, ať se nezkrátí.
+        sizes.remove(Mode.LIVE_COMPACT);
+        if (mode == Mode.LIVE_COMPACT || split == Mode.LIVE_COMPACT) refreshSize();
     }
 
     /** Krátká systémová událost: ikona, popisek a barevná hodnota (režim zvonění, slabá baterie…). */

@@ -168,6 +168,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private final List<Runnable> demoSteps = new ArrayList<>();
     private BluetoothWatcher bluetooth;
     private CalendarWatcher calendarWatcher;
+    /** Stažená lišta oznámení (Pokročilé, přes Shizuku). */
+    private ShadeWatcher shade;
     /** Zvonící budík je rozbalený, dokud ho uživatel nezavře nebo nepřestane zvonit. */
     private boolean alarmOpen;
     /** Adresa zařízení, jehož připojení právě ukazuje pilulka (aby se do ní doplnila baterie). */
@@ -222,6 +224,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         public void run() {
             MediaInfo mi = currentMedia();
             if (island != null && mi != null) island.updateMediaProgress(mi);
+            updateLyrics();
             handler.postDelayed(this, 500);
         }
     };
@@ -241,6 +244,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                     stopDemo();
                     // Zhasnutí tlačítkem je jasný povel „už nepotřebuju svítit“.
                     stopKeepAwake();
+                    updateShadeWatch();
                     updateState();
                     break;
                 case Intent.ACTION_SCREEN_ON:
@@ -248,6 +252,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                     screenOn = true;
                     if (calendarWatcher != null) calendarWatcher.refresh();   // při zhasnutém displeji mohl spát
                     if (Intent.ACTION_USER_PRESENT.equals(a) || !isKeyguardLocked()) onUnlocked();
+                    updateShadeWatch();
                     updateState();
                     break;
                 case Intent.ACTION_POWER_CONNECTED:
@@ -357,6 +362,19 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         calendarWatcher = new CalendarWatcher(this, handler, calendarListener);
         calendarWatcher.update(prefs.calendar, prefs.calendarLead);
         ShizukuSupport.apply(this, prefs, true);
+        try {
+            Lyrics.setVersion(getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
+        } catch (android.content.pm.PackageManager.NameNotFoundException ignored) {
+        }
+        shade = new ShadeWatcher(handler, open -> {
+            // Kdo stáhne lištu, odešel jinam: rozbalený ostrůvek se po návratu ukáže zase malý.
+            if (open && shadeHides()) {
+                mediaExpanded = false;
+                liveExpanded = false;
+            }
+            updateState();
+        });
+        updateShadeWatch();
         try {
             rikka.shizuku.Shizuku.addBinderReceivedListenerSticky(shizukuReady);
         } catch (Throwable ignored) {
@@ -486,6 +504,11 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             rikka.shizuku.Shizuku.removeBinderReceivedListener(shizukuReady);
         } catch (Throwable ignored) {
         }
+        if (shade != null) {
+            shade.setWanted(false);
+            shade = null;
+        }
+        AudioViz.stop();
         if (calendarWatcher != null) {
             CalendarWatcher w = calendarWatcher;
             calendarWatcher = null;
@@ -574,13 +597,99 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (calendarWatcher != null) calendarWatcher.update(prefs.calendar, prefs.calendarLead);
         ShizukuSupport.apply(this, prefs, true);
         if (Prefs.USE_SHIZUKU.equals(key) || Prefs.SHIZUKU_OTP.equals(key)) ShizukuSupport.syncOtpAsync(this, null);
+        updateShadeWatch();
+        if (Prefs.PLAYER_VIZ_REAL.equals(key)) AudioViz.resetRetry();
         relayout(true);
         updateState();
     }
 
-    /** Shizuku se právě spustila: když ještě nejsou odemčené ověřovací kódy, odemknout je (stačí jednou). */
-    private final rikka.shizuku.Shizuku.OnBinderReceivedListener shizukuReady =
-            () -> ShizukuSupport.syncOtpAsync(this, null);
+    /**
+     * Shizuku se právě spustila: když ještě nejsou odemčené ověřovací kódy, odemknout je (stačí jednou),
+     * a začít hlídat staženou lištu.
+     */
+    private final rikka.shizuku.Shizuku.OnBinderReceivedListener shizukuReady = () -> {
+        ShizukuSupport.syncOtpAsync(this, null);
+        ShadeWatcher w = shade;
+        if (w != null) w.onShizukuReady();
+    };
+
+    /**
+     * Vizualizér podle skutečné hudby běží, jen když jsou sloupce vidět a hudba hraje – jinak se
+     * snímání hned vypne (šetří baterii). Ukázky v nastavení nehrají, tam zůstává animace naslepo.
+     */
+    private void updateViz(Mode m) {
+        MediaInfo mi = currentMedia();
+        boolean bars = m == Mode.MEDIA_EXPANDED
+                || (m == Mode.MEDIA_COMPACT && splitSecond(m) == null && prefs.playerViz <= IslandView.VIZ_DOTS);
+        boolean want = prefs.playerVizReal && bars && screenOn && mi != null && mi.playing && !mi.test
+                && Permissions.mic(this);
+        if (want) AudioViz.start();
+        else AudioViz.stop();
+    }
+
+    /**
+     * Texty písní: jen v rozbaleném přehrávači a se zapnutou volbou. Text se stahuje až teď (při
+     * rozbalení), ne u každé písničky – na internet tak jde co nejméně. Ukázka v nastavení má vlastní řádky.
+     */
+    private void updateLyrics() {
+        if (island == null || prefs == null) return;
+        MediaInfo mi = currentMedia();
+        if (!prefs.playerLyrics || mi == null || island.getMode() != Mode.MEDIA_EXPANDED) {
+            island.setLyrics(null, null, false);
+            return;
+        }
+        if (mi.test) {
+            island.setLyrics(getString(R.string.lyrics_sample_now), getString(R.string.lyrics_sample_next), false);
+            return;
+        }
+        String key = Lyrics.key(mi);
+        if (key == null) {
+            island.setLyrics(null, null, false);
+            return;
+        }
+        Lyrics.Track t = Lyrics.get(key);
+        if (t == null) {
+            Lyrics.fetch(mi, handler, (k, track) -> updateLyrics());
+            t = Lyrics.get(key);
+        }
+        if (t == null) {
+            island.setLyrics(getString(R.string.lyrics_failed), null, true);
+            return;
+        }
+        switch (t.state) {
+            case Lyrics.FOUND: {
+                // Kousek dopředu: řádek se ukáže, když se ho zpěvák chystá zpívat, ne až po něm.
+                int i = t.lineAt(mi.currentPosition() + 300);
+                island.setLyrics(i < 0 ? "♪" : t.lines[i], i + 1 < t.lines.length ? t.lines[i + 1] : "", false);
+                break;
+            }
+            case Lyrics.SEARCHING:
+                island.setLyrics(getString(R.string.lyrics_searching), null, true);
+                break;
+            case Lyrics.NO_SYNC:
+                island.setLyrics(getString(R.string.lyrics_nosync), null, true);
+                break;
+            case Lyrics.INSTRUMENTAL:
+                island.setLyrics(getString(R.string.lyrics_instrumental), null, true);
+                break;
+            case Lyrics.NOT_FOUND:
+                island.setLyrics(getString(R.string.lyrics_none), null, true);
+                break;
+            default:
+                island.setLyrics(getString(R.string.lyrics_failed), null, true);
+        }
+    }
+
+    /** Lištu hlídat jen při rozsvíceném displeji a zapnuté volbě (proces jinak zbytečně běží). */
+    private void updateShadeWatch() {
+        if (shade == null || prefs == null) return;
+        shade.setWanted(prefs.enabled && prefs.useShizuku && prefs.shizukuHideShade && screenOn);
+    }
+
+    /** Lišta je stažená a ostrůvek se má schovat (na zamčené obrazovce je lišta pořád „stažená“). */
+    private boolean shadeHides() {
+        return shade != null && shade.isOpen() && prefs.useShizuku && prefs.shizukuHideShade && !isKeyguardLocked();
+    }
 
     // ------------------------------------------------------------------ špendlík (Sdílet → Připnout)
 
@@ -811,6 +920,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (calibrating && calibrationPreview == PREVIEW_CIRCLE) return Mode.IDLE;
         if (incomingCall != null && prefs.calls) return Mode.CALL_INCOMING;
         if (fullscreen && prefs.hideFullscreen && !calibrating) return Mode.HIDDEN;
+        if (shadeHides() && !calibrating) return Mode.HIDDEN;
         if (hiddenInForegroundApp() && !calibrating) return Mode.HIDDEN;
         if (volumeShowing && !calibrating) return Mode.VOLUME;
         NotifInfo lv = currentLive();
@@ -874,6 +984,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         island.setCalibrationTint(calibrating);
         if (m != island.getMode()) Log.d(TAG, "režim " + island.getMode() + " → " + m + " (popředí " + foregroundPkg + ")");
         island.setMode(m, splitSecond(m));
+        updateViz(m);
+        updateLyrics();
         island.setEmptyGestures(prefs.gesturesActive && nothingToShow,
                 !Gestures.NONE.equals(prefs.gesture(Gestures.DOUBLE)));
         if (m == Mode.LIVE_EXPANDED) island.refreshSize();
@@ -1104,6 +1216,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                     + " bez aktivit=" + prefs.noActivity);
             pw.println("schovat v aplikaci obsahu=" + prefs.hideInApp + " celá obrazovka=" + fullscreen
                     + " kalibrace=" + calibrating + " displej=" + screenOn);
+            if (shade != null) pw.println(shade.debugState());
+            pw.println(AudioViz.debugState() + " (volba=" + prefs.playerVizReal + " mikrofon=" + Permissions.mic(this) + ")");
         }
         pw.println("budík=" + prefs.alarms + " rozbalený=" + alarmOpen + " kalendář=" + prefs.calendar
                 + " předem=" + prefs.calendarLead + " min povolen=" + Permissions.calendar(this)
@@ -2448,6 +2562,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (audioMode == AudioManager.MODE_IN_CALL || audioMode == AudioManager.MODE_IN_COMMUNICATION
                 || audioMode == AudioManager.MODE_RINGTONE) return "zvuk hovoru (" + audioMode + ")";
         if (fullscreen && prefs.hideFullscreen) return "celá obrazovka";
+        if (shadeHides()) return "stažená lišta";
         if (hiddenInForegroundApp()) return "schovaný v aplikaci";
         // Fotoaparát fotí tlačítkem hlasitosti – to mu nebereme.
         if (foregroundPkg != null && cameraApps().contains(foregroundPkg)) return "fotoaparát";
@@ -3026,6 +3141,19 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         onLiveNotification(n);
         handler.removeCallbacks(clearTestTimer);
         handler.postDelayed(clearTestTimer, 30_500);
+    }
+
+    private final Runnable clearTestSport = () -> onLiveEnded("test-sport");
+
+    /** Ukázka tréninku (Strava a další): čas vlevo, vzdálenost vpravo, v rozbaleném i tempo. */
+    void testSport() {
+        NotifInfo n = testLive("test-sport", R.drawable.ic_run, R.string.test_sport_title, R.string.test_sport_text);
+        n.chrono = true;
+        n.when = System.currentTimeMillis() - (12 * 60 + 34) * 1000L;
+        Sport.apply(n, true, n.title, n.text);
+        onLiveNotification(n);
+        handler.removeCallbacks(clearTestSport);
+        handler.postDelayed(clearTestSport, 30_000);
     }
 
     private final Runnable clearTestAlarm = () -> onLiveEnded("test-alarm");

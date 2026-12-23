@@ -73,6 +73,16 @@
                 android:id="@+id/text"
                 style="@style/IslandBody"
                 android:maxLines="2" />
+
+            <!-- Trénink: vzdálenost a tempo velkým písmem. -->
+            <TextView
+                android:id="@+id/stats"
+                style="@style/IslandTitle"
+                android:layout_marginTop="2dp"
+                android:fontFamily="google-sans-medium"
+                android:fontFeatureSettings="tnum"
+                android:textSize="22sp"
+                android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
 

@@ -116,12 +116,26 @@ final class ShizukuSupport {
     /** Spustí povel s právy Shizuku (jako adb shell) a počká na něj. Volat mimo hlavní vlákno. */
     private static void exec(String... cmd) {
         try {
+            Process p = spawn(cmd);
+            if (p != null) p.waitFor();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /**
+     * Spustí povel s právy Shizuku a nečeká na něj (výstup čte volající). Null, když Shizuku neběží
+     * nebo to nedovolila. Proces Shizuku sama ukončí, když skončí ostrůvek. Volat mimo hlavní vlákno.
+     */
+    static Process spawn(String... cmd) {
+        if (!permitted()) return null;
+        try {
             Method m = Shizuku.class.getDeclaredMethod("newProcess", String[].class, String[].class, String.class);
             m.setAccessible(true);
-            Process p = (Process) m.invoke(null, cmd, null, null);
-            if (p != null) p.waitFor();
+            return (Process) m.invoke(null, cmd, null, null);
         } catch (Throwable e) {
             Log.w(TAG, "Shizuku: povel " + cmd[0] + " selhal", e);
+            return null;
         }
     }
 
@@ -338,6 +352,7 @@ final class ShizukuSupport {
                 + ", hlídat službu: " + (p.shizukuKeepService ? "ano" : "ne")
                 + ", schovat ikony: " + (p.shizukuHideIcons ? TextUtils.join("+", slots(p.hiddenIcons)) : "ne")
                 + " (systém: " + Settings.Secure.getString(c.getContentResolver(), ICON_LIST) + ")"
+                + ", schovat při liště: " + (p.shizukuHideShade ? "ano" : "ne")
                 + ", ověřovací kódy: " + (p.shizukuOtp ? "ano" : "ne")
                 + (otpNeeded() ? " (" + (otpAllowed(c) ? "odemčené" : "skryté") + ")" : "");
     }

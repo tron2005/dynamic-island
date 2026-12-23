@@ -24,6 +24,8 @@ public class EqualizerView extends View {
 
     private final float[] level = new float[BARS];
     private final float[] target = new float[BARS];
+    /** Skutečná hudba (AudioViz), když ji Android dává. */
+    private final float[] real = new float[BARS];
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF bar = new RectF();
     private final Random random = new Random();
@@ -63,14 +65,17 @@ public class EqualizerView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         long now = SystemClock.uptimeMillis();
-        if (playing && now >= nextChange) {
+        boolean live = playing && AudioViz.read(real);
+        if (live) {
+            for (int i = 0; i < BARS; i++) target[i] = 0.15f + 0.85f * real[i];
+        } else if (playing && now >= nextChange) {
             for (int i = 0; i < BARS; i++) target[i] = 0.22f + random.nextFloat() * 0.78f;
             nextChange = now + 120 + random.nextInt(110);
         }
         boolean moving = playing;
         for (int i = 0; i < BARS; i++) {
             float t = playing ? target[i] : 0.2f;
-            level[i] += (t - level[i]) * 0.35f;
+            level[i] += (t - level[i]) * (live ? 0.6f : 0.35f);
             if (Math.abs(t - level[i]) > 0.01f) moving = true;
         }
 

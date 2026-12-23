@@ -2,6 +2,12 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.35.0 — 23. 12. 2026
+- Trénink v ostrůvku: když Strava, Mapy.com, Garmin nebo jiná sportovní aplikace zaznamenává trénink, ostrůvek ukáže vlevo běžící čas a vpravo vzdálenost. Po rozbalení i tempo nebo rychlost velkým písmem. Ukázku najdeš na Přehledu pod tlačítkem Trénink. → Přehled
+- Texty písní: v rozbaleném přehrávači uvidíš, co se právě zpívá, řádek po řádku. Volba je ve Vzhledu u přehrávače a po instalaci je vypnutá: text se stahuje ze služby LRCLIB, až přehrávač rozbalíš, a posílá se jen název písničky, interpret a délka. → Vzhled
+- Vizualizér podle skutečné hudby: sloupce v ostrůvku se můžou hýbat podle toho, co opravdu hraje. Android k tomu chce povolení k mikrofonu, i když se nic nenahrává; když ho nedáš, sloupce se hýbou jako dřív. → Vzhled
+- Schovat při stažené liště: když stáhneš lištu oznámení nebo rychlé nastavení, ostrůvek zmizí už během tahu a po zavření se vrátí. Je v Pokročilém (Shizuku) a funguje, jen když Shizuku běží. → Funkce
+
 ## 1.34.0 — 22. 12. 2026
 - Dvě aktivity na obou stranách kamery: místo bubliny může být vlevo od kamery obal alba nebo hovor a vpravo minutka, navigace nebo stahování s časem. Klepnutím na stranu rozbalíš tu, na kterou klepneš. → Funkce
 - Co má přednost: když hraje hudba a běží minutka, vybereš si, jestli ostrůvek ukáže hlavně živou aktivitu, nebo hudbu. Obě volby jsou ve Funkcích pod Dvěma aktivitami naráz a každá změna se hned ukáže. → Funkce

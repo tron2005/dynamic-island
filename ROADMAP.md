@@ -10,24 +10,13 @@ Přidáváme postupně, po jedné nebo dvou funkcích na verzi. Hotové věci se
 
 Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z aplikací Shima, dynamicSpot, Essentials a Material Capsule (prosinec 2026). Bereme od nich jen nápady na funkce, vzhled a ovládání děláme po svém.
 
-### Malé (dvě až tři do jedné verze)
-
-- **Schovat při stažené liště oznámení**, aby ostrůvek nepřekážel. *Odloženo:* test na Pixelu s Androidem 17 (21. 12. 2026) ukázal, že systém při stažení ani zavření lišty službě nic nepošle, dokud nesmí číst obsah oken. A to aplikace záměrně nedělá. Zkusit později jinou cestu, třeba přes Shizuku.
-
-### Střední
-
-- **Další úpravy přehrávače** (skiny a tvar obalu jsou ve verzi 1.17.0, vizualizér, časová osa a barvy ve verzi 1.21.0, vlastní barva a tvary Sušenka a Květ ve verzi 1.29.0):
-  - Skutečný vizualizér, který reaguje na hudbu: volitelný, potřebuje oprávnění k mikrofonu (Android to tak vyžaduje, i když se nic nenahrává). Na Pixelu je potřeba vyzkoušet, jestli dostane zvuk.
-
 ### Větší
 
-- **Texty písní** (potřebuje internet a externí službu s texty).
 - **Poznámky z ostrůvku**: rychle napsat poznámku nebo nahrát hlas. Nejdřív rozmyslet, jestli to do ostrůvku patří.
 
 ### Propojení s jinými aplikacemi
 
 - **AirSync s Macem**: připojení k Macu jako malá bublina. Záleží na tom, co AirSync ukazuje ve svém oznámení.
-- **Sportovní aplikace** (Strava, Garmin a další): pokud mají v oznámení běžící čas, ukážou se už teď jako živá aktivita. Případně doplnit vzdálenost a tempo z textu oznámení.
 
 ### Co nepůjde nebo se nevyplatí
 

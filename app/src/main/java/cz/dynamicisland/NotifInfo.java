@@ -67,6 +67,10 @@ final class NotifInfo {
     CharSequence compactValue, headerValue;
     /** Barva krátkého stavu; 0 = bílá. */
     int valueColor;
+    /** Trénink (Sport): vzdálenost „2,35 km“ a tempo „5:12 /km“ nebo rychlost; null = není trénink. */
+    String sportDistance, sportPace;
+    /** V textu oznámení nic dalšího není – v rozbaleném ostrůvku stačí řádek s údaji. */
+    boolean sportTextRedundant;
 
     boolean hasProgress() {
         return progressMax > 0 && !indeterminate;

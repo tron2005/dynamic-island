@@ -2,6 +2,12 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.35.0 — 23 Dec 2026
+- Workouts in the island: when Strava, Mapy.com, Garmin or another sports app records a workout, the island shows the running time on the left and the distance on the right. Expanded, it also shows pace or speed in large type. Try it with the Workout button on the Overview tab. → Overview
+- Song lyrics: the expanded player shows what's being sung, line by line. The option is in Look under the player and is off after installing: lyrics are downloaded from LRCLIB when you expand the player, and only the song title, artist and length are sent. → Look
+- Visualizer that follows the real music: the bars in the island can move with what's actually playing. Android asks for microphone permission for this even though nothing is recorded; without it the bars move like before. → Look
+- Hide when the shade is down: when you pull down the notification shade or quick settings, the island disappears while you're still pulling and comes back when you close it. It's in Advanced (Shizuku) and works only while Shizuku is running. → Features
+
 ## 1.34.0 — 22 Dec 2026
 - Two activities on both sides of the camera: instead of a bubble, the album art or a call can sit left of the camera and a timer, navigation or download with its time on the right. Tap a side to expand that one. → Features
 - What comes first: when music plays and a timer runs, choose whether the island mainly shows the live activity or the music. Both options are in Features under Two activities at once, and every change shows right away. → Features

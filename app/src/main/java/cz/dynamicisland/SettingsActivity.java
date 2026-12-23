@@ -44,6 +44,7 @@ public class SettingsActivity extends Activity {
     /** Po spuštění posunout Vzhled k výběru ikony. */
     static final String EXTRA_SHOW_ICON = "cz.dynamicisland.SHOW_ICON";
     private static final int REQ_BLUETOOTH = 1;
+    private static final int REQ_MIC = 3;
     private static final int REQ_CALENDAR = 2;
     /** Volba „Ukázat předem“ je vidět jen se zapnutým kalendářem. */
     private View calendarLead;
@@ -61,7 +62,8 @@ public class SettingsActivity extends Activity {
         if (Prefs.HIDDEN_ICONS.equals(key) && this.iconsSummary != null) refreshIconsSummary();
         if (Prefs.USE_SHIZUKU.equals(key) || Prefs.SHIZUKU_NO_HEADSUP.equals(key)
                 || Prefs.SHIZUKU_KEEP_SERVICE.equals(key) || Prefs.SHIZUKU_OTP.equals(key)
-                || Prefs.SHIZUKU_HIDE_ICONS.equals(key) || Prefs.HIDDEN_ICONS.equals(key)) {
+                || Prefs.SHIZUKU_HIDE_ICONS.equals(key) || Prefs.HIDDEN_ICONS.equals(key)
+                || Prefs.SHIZUKU_HIDE_SHADE.equals(key)) {
             // Služba to udělá taky; tady pro případ, že zrovna neběží (vypnutí musí vrátit systém).
             ShizukuSupport.apply(this, Prefs.load(this), IslandService.get() != null);
             if (p.getBoolean(Prefs.USE_SHIZUKU, false)) ShizukuSupport.ensureAccessibility(this);
@@ -354,6 +356,7 @@ public class SettingsActivity extends Activity {
         findViewById(R.id.test_alarm).setOnClickListener(v -> withService(IslandService::testAlarm));
         findViewById(R.id.test_meeting).setOnClickListener(v -> withService(IslandService::testMeeting));
         findViewById(R.id.test_unlock).setOnClickListener(v -> withService(IslandService::testUnlockSummary));
+        findViewById(R.id.test_sport).setOnClickListener(v -> withService(IslandService::testSport));
         tabNames = new String[TAB_LABELS.length];
         for (int i = 0; i < tabNames.length; i++) tabNames[i] = getString(TAB_LABELS[i]);
         setupAbout();
@@ -461,6 +464,10 @@ public class SettingsActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == REQ_MIC) {
+            onMicResult(results);
+            return;
+        }
         boolean calendar = requestCode == REQ_CALENDAR;
         if (requestCode != REQ_BLUETOOTH && !calendar) return;
         String permission = calendar ? Manifest.permission.READ_CALENDAR : Manifest.permission.BLUETOOTH_CONNECT;
@@ -475,6 +482,22 @@ public class SettingsActivity extends Activity {
             new AlertDialog.Builder(this)
                     .setTitle(calendar ? R.string.cal_denied_title : R.string.bt_denied_title)
                     .setMessage(calendar ? R.string.cal_denied_forever : R.string.bt_denied_forever)
+                    .setPositiveButton(R.string.bt_open_settings, (d, w) -> Permissions.openAppInfo(this))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }
+    }
+
+    private void onMicResult(int[] results) {
+        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
+            sp.edit().putBoolean(Prefs.PLAYER_VIZ_REAL, true).apply();
+            for (Runnable r : switchRefreshers) r.run();
+        } else if (shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
+            Toast.makeText(this, R.string.mic_denied, Toast.LENGTH_LONG).show();
+        } else {
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.mic_denied_title)
+                    .setMessage(R.string.mic_denied_forever)
                     .setPositiveButton(R.string.bt_open_settings, (d, w) -> Permissions.openAppInfo(this))
                     .setNegativeButton(android.R.string.cancel, null)
                     .show();
@@ -570,6 +593,19 @@ public class SettingsActivity extends Activity {
         // Tohle platí pro všechny skiny (malý ostrůvek), nebo pro výchozí a desku (osa, barva).
         playerRefreshers.add(addChoiceRow(card, R.string.player_viz, Prefs.PLAYER_VIZ,
                 new int[]{R.string.viz_bars, R.string.viz_wave, R.string.viz_dots, R.string.viz_title, R.string.viz_none}));
+        // Skutečná hudba: Android k tomu chce povolení k mikrofonu – zeptáme se až při zapnutí.
+        switchRefreshers.add(Rows.addSwitch(this, sp, card, Prefs.PLAYER_VIZ_REAL, R.string.viz_real,
+                R.string.viz_real_sub, on -> {
+                    if (!on || Permissions.mic(this)) return true;
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+                    return false;
+                }));
+        // Texty písní: po zapnutí hned ukázat rozbalený přehrávač, ať je vidět, kde se text objeví.
+        switchRefreshers.add(Rows.addSwitch(this, sp, card, Prefs.PLAYER_LYRICS, R.string.lyrics,
+                R.string.lyrics_sub, on -> {
+                    if (on) handler.postDelayed(() -> withService(IslandService::previewPlayer), 150);
+                    return true;
+                }));
         playerRefreshers.add(addChoiceRow(card, R.string.player_timeline, Prefs.PLAYER_TIMELINE,
                 new int[]{R.string.timeline_wavy, R.string.timeline_straight}));
         playerRefreshers.add(addChoiceRow(card, R.string.player_color, Prefs.PLAYER_COLOR,
@@ -963,6 +999,8 @@ public class SettingsActivity extends Activity {
                 iconsSub, v -> pickHiddenIcons(), ready));
         iconsSummary = iconsSub[0];
         refreshIconsSummary();
+        switchRefreshers.add(Rows.addSwitch(this, sp, features, Prefs.SHIZUKU_HIDE_SHADE, R.string.shizuku_shade,
+                R.string.shizuku_shade_sub, ready));
         switchRefreshers.add(Rows.addSwitch(this, sp, features, Prefs.SHIZUKU_KEEP_SERVICE, R.string.shizuku_keep,
                 R.string.shizuku_keep_sub, ready));
         if (ShizukuSupport.otpNeeded()) {
@@ -1106,7 +1144,9 @@ public class SettingsActivity extends Activity {
         shizukuRunning.setVisibility(isReady ? View.VISIBLE : View.GONE);
         if (isReady) {
             boolean running = ShizukuSupport.running();
-            shizukuRunning.setText(running ? R.string.shizuku_running_yes : R.string.shizuku_running_no);
+            boolean shadeOn = sp.getBoolean(Prefs.SHIZUKU_HIDE_SHADE, true);
+            shizukuRunning.setText(running ? R.string.shizuku_running_yes
+                    : shadeOn ? R.string.shizuku_running_no_shade : R.string.shizuku_running_no);
             shizukuRunning.setTextColor(getColor(running ? R.color.ok : R.color.text_secondary));
         }
         shizukuAction.setVisibility(button == 0 ? View.GONE : View.VISIBLE);
