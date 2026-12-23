@@ -851,4 +851,24 @@ Klepnutím ostrůvek rozbalíš, podržením otevřeš aplikaci a přejetím nah
     <string name="hilight_mid">Střední</string>
     <string name="hilight_high">Vysoký</string>
     <string name="hilight_note">Diody smí svítit jen krátce: když svítí víc než polovinu z posledních 10 minut, telefon je sám zhasne. Jinou aplikaci na zadní světlo (třeba HiLight Studio) nech vypnutou, ať se nepřetahují.</string>
+
+    <!-- Spořič při nabíjení -->
+    <string name="section_standby">Spořič při nabíjení</string>
+    <string name="group_standby_sum">Velké hodiny, baterie, budík a hudba, když telefon nabíjíš</string>
+    <string name="standby_on">Spořič při nabíjení</string>
+    <string name="standby_on_sub">Když telefon na nabíječce zamkneš, ukáže velké hodiny, baterii, další budík a hudbu. Hudbu ovládáš i bez odemčení. Odejdeš přejetím nahoru, otočením na výšku nebo odpojením nabíječky.</string>
+    <string name="standby_when">Kdy se spustí</string>
+    <string name="standby_when_land">Jen naležato</string>
+    <string name="standby_when_always">Vždy</string>
+    <string name="standby_when_note">Naležato znamená na šířku, třeba ve stojánku. Naplocho na stole se nespustí. Podruhé tlačítkem napájení displej zhasneš.</string>
+    <string name="standby_night">V noci ztlumit</string>
+    <string name="standby_night_sub">Tmavě červené a skoro zhasnuté, hodiny podle volby Jinak v noci.</string>
+    <string name="standby_other">Máš i jiný spořič, třeba aplikaci StandBy? Vypni ho v nastavení spořiče obrazovky, ať se nepřetahují.</string>
+    <string name="standby_other_open">Nastavení spořiče obrazovky</string>
+    <string name="standby_hint">Přejeď nahoru pro odchod</string>
+    <string name="standby_battery">%1$s · %2$s</string>
+    <string name="standby_prev">Předchozí</string>
+    <string name="standby_next">Další</string>
+    <string name="standby_play">Přehrát</string>
+    <string name="standby_pause">Pozastavit</string>
 </resources>

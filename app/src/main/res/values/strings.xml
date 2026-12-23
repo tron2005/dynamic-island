@@ -853,4 +853,24 @@ Tap the island to expand it, hold to open the app and swipe up to close it.</str
     <string name="hilight_mid">Medium</string>
     <string name="hilight_high">High</string>
     <string name="hilight_note">The LEDs may only light briefly: if they are on for more than half of the last 10 minutes, the phone turns them off itself. Keep other rear-light apps (such as HiLight Studio) off so they don\'t fight over it.</string>
+
+    <!-- Charging screen saver -->
+    <string name="section_standby">Charging screen</string>
+    <string name="group_standby_sum">Big clock, battery, alarm and music while the phone charges</string>
+    <string name="standby_on">Charging screen</string>
+    <string name="standby_on_sub">When you lock the phone on the charger, it shows a big clock, the battery, the next alarm and music. Music controls work without unlocking. Leave by swiping up, turning the phone upright or unplugging.</string>
+    <string name="standby_when">When it starts</string>
+    <string name="standby_when_land">Only sideways</string>
+    <string name="standby_when_always">Always</string>
+    <string name="standby_when_note">Sideways means in landscape, for example in a stand. Lying flat on a table it won\'t start. Press the power button again to turn the screen off.</string>
+    <string name="standby_night">Dim at night</string>
+    <string name="standby_night_sub">Dark red and almost off, hours as in Different at night.</string>
+    <string name="standby_other">Using another screen saver too, such as the StandBy app? Turn it off in the screen saver settings so they don\'t fight.</string>
+    <string name="standby_other_open">Screen saver settings</string>
+    <string name="standby_hint">Swipe up to leave</string>
+    <string name="standby_battery">%1$s · %2$s</string>
+    <string name="standby_prev">Previous</string>
+    <string name="standby_next">Next</string>
+    <string name="standby_play">Play</string>
+    <string name="standby_pause">Pause</string>
 </resources>

@@ -212,6 +212,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         testMedia = null;
         mediaExpanded = false;
         if (media != null && island != null) island.bindMedia(media);
+        StandbyActivity.refresh();
         updateState();
     };
     private final Runnable clearTestCall = () -> {
@@ -246,6 +247,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                     stopKeepAwake();
                     updateShadeWatch();
                     updateState();
+                    handler.removeCallbacks(standbyCheck);
+                    handler.postDelayed(standbyCheck, 500);
                     break;
                 case Intent.ACTION_SCREEN_ON:
                 case Intent.ACTION_USER_PRESENT:
@@ -260,6 +263,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                     handler.postDelayed(showChargingRunnable, 600);
                     handler.removeCallbacks(hlCharging);
                     handler.postDelayed(hlCharging, 700);
+                    handler.removeCallbacks(standbyCheck);
+                    handler.postDelayed(standbyCheck, 1500);
                     break;
                 case Intent.ACTION_POWER_DISCONNECTED:
                     handler.removeCallbacks(showChargingRunnable);
@@ -926,6 +931,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (calibrating && calibrationPreview == PREVIEW_COMPACT) return Mode.CALIBRATE;
         if (calibrating && calibrationPreview == PREVIEW_CIRCLE) return Mode.IDLE;
         if (incomingCall != null && prefs.calls) return Mode.CALL_INCOMING;
+        if (StandbyActivity.visible() && !calibrating) return Mode.HIDDEN;   // spořič ukazuje totéž v celé velikosti
         if (fullscreen && prefs.hideFullscreen && !calibrating) return Mode.HIDDEN;
         if (shadeHides() && !calibrating) return Mode.HIDDEN;
         if (hiddenInForegroundApp() && !calibrating) return Mode.HIDDEN;
@@ -1218,6 +1224,25 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             pw.println("zadní světlo: " + what + ", použitelné=" + HiLight.usable());
             return;
         }
+        // Zkouška spořiče: … IslandService standby (otevřít), standby-test (otevřít jako zkoušku, nezavře se
+        // po odpojení), standby-check (podle pravidel), standby-close (zavřít)
+        if (args != null && args.length > 0 && args[0].startsWith("standby")) {
+            String what = args[0];
+            handler.post(() -> {
+                if ("standby-check".equals(what)) standbyCheck.run();
+                else if ("standby-tilt".equals(what)) {
+                    StandbyActivity.checkLandscape(this, l -> Log.d(TAG, "spořič: naležato=" + l));
+                }
+                else if ("standby-close".equals(what)) StandbyActivity.close();
+                else if ("standby-land".equals(what)) {         // na šířku s ukázkovou hudbou (rozložení)
+                    testMedia();
+                    startActivity(new Intent(this, StandbyActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            .putExtra(StandbyActivity.EXTRA_TEST, true).putExtra(StandbyActivity.EXTRA_LAND, true));
+                } else launchStandby("standby-test".equals(what));
+            });
+            pw.println("spořič: " + what);
+            return;
+        }
         pw.println("popředí=" + foregroundPkg + " plocha=" + homePackage());
         pw.println("režim=" + (island != null ? island.getMode() : null)
                 + " spočítaný=" + (island != null && prefs != null ? computeMode() : null));
@@ -1297,6 +1322,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         media = info;
         if (info != null && info.playing && !info.test) RecentApps.note(this, info.packageName);
         if (testMedia == null && info != null && island != null) island.bindMedia(info);
+        StandbyActivity.refresh();
         updateState();
         handler.removeCallbacks(recheck);
         handler.postDelayed(recheck, PAUSE_GRACE + 100);
@@ -2095,6 +2121,48 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     // ------------------------------------------------------------------ nabíjení
 
+    // ------------------------------------------------------------------ spořič při nabíjení
+
+    /** Spořič se otevřel, schoval nebo zavřel: ostrůvek nahoře se podle toho schová nebo vrátí. */
+    void onStandbyChanged() {
+        updateState();
+    }
+
+    /** Hudba pro spořič: stejná jako v ostrůvku (i ukázková, bez aplikací, které ostrůvek nemá ukazovat). */
+    MediaInfo standbyMedia() {
+        MediaInfo mi = currentMedia();
+        return prefs != null && mi != null && mediaVisible(mi) ? mi : null;
+    }
+
+    /**
+     * Zhasnutý nebo zamčený telefon na nabíječce: otevřít spořič. U volby Naležato jen když telefon stojí
+     * nebo leží na šířku. Při hovoru a zvonícím budíku nic.
+     */
+    private final Runnable standbyCheck = () -> {
+        if (prefs == null || !prefs.standby || !batteryPlugged || StandbyActivity.open()) return;
+        if (screenOn && !isKeyguardLocked()) return;            // telefon právě používáš
+        if (incomingCall != null || ongoingCall != null) return;
+        for (NotifInfo n : live.values()) if (n.alarm) return;
+        if (prefs.standbyWhen == StandbyActivity.WHEN_ALWAYS) {
+            launchStandby(false);
+            return;
+        }
+        StandbyActivity.checkLandscape(this, landscape -> {
+            if (landscape) launchStandby(false);
+            Log.d(TAG, "spořič: naležato=" + landscape);
+        });
+    };
+
+    private void launchStandby(boolean test) {
+        if (StandbyActivity.open()) return;
+        try {
+            startActivity(new Intent(this, StandbyActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_NO_ANIMATION).putExtra(StandbyActivity.EXTRA_TEST, test));
+        } catch (Exception e) {
+            Log.w(TAG, "spořič se neotevřel", e);
+        }
+    }
+
     // ------------------------------------------------------------------ zadní světlo (HiLight)
 
     /** Hovor přijatý nebo odmítnutý, budík vypnutý: zadní světlo hned zhasne. */
@@ -2741,6 +2809,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             }
             mi.positionUpdateTime = now;
             island.bindMedia(mi);
+            StandbyActivity.refresh();
             return;
         }
         MediaController.TransportControls tc = mi.controller.getTransportControls();
@@ -3073,6 +3142,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         mi.custom.add(like);
         testMedia = mi;
         island.bindMedia(mi);
+        StandbyActivity.refresh();
         handler.removeCallbacks(clearTestMedia);
         handler.postDelayed(clearTestMedia, 25_000);
         updateState();

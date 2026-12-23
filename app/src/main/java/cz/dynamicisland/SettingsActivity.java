@@ -61,6 +61,7 @@ public class SettingsActivity extends Activity {
         }
         if (Prefs.HIDDEN_ICONS.equals(key) && this.iconsSummary != null) refreshIconsSummary();
         if (Prefs.HILIGHT.equals(key)) refreshHiLight();
+        if (Prefs.STANDBY.equals(key)) refreshStandby();
         if (Prefs.USE_SHIZUKU.equals(key) || Prefs.SHIZUKU_NO_HEADSUP.equals(key)
                 || Prefs.SHIZUKU_KEEP_SERVICE.equals(key) || Prefs.SHIZUKU_OTP.equals(key)
                 || Prefs.SHIZUKU_HIDE_ICONS.equals(key) || Prefs.HIDDEN_ICONS.equals(key)
@@ -258,6 +259,7 @@ public class SettingsActivity extends Activity {
         setupPlayer();
         setupShizuku();
         setupHiLight();
+        setupStandby();
         setupEdge();
 
         // Dřívější karta Chování ve skupinách: kdy se ukazuje, vibrace, tvar a pohyb, písmo, pozadí a obrys.
@@ -1245,6 +1247,54 @@ public class SettingsActivity extends Activity {
         note.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 4));
         body.addView(note);
         refreshHiLight();
+    }
+
+    private View standbyBody;
+
+    /** Spořič při nabíjení: hlavní vypínač, kdy se spustí, noc, jiný spořič a Vyzkoušet. */
+    private void setupStandby() {
+        ViewGroup card = findViewById(R.id.card_standby);
+        switchRefreshers.add(Rows.addSwitch(this, sp, card, Prefs.STANDBY, R.string.standby_on, R.string.standby_on_sub));
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        card.addView(body);
+        standbyBody = body;
+        lookRow(body, R.string.standby_when, Prefs.STANDBY_WHEN, StandbyActivity.WHEN_LANDSCAPE, () -> { },
+                R.string.standby_when_land, R.string.standby_when_always);
+        TextView whenNote = new TextView(this, null, 0, R.style.RowSubtitle);
+        whenNote.setText(R.string.standby_when_note);
+        whenNote.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 4));
+        body.addView(whenNote);
+        switchRefreshers.add(Rows.addSwitch(this, sp, body, Prefs.STANDBY_NIGHT, R.string.standby_night,
+                R.string.standby_night_sub));
+        TextView other = new TextView(this, null, 0, R.style.RowSubtitle);
+        other.setText(R.string.standby_other);
+        other.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 4));
+        body.addView(other);
+        Button dreams = new Button(this, null, 0, R.style.LinkButton);
+        dreams.setText(R.string.standby_other_open);
+        dreams.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(android.provider.Settings.ACTION_DREAM_SETTINGS));
+            } catch (Exception e) {
+                startActivity(new Intent(android.provider.Settings.ACTION_DISPLAY_SETTINGS));
+            }
+        });
+        body.addView(dreams, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        Button test = new Button(this, null, 0, R.style.TonalButton);
+        test.setText(R.string.edge_test);
+        test.setOnClickListener(v -> startActivity(new Intent(this, StandbyActivity.class)
+                .putExtra(StandbyActivity.EXTRA_TEST, true)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Ui.dp(this, 12);
+        body.addView(test, lp);
+        refreshStandby();
+    }
+
+    private void refreshStandby() {
+        if (standbyBody != null) standbyBody.setVisibility(sp.getBoolean(Prefs.STANDBY, false) ? View.VISIBLE : View.GONE);
     }
 
     private void refreshHiLight() {

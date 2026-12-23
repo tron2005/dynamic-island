@@ -62,6 +62,20 @@
             android:paddingTop="4dp"
             android:paddingBottom="4dp" />
 
+        <!-- Spořič při nabíjení -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/section_standby">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_standby_sum" />
+        </TextView>
+
+        <LinearLayout
+            android:id="@+id/card_standby"
+            style="@style/Card" />
+
         <!-- Nezhasínat displej -->
         <TextView
             style="@style/Section"

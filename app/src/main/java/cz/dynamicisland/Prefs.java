@@ -105,6 +105,10 @@ final class Prefs {
     /** Texty písní z LRCLIB pod rozbaleným přehrávačem (posílá název písničky na internet). */
     static final String PLAYER_LYRICS = "player_lyrics";
     /** Zadní světlo HiLight (Pixel 11 Pro, přes Shizuku): hlavní vypínač a u čeho svítit. */
+    /** Spořič při nabíjení: zapnutý, kdy se spustí (StandbyActivity.WHEN_*), v noci ztlumit. */
+    static final String STANDBY = "standby";
+    static final String STANDBY_WHEN = "standby_when";
+    static final String STANDBY_NIGHT = "standby_night";
     static final String HILIGHT = "hilight";
     static final String HILIGHT_NOTIF = "hilight_notif";
     static final String HILIGHT_CALLS = "hilight_calls";
@@ -214,7 +218,7 @@ final class Prefs {
     private static final Set<String> OFF_BY_DEFAULT = new HashSet<>(Arrays.asList(
             ALWAYS_SHOW, EV_WIFI, EV_VPN, EV_APPS, BLUETOOTH, CALENDAR, USE_SHIZUKU, ART_LOGO, VOLUME,
             UNLOCK_SUMMARY, UNLOCK_ANIM, AMBIENT_MUSIC, ART_GLOW, SHIZUKU_HIDE_ICONS, LOOK_NIGHT,
-            PLAYER_VIZ_REAL, PLAYER_LYRICS, HILIGHT));
+            PLAYER_VIZ_REAL, PLAYER_LYRICS, HILIGHT, STANDBY));
 
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
     boolean hapticTouch, hapticCharging, hapticEvents;
@@ -227,6 +231,8 @@ final class Prefs {
     boolean shizukuHideIcons, shizukuHideShade, playerVizReal, playerLyrics;
     boolean hilight, hlNotif, hlCalls, hlCharging, hlAlarms, hlNight;
     int hlFx, hlLevel;
+    boolean standby, standbyNight;
+    int standbyWhen;
     Set<String> hiddenIcons;
     int edgeColorMode, edgeColor;
     int calendarLead, edgeStyle, playerSkin, artShape, playerBg, playerViz, playerTimeline, playerColor, playerCustomColor;
@@ -411,6 +417,9 @@ final class Prefs {
         p.shizukuHideShade = b(s, SHIZUKU_HIDE_SHADE);
         p.playerVizReal = b(s, PLAYER_VIZ_REAL);
         p.playerLyrics = b(s, PLAYER_LYRICS);
+        p.standby = b(s, STANDBY);
+        p.standbyWhen = s.getInt(STANDBY_WHEN, StandbyActivity.WHEN_LANDSCAPE);
+        p.standbyNight = b(s, STANDBY_NIGHT);
         p.hilight = b(s, HILIGHT) && HiLight.supported();
         p.hlNotif = b(s, HILIGHT_NOTIF);
         p.hlCalls = b(s, HILIGHT_CALLS);

@@ -2,6 +2,9 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.38.0 — 23 Dec 2026
+- Charging screen: lock the phone on the charger while it lies sideways (in a stand, for example) and a big clock appears with the date, battery and time until full, the next alarm and music. Music controls work without unlocking, and at night everything turns dark red and dim. Leave by swiping up, turning the phone upright or unplugging; press the power button again to turn the screen off. Off after install. → Features
+
 ## 1.37.0 — 23 Dec 2026
 - HiLight rear light (Pixel 11 Pro, Pro XL and Pro Fold): the eight LEDs on the back show what the island shows. Notifications flash in the app's colour, incoming calls pulse green, alarms and timers orange, and plugging in the charger shows how full the battery is. Pick the effect (pulse, comet, rainbow) and brightness, and it stays dark at night. Needs Shizuku running and is off after install. → Features
 

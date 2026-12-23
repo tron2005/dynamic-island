@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Nezhasínat displej: drží displej rozsvícený, i když je ostrůvek zrovna schovaný. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Spořič při nabíjení rozsvítí displej, když telefon na nabíječce zamkneš. -->
+    <uses-permission android:name="android.permission.TURN_SCREEN_ON" />
     <!-- Jen zjištění, zda je připojená Wi-Fi nebo VPN (systémové události). Bez přístupu k internetu. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Dotaz „Povolit běh na pozadí?“ – Samsung a další jinak umí ostrůvek uspat. Ptáme se jen na jejich telefonech. -->
@@ -156,6 +158,18 @@
             android:taskAffinity=""
             android:theme="@style/Translucent"
             android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
+
+        <!-- Spořič při nabíjení: hodiny, baterie a hudba přes celou obrazovku, i na zamčeném telefonu. -->
+        <activity
+            android:name=".StandbyActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:taskAffinity=":standby"
+            android:theme="@style/Standby"
+            android:turnScreenOn="true" />
 
         <!-- Na zamčené obrazovce: požádá o odemknutí a pak otevře aplikaci z ostrůvku. -->
         <activity
