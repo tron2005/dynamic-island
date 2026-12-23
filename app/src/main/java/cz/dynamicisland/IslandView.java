@@ -178,7 +178,20 @@ public class IslandView extends ViewGroup {
     /** Rozbalený přehrávač pro každý skin kromě výchozího (index = číslo skinu). */
     private final SkinPanel[] skinPanels = new SkinPanel[SKIN_COUNT];
     /** Malý obal se u skinu Deska točí jako deska. */
-    private android.animation.ObjectAnimator mcSpin;
+    /** Točící se malá deska (skin Deska): pootočí se v každém společném snímku (FrameClock, 25× za sekundu), ne při každém obnovení displeje. */
+    private boolean spinning;
+    private float spinBase;
+    private long spinStart;
+    private final Runnable spinTick = new Runnable() {
+        @Override
+        public void run() {
+            if (spinning) mcArt.setRotation((spinBase + (SystemClock.uptimeMillis() - spinStart) * 0.1f) % 360f);
+        }
+    };
+    /** Po každém vykreslení naplánovat další pootočení; při zhasnutém displeji se nekreslí, a tak se točení zastaví. */
+    private final android.view.ViewTreeObserver.OnDrawListener spinOnDraw = () -> {
+        if (spinning) FrameClock.run(spinTick);
+    };
     private int skin = SKIN_DEFAULT, artShape = SHAPE_ROUNDED, playerBg = BG_BLACK;
     private boolean artLogo;
     /** Vpravo v malém ostrůvku: sloupce, vlna, tečky (EqualizerView.STYLE_*), název skladby, nebo nic. */
@@ -972,6 +985,19 @@ public class IslandView extends ViewGroup {
     }
 
     @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        getViewTreeObserver().addOnDrawListener(spinOnDraw);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        getViewTreeObserver().removeOnDrawListener(spinOnDraw);
+        FrameClock.cancel(spinTick);
+        super.onDetachedFromWindow();
+    }
+
+    @Override
     protected void dispatchDraw(Canvas canvas) {
         if (curA <= 0.003f) return;
         float cx = centerX;
@@ -1538,21 +1564,18 @@ public class IslandView extends ViewGroup {
     private void updateCompactSpin(boolean playing) {
         boolean spin = skin == SKIN_VINYL && playing && (mode == Mode.MEDIA_COMPACT || split == Mode.MEDIA_COMPACT);
         if (spin) {
-            if (mcSpin == null) {
-                mcSpin = android.animation.ObjectAnimator.ofFloat(mcArt, View.ROTATION, 0f, 360f);
-                mcSpin.setDuration(3600);
-                mcSpin.setInterpolator(new android.view.animation.LinearInterpolator());
-                mcSpin.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            if (!spinning) {
+                spinning = true;
+                spinBase = mcArt.getRotation();
+                spinStart = SystemClock.uptimeMillis();
+                FrameClock.run(spinTick);
             }
-            if (mcSpin.isPaused()) mcSpin.resume();
-            else if (!mcSpin.isStarted()) mcSpin.start();
-        } else if (mcSpin != null) {
-            if (skin == SKIN_VINYL) {
-                mcSpin.pause();   // při pauze deska zůstane natočená, jak byla
-            } else {
-                mcSpin.cancel();
-                mcArt.setRotation(0f);
+        } else {
+            if (spinning) {
+                spinning = false;
+                FrameClock.cancel(spinTick);
             }
+            if (skin != SKIN_VINYL) mcArt.setRotation(0f);   // u Desky při pauze zůstane natočená, jak byla
         }
     }
 

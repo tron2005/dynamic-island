@@ -16,7 +16,6 @@ import java.util.Random;
  */
 public class SpectrumView extends View {
     private static final int BARS = 14, SEGMENTS = 9;
-    private static final long FRAME_MS = 40;
     private static final int GREEN = 0xFF46FF6E, YELLOW = 0xFFFFD84A, RED = 0xFFFF5A4A, OFF = 0xFF15241A;
 
     private final float[] level = new float[BARS], target = new float[BARS], peak = new float[BARS];
@@ -75,7 +74,7 @@ public class SpectrumView extends View {
                 canvas.drawRect(x, bottom - sh, x + bw, bottom, paint);
             }
         }
-        if (moving) postInvalidateDelayed(FRAME_MS);
+        if (moving) FrameClock.invalidate(this);
     }
 
     private static int colorFor(int segment) {

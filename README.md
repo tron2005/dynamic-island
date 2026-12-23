@@ -26,9 +26,10 @@ Texty jsou v `app/src/main/res/values/strings.xml` (angličtina, výchozí) a `v
 | **Události z kalendáře** | pár minut před schůzkou „za 9 min“, pak „Teď“; po rozbalení název, čas a místo, u online schůzky (Meet, Teams, Zoom) tlačítko Připojit (zapíná se v *Funkce*, zeptá se na přístup ke kalendáři) | klepnutí = rozbalit, klepnutí na rozbalenou = otevřít v kalendáři, Skrýt = už neukazovat |
 | **Stav ostrůvku** | na Přehledu: od kdy ostrůvek běží, kdy ho systém naposledy ukončil (s důvodem, třeba málo paměti) a za jak dlouho se sám vrátil; Historie za 7 dní; Běh na pozadí bez omezení, když ho systém ukončuje | *Přehled* → Oprávnění, tlačítko Historie |
 | **Barvy** | ostrůvek pestrý (každá událost svou barvou), nebo v barvách tapety (varování zůstanou červená, hovor zelený); nastavení světlé, tmavé, nebo podle telefonu, vždy v barvách tapety | *Vzhled* → Barvy, po přepnutí ukázka nabíjení |
-| **Vzhled ostrůvku** | zaoblení, rychlost a styl rozbalení (Plynulý, Výchozí, S odskokem), velikost a druh písma, obrys a stín, odezva na dotyk, barva rozbaleného ostrůvku (Černá, Šedá, Podle tapety) a průhlednost; volitelně jiná barva a průhlednost v noci (od kolika do kolika si vybereš) | *Vzhled* → Chování, každá změna se ukáže na ukázkovém oznámení |
-| **Ikona a písmo** | ikona aplikace Výchozí, Tmavá, Barevná nebo Prostá; písmo v ostrůvku Výchozí, Úzké, Patkové nebo Strojové | *Vzhled* → Barvy, ikona a jazyk; písmo v kartě Chování |
+| **Vzhled ostrůvku** | zaoblení, rychlost a styl rozbalení (Plynulý, Výchozí, S odskokem), velikost a druh písma, obrys a stín, odezva na dotyk, barva rozbaleného ostrůvku (Černá, Šedá, Podle tapety) a průhlednost; volitelně jiná barva a průhlednost v noci (od kolika do kolika si vybereš) | *Vzhled* → Tvar a pohyb, Písmo, Pozadí a obrys; každá změna se ukáže na ukázkovém oznámení |
+| **Ikona a písmo** | ikona aplikace Výchozí, Tmavá, Barevná nebo Prostá; písmo v ostrůvku Výchozí, Úzké, Patkové nebo Strojové | *Vzhled* → Barvy, ikona a jazyk; písmo ve skupině Písmo |
 | **Animace lemu** | animovaný okraj kolem ostrůvku při novém oznámení, nabíjení nebo spuštění hudby a další skladbě: Thor (blesk), Neon (pulzující záře), Duha (obíhající barvy), Oheň (plamínky) a Polární záře; u Thora, Neonu a Ohně barva původní, podle tapety nebo jedna ze sedmi vlastních; volitelně i při zvonícím budíku a příchozím hovoru; výchozí je vypnuto | *Vzhled* → Animace lemu, tlačítko Vyzkoušet |
+| **Nastavení** | Funkce a Vzhled v menších skupinách (třeba Živé aktivity, Tvar a pohyb, Písmo), sbalená skupina ukáže, co v ní je; hledání nahoře na Přehledu, Funkcích a ve Vzhledu najde volbu podle názvu i popisu, i bez háčků a čárek | klepnutí na skupinu = rozbalit, klepnutí na výsledek hledání = dojet k volbě a zvýraznit ji |
 | **Pokročilé (Shizuku)** | volitelné, jen se [Shizuku](https://shizuku.rikka.app/): bez dvojitých oznámení (vypne systémová vyskakovací oznámení), hlídání služby ostrůvku, schování vybraných ikon stavového řádku, ověřovací kódy (Android 15+ je jinak ostrůvku skryje) a schování ostrůvku při stažené liště oznámení; Shizuku stačí jednou, pak to funguje i po restartu – jen schování při stažené liště potřebuje Shizuku spuštěnou | *Funkce* → úplně dole |
 | **Sluchátka a Bluetooth** | ikona sluchátek, reproduktoru nebo auta, název a baterie; upozornění na slabou baterii sluchátek (zapíná se v *Funkce*, zeptá se na povolení Bluetooth) | klepnutí / tah nahoru = zavřít |
 | **Svítilna** | žlutá ikona + „Zapnuto“, dokud svítí | klepnutí = vypnout |
@@ -145,6 +146,10 @@ bez ní už nepůjde vydat aktualizaci, kterou by telefon nainstaloval přes st�
 - `MediaTracker` – `MediaSessionManager`: vybírá právě hrající relaci, barvu ekvalizéru bere z obalu alba.
 - `NotificationListener` – oznámení, MessagingStyle (poslední zpráva a odesílatel), CallStyle (hovory).
 - `Cutout` – detekce polohy a velikosti kamery.
+- `Groups`, `SettingsSearch` – sbalitelné skupiny v nastavení a hledání: řádky, které vytvoří `Rows`, nesou značku,
+  podle které je hledání najde, skupinu otevře a k řádku dojede.
+- `FrameClock` – společné tempo (25 snímků za sekundu) pro animace, které v ostrůvku běží stále; všechny se
+  kreslí v jednom snímku a při zhasnutém displeji se zastaví.
 - `ShadeWatcher` – stažená lišta oznámení (Pokročilé): přes Shizuku čte ze systémového deníku jen záznam, které okno
   dostalo vstup („NotificationShade“), nic dalšího.
 - `Sport` – vzdálenost a tempo z textu oznámení sportovních aplikací při záznamu tréninku.

@@ -15,12 +15,11 @@ import java.util.Random;
 
 /**
  * Malý animovaný ekvalizér v barvě obalu alba: sloupce, vlna, nebo tečky.
- * Animuje se ~30 fps, jen když je vidět a hraje.
+ * Animuje se ve společném tempu FrameClock (25 snímků za sekundu), jen když je vidět a hraje.
  */
 public class EqualizerView extends View {
     static final int STYLE_BARS = 0, STYLE_WAVE = 1, STYLE_DOTS = 2;
     private static final int BARS = 4;
-    private static final long FRAME_MS = 33;
 
     private final float[] level = new float[BARS];
     private final float[] target = new float[BARS];
@@ -83,7 +82,7 @@ public class EqualizerView extends View {
         if (style == STYLE_WAVE) {
             drawWave(canvas, w, h);
             if (playing) phase += 0.32f;
-            if (moving) postInvalidateDelayed(FRAME_MS);
+            if (moving) FrameClock.invalidate(this);
             return;
         }
         if (style == STYLE_DOTS) {
@@ -94,7 +93,7 @@ public class EqualizerView extends View {
                 float r = maxR * (0.45f + 0.55f * level[i]);
                 canvas.drawCircle(slot * (i + 0.5f), h / 2f, r, paint);
             }
-            if (moving) postInvalidateDelayed(FRAME_MS);
+            if (moving) FrameClock.invalidate(this);
             return;
         }
         paint.setStyle(Paint.Style.FILL);
@@ -107,7 +106,7 @@ public class EqualizerView extends View {
             bar.set(x, top, x + bw, top + bh);
             canvas.drawRoundRect(bar, bw / 2f, bw / 2f, paint);
         }
-        if (moving) postInvalidateDelayed(FRAME_MS);
+        if (moving) FrameClock.invalidate(this);
     }
 
     /** Vlnka: výška kopíruje úrovně „sloupců“, vlna se při hraní posouvá. */

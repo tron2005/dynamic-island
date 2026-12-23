@@ -11,17 +11,66 @@
             android:text="@string/tab_features" />
 
         <TextView
+            android:id="@+id/search_features"
+            style="@style/SearchPill" />
+
+        <!-- Skupiny se rozbalí klepnutím (Groups); podnadpis v <tag> se ukáže ve sbalené kartě. -->
+        <TextView
             style="@style/Section"
-            android:text="@string/section_features" />
+            android:text="@string/group_media">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_media_sum" />
+        </TextView>
 
         <LinearLayout
-            android:id="@+id/card_features"
+            android:id="@+id/card_media"
             style="@style/Card" />
+
+        <TextView
+            style="@style/Section"
+            android:text="@string/group_live">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_live_sum" />
+        </TextView>
+
+        <LinearLayout
+            android:id="@+id/card_live"
+            style="@style/Card" />
+
+        <TextView
+            style="@style/Section"
+            android:text="@string/group_system">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_system_sum" />
+        </TextView>
+
+        <LinearLayout
+            android:id="@+id/card_system"
+            style="@style/Card" />
+
+        <!-- Volby jednotlivých aplikací: jeden řádek s podstránkou, nadpis by jen opakoval jeho název. -->
+        <LinearLayout
+            android:id="@+id/card_apps"
+            style="@style/Card"
+            android:layout_marginTop="20dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp" />
 
         <!-- Nezhasínat displej -->
         <TextView
             style="@style/Section"
-            android:text="@string/section_awake" />
+            android:text="@string/section_awake">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_awake_sum" />
+        </TextView>
 
         <LinearLayout
             style="@style/Card"
@@ -108,7 +157,12 @@
         <!-- Špendlík přes Sdílet; stav a tlačítka obsluhuje SettingsActivity.setupPin(). -->
         <TextView
             style="@style/Section"
-            android:text="@string/section_pin" />
+            android:text="@string/section_pin">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_pin_sum" />
+        </TextView>
 
         <LinearLayout
             style="@style/Card"
@@ -156,7 +210,12 @@
         <!-- Vlastní gesta prázdného ostrůvku; řádky doplní SettingsActivity.setupGestures(). -->
         <TextView
             style="@style/Section"
-            android:text="@string/section_gestures" />
+            android:text="@string/section_gestures">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_gestures_sum" />
+        </TextView>
 
         <LinearLayout
             android:id="@+id/card_gestures"
@@ -173,7 +232,12 @@
         <!-- Pokročilé (Shizuku): úplně dole, aby nepletlo běžné uživatele. -->
         <TextView
             style="@style/Section"
-            android:text="@string/section_shizuku" />
+            android:text="@string/section_shizuku">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_shizuku_sum" />
+        </TextView>
 
         <LinearLayout
             android:id="@+id/card_shizuku"

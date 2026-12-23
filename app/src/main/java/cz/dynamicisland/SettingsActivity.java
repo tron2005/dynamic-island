@@ -112,6 +112,7 @@ public class SettingsActivity extends Activity {
     private final Device device = Device.detect();
     private TextView eventsSummary, appsSummary;
     private final List<Runnable> switchRefreshers = new ArrayList<>();
+    private final List<Groups.Group> groups = new ArrayList<>();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable tick = new Runnable() {
         @Override
@@ -173,31 +174,39 @@ public class SettingsActivity extends Activity {
         setupTips();
         setupPin();
 
-        ViewGroup features = findViewById(R.id.card_features);
-        addSwitch(features, Prefs.MEDIA, R.string.opt_media, R.string.opt_media_sub);
-        addSwitch(features, Prefs.NOTIFICATIONS, R.string.opt_notifications, R.string.opt_notifications_sub);
-        addSwitch(features, Prefs.NOTIF_PICTURES, R.string.opt_notif_pictures, R.string.opt_notif_pictures_sub);
+        // Funkce ve třech skupinách: hudba a oznámení, živé aktivity, telefon a systém.
+        ViewGroup media = findViewById(R.id.card_media);
+        ViewGroup live = findViewById(R.id.card_live);
+        ViewGroup system = findViewById(R.id.card_system);
+        addSwitch(media, Prefs.MEDIA, R.string.opt_media, R.string.opt_media_sub);
+        switchRefreshers.add(Rows.addSwitch(this, sp, media, Prefs.AMBIENT_MUSIC, R.string.opt_ambient_music,
+                R.string.opt_ambient_music_sub, on -> {
+                    if (on) withService(IslandService::testAmbientMusic);   // hned ukázat, jak to vypadá
+                    return true;
+                }));
+        addSwitch(media, Prefs.NOTIFICATIONS, R.string.opt_notifications, R.string.opt_notifications_sub);
+        addSwitch(media, Prefs.NOTIF_PICTURES, R.string.opt_notif_pictures, R.string.opt_notif_pictures_sub);
         Runnable[] lines = new Runnable[1];
-        lines[0] = addChoiceRow(features, R.string.opt_notif_lines, Prefs.NOTIF_LINES,
+        lines[0] = addChoiceRow(media, R.string.opt_notif_lines, Prefs.NOTIF_LINES,
                 new int[]{R.string.lines_2, R.string.lines_3, R.string.lines_5}, 1, () -> {
                     lines[0].run();
                     withService(IslandService::previewNotification);
                 });
         lines[0].run();
-        addSwitch(features, Prefs.CALLS, R.string.opt_calls, R.string.opt_calls_sub);
-        addSwitch(features, Prefs.LIVE, R.string.opt_live, R.string.opt_live_sub);
+        addSwitch(media, Prefs.CALLS, R.string.opt_calls, R.string.opt_calls_sub);
+        addSwitch(live, Prefs.LIVE, R.string.opt_live, R.string.opt_live_sub);
         // Co má přednost a kde je druhá aktivita: vidět, jen když jsou dvě aktivity zapnuté.
         LinearLayout twoMore = new LinearLayout(this);
         twoMore.setOrientation(LinearLayout.VERTICAL);
         Runnable twoShow = () -> twoMore.setVisibility(
                 sp.getBoolean(Prefs.TWO_ACTIVITIES, Prefs.defaultBool(Prefs.TWO_ACTIVITIES)) ? View.VISIBLE : View.GONE);
-        switchRefreshers.add(Rows.addSwitch(this, sp, features, Prefs.TWO_ACTIVITIES, R.string.opt_two_activities,
+        switchRefreshers.add(Rows.addSwitch(this, sp, live, Prefs.TWO_ACTIVITIES, R.string.opt_two_activities,
                 R.string.opt_two_activities_sub, on -> {
-                    features.post(twoShow);
+                    live.post(twoShow);
                     if (on) withService(IslandService::testTwoActivities);   // hned ukázat bublinu
                     return true;
                 }));
-        features.addView(twoMore);
+        live.addView(twoMore);
         Runnable twoPreview = () -> withService(IslandService::testTwoActivities);
         lookRow(twoMore, R.string.two_first, Prefs.TWO_FIRST, 0, twoPreview,
                 R.string.two_first_live, R.string.two_first_media);
@@ -206,18 +215,18 @@ public class SettingsActivity extends Activity {
         addHint(twoMore).setText(R.string.two_place_sub);
         switchRefreshers.add(twoShow);
         twoShow.run();
-        addSwitch(features, Prefs.CHARGING, R.string.opt_charging, R.string.opt_charging_sub);
-        addSwitch(features, Prefs.VOLUME, R.string.opt_volume, R.string.opt_volume_sub);
+        addSwitch(system, Prefs.CHARGING, R.string.opt_charging, R.string.opt_charging_sub);
+        addSwitch(system, Prefs.VOLUME, R.string.opt_volume, R.string.opt_volume_sub);
         // Sluchátka a Bluetooth: zapnout jde, až když uživatel povolí Bluetooth.
-        switchRefreshers.add(Rows.addSwitch(this, sp, features, Prefs.BLUETOOTH, R.string.opt_bluetooth,
+        switchRefreshers.add(Rows.addSwitch(this, sp, system, Prefs.BLUETOOTH, R.string.opt_bluetooth,
                 R.string.opt_bluetooth_sub, on -> {
                     if (!on || Permissions.bluetooth(this)) return true;
                     requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, REQ_BLUETOOTH);
                     return false;
                 }));
-        addSwitch(features, Prefs.ALARMS, R.string.opt_alarms, R.string.opt_alarms_sub);
+        addSwitch(live, Prefs.ALARMS, R.string.opt_alarms, R.string.opt_alarms_sub);
         // Události z kalendáře: zapnout jde, až když uživatel povolí kalendář.
-        switchRefreshers.add(Rows.addSwitch(this, sp, features, Prefs.CALENDAR, R.string.opt_calendar,
+        switchRefreshers.add(Rows.addSwitch(this, sp, live, Prefs.CALENDAR, R.string.opt_calendar,
                 R.string.opt_calendar_sub, on -> {
                     if (!on || Permissions.calendar(this)) return true;
                     requestPermissions(new String[]{Manifest.permission.READ_CALENDAR}, REQ_CALENDAR);
@@ -225,24 +234,19 @@ public class SettingsActivity extends Activity {
                 }));
         LinearLayout lead = new LinearLayout(this);
         lead.setOrientation(LinearLayout.VERTICAL);
-        features.addView(lead);
+        live.addView(lead);
         Rows.addSlider(this, sp, lead, Prefs.CALENDAR_LEAD, Prefs.DEF_CALENDAR_LEAD, 2, 30,
                 R.string.opt_calendar_lead, v -> getString(R.string.cal_lead_value, v), IslandService.PREVIEW_NONE);
         calendarLead = lead;
         refreshCalendarLead();
-        addSwitch(features, Prefs.UNLOCK_SUMMARY, R.string.opt_unlock_summary, R.string.opt_unlock_summary_sub);
-        switchRefreshers.add(Rows.addSwitch(this, sp, features, Prefs.AMBIENT_MUSIC, R.string.opt_ambient_music,
-                R.string.opt_ambient_music_sub, on -> {
-                    if (on) withService(IslandService::testAmbientMusic);   // hned ukázat, jak to vypadá
-                    return true;
-                }));
-        addSwitch(features, Prefs.UNLOCK_ANIM, R.string.opt_unlock_anim, R.string.opt_unlock_anim_sub);
+        addSwitch(system, Prefs.UNLOCK_SUMMARY, R.string.opt_unlock_summary, R.string.opt_unlock_summary_sub);
+        addSwitch(system, Prefs.UNLOCK_ANIM, R.string.opt_unlock_anim, R.string.opt_unlock_anim_sub);
         sp.registerOnSharedPreferenceChangeListener(prefListener);
         TextView[] systemSub = new TextView[1];
-        switchRefreshers.add(Rows.addSwitchWithMore(this, sp, features, Prefs.SYSTEM, R.string.opt_system, systemSub,
+        switchRefreshers.add(Rows.addSwitchWithMore(this, sp, system, Prefs.SYSTEM, R.string.opt_system, systemSub,
                 v -> startActivity(new Intent(this, EventsActivity.class))));
         eventsSummary = systemSub[0];
-        appsSummary = Rows.addNav(this, features, R.string.opt_apps,
+        appsSummary = Rows.addNav(this, findViewById(R.id.card_apps), R.string.opt_apps,
                 v -> startActivity(new Intent(this, AppsActivity.class)));
 
         setupAwake();
@@ -251,23 +255,28 @@ public class SettingsActivity extends Activity {
         setupShizuku();
         setupEdge();
 
-        ViewGroup behavior = findViewById(R.id.card_behavior);
-        addSwitch(behavior, Prefs.HIDE_FULLSCREEN, R.string.opt_hide_fullscreen, R.string.opt_hide_fullscreen_sub);
-        addSwitch(behavior, Prefs.HIDE_IN_APP, R.string.opt_hide_in_app, R.string.opt_hide_in_app_sub);
-        addSwitch(behavior, Prefs.SHOW_ON_LOCK, R.string.opt_on_lock, R.string.opt_on_lock_sub);
-        addSwitch(behavior, Prefs.ALWAYS_SHOW, R.string.opt_always_show, R.string.opt_always_show_sub);
+        // Dřívější karta Chování ve skupinách: kdy se ukazuje, vibrace, tvar a pohyb, písmo, pozadí a obrys.
+        ViewGroup show = findViewById(R.id.card_show);
+        ViewGroup haptics = findViewById(R.id.card_haptics);
+        ViewGroup shape = findViewById(R.id.card_shape);
+        ViewGroup font = findViewById(R.id.card_font);
+        ViewGroup background = findViewById(R.id.card_background);
+        addSwitch(show, Prefs.HIDE_FULLSCREEN, R.string.opt_hide_fullscreen, R.string.opt_hide_fullscreen_sub);
+        addSwitch(show, Prefs.HIDE_IN_APP, R.string.opt_hide_in_app, R.string.opt_hide_in_app_sub);
+        addSwitch(show, Prefs.SHOW_ON_LOCK, R.string.opt_on_lock, R.string.opt_on_lock_sub);
+        addSwitch(show, Prefs.ALWAYS_SHOW, R.string.opt_always_show, R.string.opt_always_show_sub);
         // Síla a „u čeho vibrovat“ jsou vidět, jen když je haptická odezva zapnutá.
         LinearLayout hapticMore = new LinearLayout(this);
         hapticMore.setOrientation(LinearLayout.VERTICAL);
         Runnable hapticShow = () -> hapticMore.setVisibility(
                 sp.getBoolean(Prefs.HAPTICS, Prefs.defaultBool(Prefs.HAPTICS)) ? View.VISIBLE : View.GONE);
-        switchRefreshers.add(Rows.addSwitch(this, sp, behavior, Prefs.HAPTICS, R.string.opt_haptics,
+        switchRefreshers.add(Rows.addSwitch(this, sp, haptics, Prefs.HAPTICS, R.string.opt_haptics,
                 R.string.opt_haptics_sub, on -> {
-                    behavior.post(hapticShow);
+                    haptics.post(hapticShow);
                     if (on) withService(IslandService::previewHaptic);
                     return true;
                 }));
-        behavior.addView(hapticMore);
+        haptics.addView(hapticMore);
         Runnable[] strength = new Runnable[1];
         strength[0] = addChoiceRow(hapticMore, R.string.opt_haptic_strength, Prefs.HAPTIC_STRENGTH,
                 new int[]{R.string.haptic_light, R.string.haptic_normal, R.string.haptic_strong}, 1, () -> {
@@ -292,37 +301,37 @@ public class SettingsActivity extends Activity {
         Runnable previewLook = () -> withService(IslandService::previewNotification);
         Runnable previewDay = () -> withService(svc -> svc.previewLook(false));
         Runnable previewNight = () -> withService(svc -> svc.previewLook(true));
-        lookRow(behavior, R.string.look_corners, Prefs.LOOK_CORNERS, 1, previewLook,
+        lookRow(shape, R.string.look_corners, Prefs.LOOK_CORNERS, 1, previewLook,
                 R.string.look_corners_square, R.string.look_default, R.string.look_corners_round);
-        lookRow(behavior, R.string.look_speed, Prefs.LOOK_SPEED, 1, previewLook,
+        lookRow(shape, R.string.look_speed, Prefs.LOOK_SPEED, 1, previewLook,
                 R.string.look_speed_fast, R.string.look_default, R.string.look_speed_slow);
-        lookRow(behavior, R.string.look_motion, Prefs.LOOK_MOTION, IslandView.MOTION_DEFAULT, previewLook,
+        lookRow(shape, R.string.look_motion, Prefs.LOOK_MOTION, IslandView.MOTION_DEFAULT, previewLook,
                 R.string.look_motion_smooth, R.string.look_default, R.string.look_motion_bouncy);
-        switchRefreshers.add(Rows.addSwitch(this, sp, behavior, Prefs.LOOK_PRESS, R.string.look_press,
+        switchRefreshers.add(Rows.addSwitch(this, sp, shape, Prefs.LOOK_PRESS, R.string.look_press,
                 R.string.look_press_sub));
-        lookRow(behavior, R.string.look_text, Prefs.LOOK_TEXT, 1, previewLook,
+        lookRow(font, R.string.look_text, Prefs.LOOK_TEXT, 1, previewLook,
                 R.string.look_text_small, R.string.look_default, R.string.look_text_big);
-        lookRow(behavior, R.string.island_font, Prefs.ISLAND_FONT, IslandView.FONT_DEFAULT, previewLook,
+        lookRow(font, R.string.island_font, Prefs.ISLAND_FONT, IslandView.FONT_DEFAULT, previewLook,
                 R.string.look_default, R.string.font_condensed, R.string.font_serif, R.string.font_mono);
-        lookRow(behavior, R.string.look_edge, Prefs.LOOK_EDGE, IslandView.EDGE_NONE, previewLook,
+        lookRow(background, R.string.look_edge, Prefs.LOOK_EDGE, IslandView.EDGE_NONE, previewLook,
                 R.string.look_edge_none, R.string.look_edge_outline, R.string.look_edge_shadow, R.string.look_edge_both);
-        addHint(behavior).setText(R.string.look_edge_sub);
-        lookRow(behavior, R.string.look_bg, Prefs.LOOK_BG, IslandView.ISLAND_BLACK, previewDay,
+        addHint(background).setText(R.string.look_edge_sub);
+        lookRow(background, R.string.look_bg, Prefs.LOOK_BG, IslandView.ISLAND_BLACK, previewDay,
                 R.string.look_bg_black, R.string.look_bg_grey, R.string.color_wallpaper);
-        lookRow(behavior, R.string.look_opacity, Prefs.LOOK_OPACITY, 0, previewDay,
+        lookRow(background, R.string.look_opacity, Prefs.LOOK_OPACITY, 0, previewDay,
                 R.string.look_opacity_full, R.string.look_opacity_90, R.string.look_opacity_75);
         // V noci jinak: noční barva a průhlednost jsou vidět, jen když je volba zapnutá.
         LinearLayout nightMore = new LinearLayout(this);
         nightMore.setOrientation(LinearLayout.VERTICAL);
         Runnable nightShow = () -> nightMore.setVisibility(
                 sp.getBoolean(Prefs.LOOK_NIGHT, Prefs.defaultBool(Prefs.LOOK_NIGHT)) ? View.VISIBLE : View.GONE);
-        switchRefreshers.add(Rows.addSwitch(this, sp, behavior, Prefs.LOOK_NIGHT, R.string.look_night,
+        switchRefreshers.add(Rows.addSwitch(this, sp, background, Prefs.LOOK_NIGHT, R.string.look_night,
                 R.string.look_night_sub, on -> {
-                    behavior.post(nightShow);
-                    behavior.post(on ? previewNight : previewDay);
+                    background.post(nightShow);
+                    background.post(on ? previewNight : previewDay);
                     return true;
                 }));
-        behavior.addView(nightMore);
+        background.addView(nightMore);
         lookRow(nightMore, R.string.look_night_from, Prefs.LOOK_NIGHT_FROM, 2, () -> { }, hours(Prefs.NIGHT_FROM_VALUES));
         lookRow(nightMore, R.string.look_night_to, Prefs.LOOK_NIGHT_TO, 2, () -> { }, hours(Prefs.NIGHT_TO_VALUES));
         lookRow(nightMore, R.string.look_bg_night, Prefs.LOOK_BG_NIGHT, IslandView.ISLAND_BLACK, previewNight,
@@ -361,6 +370,17 @@ public class SettingsActivity extends Activity {
         for (int i = 0; i < tabNames.length; i++) tabNames[i] = getString(TAB_LABELS[i]);
         setupAbout();
         setupTabs(savedInstanceState);
+        // Funkce a Vzhled ve sbalitelných skupinách, hledání nahoře na Přehledu, Funkcích a ve Vzhledu.
+        groups.addAll(Groups.setup(this, (ScrollView) pages[TAB_FEATURES], TAB_FEATURES));
+        groups.addAll(Groups.setup(this, (ScrollView) pages[TAB_LOOK], TAB_LOOK));
+        SettingsSearch search = new SettingsSearch(this, pages, tabNames, groups, i -> {
+            if (i != tab) selectTab(i);
+        });
+        for (int id : new int[]{R.id.search_home, R.id.search_features, R.id.search_look}) {
+            View pill = findViewById(id);
+            pill.setClipToOutline(true);
+            pill.setOnClickListener(v -> search.open());
+        }
         // Po aktualizaci může Android obnovit nastavení z posledních aplikací (s uloženým stavem):
         // okno novinek se má ukázat i tehdy, jen průvodce se znovu nespouští.
         onLaunch(savedInstanceState != null);
@@ -744,16 +764,21 @@ public class SettingsActivity extends Activity {
     /** Totéž s hotovými popisky (třeba časy). */
     private Runnable addChoiceRow(ViewGroup parent, int label, String key, CharSequence[] names, int def,
                                   Runnable onPick) {
+        // Název a tlačítka v jednom obalu: hledání v nastavení pak najde a zvýrazní celou volbu.
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        Rows.addRow(parent, box);
         TextView title = new TextView(this, null, 0, R.style.RowSubtitle);
+        title.setId(R.id.title);
         title.setText(label);
         title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
         title.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 8));
-        parent.addView(title);
+        box.addView(title);
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         // Delší název se zalomí na dva řádky: bez tohohle by se tlačítko srovnalo podle textu a sjelo níž.
         row.setBaselineAligned(false);
-        parent.addView(row);
+        box.addView(row);
         Button[] buttons = new Button[names.length];
         for (int i = 0; i < names.length; i++) {
             int value = i;
@@ -864,11 +889,9 @@ public class SettingsActivity extends Activity {
         if (getIntent().getBooleanExtra(EXTRA_SHOW_ICON, false)) {
             getIntent().removeExtra(EXTRA_SHOW_ICON);
             row.post(() -> {
-                ScrollView page = (ScrollView) pages[TAB_LOOK];
-                android.graphics.Rect r = new android.graphics.Rect();
-                row.getDrawingRect(r);
-                page.offsetDescendantRectToMyCoords(row, r);
-                page.scrollTo(0, Math.max(0, r.top - Ui.dp(this, 120)));
+                Groups.Group g = Groups.of(row, groups);   // karta Barvy, ikona a jazyk může být sbalená
+                if (g != null) Groups.open(g);
+                SettingsSearch.reveal((ScrollView) pages[TAB_LOOK], row, false);
                 Toast.makeText(this, R.string.app_icon_done, Toast.LENGTH_SHORT).show();
             });
         }
@@ -1148,6 +1171,8 @@ public class SettingsActivity extends Activity {
             shizukuRunning.setText(running ? R.string.shizuku_running_yes
                     : shadeOn ? R.string.shizuku_running_no_shade : R.string.shizuku_running_no);
             shizukuRunning.setTextColor(getColor(running ? R.color.ok : R.color.text_secondary));
+            // Schovávání při stažené liště potřebuje běžící Shizuku: nabídnout, ať ji jde rovnou spustit.
+            if (!running && shadeOn) button = R.string.shizuku_open;
         }
         shizukuAction.setVisibility(button == 0 ? View.GONE : View.VISIBLE);
         if (button != 0) shizukuAction.setText(button);

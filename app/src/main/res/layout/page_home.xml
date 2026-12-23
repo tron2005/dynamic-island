@@ -33,6 +33,11 @@
             style="@style/Caption"
             android:layout_marginTop="12dp" />
 
+        <TextView
+            android:id="@+id/search_home"
+            style="@style/SearchPill"
+            android:layout_marginTop="20dp" />
+
         <!-- Hlavní vypínač -->
         <LinearLayout
             style="@style/Card"

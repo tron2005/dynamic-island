@@ -29,7 +29,6 @@
     <string name="restricted_hint">When you install the app outside Google Play, Android blocks both settings the first time (“Restricted setting”). Try turning them on once, then open App info → ⋮ at the top right → Allow restricted settings and turn them on again.</string>
     <string name="app_info">App info</string>
 
-    <string name="section_features">What to show</string>
     <string name="opt_media">Music and media</string>
     <string name="opt_media_sub">Album art and equalizer, tap for playback controls</string>
     <string name="opt_notifications">Notifications</string>
@@ -179,7 +178,7 @@
     <string name="icon_mobile">Mobile signal</string>
     <string name="shizuku_shade">Hide when the shade is down</string>
     <string name="shizuku_shade_sub">When you pull down the notification shade, the island disappears so it isn’t in the way. It comes back when you close the shade. Works only while Shizuku is running.</string>
-    <string name="shizuku_running_no_shade">● Shizuku isn’t running now, so hiding with the shade down doesn’t work. Everything else does.</string>
+    <string name="shizuku_running_no_shade">● Shizuku isn’t running now, so hiding with the shade down doesn’t work. Everything else does. To keep Shizuku running after a restart, start it with Wireless debugging and turn on start on boot in its settings, if your version has it.</string>
     <string name="shizuku_otp">Verification codes</string>
     <string name="shizuku_otp_sub">Android 15 and later hides codes from SMS and e-mails from the island. This unlocks them once and the island shows the whole code with a Copy button. Codes are never stored or sent anywhere.</string>
     <string name="shizuku_otp_ok">● Codes are unlocked</string>
@@ -303,7 +302,6 @@
     <string name="opt_charging">Charging</string>
     <string name="opt_charging_sub">Battery level after plugging in the charger and when it will be full</string>
 
-    <string name="section_behavior">Behaviour</string>
     <string name="opt_hide_fullscreen">Hide in full screen</string>
     <string name="opt_hide_fullscreen_sub">Won’t disturb videos and games (except incoming calls)</string>
     <string name="opt_hide_in_app">Hide in the source app</string>
@@ -793,4 +791,37 @@ Tap the island to expand it, hold to open the app and swipe up to close it.</str
     <string name="app_language_sub">The app and the island speak English or Czech. If your phone is set to another language, you’ll see English.</string>
     <string name="lang_en" translatable="false">English</string>
     <string name="lang_cs" translatable="false">Čeština</string>
+
+    <!-- Skupiny v nastavení a hledání -->
+    <string name="group_media">Music, notifications and calls</string>
+    <string name="group_media_sum">Player, what\'s playing around you, notifications with photos and line count, calls</string>
+    <string name="group_live">Live activities</string>
+    <string name="group_live_sum">Timer, navigation, workouts, two activities at once, alarm and calendar</string>
+    <string name="group_system">Phone and system</string>
+    <string name="group_system_sum">Charging, volume, headphones, summary after unlock and system events</string>
+    <string name="group_awake_sum">Keep the screen on for as long as you need</string>
+    <string name="group_pin_sum">Text, link or photo pinned to the island</string>
+    <string name="group_gestures_sum">What a tap, double tap, long press and swipe on the empty island do</string>
+    <string name="group_shizuku_sum">No double notifications, hide icons, hide with the shade down, verification codes</string>
+    <string name="group_calibration_sum">Offset and size so the island sits exactly around the camera</string>
+    <string name="group_show">When it shows</string>
+    <string name="group_show_sum">Full screen, inside apps, on the lock screen, ring around the camera</string>
+    <string name="group_haptics">Vibration</string>
+    <string name="group_haptics_sum">A gentle buzz on touch, charging and events</string>
+    <string name="group_shape">Shape and motion</string>
+    <string name="group_shape_sum">Corners, expand speed and style, touch response</string>
+    <string name="group_font">Font</string>
+    <string name="group_font_sum">Size and style of the island\'s font</string>
+    <string name="group_background">Background and outline</string>
+    <string name="group_background_sum">Colour and transparency of the expanded island, outline and shadow, different at night</string>
+    <string name="group_colors_sum">Island colours, light or dark settings, app icon and language</string>
+    <string name="group_timing_sum">How long notifications and the expanded island stay</string>
+    <string name="group_player_sum">Player style, album art, visualizer, lyrics, timeline and colour</string>
+    <string name="group_edge_sum">Animated edge on notifications, charging, music, alarms and calls</string>
+    <string name="group_expanded">Expanded</string>
+    <string name="group_collapsed">Collapsed</string>
+    <string name="search_hint">Search settings</string>
+    <string name="search_back">Back</string>
+    <string name="search_empty">Nothing found. Try another word, like night, font or vibration.</string>
+    <string name="search_all">All groups</string>
 </resources>

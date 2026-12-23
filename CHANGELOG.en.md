@@ -2,6 +2,12 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.36.0 — 23 Dec 2026
+- Tidier settings: Features and Look are split into smaller groups, like Live activities, Shape and motion or Font. A collapsed group shows what's inside; tap it to expand. → Look
+- Search settings: at the top of Overview, Features and Look, type for example “night” or “font” and the app takes you straight to the option and briefly highlights it.
+- Lighter on the battery: animations that keep running in the island (bars, spinning vinyl, cassette) are drawn together, 25 times a second. With the Vinyl skin this saves about half the processing while music plays, and it looks the same.
+- Shizuku after a restart: when Shizuku isn't running and hiding with the shade down is on, the Advanced card offers an Open Shizuku button and explains how to have it start after the phone restarts. → Features
+
 ## 1.35.0 — 23 Dec 2026
 - Workouts in the island: when Strava, Mapy.com, Garmin or another sports app records a workout, the island shows the running time on the left and the distance on the right. Expanded, it also shows pace or speed in large type. Try it with the Workout button on the Overview tab. → Overview
 - Song lyrics: the expanded player shows what's being sung, line by line. The option is in Look under the player and is off after installing: lyrics are downloaded from LRCLIB when you expand the player, and only the song title, artist and length are sent. → Look

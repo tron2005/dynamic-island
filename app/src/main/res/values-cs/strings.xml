@@ -29,7 +29,6 @@
     <string name="restricted_hint">Když aplikaci instaluješ mimo Google Play, Android obě nastavení napoprvé zablokuje („Omezené nastavení“). Zkus je jednou zapnout, pak otevři Informace o aplikaci → ⋮ vpravo nahoře → Povolit omezená nastavení a zapni je znovu.</string>
     <string name="app_info">Informace o aplikaci</string>
 
-    <string name="section_features">Co zobrazovat</string>
     <string name="opt_media">Hudba a média</string>
     <string name="opt_media_sub">Obal alba a ekvalizér, po klepnutí ovládání přehrávání</string>
     <string name="opt_notifications">Oznámení</string>
@@ -181,7 +180,7 @@
     <string name="icon_mobile">Mobilní signál</string>
     <string name="shizuku_shade">Schovat při stažené liště</string>
     <string name="shizuku_shade_sub">Když stáhneš lištu oznámení, ostrůvek zmizí, ať nepřekáží. Po zavření lišty se vrátí. Funguje, jen když běží Shizuku.</string>
-    <string name="shizuku_running_no_shade">● Shizuku teď neběží. Schovávání při stažené liště proto nefunguje, ostatní ano.</string>
+    <string name="shizuku_running_no_shade">● Shizuku teď neběží. Schovávání při stažené liště proto nefunguje, ostatní ano. Aby Shizuku běžela i po restartu telefonu, spusť ji přes Bezdrátové ladění a v jejím nastavení zapni spouštění po startu, jestli ho tvoje verze má.</string>
     <string name="shizuku_otp">Ověřovací kódy</string>
     <string name="shizuku_otp_sub">Android 15 a novější schovává ostrůvku kódy z SMS a e-mailů. Tohle je jednou odemkne a ostrůvek ukáže celý kód s tlačítkem Kopírovat. Kódy nikam neukládá ani neposílá.</string>
     <string name="shizuku_otp_ok">● Kódy jsou odemčené</string>
@@ -307,7 +306,6 @@
     <string name="opt_charging">Nabíjení</string>
     <string name="opt_charging_sub">Stav baterie po připojení nabíječky a kdy bude nabito</string>
 
-    <string name="section_behavior">Chování</string>
     <string name="opt_hide_fullscreen">Skrýt na celé obrazovce</string>
     <string name="opt_hide_fullscreen_sub">Nebude rušit videa a hry (kromě příchozího hovoru)</string>
     <string name="opt_hide_in_app">Skrýt ve zdrojové aplikaci</string>
@@ -791,4 +789,37 @@ Klepnutím ostrůvek rozbalíš, podržením otevřeš aplikaci a přejetím nah
     <string name="app_language">Jazyk</string>
     <string name="app_language_system">Podle telefonu</string>
     <string name="app_language_sub">Aplikace i ostrůvek mluví česky nebo anglicky. Když má telefon nastavený jiný jazyk, uvidíš angličtinu.</string>
+
+    <!-- Skupiny v nastavení a hledání -->
+    <string name="group_media">Hudba, oznámení a hovory</string>
+    <string name="group_media_sum">Přehrávač, co hraje kolem tebe, oznámení s fotkami a počtem řádků, hovory</string>
+    <string name="group_live">Živé aktivity</string>
+    <string name="group_live_sum">Minutka, navigace, trénink, dvě aktivity naráz, budík a kalendář</string>
+    <string name="group_system">Telefon a systém</string>
+    <string name="group_system_sum">Nabíjení, hlasitost, sluchátka, přehled po odemknutí a systémové události</string>
+    <string name="group_awake_sum">Displej zůstane rozsvícený, jak dlouho potřebuješ</string>
+    <string name="group_pin_sum">Text, odkaz nebo fotka připnutá v ostrůvku</string>
+    <string name="group_gestures_sum">Co udělá klepnutí, dvojité klepnutí, podržení a přejetí na prázdném ostrůvku</string>
+    <string name="group_shizuku_sum">Bez dvojitých oznámení, schování ikon, schovat při stažené liště, ověřovací kódy</string>
+    <string name="group_calibration_sum">Posun a velikost, aby ostrůvek seděl přesně kolem kamery</string>
+    <string name="group_show">Kdy se ukazuje</string>
+    <string name="group_show_sum">Na celé obrazovce, v aplikaci, na zamčené obrazovce, kroužek kolem kamery</string>
+    <string name="group_haptics">Vibrace</string>
+    <string name="group_haptics_sum">Jemné zavibrování při dotyku, nabíjení a událostech</string>
+    <string name="group_shape">Tvar a pohyb</string>
+    <string name="group_shape_sum">Zaoblení, rychlost a styl rozbalení, odezva na dotyk</string>
+    <string name="group_font">Písmo</string>
+    <string name="group_font_sum">Velikost a druh písma v ostrůvku</string>
+    <string name="group_background">Pozadí a obrys</string>
+    <string name="group_background_sum">Barva a průhlednost rozbaleného ostrůvku, obrys a stín, jinak v noci</string>
+    <string name="group_colors_sum">Barvy ostrůvku, světlé nebo tmavé nastavení, ikona aplikace a jazyk</string>
+    <string name="group_timing_sum">Jak dlouho zůstane oznámení a rozbalený ostrůvek</string>
+    <string name="group_player_sum">Vzhled přehrávače, obal alba, vizualizér, texty písní, časová osa a barva</string>
+    <string name="group_edge_sum">Animovaný okraj při oznámení, nabíjení, hudbě, budíku a hovoru</string>
+    <string name="group_expanded">Rozbaleno</string>
+    <string name="group_collapsed">Sbaleno</string>
+    <string name="search_hint">Hledat v nastavení</string>
+    <string name="search_back">Zpět</string>
+    <string name="search_empty">Nic jsem nenašel. Zkus jiné slovo, třeba noc, písmo nebo vibrace.</string>
+    <string name="search_all">Všechny skupiny</string>
 </resources>

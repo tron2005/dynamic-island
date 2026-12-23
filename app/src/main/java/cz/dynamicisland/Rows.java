@@ -29,6 +29,12 @@ final class Rows {
         return addSwitch(c, sp, parent, key, title, subtitle, null);
     }
 
+    /** Přidat řádek a označit ho, aby ho našlo hledání v nastavení (SettingsSearch). */
+    static void addRow(ViewGroup parent, View row) {
+        row.setTag(R.id.search_row, Boolean.TRUE);
+        parent.addView(row);
+    }
+
     /**
      * Řádek s přepínačem; klepnutí kamkoli na řádek přepne.
      * @return obnovení stavu přepínače (po návratu na obrazovku se mohl změnit jinde)
@@ -47,7 +53,7 @@ final class Rows {
             toggle.setChecked(on);
             sp.edit().putBoolean(key, on).apply();
         });
-        parent.addView(row);
+        addRow(parent, row);
         return refresh;
     }
 
@@ -106,7 +112,7 @@ final class Rows {
             toggle.setChecked(!toggle.isChecked());
             onChange.accept(toggle.isChecked());
         });
-        parent.addView(row);
+        addRow(parent, row);
     }
 
     /**
@@ -117,7 +123,7 @@ final class Rows {
         View row = LayoutInflater.from(c).inflate(R.layout.row_nav, parent, false);
         ((TextView) row.findViewById(R.id.title)).setText(title);
         row.setOnClickListener(onClick);
-        parent.addView(row);
+        addRow(parent, row);
         return row.findViewById(R.id.subtitle);
     }
 
@@ -149,7 +155,7 @@ final class Rows {
             }
             sp.edit().putBoolean(key, on).apply();
         });
-        parent.addView(row);
+        addRow(parent, row);
         return refresh;
     }
 
@@ -216,7 +222,7 @@ final class Rows {
                 showPreview(preview, false);
             }
         });
-        parent.addView(row);
+        addRow(parent, row);
         return () -> seek.setProgress(def);
     }
 

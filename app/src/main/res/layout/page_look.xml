@@ -10,10 +10,19 @@
             style="@style/PageTitle"
             android:text="@string/tab_look" />
 
+        <TextView
+            android:id="@+id/search_look"
+            style="@style/SearchPill" />
+
         <!-- Kalibrace -->
         <TextView
             style="@style/Section"
-            android:text="@string/section_calibration" />
+            android:text="@string/section_calibration">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_calibration_sum" />
+        </TextView>
 
         <LinearLayout style="@style/Card">
 
@@ -55,19 +64,81 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Chování -->
+        <!-- Dřívější karta Chování, rozdělená do menších skupin -->
         <TextView
             style="@style/Section"
-            android:text="@string/section_behavior" />
+            android:text="@string/group_show">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_show_sum" />
+        </TextView>
 
         <LinearLayout
-            android:id="@+id/card_behavior"
+            android:id="@+id/card_show"
+            style="@style/Card" />
+
+        <TextView
+            style="@style/Section"
+            android:text="@string/group_haptics">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_haptics_sum" />
+        </TextView>
+
+        <LinearLayout
+            android:id="@+id/card_haptics"
+            style="@style/Card" />
+
+        <TextView
+            style="@style/Section"
+            android:text="@string/group_shape">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_shape_sum" />
+        </TextView>
+
+        <LinearLayout
+            android:id="@+id/card_shape"
+            style="@style/Card" />
+
+        <TextView
+            style="@style/Section"
+            android:text="@string/group_font">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_font_sum" />
+        </TextView>
+
+        <LinearLayout
+            android:id="@+id/card_font"
+            style="@style/Card" />
+
+        <TextView
+            style="@style/Section"
+            android:text="@string/group_background">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_background_sum" />
+        </TextView>
+
+        <LinearLayout
+            android:id="@+id/card_background"
             style="@style/Card" />
 
         <!-- Barvy: ostrůvek pestrý nebo podle tapety, nastavení světlé nebo tmavé (SettingsActivity.setupColors). -->
         <TextView
             style="@style/Section"
-            android:text="@string/section_colors" />
+            android:text="@string/section_colors">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_colors_sum" />
+        </TextView>
 
         <LinearLayout
             android:id="@+id/card_colors"
@@ -76,7 +147,12 @@
         <!-- Časování -->
         <TextView
             style="@style/Section"
-            android:text="@string/section_timing" />
+            android:text="@string/section_timing">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_timing_sum" />
+        </TextView>
 
 
         <LinearLayout style="@style/Card">
@@ -91,7 +167,12 @@
         <!-- Přehrávač hudby: skin a úpravy výchozího vzhledu; řádky doplní SettingsActivity.setupPlayer(). -->
         <TextView
             style="@style/Section"
-            android:text="@string/player_title" />
+            android:text="@string/player_title">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_player_sum" />
+        </TextView>
 
         <LinearLayout
             android:id="@+id/card_player"
@@ -108,7 +189,12 @@
         <!-- Animace lemu: kolem ostrůvku na chvíli proběhne animovaný okraj. -->
         <TextView
             style="@style/Section"
-            android:text="@string/edge_title" />
+            android:text="@string/edge_title">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_edge_sum" />
+        </TextView>
 
         <LinearLayout
             style="@style/Card"

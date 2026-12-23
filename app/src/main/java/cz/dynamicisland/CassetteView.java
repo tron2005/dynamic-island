@@ -19,7 +19,6 @@ import android.view.View;
  * točí cívky a pásek se podle průběhu skladby převíjí z levé cívky na pravou.
  */
 public class CassetteView extends View {
-    private static final long FRAME_MS = 33;
     /** Jedna otáčka cívky za 2,4 s. */
     private static final float DEG_PER_MS = 360f / 2400f;
     private static final float[][] SCREWS = {{4, 4}, {96, 4}, {4, 59}, {96, 59}};
@@ -140,7 +139,7 @@ public class CassetteView extends View {
             canvas.drawCircle(left + x * u, 56.5f * u, 1.7f * u, paint);
         }
 
-        if (playing) postInvalidateDelayed(FRAME_MS);
+        if (playing) FrameClock.invalidate(this);
     }
 
     /** Bílý náboj cívky se šesti zuby; otáčí se při přehrávání. */

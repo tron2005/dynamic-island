@@ -82,7 +82,9 @@
         <item name="android:gravity">center_horizontal</item>
     </style>
 
+    <!-- Tag „section“ podle něj najde nadpisy sekcí hledání (SettingsSearch) a skupiny (Groups). -->
     <style name="Section">
+        <item name="android:tag">section</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">28dp</item>
@@ -91,6 +93,26 @@
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/accent</item>
         <item name="android:fontFamily">google-sans-medium</item>
+    </style>
+
+    <!-- Vstup do hledání v nastavení: vypadá jako pole pro psaní, klepnutí otevře hledání (SettingsSearch). -->
+    <style name="SearchPill">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:background">@drawable/bg_search</item>
+        <item name="android:foreground">?android:attr/selectableItemBackground</item>
+        <item name="android:drawableStart">@drawable/ic_search</item>
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:fontFamily">google-sans-text</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:text">@string/search_hint</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
     </style>
 
     <style name="Card">

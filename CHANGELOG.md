@@ -2,6 +2,12 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.36.0 — 23. 12. 2026
+- Přehlednější nastavení: Funkce a Vzhled jsou rozdělené do menších skupin, třeba Živé aktivity, Tvar a pohyb nebo Písmo. Sbalená skupina ukáže, co v ní najdeš, klepnutím ji rozbalíš. → Vzhled
+- Hledání v nastavení: nahoře na Přehledu, ve Funkcích a ve Vzhledu napíšeš třeba „noc“ nebo „písmo“ a aplikace tě dovede rovnou k volbě a krátce ji zvýrazní. Háčky a čárky psát nemusíš.
+- Úspornější přehrávač: stále běžící animace v ostrůvku (sloupce, točící se deska, kazeta) se kreslí společně a 25× za sekundu. U skinu Deska to při hudbě ušetří zhruba polovinu výkonu, na pohled se nic nemění.
+- Shizuku po restartu: když Shizuku neběží a máš zapnuté schování při stažené liště, karta Pokročilé nabídne tlačítko Otevřít Shizuku a poradí, jak ji nechat spouštět po restartu telefonu. → Funkce
+
 ## 1.35.0 — 23. 12. 2026
 - Trénink v ostrůvku: když Strava, Mapy.com, Garmin nebo jiná sportovní aplikace zaznamenává trénink, ostrůvek ukáže vlevo běžící čas a vpravo vzdálenost. Po rozbalení i tempo nebo rychlost velkým písmem. Ukázku najdeš na Přehledu pod tlačítkem Trénink. → Přehled
 - Texty písní: v rozbaleném přehrávači uvidíš, co se právě zpívá, řádek po řádku. Volba je ve Vzhledu u přehrávače a po instalaci je vypnutá: text se stahuje ze služby LRCLIB, až přehrávač rozbalíš, a posílá se jen název písničky, interpret a délka. → Vzhled

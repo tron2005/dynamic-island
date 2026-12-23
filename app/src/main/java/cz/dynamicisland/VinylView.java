@@ -17,7 +17,6 @@ import android.view.View;
  * odlesk zůstává na místě jako na skutečné desce a přenoska se podle průběhu skladby posouvá ke středu.
  */
 public class VinylView extends View {
-    private static final long FRAME_MS = 33;
     /** 33⅓ otáčky za minutu by byly moc rychlé na oko; jedna otáčka za 3,6 s. */
     private static final float DEG_PER_MS = 360f / 3600f;
 
@@ -117,7 +116,7 @@ public class VinylView extends View {
         canvas.drawCircle(cx, cy, R, sheen);
 
         drawArm(canvas, cx, cy, R);
-        if (animating) postInvalidateDelayed(FRAME_MS);
+        if (animating) FrameClock.invalidate(this);
     }
 
     /** Přenoska: čep vpravo nahoře, hrot jede po desce od okraje ke štítku podle průběhu skladby. */

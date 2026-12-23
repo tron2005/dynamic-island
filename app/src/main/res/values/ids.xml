@@ -3,4 +3,7 @@
     <item name="tag_anim" type="id" />
     <item name="orig_text_size" type="id" />
     <item name="orig_typeface" type="id" />
+    <!-- Podnadpis sbalitelné skupiny (<tag> u nadpisu sekce) a řádek, který najde hledání -->
+    <item name="group_summary" type="id" />
+    <item name="search_row" type="id" />
 </resources>
