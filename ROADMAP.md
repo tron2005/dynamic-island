@@ -12,7 +12,7 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 
 ### Větší
 
-- **Spořič při nabíjení – další části**: první část je hotová ve verzi 1.38.0 (hodiny, baterie, budík, hudba, spouštění naležato, noc). Zbývá:
+- **Spořič při nabíjení – další části**: první část je hotová ve verzi 1.38.0 (hodiny, baterie, budík, hudba, spouštění naležato, noc), ověřená na Pixelu 11 Pro i Galaxy S26. Zbývá:
   - *Oznámení s pravidly soukromí*:
     - Zamčený telefon: u zpráv, SMS a e-mailů jen „Nová zpráva · WhatsApp (2)“, celý text až po odemčení obličejem nebo otiskem, spořič přitom zůstane.
     - Zpravodajství (aplikace z kategorie zprávy) ukáže titulky i zamčené.
@@ -44,7 +44,7 @@ Všechny tyto telefony mají kulatý průstřel kamery uprostřed nahoře jako P
 - **Modely**: Pixel 8, 9 a 10 včetně Pro, Pro XL a levnějších „a“ verzí. Samsung Galaxy S22, S23, S24, S25 a S26 ve všech verzích (základní, Plus, Ultra, FE, Edge). Nejnovější je teď řada S26. Až vyjde S27, přidá se stejným postupem.
 - **Hotovo ve verzi 1.6.0**: aplikace telefon rozpozná a ukáže, jestli je vyzkoušený. Na telefonech jiných výrobců než Google nabídne běh na pozadí bez omezení. V Diagnostice jdou údaje o telefonu zkopírovat nebo poslat.
 - **Přednastavení podle modelu**: na skutečném telefonu ověřit, jestli systém hlásí přesný tvar průstřelu. Samsung někdy hlásí větší oblast, než je samotná kamera, a ostrůvek by pak byl zbytečně velký. Pro takové modely přidáme přednastavení (posun a velikost), které se použije samo podle modelu. Ruční kalibrace pak zůstane jen na jemné doladění a tlačítko Obnovit výchozí vrátí přednastavení pro daný telefon.
-- **Seznam vyzkoušených telefonů**: po každém ověřeném modelu ho přidat do seznamu, aby u něj aplikace psala „vyzkoušeno ✓“. Zatím Pixel 11 Pro a Galaxy S26 (SM-S942, ve verzi 1.22.1 s opravou polohy kamery o čtvrtinu průměru nahoru). U S26+ (S947) a S26 Ultra (S948) ověřit, jestli potřebují stejnou opravu.
+- **Seznam vyzkoušených telefonů**: po každém ověřeném modelu ho přidat do seznamu, aby u něj aplikace psala „vyzkoušeno ✓“. Zatím Pixel 11 Pro a Galaxy S26 (SM-S942, ve verzi 1.22.1 s opravou polohy kamery o čtvrtinu průměru nahoru; ve verzi 1.38.1 tam funguje i spořič při nabíjení). U S26+ (S947) a S26 Ultra (S948) ověřit, jestli potřebují stejnou opravu.
 - **Samsung a One UI**, návody v aplikaci se ukážou jen na Samsungu:
   - Ověřit, jestli stačí běh na pozadí bez omezení, nebo je potřeba aplikaci dát i mezi ty, které se nikdy neuspávají.
   - Ověřit, kde je na Samsungu povolení „Omezené nastavení“, a případně upravit návod v průvodci.
