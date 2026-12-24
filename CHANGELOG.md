@@ -2,6 +2,12 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.40.3 — 24. 12. 2026
+- Aplikace se nově jmenuje Puntík (dřív Dynamic Island). Nastavení, oprávnění i aktualizace zůstávají, nic není potřeba dělat. Pod novým jménem ji najdeš v seznamu aplikací, v přístupnosti i mezi spořiči obrazovky.
+- O aplikaci: přibyly licence cizího kódu a ikon, které aplikace používá (Shizuku API a Material Icons). Klepnutím si je přečteš. → O aplikaci
+- O aplikaci ukazuje jen poslední tři verze, starší se rozbalí klepnutím. K Nahlásit problém se tak dostaneš rychleji. → O aplikaci
+- Zadní světlo: v popisu je teď napsané, že ho mají jen Pixel 11 Pro, Pro XL a Pro Fold. Na ostatních telefonech už ho nezmiňuje ani hlavní vypínač.
+
 ## 1.40.2 — 24. 12. 2026
 - Uhlazené nastavení: stejné mezery pod tlačítky, zkoušky na Přehledu v pravidelné mřížce, tlačítko Vyzkoušet všude vlevo a možnosti malého přehrávače ve dvou řadách, aby se vešly i delší názvy. → Přehled
 - Doběhlá minutka zůstane na 00:00, dřív odpočítávala do minusu. Zvonící minutka dál ukazuje, jak dlouho už zvoní.

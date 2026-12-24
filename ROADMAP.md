@@ -59,7 +59,9 @@ Všechny tyto telefony mají kulatý průstřel kamery uprostřed nahoře jako P
 
 - Vývojářský účet Google Play: jednorázově 25 USD a ověření totožnosti. Nový osobní účet musí před zveřejněním 14 dní testovat s nejméně 12 testery.
 - Cílit na Android 16 (API 36), povinné pro nové aplikace a aktualizace od 31. 8. 2026.
-- Vlastní název: „Dynamic Island“ je název funkce Applu a v obchodě by mohl narazit.
+- Vlastní název: hotovo, od 1.40.3 *Puntík* (anglicky *Puntik*). „Dynamic Island“ je registrovaná známka Applu.
+- Před zveřejněním rozhodnout o označení `cz.dynamicisland`: je vidět v adrese v obchodě a pak už změnit nejde. Nové označení
+  znamená pro telefon novou aplikaci (nastavení přenese záloha, oprávnění je nutné povolit znovu).
 - Formulář ke službě přístupnosti, výrazné upozornění v aplikaci, zásady ochrany soukromí a formulář o datech.
 - Nahradit oprávnění k seznamu všech aplikací užším dotazem jen na plochu.
 - Formát AAB a podpis přes Play App Signing se stávajícím klíčem, aby šly aktualizace dál i přes Obtainium.

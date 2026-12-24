@@ -36,10 +36,10 @@ export JAVA_HOME="${JAVA_HOME:-$(/usr/libexec/java_home -v 17)}"
 ./gradlew --offline assembleRelease -q || ./gradlew assembleRelease -q
 
 mkdir -p dist
-APK="dist/DynamicIsland-$TAG.apk"
+APK="dist/Puntik-$TAG.apk"
 cp app/build.nosync/outputs/apk/release/app-release.apk "$APK"
 
-git tag -a "$TAG" -m "Dynamic Island $TAG"
+git tag -a "$TAG" -m "Puntík $TAG"
 git push origin HEAD "$TAG"
-gh release create "$TAG" "$APK" --title "Dynamic Island $TAG" --notes "$NOTES"
+gh release create "$TAG" "$APK" --title "Puntík $TAG" --notes "$NOTES"
 echo "Hotovo: $TAG"

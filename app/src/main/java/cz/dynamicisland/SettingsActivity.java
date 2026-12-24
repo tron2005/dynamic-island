@@ -143,7 +143,8 @@ public class SettingsActivity extends Activity {
         deviceInfo = findViewById(R.id.device_info);
         diagnostics = findViewById(R.id.diagnostics);
 
-        addSwitch(findViewById(R.id.master_switch), Prefs.ENABLED, R.string.opt_enabled, R.string.opt_enabled_sub);
+        addSwitch(findViewById(R.id.master_switch), Prefs.ENABLED, R.string.opt_enabled,
+                HiLight.supported() ? R.string.opt_enabled_sub_light : R.string.opt_enabled_sub);
         findViewById(R.id.btn_tile).setOnClickListener(v -> requestTile(IslandTileService.class, R.string.tile_label,
                 R.drawable.ic_tile));
         btnAccessibility = findViewById(R.id.btn_accessibility);
@@ -1896,11 +1897,58 @@ public class SettingsActivity extends Activity {
         findViewById(R.id.btn_issue).setOnClickListener(v -> openUrl(repo + "/issues/new"));
         findViewById(R.id.btn_wizard).setOnClickListener(v -> startActivity(new Intent(this, WizardActivity.class)));
         setupBackup();
-        Changelog.render(this, findViewById(R.id.changelog), Changelog.load(this, tabNames), version, tabNames,
-                TAB_ABOUT, this::selectTab);
+        setupLicenses();
+        setupChangelog(version);
     }
 
     // ------------------------------------------------------------------ záloha nastavení
+
+    /** Kolik posledních verzí se v O aplikaci ukáže hned; ostatní až na klepnutí, ať pod nimi nezapadne zbytek stránky. */
+    private static final int CHANGELOG_SHOWN = 3;
+
+    private void setupChangelog(String version) {
+        ViewGroup list = findViewById(R.id.changelog);
+        java.util.List<Changelog.Section> all = Changelog.load(this, tabNames);
+        int shown = Math.min(CHANGELOG_SHOWN, all.size());
+        Changelog.render(this, list, all.subList(0, shown), version, tabNames, TAB_ABOUT, this::selectTab);
+        if (shown == all.size()) return;
+        TextView more = new TextView(this, null, 0, R.style.LinkButton);
+        more.setText(getString(R.string.changelog_older, all.size() - shown));
+        more.setPaddingRelative(0, 0, more.getPaddingEnd(), 0);   // text na stejném okraji jako čísla verzí
+        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Math.round(12 * getResources().getDisplayMetrics().density);
+        more.setOnClickListener(v -> {
+            list.removeView(more);
+            Changelog.render(this, list, all.subList(shown, all.size()), version, tabNames, TAB_ABOUT, this::selectTab);
+        });
+        list.addView(more, lp);
+    }
+
+    /** Licence cizího kódu a ikon: jejich text musí být podle podmínek u aplikace. */
+    private void setupLicenses() {
+        ViewGroup card = findViewById(R.id.card_licenses);
+        Rows.addNav(this, card, R.string.license_shizuku,
+                v -> showLicense(R.string.license_shizuku, R.raw.license_shizuku)).setText(R.string.license_shizuku_sub);
+        Rows.addNav(this, card, R.string.license_icons,
+                v -> showLicense(R.string.license_icons, R.raw.license_material_icons)).setText(R.string.license_icons_sub);
+    }
+
+    private void showLicense(int title, int file) {
+        String text;
+        try (java.io.InputStream in = getResources().openRawResource(file)) {
+            text = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException e) {
+            return;
+        }
+        // Soubory jsou zalomené na 80 znaků: na úzkém displeji by se každý řádek lámal dvakrát.
+        text = text.replaceAll("[ \\t]*\\n[ \\t]*", "\n").replaceAll("(?<!\n)\n(?!\n)", " ").trim();
+        new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(text)
+                .setPositiveButton(R.string.pin_close, null)
+                .show();
+    }
 
     private static final int REQ_BACKUP_SAVE = 41, REQ_BACKUP_LOAD = 42;
 

@@ -1,4 +1,6 @@
-# Dynamic Island pro Android
+# Puntík – ostrůvek u kamery pro Android
+
+Dříve *Dynamic Island*. Adresa repozitáře, označení aplikace `cz.dynamicisland` i podpis zůstaly, takže aktualizace chodí dál.
 
 Vyladěno pro Pixel 11 Pro, podporuje i Pixel 8 až 10 a Samsung Galaxy S22 až S26 (Android 14 a novější).
 
@@ -31,7 +33,7 @@ Texty jsou v `app/src/main/res/values/strings.xml` (angličtina, výchozí) a `v
 | **Animace lemu** | animovaný okraj kolem ostrůvku při novém oznámení, nabíjení nebo spuštění hudby a další skladbě: Thor (blesk), Neon (pulzující záře), Duha (obíhající barvy), Oheň (plamínky) a Polární záře; u Thora, Neonu a Ohně barva původní, podle tapety nebo jedna ze sedmi vlastních; volitelně i při zvonícím budíku a příchozím hovoru; výchozí je vypnuto | *Vzhled* → Animace lemu, tlačítko Vyzkoušet |
 | **Nastavení** | Funkce a Vzhled v menších skupinách (třeba Živé aktivity, Tvar a pohyb, Písmo), sbalená skupina ukáže, co v ní je; hledání nahoře na Přehledu, Funkcích a ve Vzhledu najde volbu podle názvu i popisu, i bez háčků a čárek | klepnutí na skupinu = rozbalit, klepnutí na výsledek hledání = dojet k volbě a zvýraznit ji |
 | **Pokročilé (Shizuku)** | volitelné, jen se [Shizuku](https://shizuku.rikka.app/): bez dvojitých oznámení (vypne systémová vyskakovací oznámení), hlídání služby ostrůvku, schování vybraných ikon stavového řádku, ověřovací kódy (Android 15+ je jinak ostrůvku skryje) a schování ostrůvku při stažené liště oznámení; Shizuku stačí jednou, pak to funguje i po restartu – jen schování při stažené liště potřebuje Shizuku spuštěnou | *Funkce* → úplně dole |
-| **Spořič při nabíjení** | telefon na nabíječce zamkneš nebo sám zhasne (i naplocho na stole, pak na šířku; volitelně jen ve stojánku) a ukáže se přes celou obrazovku: hodiny v sedmi vzhledech (jednoduché, digitální déšť, sci-fi panel, digitálky, překlápěcí, ručičky kruh a obdélník přes celý displej) s datem, baterií a dalším budíkem, při hudbě velký přehrávač ve vzhledu ostrůvku (ovládání i bez odemčení); nová oznámení nahoře a dole ikony s počtem, na zamčeném telefonu u zpráv jen „Nová zpráva“, ověřovací kódy nikdy (u každé aplikace jde zvolit celý text, jen že přišlo, nebo nic); v noci tmavě červené a ztlumené, obsah se každou minutu nepatrně posune; přejetí do strany = jiné hodiny, nahoru = odchod; jde vybrat i jako spořič obrazovky Androidu (Nastavení → Displej → Spořič obrazovky → Dynamic Island), pak ho Android při nabíjení spouští sám | *Funkce* → Spořič při nabíjení |
+| **Spořič při nabíjení** | telefon na nabíječce zamkneš nebo sám zhasne (i naplocho na stole, pak na šířku; volitelně jen ve stojánku) a ukáže se přes celou obrazovku: hodiny v sedmi vzhledech (jednoduché, digitální déšť, sci-fi panel, digitálky, překlápěcí, ručičky kruh a obdélník přes celý displej) s datem, baterií a dalším budíkem, při hudbě velký přehrávač ve vzhledu ostrůvku (ovládání i bez odemčení); nová oznámení nahoře a dole ikony s počtem, na zamčeném telefonu u zpráv jen „Nová zpráva“, ověřovací kódy nikdy (u každé aplikace jde zvolit celý text, jen že přišlo, nebo nic); v noci tmavě červené a ztlumené, obsah se každou minutu nepatrně posune; přejetí do strany = jiné hodiny, nahoru = odchod; jde vybrat i jako spořič obrazovky Androidu (Nastavení → Displej → Spořič obrazovky → Puntík), pak ho Android při nabíjení spouští sám | *Funkce* → Spořič při nabíjení |
 | **Zadní světlo** | jen Pixel 11 Pro, Pro XL a Pro Fold, přes běžící Shizuku: osm diod na zádech bliká s ostrůvkem – oznámení barvou aplikace (jen když telefon nepoužíváš), příchozí hovor zeleně, budík a minutka oranžově, po připojení nabíječky stav baterie; efekt (pulz, kometa, duha), jas, v noci tma; diody svítí jen krátce, jinak je telefon sám zhasne | *Funkce* → Zadní světlo |
 | **Sluchátka a Bluetooth** | ikona sluchátek, reproduktoru nebo auta, název a baterie; upozornění na slabou baterii sluchátek (zapíná se v *Funkce*, zeptá se na povolení Bluetooth) | klepnutí / tah nahoru = zavřít |
 | **Svítilna** | žlutá ikona + „Zapnuto“, dokud svítí | klepnutí = vypnout |
@@ -81,7 +83,7 @@ a blokovač zase zapni. Název nabídky se může podle verze One UI mírně li�
 
 - **USB / Wi-Fi ladění (adb):**
   ```bash
-  ~/Library/Android/sdk/platform-tools/adb install -r DynamicIsland.apk
+  ~/Library/Android/sdk/platform-tools/adb install -r Puntik-v1.40.3.apk
   ```
 - **Ručně:** stáhni APK z Releases v telefonu a otevři ho.
 
@@ -95,7 +97,7 @@ a blokovač zase zapni. Název nabídky se může podle verze One UI mírně li�
 
 Při prvním spuštění tě vším provede **průvodce** (znovu ho spustíš v záložce *O aplikaci*). Ručně:
 
-1. Otevři aplikaci **Dynamic Island** → záložka **Přehled** → **1 · Služba přístupnosti** → *Zapnout*.
+1. Otevři aplikaci **Puntík** → záložka **Přehled** → **1 · Služba přístupnosti** → *Zapnout*.
 2. **2 · Přístup k oznámením** → *Zapnout* (hudba, oznámení a hovory).
    Na Samsungu a dalších telefonech mimo Pixel ještě **3 · Běh na pozadí** → *Povolit*, aby telefon ostrůvek neuspal.
 3. Pokud Android hlásí **„Omezené nastavení“** (u aplikací mimo Google Play je to normální):
@@ -141,6 +143,15 @@ APK vznikne v `app/build/outputs/apk/debug/app-debug.apk`.
 
 Podpisový klíč je v `signing/` a **není v gitu**. Zálohuj si celou složku `signing/` (např. do správce hesel) –
 bez ní už nepůjde vydat aktualizaci, kterou by telefon nainstaloval přes stávající verzi.
+
+## Použitý cizí kód a ikony
+
+| Co | K čemu | Licence |
+|---|---|---|
+| [Shizuku API](https://github.com/RikkaApps/Shizuku-API) (RikkaW) | volitelné funkce v *Pokročilé (Shizuku)* a zadní světlo | [MIT](app/src/main/res/raw/license_shizuku.txt) |
+| [Material Icons](https://github.com/google/material-design-icons) (Google) | část ikon v aplikaci | [Apache 2.0](app/src/main/res/raw/license_material_icons.txt) |
+
+Oba texty jsou i v aplikaci: *O aplikaci* → Licence použitého kódu.
 
 ## Jak to funguje
 

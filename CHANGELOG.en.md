@@ -2,6 +2,12 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.40.3 — 24 Dec 2026
+- The app is now called Puntik (formerly Dynamic Island). Your settings, permissions and updates stay as they are, there is nothing to do. Look for the new name in the app list, in accessibility and among the screen savers.
+- About: added the licences of the third-party code and icons the app uses (Shizuku API and Material Icons). Tap one to read it. → About
+- About shows only the last three versions, tap to see the older ones. That makes Report a problem quicker to reach. → About
+- Rear light: the description now says that only the Pixel 11 Pro, Pro XL and Pro Fold have it. On other phones the main switch no longer mentions it either.
+
 ## 1.40.2 — 24 Dec 2026
 - Tidier settings: even spacing below buttons, the tests in Overview in a regular grid, the Try it button always on the left, and the small player options in two rows so longer names fit. → Overview
 - A finished timer stays at 00:00 instead of counting below zero. A ringing timer still shows how long it has been ringing.

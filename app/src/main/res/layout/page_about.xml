@@ -172,5 +172,14 @@
                     android:text="@string/report_send" />
             </LinearLayout>
         </LinearLayout>
+
+        <!-- Licence použitého cizího kódu a ikon; řádky doplní SettingsActivity.setupLicenses(). -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/section_licenses" />
+
+        <LinearLayout
+            android:id="@+id/card_licenses"
+            style="@style/Card" />
     </LinearLayout>
 </ScrollView>

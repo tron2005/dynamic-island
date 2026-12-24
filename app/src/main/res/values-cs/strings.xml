@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Dynamic Island</string>
+    <string name="app_name">Puntík</string>
     <string name="subtitle">Živý ostrůvek kolem přední kamery.</string>
 
     <string name="accessibility_summary">Zobrazuje ostrůvek kolem přední kamery</string>
-    <string name="accessibility_description">Dynamic Island používá službu přístupnosti, aby mohl vykreslit ostrůvek přes stavový řádek kolem přední kamery a poznal, která aplikace je právě otevřená (a zbytečně ji nepřekrýval). S volitelnou Hlasitostí v ostrůvku si všímá tlačítek hlasitosti, jiných kláves ne. Nečte obsah obrazovky ani to, co píšete, nic neukládá a nikam nic neposílá.</string>
+    <string name="accessibility_description">Puntík používá službu přístupnosti, aby mohl vykreslit ostrůvek přes stavový řádek kolem přední kamery a poznal, která aplikace je právě otevřená (a zbytečně ji nepřekrýval). S volitelnou Hlasitostí v ostrůvku si všímá tlačítek hlasitosti, jiných kláves ne. Nečte obsah obrazovky ani to, co píšete, nic neukládá a nikam nic neposílá.</string>
 
     <string name="opt_enabled">Ostrůvek zapnutý</string>
-    <string name="opt_enabled_sub">Vypne nebo zapne celý ostrůvek i se spořičem při nabíjení a zadním světlem. Jde to i dlaždicí v rychlém nastavení.</string>
+    <string name="opt_enabled_sub">Vypne nebo zapne celý ostrůvek i se spořičem při nabíjení. Jde to i dlaždicí v rychlém nastavení.</string>
+    <string name="opt_enabled_sub_light">Vypne nebo zapne celý ostrůvek i se spořičem při nabíjení a zadním světlem. Jde to i dlaždicí v rychlém nastavení.</string>
     <string name="add_tile">Přidat dlaždici do rychlého nastavení</string>
     <string name="tile_label">Ostrůvek</string>
     <string name="tile_on">Zapnuto</string>
@@ -404,11 +405,11 @@
     <string name="backup_load">Načíst ze souboru</string>
     <string name="backup_never">Zatím nezálohováno</string>
     <string name="backup_last">Naposledy uloženo %1$s</string>
-    <string name="backup_file_name">Dynamic Island nastavení %1$s.json</string>
+    <string name="backup_file_name">Puntík nastavení %1$s.json</string>
     <string name="backup_saved">Nastavení je uložené</string>
     <string name="backup_save_failed">Soubor se nepodařilo uložit</string>
     <string name="backup_read_failed">Soubor se nepodařilo otevřít</string>
-    <string name="backup_invalid">Tohle není záloha Dynamic Islandu, nebo je soubor poškozený.</string>
+    <string name="backup_invalid">Tohle není záloha Puntíku, nebo je soubor poškozený.</string>
     <string name="backup_confirm_title">Načíst nastavení ze zálohy?</string>
     <string name="backup_confirm_text">Záloha z %1$s, telefon %2$s, verze %3$s.
 
@@ -606,7 +607,7 @@ V nastavení zapni přepínač a potvrď Povolit.</string>
     <string name="test_timer_title">Minutka</string>
     <string name="test_timer_text">Testovací odpočet 30 sekund</string>
     <string name="test_download_title">Stahování souboru</string>
-    <string name="test_download_text">dynamic-island.apk</string>
+    <string name="test_download_text">puntik.apk</string>
     <string name="test_cancel">Zrušit</string>
     <string name="torch_title">Svítilna</string>
     <string name="torch_on">Zapnuto</string>
@@ -693,7 +694,7 @@ V nastavení zapni přepínač a potvrď Povolit.</string>
     <string name="report_copy">Zkopírovat údaje</string>
     <string name="report_send">Poslat údaje</string>
     <string name="report_share">Poslat údaje o telefonu</string>
-    <string name="report_subject">Dynamic Island – údaje o telefonu %1$s</string>
+    <string name="report_subject">Puntík – údaje o telefonu %1$s</string>
     <string name="report_clip_label">Údaje o telefonu</string>
     <string name="cal_untested">%1$s jsme zatím nezkoušeli. Když ostrůvek nesedí ani po doladění, pošli nám údaje o telefonu a doladíme ho pro tvůj model.</string>
     <string name="wizard_battery">Tvůj telefon umí aplikace na pozadí uspávat a ostrůvek by pak zmizel. Doporučujeme povolit běh na pozadí bez omezení.</string>
@@ -709,7 +710,7 @@ V nastavení zapni přepínač a potvrď Povolit.</string>
     <string name="test_caller">Testovací hovor</string>
     <string name="test_caller_sub">Mobil</string>
     <string name="test_song">Testovací skladba</string>
-    <string name="test_artist">Dynamic Island</string>
+    <string name="test_artist">Puntík</string>
 
     <string name="section_diagnostics">Diagnostika</string>
     <string name="tab_new">%1$s, novinka</string>
@@ -756,12 +757,16 @@ Klepnutím ostrůvek rozbalíš, podržením otevřeš aplikaci a přejetím nah
     <string name="tab_features">Funkce</string>
     <string name="tab_look">Vzhled</string>
     <string name="tab_about">O aplikaci</string>
-    <string name="about_version">Dynamic Island %1$s</string>
+    <string name="about_version">Puntík %1$s</string>
     <string name="about_text">Otevřený zdrojový kód, bez reklam a bez sběru dat. Aktualizace přicházejí z GitHubu přes Obtainium.</string>
     <string name="about_github">GitHub</string>
     <string name="about_issue">Nahlásit chybu</string>
     <string name="about_whats_new">Co je nového</string>
     <string name="about_installed">nainstalováno</string>
+    <string name="changelog_older">Starší verze (%1$d)</string>
+    <string name="section_licenses">Licence použitého kódu</string>
+    <string name="license_shizuku_sub">Spojení se Shizuku pro funkce v Pokročilém. Autor RikkaW, licence MIT.</string>
+    <string name="license_icons_sub">Část ikon v aplikaci. Autor Google, licence Apache 2.0.</string>
     <string name="diag_status">Ostrůvek: %1$s\nMédia: %2$s\nŽivé aktivity: %5$s\nAplikace v popředí: %3$s\nCelá obrazovka: %4$s</string>
     <string name="diag_none">žádné</string>
     <string name="diag_service_off">Služba přístupnosti neběží.</string>
@@ -837,7 +842,7 @@ Klepnutím ostrůvek rozbalíš, podržením otevřeš aplikaci a přejetím nah
     <string name="section_hilight">Zadní světlo</string>
     <string name="group_hilight_sum">Diody na zádech blikají s ostrůvkem: oznámení, hovor, budík, nabíjení</string>
     <string name="hilight_on">Zadní světlo HiLight</string>
-    <string name="hilight_on_sub">Osm diod na zadní straně ukáže totéž co ostrůvek: barvu aplikace u oznámení, hovor, budík a stav baterie. Hodí se, když telefon leží displejem dolů. Potřebuje běžící Shizuku.</string>
+    <string name="hilight_on_sub">Osm diod na zadní straně ukáže totéž co ostrůvek: barvu aplikace u oznámení, hovor, budík a stav baterie. Hodí se, když telefon leží displejem dolů. Mají ho jen Pixel 11 Pro, Pro XL a Pro Fold, na jiných telefonech se tahle část neukáže. Potřebuje běžící Shizuku.</string>
     <string name="hilight_ready">Připraveno, světlo ovládá ostrůvek.</string>
     <string name="hilight_not_running">Shizuku teď neběží, takže zadní světlo nesvítí. Po restartu telefonu ji je potřeba znovu spustit.</string>
     <string name="hilight_untested">Na téhle verzi Androidu zadní světlo ještě není vyzkoušené, proto je zatím vypnuté. Tvoje nastavení zůstalo uložené a s některou další verzí aplikace se světlo samo vrátí.</string>
@@ -873,8 +878,8 @@ Klepnutím ostrůvek rozbalíš, podržením otevřeš aplikaci a přejetím nah
     <string name="standby_when_note">Ve stojánku = telefon stojí, ne naplocho na stole. Naplocho na stole se spořič otočí na šířku. Displejem dolů se nespustí nikdy.</string>
     <string name="standby_night">V noci ztlumit</string>
     <string name="standby_night_sub">Tmavě červené a skoro zhasnuté, hodiny podle volby Jinak v noci.</string>
-    <string name="standby_dream_on">Spořič obrazovky Androidu je Dynamic Island: když displej při nabíjení zhasne, Android ho spustí sám a hned se otevře tenhle spořič. Jiné spořiče se s ním nepřetahují.</string>
-    <string name="standby_dream_off">Ať se spořič spouští spolehlivě: v nastavení spořiče obrazovky vyber Dynamic Island a nech ho spouštět při nabíjení. Jiný spořič (třeba StandBy) se pak s ním nebude přetahovat.</string>
+    <string name="standby_dream_on">Spořič obrazovky Androidu je Puntík: když displej při nabíjení zhasne, Android ho spustí sám a hned se otevře tenhle spořič. Jiné spořiče se s ním nepřetahují.</string>
+    <string name="standby_dream_off">Ať se spořič spouští spolehlivě: v nastavení spořiče obrazovky vyber Puntík a nech ho spouštět při nabíjení. Jiný spořič (třeba StandBy) se pak s ním nebude přetahovat.</string>
     <string name="standby_other_open">Nastavení spořiče obrazovky</string>
     <string name="standby_hint">Do strany: jiné hodiny · Nahoru: odejít</string>
     <string name="standby_hint_player">Do strany: hodiny · Nahoru: odejít</string>

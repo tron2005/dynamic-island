@@ -122,7 +122,7 @@ final class Device {
         }
         android.util.DisplayMetrics dm = c.getResources().getDisplayMetrics();
         StringBuilder b = new StringBuilder();
-        b.append("Dynamic Island ").append(version).append('\n');
+        b.append("Puntík ").append(version).append('\n');
         b.append("Telefon: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL)
                 .append(" (").append(d.name).append(", ").append(Build.DEVICE).append(")\n");
         b.append("Android ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT)

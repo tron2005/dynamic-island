@@ -116,7 +116,7 @@ final class Changelog {
                        int hereTab, IntConsumer onShowTab) {
         float d = c.getResources().getDisplayMetrics().density;
         int bulletColor = c.getColor(R.color.accent);
-        boolean first = true;
+        boolean first = parent.getChildCount() == 0;   // starší verze se dokreslují pod novější
         for (Section s : sections) {
             String title = s.title;
             if (s.version.equals(installed)) title += " · " + c.getString(R.string.about_installed);

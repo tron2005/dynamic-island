@@ -84,10 +84,10 @@ final class Lyrics {
     };
     private static final Set<String> running = new HashSet<>();
     private static final Map<String, Long> failedAt = new HashMap<>();
-    private static String userAgent = "DynamicIsland";
+    private static String userAgent = "Puntik";
 
     static void setVersion(String version) {
-        userAgent = "DynamicIsland/" + version + " (Android)";
+        userAgent = "Puntik/" + version + " (Android)";
     }
 
     /** Klíč písničky: interpret, název a délka (v sekundách). */

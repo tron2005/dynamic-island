@@ -19,7 +19,7 @@ import java.lang.ref.WeakReference;
 import java.util.Random;
 
 /**
- * Ostrůvek jako spořič obrazovky Androidu (Nastavení → Displej → Spořič obrazovky → Dynamic Island).
+ * Ostrůvek jako spořič obrazovky Androidu (Nastavení → Displej → Spořič obrazovky → Puntík).
  * Ukáže hodiny ve vzhledu zvoleném pro spořič při nabíjení, s datem, baterií a budíkem, v noci tmavě červené.
  * <p>
  * Když je v aplikaci spořič při nabíjení zapnutý, služba ostrůvku hned otevře plný spořič (přehrávač, oznámení,
