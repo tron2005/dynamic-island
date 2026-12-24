@@ -219,6 +219,11 @@ final class ShizukuSupport {
      * v ostrůvku jsou zapnutá). Ve všech ostatních případech je vrátí, aby žádné oznámení nezapadlo.
      */
     static void apply(Context c, Prefs p, boolean serviceRunning) {
+        SharedPreferences st = c.getSharedPreferences(HEADS_UP_STORE, Context.MODE_PRIVATE);
+        if (!st.contains("ours")) {
+            // Poprvé: starší verze si vypnutí nepamatovaly – když je funkce zapnutá, vypnul je ostrůvek.
+            st.edit().putBoolean("ours", p.useShizuku && p.shizukuNoHeadsUp && headsUpHidden(c)).apply();
+        }
         if (!canWriteSettings(c)) return;
         boolean active = p.useShizuku && p.enabled && serviceRunning;
         setHeadsUp(c, !(active && p.shizukuNoHeadsUp && p.notifications));
@@ -306,15 +311,31 @@ final class ShizukuSupport {
         return Settings.Global.getInt(c.getContentResolver(), HEADS_UP, 1) == 0;
     }
 
-    private static void setHeadsUp(Context c, boolean on) {
-        ContentResolver cr = c.getContentResolver();
-        int want = on ? 1 : 0;
-        if (Settings.Global.getInt(cr, HEADS_UP, 1) == want) return;
+    /** Kde si pamatujeme, že systémová vyskakovací oznámení jsme vypnuli my (nezálohuje se). */
+    private static final String HEADS_UP_STORE = "heads_up_state";
+
+    /** Vypne systémová vyskakovací oznámení, nebo je vrátí – ale jen když je vypnul ostrůvek, ne uživatel. */
+    @android.annotation.SuppressLint("ApplySharedPref")   // zapsat hned: jinak by po pádu zůstala vypnutá napořád
+    private static synchronized void setHeadsUp(Context c, boolean on) {
+        SharedPreferences st = c.getSharedPreferences(HEADS_UP_STORE, Context.MODE_PRIVATE);
+        boolean hidden = headsUpHidden(c);
+        if (on) {
+            if (!st.getBoolean("ours", false)) return;
+            if (!hidden || writeHeadsUp(c, true)) st.edit().putBoolean("ours", false).apply();
+        } else if (!hidden) {
+            st.edit().putBoolean("ours", true).commit();   // napřed zapamatovat, pak teprve vypnout
+            writeHeadsUp(c, false);
+        }
+    }
+
+    private static boolean writeHeadsUp(Context c, boolean on) {
         try {
-            Settings.Global.putInt(cr, HEADS_UP, want);
+            Settings.Global.putInt(c.getContentResolver(), HEADS_UP, on ? 1 : 0);
             Log.i(TAG, "Systémová vyskakovací oznámení: " + (on ? "zapnuta" : "vypnuta"));
+            return true;
         } catch (RuntimeException e) {
             Log.w(TAG, "Nelze změnit vyskakovací oznámení", e);
+            return false;
         }
     }
 

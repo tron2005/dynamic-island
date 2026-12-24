@@ -56,6 +56,7 @@ public class SettingsActivity extends Activity {
             if (p.getBoolean(key, true)) withService(IslandService::previewPlayer);
             if (this.playerReset != null) refreshPlayer();   // „this.“: posluchač je deklarovaný dřív než pole
         }
+        if (Prefs.ART_GLOW.equals(key) && this.playerReset != null) refreshPlayer();
         if (Prefs.USE_SHIZUKU.equals(key) || Prefs.SHIZUKU_OTP.equals(key)) {
             ShizukuSupport.syncOtpAsync(this, this::refreshShizuku);
         }
@@ -247,6 +248,7 @@ public class SettingsActivity extends Activity {
         addSwitch(system, Prefs.UNLOCK_SUMMARY, R.string.opt_unlock_summary, R.string.opt_unlock_summary_sub);
         addSwitch(system, Prefs.UNLOCK_ANIM, R.string.opt_unlock_anim, R.string.opt_unlock_anim_sub);
         sp.registerOnSharedPreferenceChangeListener(prefListener);
+        Pin.sp(this).registerOnSharedPreferenceChangeListener(prefListener);
         TextView[] systemSub = new TextView[1];
         switchRefreshers.add(Rows.addSwitchWithMore(this, sp, system, Prefs.SYSTEM, R.string.opt_system, systemSub,
                 v -> startActivity(new Intent(this, EventsActivity.class))));
@@ -539,7 +541,6 @@ public class SettingsActivity extends Activity {
     private Runnable edgeColorRefresh;
     private TextView edgeDesc;
 
-    /** Animace lemu: výběr stylu, popis, Vyzkoušet a kdy se má spouštět. */
     // ------------------------------------------------------------------ špendlík (Sdílet → Připnout)
 
     private void setupPin() {
@@ -597,7 +598,7 @@ public class SettingsActivity extends Activity {
             R.string.player_desc_cassette, R.string.player_desc_vinyl};
     private TextView playerDesc;
     private View playerDefaultOpts, playerReset;
-    private Runnable logoRefresher, actionsRefresher;
+    private Runnable logoRefresher, actionsRefresher, glowRefresher;
     private final List<Runnable> playerRefreshers = new ArrayList<>();
 
     private void setupPlayer() {
@@ -648,11 +649,12 @@ public class SettingsActivity extends Activity {
                     == IslandView.COLOR_CUSTOM ? View.VISIBLE : View.GONE);
             playerSwatches.run();
         });
-        switchRefreshers.add(Rows.addSwitch(this, sp, card, Prefs.ART_GLOW, R.string.opt_art_glow,
+        glowRefresher = Rows.addSwitch(this, sp, card, Prefs.ART_GLOW, R.string.opt_art_glow,
                 R.string.opt_art_glow_sub, on -> {
                     handler.postDelayed(() -> withService(IslandService::previewPlayer), 150);
                     return true;
-                }));
+                });
+        switchRefreshers.add(glowRefresher);
         // Platí pro všechny skiny, proto mimo úpravy výchozího vzhledu.
         actionsRefresher = Rows.addSwitch(this, sp, card, Prefs.MEDIA_ACTIONS, R.string.media_actions,
                 R.string.media_actions_sub);
@@ -688,6 +690,7 @@ public class SettingsActivity extends Activity {
                 .putInt(Prefs.ART_SHAPE, IslandView.SHAPE_ROUNDED)
                 .putInt(Prefs.PLAYER_BG, IslandView.BG_BLACK)
                 .putBoolean(Prefs.ART_LOGO, false)
+                .putBoolean(Prefs.ART_GLOW, false)
                 .putBoolean(Prefs.MEDIA_ACTIONS, true)
                 .putInt(Prefs.PLAYER_VIZ, IslandView.VIZ_BARS)
                 .putInt(Prefs.PLAYER_TIMELINE, 0)
@@ -695,6 +698,7 @@ public class SettingsActivity extends Activity {
                 .apply();
         logoRefresher.run();
         actionsRefresher.run();
+        glowRefresher.run();
         refreshPlayer();
         withService(IslandService::previewPlayer);
         Toast.makeText(this, R.string.player_reset_done, Toast.LENGTH_SHORT).show();
@@ -706,6 +710,7 @@ public class SettingsActivity extends Activity {
                 || sp.getInt(Prefs.ART_SHAPE, IslandView.SHAPE_ROUNDED) != IslandView.SHAPE_ROUNDED
                 || sp.getInt(Prefs.PLAYER_BG, IslandView.BG_BLACK) != IslandView.BG_BLACK
                 || sp.getBoolean(Prefs.ART_LOGO, false)
+                || sp.getBoolean(Prefs.ART_GLOW, false)
                 || !sp.getBoolean(Prefs.MEDIA_ACTIONS, true)
                 || sp.getInt(Prefs.PLAYER_VIZ, IslandView.VIZ_BARS) != IslandView.VIZ_BARS
                 || sp.getInt(Prefs.PLAYER_TIMELINE, 0) != 0
@@ -930,6 +935,7 @@ public class SettingsActivity extends Activity {
         return hint;
     }
 
+    /** Animace lemu: výběr stylu, popis, Vyzkoušet a kdy se má spouštět. */
     private void setupEdge() {
         edgeDesc = findViewById(R.id.edge_desc);
         edgeTest = findViewById(R.id.edge_test);
@@ -1197,6 +1203,14 @@ public class SettingsActivity extends Activity {
         if (!HiLight.supported()) {
             ((ViewGroup) card.getParent()).removeView(card);
             ((ViewGroup) section.getParent()).removeView(section);
+            return;
+        }
+        if (!HiLight.tested()) {
+            // Místo zmizelé karty říct proč: po velké aktualizaci Androidu světlo čeká na ověření.
+            TextView wait = new TextView(this, null, 0, R.style.RowSubtitle);
+            wait.setText(R.string.hilight_untested);
+            wait.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
+            card.addView(wait);
             return;
         }
         // Bez Shizuku se diody ovládat nedají: zapnout až po jejím povolení výše.
@@ -1571,6 +1585,7 @@ public class SettingsActivity extends Activity {
             whatsNew = null;
         }
         sp.unregisterOnSharedPreferenceChangeListener(prefListener);
+        Pin.sp(this).unregisterOnSharedPreferenceChangeListener(prefListener);
         try {
             rikka.shizuku.Shizuku.removeBinderReceivedListener(shizukuReceived);
             rikka.shizuku.Shizuku.removeBinderDeadListener(shizukuDead);
@@ -1597,6 +1612,9 @@ public class SettingsActivity extends Activity {
         }
         if (sp.getBoolean(Prefs.CALENDAR, false) && !Permissions.calendar(this)) {
             sp.edit().putBoolean(Prefs.CALENDAR, false).apply();
+        }
+        if (sp.getBoolean(Prefs.PLAYER_VIZ_REAL, false) && !Permissions.mic(this)) {
+            sp.edit().putBoolean(Prefs.PLAYER_VIZ_REAL, false).apply();
         }
         for (Runnable r : switchRefreshers) r.run();   // mohlo se přepnout dlaždicí
         refreshDream();                                   // spořič obrazovky šel vybrat v nastavení systému

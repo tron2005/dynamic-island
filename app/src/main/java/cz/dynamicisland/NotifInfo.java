@@ -51,7 +51,7 @@ final class NotifInfo {
     boolean system;
     /** Ustoupí hudbě i ostatním aktivitám (např. Nezhasínat displej). */
     boolean lowPriority;
-    /** Ověřovací kód z textu (jen číslice), nebo null. */
+    /** Ověřovací kód z textu, nebo null. */
     String otp;
     /** Android obsah skryl (citlivé oznámení, Android 15+). */
     boolean otpHidden;
@@ -67,6 +67,8 @@ final class NotifInfo {
     int appColor;
     /** Krátký stav vpravo v kompaktním ostrůvku („9 min“) a v hlavičce rozbaleného („za 9 min“). */
     CharSequence compactValue, headerValue;
+    /** compactValue je slovní údaj z oznámení (ne čas nebo číslo) – na zamčený telefon nepatří. */
+    boolean compactIsText;
     /** Barva krátkého stavu; 0 = bílá. */
     int valueColor;
     /** Trénink (Sport): vzdálenost „2,35 km“ a tempo „5:12 /km“ nebo rychlost; null = není trénink. */

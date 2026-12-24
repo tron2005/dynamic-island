@@ -16,6 +16,7 @@ import java.util.regex.Matcher;
  * Drží se v nastavení (a fotka v souboru), takže přežije restart telefonu, dokud ji uživatel neodepne.
  */
 final class Pin {
+    private static final String FILE = "pin";
     static final String TEXT = "pin_text";
     static final String SUBJECT = "pin_subject";
     static final String SOURCE = "pin_source";
@@ -40,9 +41,28 @@ final class Pin {
         return key != null && key.startsWith("pin_");
     }
 
+    /**
+     * Vlastní soubor, ať připnutý text neodchází do zálohy telefonu na Googlu (viz data_extraction_rules.xml).
+     * Špendlík ze starší verze, která ho měla mezi nastavením, se sem jednou přestěhuje.
+     */
+    static SharedPreferences sp(Context c) {
+        SharedPreferences sp = c.getSharedPreferences(FILE, Context.MODE_PRIVATE), old = Prefs.sp(c);
+        if (old.contains(TIME)) {
+            SharedPreferences.Editor to = sp.edit();
+            if (!sp.contains(TIME)) {
+                to.putString(TEXT, old.getString(TEXT, null)).putString(SUBJECT, old.getString(SUBJECT, null))
+                        .putString(SOURCE, old.getString(SOURCE, null)).putBoolean(IMAGE, old.getBoolean(IMAGE, false))
+                        .putLong(TIME, old.getLong(TIME, 0));
+            }
+            to.apply();
+            old.edit().remove(TEXT).remove(SUBJECT).remove(SOURCE).remove(IMAGE).remove(TIME).apply();
+        }
+        return sp;
+    }
+
     /** Připnutý obsah, nebo null. */
     static Pin load(Context c) {
-        SharedPreferences sp = Prefs.sp(c);
+        SharedPreferences sp = sp(c);
         long time = sp.getLong(TIME, 0);
         if (time == 0) return null;
         boolean image = sp.getBoolean(IMAGE, false) && imageFile(c).exists();
@@ -55,7 +75,7 @@ final class Pin {
     static void save(Context c, String text, String subject, String source, boolean image) {
         if (text != null && text.length() > MAX_TEXT) text = text.substring(0, MAX_TEXT) + "…";
         if (!image) imageFile(c).delete();
-        Prefs.sp(c).edit()
+        sp(c).edit()
                 .putString(TEXT, text)
                 .putString(SUBJECT, subject)
                 .putString(SOURCE, source)
@@ -66,7 +86,7 @@ final class Pin {
 
     static void clear(Context c) {
         imageFile(c).delete();
-        Prefs.sp(c).edit().remove(TEXT).remove(SUBJECT).remove(SOURCE).remove(IMAGE).remove(TIME).apply();
+        sp(c).edit().remove(TEXT).remove(SUBJECT).remove(SOURCE).remove(IMAGE).remove(TIME).apply();
     }
 
     static File imageFile(Context c) {

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Co Android neukládá do zálohy telefonu na Googlu (a nepřenáší do nového telefonu).
+     Nastavení se zálohuje; připnutý obsah je soukromý a ostatní je stav tohohle jednoho telefonu. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="pin.xml" />
+        <exclude domain="file" path="pin.jpg" />
+        <exclude domain="sharedpref" path="hidden_icons_state.xml" />
+        <exclude domain="sharedpref" path="heads_up_state.xml" />
+        <exclude domain="sharedpref" path="keep_awake.xml" />
+        <exclude domain="sharedpref" path="recent_apps.xml" />
+        <exclude domain="sharedpref" path="service_log.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="hidden_icons_state.xml" />
+        <exclude domain="sharedpref" path="heads_up_state.xml" />
+        <exclude domain="sharedpref" path="keep_awake.xml" />
+        <exclude domain="sharedpref" path="recent_apps.xml" />
+        <exclude domain="sharedpref" path="service_log.xml" />
+    </device-transfer>
+</data-extraction-rules>

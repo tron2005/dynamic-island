@@ -12,6 +12,7 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Toast;
 
+import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
@@ -75,11 +76,16 @@ public class ShareActivity extends Activity {
                         }
                         decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
                     });
-            try (FileOutputStream out = new FileOutputStream(Pin.imageFile(this))) {
-                bmp.compress(Bitmap.CompressFormat.JPEG, 88, out);
+            // Napřed vedle, pak přejmenovat: když se uložení nepovede, zůstane předchozí připnutá fotka celá.
+            File tmp = File.createTempFile("pin", ".jpg", getCacheDir());
+            boolean ok;
+            try (FileOutputStream out = new FileOutputStream(tmp)) {
+                ok = bmp.compress(Bitmap.CompressFormat.JPEG, 88, out);
             }
             bmp.recycle();
-            return true;
+            ok = ok && tmp.renameTo(Pin.imageFile(this));
+            if (!ok) tmp.delete();
+            return ok;
         } catch (IOException | RuntimeException e) {
             Log.w(TAG, "Fotku nejde připnout", e);
             return false;

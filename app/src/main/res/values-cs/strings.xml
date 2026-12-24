@@ -7,7 +7,7 @@
     <string name="accessibility_description">Dynamic Island používá službu přístupnosti, aby mohl vykreslit ostrůvek přes stavový řádek kolem přední kamery a poznal, která aplikace je právě otevřená (a zbytečně ji nepřekrýval). S volitelnou Hlasitostí v ostrůvku si všímá tlačítek hlasitosti, jiných kláves ne. Nečte obsah obrazovky ani to, co píšete, nic neukládá a nikam nic neposílá.</string>
 
     <string name="opt_enabled">Ostrůvek zapnutý</string>
-    <string name="opt_enabled_sub">Vypne nebo zapne celý ostrůvek. Jde to i dlaždicí v rychlém nastavení.</string>
+    <string name="opt_enabled_sub">Vypne nebo zapne celý ostrůvek i se spořičem při nabíjení a zadním světlem. Jde to i dlaždicí v rychlém nastavení.</string>
     <string name="add_tile">Přidat dlaždici do rychlého nastavení</string>
     <string name="tile_label">Ostrůvek</string>
     <string name="tile_on">Zapnuto</string>
@@ -165,6 +165,7 @@
     <string name="shizuku_retry">Zkusit znovu</string>
     <string name="shizuku_ready">Připraveno ✓ Funguje i bez běžící Shizuku a po restartu telefonu.</string>
     <string name="shizuku_features">Funkce se Shizuku</string>
+    <string name="shizuku_uninstall">Než aplikaci odinstaluješ, vypni ostrůvek na Přehledu. Vrátí se tím systémová oznámení a schované ikony; po odinstalaci už to za tebe nikdo neudělá.</string>
     <string name="shizuku_features_locked">Zapnout půjdou, až bude nahoře „Připraveno ✓“.</string>
     <string name="shizuku_finish_first">Nejdřív dokonči nastavení Shizuku nahoře.</string>
     <string name="shizuku_no_headsup">Bez dvojitých oznámení</string>
@@ -324,7 +325,7 @@
     <string name="opt_haptics">Haptická odezva</string>
     <string name="opt_haptics_sub">Jemné vibrace ostrůvku. Níže vybereš sílu a u čeho má vibrovat.</string>
     <string name="opt_on_lock">Na zamčené obrazovce</string>
-    <string name="opt_on_lock_sub">Hudba, minutka a další i před odemknutím. Obsah oznámení se tam neukazuje nikdy.</string>
+    <string name="opt_on_lock_sub">Hudba, minutka a další i před odemknutím. U navigace, kalendáře a dalších aktivit jen ikona, čas a průběh, zbytek po odemčení. Obsah oznámení se tam neukazuje nikdy.</string>
 
     <string name="section_timing">Časování</string>
     <string name="timing_notification">Oznámení zůstane vidět</string>
@@ -685,7 +686,7 @@ V nastavení zapni přepínač a potvrď Povolit.</string>
     <string name="svc_ev_user">Zastaven v nastavení telefonu</string>
     <string name="svc_ev_system">Ukončen systémem</string>
     <string name="svc_ev_system_why">Ukončen systémem (%s)</string>
-    <string name="report_hint">Něco nefunguje nebo ostrůvek nesedí? Nahlásit problém otevře GitHub s už vyplněnými údaji o telefonu, stačí popsat, co se stalo (potřebuješ účet na GitHubu). Bez účtu údaje zkopíruj nebo pošli.</string>
+    <string name="report_hint">Něco nefunguje nebo ostrůvek nesedí? Nahlásit problém otevře GitHub s už vyplněnými údaji o telefonu, stačí popsat, co se stalo (potřebuješ účet na GitHubu). Hlášení je veřejné, proto v něm nejsou názvy tvých aplikací. Bez účtu údaje zkopíruj nebo pošli; v nich je i seznam naposledy otevřených aplikací.</string>
     <string name="report_issue">Nahlásit problém</string>
     <string name="issue_title">Problém na telefonu %1$s</string>
     <string name="issue_body">**Co se stalo:**\n\n(popiš, co nefunguje nebo kde ostrůvek nesedí)\n\n**Údaje o telefonu:**\n```\n%1$s```\n</string>
@@ -839,6 +840,7 @@ Klepnutím ostrůvek rozbalíš, podržením otevřeš aplikaci a přejetím nah
     <string name="hilight_on_sub">Osm diod na zadní straně ukáže totéž co ostrůvek: barvu aplikace u oznámení, hovor, budík a stav baterie. Hodí se, když telefon leží displejem dolů. Potřebuje běžící Shizuku.</string>
     <string name="hilight_ready">Připraveno, světlo ovládá ostrůvek.</string>
     <string name="hilight_not_running">Shizuku teď neběží, takže zadní světlo nesvítí. Po restartu telefonu ji je potřeba znovu spustit.</string>
+    <string name="hilight_untested">Na téhle verzi Androidu zadní světlo ještě není vyzkoušené, proto je zatím vypnuté. Tvoje nastavení zůstalo uložené a s některou další verzí aplikace se světlo samo vrátí.</string>
     <string name="hilight_need_shizuku">Zadní světlo ovládá ostrůvek přes Shizuku. Nejdřív ji výše v Pokročilém zapni a povol.</string>
     <string name="hilight_failed">Zadní světlo se nerozsvítilo. Zkus Shizuku spustit znovu.</string>
     <string name="hilight_notif">Oznámení</string>
@@ -879,6 +881,7 @@ Klepnutím ostrůvek rozbalíš, podržením otevřeš aplikaci a přejetím nah
     <string name="standby_prev">Předchozí</string>
     <string name="standby_next">Další</string>
     <string name="standby_play">Přehrát</string>
+    <string name="lcd_pause">‖ PAUZA</string>
     <string name="standby_pause">Pozastavit</string>
     <string name="standby_when_stand">Jen ve stojánku</string>
     <string name="standby_clock">Vzhled hodin</string>

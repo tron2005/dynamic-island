@@ -2,6 +2,18 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.40.1 — 24. 12. 2026
+- Zamčený telefon: u navigace, událostí z kalendáře a dalších aktivit ukáže ostrůvek jen ikonu, čas a průběh. Název, místo a text uvidíš po odemčení, klepnutí na ostrůvek ho nabídne. Zvonící budík má tlačítka dál hned. → Funkce
+- Opraveno: oznámení otevřené ze spořiče zmizí z lišty, až když se po odemčení opravdu otevře. Dřív zmizelo i po zrušeném odemčení.
+- Hlavní vypínač teď vypne i spořič při nabíjení a zadní světlo. → Přehled
+- Nahlásit problém: do veřejného hlášení na GitHubu už nejdou názvy tvých aplikací ani to, kdy byly otevřené. → O aplikaci
+- Rozepsaná odpověď na zprávu přežije otočení telefonu.
+- Ověřovací kódy: ostrůvek pozná i kódy s písmeny (třeba A1B2C3) a za kód už nepovažuje letopočet ani číslo zásilky.
+- Bez dvojitých oznámení (Shizuku): ostrůvek vrací jen ta vyskakovací oznámení systému, která sám vypnul. Když je máš vypnutá ty, zůstanou vypnutá. V Pokročilém přibylo, co udělat před odinstalací. → Funkce
+- Záloha: poškozený soubor aplikaci neshodí a obnova si pohlídá i povolení k mikrofonu. Připnutý text a fotka se neukládají do zálohy telefonu na Googlu. → O aplikaci
+- Zadní světlo se po velké aktualizaci Androidu samo vypne, dokud ho na ní nevyzkoušíme.
+- Drobnosti: vlnka ve spořiči zbytečně nezatěžuje telefon, Obnovit původní vzhled vypne i záři kolem obalu, zpravodajství z pracovního profilu se na zamčeném spořiči neukáže celé a nepovedené připnutí nesmaže předchozí fotku.
+
 ## 1.40.0 — 24. 12. 2026
 - Ostrůvek jako spořič obrazovky Androidu: v Nastavení → Displej → Spořič obrazovky teď můžeš vybrat Dynamic Island. Android ho při nabíjení spustí sám, ukáže hodiny ve tvém vzhledu a hned se otevře celý spořič s přehrávačem a oznámeními. Tlačítko Nastavení u něj otevře rovnou kartu spořiče. → Funkce
 - Spořič při nabíjení se už neschová pod jiný spořič obrazovky. Když displej na nabíječce zhasne sám a Android pustí svůj spořič (na Pixelu třeba hodiny při slabém světle), náš ho ukončí a ukáže se – dřív byly vidět jen systémové hodiny.

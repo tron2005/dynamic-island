@@ -10,6 +10,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -31,6 +33,54 @@ final class Backup {
     /** Kalibrace patří ke konkrétnímu telefonu – z jiného modelu se nepřebírá. */
     private static final Set<String> CALIBRATION = Set.of(Prefs.OFFSET_X, Prefs.OFFSET_Y, Prefs.SIZE,
             Prefs.COMPACT_WIDTH, Prefs.CAL_REF);
+
+    /**
+     * Volby uložené jako číslo a jejich povolený rozsah. Co je mimo (poškozený soubor nebo volba, kterou
+     * zná až novější verze), se nepřevezme a zůstane výchozí.
+     */
+    private static final Map<String, int[]> INTS = new HashMap<>();
+
+    private static void range(int min, int max, String... keys) {
+        for (String k : keys) INTS.put(k, new int[]{min, max});
+    }
+
+    static {
+        range(0, 1, Prefs.ISLAND_COLORS, Prefs.TWO_FIRST, Prefs.TWO_PLACE, Prefs.PLAYER_TIMELINE, Prefs.STANDBY_WHEN);
+        range(0, 2, Prefs.LOOK_CORNERS, Prefs.LOOK_SPEED, Prefs.LOOK_OPACITY, Prefs.LOOK_TEXT, Prefs.LOOK_MOTION,
+                Prefs.LOOK_BG, Prefs.LOOK_BG_NIGHT, Prefs.LOOK_OPACITY_NIGHT, Prefs.APP_THEME, Prefs.APP_LANGUAGE,
+                Prefs.NOTIF_LINES, Prefs.HAPTIC_STRENGTH, Prefs.HILIGHT_FX, Prefs.HILIGHT_LEVEL,
+                Prefs.EDGE_COLOR_MODE, Prefs.PLAYER_BG);
+        range(0, 3, Prefs.ISLAND_FONT, Prefs.LOOK_EDGE, Prefs.LOOK_NIGHT_FROM, Prefs.LOOK_NIGHT_TO, Prefs.ART_SHAPE,
+                Prefs.PLAYER_COLOR);
+        range(0, IslandView.VIZ_NONE, Prefs.PLAYER_VIZ);
+        range(0, IslandView.SKIN_COUNT - 1, Prefs.PLAYER_SKIN);
+        range(0, IslandGlow.COUNT - 1, Prefs.EDGE_STYLE);
+        range(0, IslandGlow.SWATCHES.length - 1, Prefs.EDGE_COLOR, Prefs.PLAYER_CUSTOM_COLOR);
+        range(0, StandbyClock.COUNT - 1, Prefs.STANDBY_CLOCK);
+        range(1, 120, Prefs.CALENDAR_LEAD, Prefs.NOTIF_SECONDS, Prefs.EXPANDED_SECONDS);
+        range(-1000, 1000, Prefs.OFFSET_X, Prefs.OFFSET_Y, Prefs.SIZE);
+        range(0, 1000, Prefs.COMPACT_WIDTH);
+        range(0, 10_000, Prefs.CAL_REF);
+    }
+
+    /** Volby uložené jako seznam. */
+    private static final Set<String> SETS = new HashSet<>(Arrays.asList(Prefs.APP_RULE_KEYS));
+
+    static {
+        SETS.add(Prefs.APP_COLORS);
+        SETS.add(Prefs.HIDDEN_ICONS);
+    }
+
+    /**
+     * Jaký typ musí volba mít, ať ji nastavení umí přečíst. Text místo čísla by aplikaci shodil při každém
+     * spuštění, proto se taková záloha odmítne celá a nic se nezmění.
+     */
+    private static String typeOf(String key) {
+        if (INTS.containsKey(key)) return "i";
+        if (SETS.contains(key)) return "set";
+        if (Arrays.asList(Gestures.KEYS).contains(key)) return "s";
+        return "b";   // všechno ostatní jsou přepínače
+    }
 
     private Backup() {
     }
@@ -129,18 +179,19 @@ final class Backup {
                 continue;
             }
             JSONObject item = p.prefs.getJSONObject(key);
-            switch (item.optString("t")) {
+            String type = item.optString("t"), expected = typeOf(key);
+            if (!expected.equals(type)) {
+                if ("b".equals(expected)) continue;   // nejspíš číselná volba z novější verze, tady neznámá
+                throw new JSONException("wrong type: " + key);
+            }
+            int[] range = INTS.get(key);
+            if (range != null && (item.getInt("v") < range[0] || item.getInt("v") > range[1])) continue;
+            switch (type) {
                 case "b":
                     e.putBoolean(key, item.getBoolean("v"));
                     break;
                 case "i":
                     e.putInt(key, item.getInt("v"));
-                    break;
-                case "l":
-                    e.putLong(key, item.getLong("v"));
-                    break;
-                case "f":
-                    e.putFloat(key, (float) item.getDouble("v"));
                     break;
                 case "s":
                     e.putString(key, item.getString("v"));
@@ -164,6 +215,10 @@ final class Backup {
         if (backupBool(p, Prefs.BLUETOOTH) && !Permissions.bluetooth(c)) {
             e.putBoolean(Prefs.BLUETOOTH, false);
             r.needPermission.add(c.getString(R.string.opt_bluetooth));
+        }
+        if (backupBool(p, Prefs.PLAYER_VIZ_REAL) && !Permissions.mic(c)) {
+            e.putBoolean(Prefs.PLAYER_VIZ_REAL, false);
+            r.needPermission.add(c.getString(R.string.viz_real));
         }
         e.apply();
         // Světlý nebo tmavý vzhled si pamatuje systém: po obnovení ho nastavit znovu.

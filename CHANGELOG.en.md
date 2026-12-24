@@ -2,6 +2,18 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.40.1 — 24 Dec 2026
+- Locked phone: for navigation, calendar events and other activities the island only shows the icon, time and progress. The name, place and text appear after unlocking, and tapping the island offers it. A ringing alarm still has its buttons right away. → Features
+- Fixed: a notification opened from the charging screen leaves the shade only once it really opens after unlocking. Before, it disappeared even if you cancelled the unlock.
+- The main switch now also turns off the charging screen and the rear light. → Overview
+- Report a problem: the public report on GitHub no longer includes the names of your apps or when they were open. → About
+- A half-written reply survives rotating the phone.
+- Verification codes: the island also finds codes with letters (such as A1B2C3) and no longer mistakes a year or a parcel number for a code.
+- No double notifications (Shizuku): the island only brings back the system pop-ups it turned off itself. If you turned them off, they stay off. Advanced now says what to do before uninstalling. → Features
+- Backup: a damaged file no longer crashes the app, and restoring also checks the microphone permission. Pinned text and photos are not saved to the phone's Google backup. → About
+- After a major Android update the rear light turns itself off until we have tested it there.
+- Small things: the wave on the charging screen no longer strains the phone, Restore the original look also turns off the glow around the album art, news from a work profile is not shown in full on the locked charging screen, and a failed pin no longer deletes the previous photo.
+
 ## 1.40.0 — 24 Dec 2026
 - The island as the Android screen saver: in Settings → Display → Screen saver you can now pick Dynamic Island. Android starts it by itself while charging, it shows the clock in your style and the full charging screen with player and notifications opens right away. Its Settings button goes straight to the charging screen card. → Features
 - The charging screen no longer hides under another screen saver. When the screen goes dark on the charger and Android starts its own screen saver (on a Pixel, for example the low-light clock), ours ends it and shows up – before, you only saw the system clock.

@@ -7,7 +7,7 @@
     <string name="accessibility_description">Dynamic Island uses the accessibility service to draw the island over the status bar around the front camera and to know which app is open (so it doesn’t cover it needlessly). With the optional Volume in the island it notices the volume buttons, no other keys. It doesn’t read the screen or what you type, stores nothing and sends nothing anywhere.</string>
 
     <string name="opt_enabled">Island on</string>
-    <string name="opt_enabled_sub">Turns the whole island off or on. You can also use the Quick Settings tile.</string>
+    <string name="opt_enabled_sub">Turns the whole island off or on, including the charging screen and the rear light. You can also use the Quick Settings tile.</string>
     <string name="add_tile">Add a Quick Settings tile</string>
     <string name="tile_label">Island</string>
     <string name="tile_on">On</string>
@@ -163,6 +163,7 @@
     <string name="shizuku_retry">Try again</string>
     <string name="shizuku_ready">Ready ✓ Works even without Shizuku running and after a phone restart.</string>
     <string name="shizuku_features">Shizuku features</string>
+    <string name="shizuku_uninstall">Before you uninstall the app, turn the island off on the Overview tab. That brings back the system notifications and the hidden icons; after uninstalling, nothing can do it for you.</string>
     <string name="shizuku_features_locked">You can turn them on once it says “Ready ✓” above.</string>
     <string name="shizuku_finish_first">Finish setting up Shizuku above first.</string>
     <string name="shizuku_no_headsup">No double notifications</string>
@@ -320,7 +321,7 @@
     <string name="opt_haptics">Haptic feedback</string>
     <string name="opt_haptics_sub">Gentle island vibrations. Below you choose the strength and when to vibrate.</string>
     <string name="opt_on_lock">On the lock screen</string>
-    <string name="opt_on_lock_sub">Music, timer and more even before unlocking. Notification content is never shown there.</string>
+    <string name="opt_on_lock_sub">Music, timer and more even before unlocking. For navigation, calendar and other activities only the icon, time and progress, the rest after unlocking. Notification content is never shown there.</string>
 
     <string name="section_timing">Timing</string>
     <string name="timing_notification">A notification stays visible for</string>
@@ -683,7 +684,7 @@ In settings turn on the switch and confirm with Allow.</string>
     <string name="svc_ev_user">Stopped in phone settings</string>
     <string name="svc_ev_system">Stopped by the system</string>
     <string name="svc_ev_system_why">Stopped by the system (%s)</string>
-    <string name="report_hint">Something doesn’t work or the island doesn’t fit? Report a problem opens GitHub with your phone details already filled in, just describe what happened (you need a GitHub account). Without an account, copy or send the details.</string>
+    <string name="report_hint">Something doesn’t work or the island doesn’t fit? Report a problem opens GitHub with your phone details already filled in, just describe what happened (you need a GitHub account). The report is public, so it leaves out the names of your apps. Without an account, copy or send the details; those also list the apps you opened last.</string>
     <string name="report_issue">Report a problem</string>
     <string name="issue_title">Problem on %1$s</string>
     <string name="issue_body">**What happened:**\n\n(describe what doesn’t work or where the island doesn’t fit)\n\n**Phone details:**\n```\n%1$s```\n</string>
@@ -841,6 +842,7 @@ Tap the island to expand it, hold to open the app and swipe up to close it.</str
     <string name="hilight_on_sub">The eight LEDs on the back show what the island shows: the app colour for notifications, calls, alarms and the battery level. Handy when the phone lies face down. Needs Shizuku running.</string>
     <string name="hilight_ready">Ready, the island controls the light.</string>
     <string name="hilight_not_running">Shizuku isn\'t running right now, so the rear light stays off. After a phone restart it has to be started again.</string>
+    <string name="hilight_untested">The rear light hasn\'t been tested on this version of Android yet, so it is off for now. Your settings are kept and the light comes back by itself with a later version of the app.</string>
     <string name="hilight_need_shizuku">The island controls the rear light through Shizuku. Turn it on and allow it in Advanced above first.</string>
     <string name="hilight_failed">The rear light didn\'t turn on. Try starting Shizuku again.</string>
     <string name="hilight_notif">Notifications</string>
@@ -881,6 +883,7 @@ Tap the island to expand it, hold to open the app and swipe up to close it.</str
     <string name="standby_prev">Previous</string>
     <string name="standby_next">Next</string>
     <string name="standby_play">Play</string>
+    <string name="lcd_pause">‖ PAUSE</string>
     <string name="standby_pause">Pause</string>
     <string name="standby_when_stand">Only on a stand</string>
     <string name="standby_clock">Clock style</string>

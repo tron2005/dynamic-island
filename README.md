@@ -44,7 +44,7 @@ Texty jsou v `app/src/main/res/values/strings.xml` (angličtina, výchozí) a `v
 Ostrůvek se sám schová v režimu celé obrazovky (videa, hry), na šířku, při vypnutém displeji
 a volitelně i uvnitř aplikace, ze které obsah pochází. V *Funkce → Aplikace* jde u každé aplikace vypnout
 oznámení nebo hudbu a živé aktivity, případně ostrůvek v aplikaci úplně schovat. Respektuje režim Nerušit a tichá oznámení,
-na zamčené obrazovce neukazuje obsah oznámení.
+na zamčené obrazovce neukazuje obsah oznámení a u živých aktivit (navigace, kalendář…) jen ikonu, čas a průběh.
 
 Nastavení jde zálohovat do souboru (*O aplikaci → Záloha nastavení*), třeba na Disk Google, a na novém telefonu
 ho zase načíst. Kalibrace ostrůvku se z jiného modelu nepřebírá.
@@ -55,7 +55,7 @@ Poloha ani velikost kamery nejsou v kódu natvrdo. Android zná přesný tvar pr
 (`DisplayCutout.getCutoutPath()`), aplikace z něj spočítá střed a poloměr kamery a ostrůvek
 usadí soustředně kolem ní. Funguje to i po přepnutí rozlišení displeje (Vysoké / Plné).
 Pro jemné doladění je v aplikaci záložka **Vzhled → Poloha a velikost** (posun X/Y, okraj kolem kamery, šířka kompaktního režimu; šipkami po jednom pixelu).
-Když ostrůvek nesedí nebo něco nefunguje, v záložce **O aplikaci → Diagnostika** je **Nahlásit problém**: otevře hlášení na GitHubu s vyplněnými údaji o telefonu.
+Když ostrůvek nesedí nebo něco nefunguje, v záložce **O aplikaci → Diagnostika** je **Nahlásit problém**: otevře hlášení na GitHubu s vyplněnými údaji o telefonu (bez názvů aplikací, hlášení je veřejné).
 Na záložce **Přehled** vidíš, co přesně systém nahlásil (střed a průměr kamery v px).
 
 ## Instalace přes Obtainium (doporučeno – i aktualizace)
@@ -113,6 +113,13 @@ Důležitá oznámení Android navíc zobrazuje jako vyskakovací bublinu nahoř
 ```
 
 Vrácení zpět: stejný příkaz s `1` na konci.
+
+## Odinstalace
+
+Když používáš *Pokročilé (Shizuku)*, vypni nejdřív ostrůvek hlavním vypínačem na **Přehledu** a teprve pak aplikaci
+odinstaluj. Vrátí se tím systémová vyskakovací oznámení a schované ikony stavového řádku. Android je po odinstalaci sám
+nevrátí; vyskakovací oznámení pak zapne příkaz výše s `1` na konci, ikony
+`adb shell settings delete secure icon_blacklist` (vrátí i ikony schované jinak, třeba Tunerem).
 
 ## Sestavení ze zdrojáků
 
@@ -176,6 +183,10 @@ bez ní už nepůjde vydat aktualizaci, kterou by telefon nainstaloval přes st�
   dobu efektu, posílá barvy osmi diod 25× za sekundu a pak sezení zase pustí; oznámení hlídají, aby světlo
   nesvítilo víc než 3 minuty z 10. Zkouška bez odemykání: `adb shell dumpsys activity service
   cz.dynamicisland/.IslandService hilight [pulse|comet|rainbow|battery|call|off]`.
+- Soukromí na zamčeném telefonu: `adb shell dumpsys activity service cz.dynamicisland/.IslandService live-test`
+  ukáže na 20 s aktivitu jako od cizí aplikace; zamčený telefon z ní smí ukázat jen ikonu (`text aktivity=false`).
 - `AudioViz` – volitelný vizualizér: síla pásem zvuku, který telefon přehrává (`Visualizer` na výstupu), nic se nenahrává.
+- `data_extraction_rules.xml` – co nejde do zálohy telefonu na Googlu: připnutý text a fotka a stav tohohle telefonu
+  (co ostrůvek v systému schoval nebo vypnul, naposledy viděné aplikace, záznam služby).
 - `Lyrics` – volitelné texty písní z [LRCLIB](https://lrclib.net): stahují se až při rozbalení přehrávače a posílá se
   jen název písničky, interpret a délka. Je to jediná věc, kvůli které má aplikace přístup k internetu.

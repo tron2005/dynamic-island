@@ -323,6 +323,7 @@ public class NotificationListener extends NotificationListenerService {
             String k = key.toLowerCase(java.util.Locale.ROOT);
             if (o instanceof CharSequence && !TextUtils.isEmpty((CharSequence) o)) {
                 shown = (CharSequence) o;
+                i.compactIsText = true;
                 break;
             }
             if (o instanceof Long && (k.contains("duration") || k.contains("paused") || k.contains("elapsed"))) {

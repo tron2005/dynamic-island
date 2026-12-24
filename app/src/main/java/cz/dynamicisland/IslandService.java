@@ -150,6 +150,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     /** Živé aktivity podle klíče oznámení, v pořadí, v jakém začaly. */
     private final Map<String, NotifInfo> live = new LinkedHashMap<>();
     private NotifInfo boundLive;
+    private boolean boundLiveBrief;
     private int boundLiveColor;
     private CameraManager cameraManager;
     private final Set<String> torchesOn = new HashSet<>();
@@ -246,6 +247,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                     clearPopups();
                     charging = false;
                     mediaExpanded = false;
+                    liveExpanded = false;
                     stopDemo();
                     // Zhasnutí tlačítkem je jasný povel „už nepotřebuju svítit“.
                     stopKeepAwake();
@@ -421,6 +423,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         getSystemService(DisplayManager.class).registerDisplayListener(displayListener, handler);
         displayListenerRegistered = true;
         Prefs.sp(this).registerOnSharedPreferenceChangeListener(this);
+        Pin.sp(this).registerOnSharedPreferenceChangeListener(this);
 
         mediaTracker = new MediaTracker(this, this);
         mediaTracker.start();
@@ -525,6 +528,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         }
         // Bez běžícího ostrůvku musí vyskakovací oznámení zase ukazovat systém.
         if (prefs != null) ShizukuSupport.apply(this, prefs, false);
+        HiLight.stopAll();   // bez služby by nikdo nezhasl světlo po přijatém hovoru
         try {
             rikka.shizuku.Shizuku.removeBinderReceivedListener(shizukuReady);
         } catch (Throwable ignored) {
@@ -573,6 +577,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             cameraManager = null;
         }
         Prefs.sp(this).unregisterOnSharedPreferenceChangeListener(this);
+        Pin.sp(this).unregisterOnSharedPreferenceChangeListener(this);
         if (bubbleMove != null) bubbleMove.cancel();
         if (bubbleAttached) {
             try {
@@ -609,16 +614,18 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sp, String key) {
-        boolean hadBluetooth = prefs != null && prefs.bluetooth;
-        prefs = Prefs.load(this);
-        HiLight.setLevel(prefs.hlLevel);
-        if (!prefs.hilight) HiLight.stopAll();
-        if (Prefs.VOLUME.equals(key)) updateKeyFilter();
         if (Pin.isPinKey(key)) {
             // Špendlík se ukládá po několika klíčích – obnovit jednou, až budou všechny.
             handler.removeCallbacks(pinChanged);
             handler.post(pinChanged);
+            return;
         }
+        boolean hadBluetooth = prefs != null && prefs.bluetooth;
+        prefs = Prefs.load(this);
+        HiLight.setLevel(prefs.hlLevel);
+        if (!prefs.hilight || !prefs.enabled) HiLight.stopAll();
+        if (Prefs.ENABLED.equals(key) && !prefs.enabled) StandbyActivity.close();   // vypínač platí i pro spořič
+        if (Prefs.VOLUME.equals(key)) updateKeyFilter();
         // Povolení Bluetooth je čerstvě udělené – zapamatovat si, co už je připojené.
         if (prefs.bluetooth && !hadBluetooth && bluetooth != null) bluetooth.seedConnected();
         if (calendarWatcher != null) calendarWatcher.update(prefs.calendar, prefs.calendarLead);
@@ -933,6 +940,23 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         return best;
     }
 
+    /**
+     * Na zamčeném telefonu z živé aktivity (minutka, navigace, událost z kalendáře…) ukázat jen ikonu, čas
+     * a průběh. Název, místo a text až po odemčení. Zvonící budík potřebuje svá tlačítka, ten zůstává celý.
+     */
+    private boolean briefWhenLocked(NotifInfo n) {
+        return n != null && !n.system && !n.test && !n.alarm && isKeyguardLocked();
+    }
+
+    /** Po odemčení ({@link UnlockActivity}) rozbalí živou aktivitu, na kterou uživatel klepl. */
+    void expandLive(String key) {
+        NotifInfo lv = currentLive();
+        if (island == null || lv == null || !lv.key.equals(key)) return;
+        liveExpanded = true;
+        scheduleCollapse();
+        updateState();
+    }
+
     private boolean liveVisible(NotifInfo n) {
         if (n == null) return false;
         if (n.system || n.test || n.calendar || liveExpanded) return true;
@@ -959,7 +983,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (popup != null) return Mode.NOTIFICATION;
         if (statusShowing) return Mode.STATUS;
         if (charging) return Mode.CHARGING;
-        if (liveExpanded && lv != null) return Mode.LIVE_EXPANDED;
+        if (liveExpanded && lv != null && !briefWhenLocked(lv)) return Mode.LIVE_EXPANDED;
         MediaInfo mi = currentMedia();
         if (mediaExpanded && mediaVisible(mi)) return Mode.MEDIA_EXPANDED;
         if (ongoingCall != null && prefs.calls
@@ -1000,12 +1024,14 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         NotifInfo lv = currentLive();
         if (lv == null) liveExpanded = false;
         int lvColor = lv != null && !lv.system ? prefs.appColorArgb(lv.packageName) : 0;
-        if (lv != boundLive || lvColor != boundLiveColor) {
+        boolean lvBrief = briefWhenLocked(lv);
+        if (lv != boundLive || lvColor != boundLiveColor || lvBrief != boundLiveBrief) {
             boundLive = lv;
             boundLiveColor = lvColor;
+            boundLiveBrief = lvBrief;
             if (lv != null) {
                 lv.appColor = lvColor;
-                island.bindLive(lv);
+                island.bindLive(lv, lvBrief);
             }
         }
         Mode m = computeMode();
@@ -1066,7 +1092,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             bubble.bindMedia((MediaInfo) second);
         } else {
             NotifInfo n = (NotifInfo) second;
-            CharSequence label = !TextUtils.isEmpty(n.title) ? n.title : n.appName;
+            CharSequence label = !TextUtils.isEmpty(n.title) && !briefWhenLocked(n) ? n.title : n.appName;
             bubble.bindLive(label, bubbleIcon(n), n.hasProgress() ? n.progressFraction() : -1f,
                     tone(R.color.island_blue));
         }
@@ -1239,6 +1265,19 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             pw.println("zadní světlo: " + what + ", použitelné=" + HiLight.usable());
             return;
         }
+        // Zkouška soukromí na zamčeném telefonu: … IslandService live-test (na 20 s aktivita jako od cizí aplikace)
+        if (args != null && args.length > 0 && "live-test".equals(args[0])) {
+            handler.post(() -> {
+                NotifInfo n = testLive("debug-live", R.drawable.ic_event, R.string.test_meeting_title,
+                        R.string.test_meeting_text);
+                n.test = false;
+                live.put(n.key, n);
+                updateState();
+                handler.postDelayed(() -> onLiveEnded(n.key), 20_000);
+            });
+            pw.println("živá aktivita: na 20 s");
+            return;
+        }
         // Zkouška spořiče: … IslandService standby (otevřít), standby-test (otevřít jako zkoušku, nezavře se
         // po odpojení), standby-check (podle pravidel), standby-close (zavřít)
         if (args != null && args.length > 0 && args[0].startsWith("standby")) {
@@ -1375,6 +1414,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         }
         if (!n.test && (!screenOn || isKeyguardLocked()) && prefs != null && prefs.enabled && prefs.notifications
                 && !prefs.noNotif.contains(n.packageName)) {
+            n.picture = null;                     // spořič ani přehled po odemčení obrázek neukazují
             missed.remove(n.key);                 // další zpráva ve stejném vlákně – na konec
             missed.put(n.key, n);
             if (missed.size() > 50) missed.remove(missed.keySet().iterator().next());
@@ -1514,7 +1554,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             updateState();
             if (replacing) island.refreshSize();
             if (fresh && prefs.edgeOnCall && prefs.calls) playEdge(prefs.edgeStyle, 140);
-            if (fresh && prefs.hilight && prefs.hlCalls) {
+            if (fresh && prefs.enabled && prefs.hilight && prefs.hlCalls) {
                 HiLight.play(this, HiLight.pulse(HiLight.CALL_GREEN, 0, 1200), HiLight.LEVEL_CALL, 60_000);
             }
         } else {
@@ -1531,7 +1571,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (island == null) return;
         NotifInfo prev = live.put(n.key, n);   // u existujícího klíče zůstává původní pořadí
         if (n.alarm && (prev == null || !prev.alarm) && prefs.edgeOnAlarm) playEdge(prefs.edgeStyle, 200);
-        if (n.alarm && (prev == null || !prev.alarm) && prefs.hilight && prefs.hlAlarms) {
+        if (n.alarm && (prev == null || !prev.alarm) && prefs.enabled && prefs.hilight && prefs.hlAlarms) {
             HiLight.play(this, HiLight.pulse(HiLight.ALARM_AMBER, 0, 900), HiLight.LEVEL_ALARM, 60_000);
         }
         if (n.alarm && (prev == null || !prev.alarm)) {
@@ -1540,7 +1580,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         }
         // Výběr aplikací: živou aktivitu téhle aplikace hned rozbalit (ne v ní samé, tam ji uživatel vidí).
         if (prev == null && !n.system && !n.alarm && prefs.expandApps.contains(n.packageName) && screenOn
-                && !n.packageName.equals(foregroundPkg) && currentLive() == n) {
+                && !n.packageName.equals(foregroundPkg) && currentLive() == n && !briefWhenLocked(n)) {
             liveExpanded = true;
             scheduleCollapse();
         }
@@ -2215,7 +2255,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     private boolean standbyAllowed() {
-        if (prefs == null || !prefs.standby || !batteryPlugged || StandbyActivity.open()) return false;
+        if (prefs == null || !prefs.enabled || !prefs.standby || !batteryPlugged || StandbyActivity.open()) return false;
         if (screenOn && !dreamingNow() && !isKeyguardLocked()) return false;   // telefon právě používáš
         if (incomingCall != null || ongoingCall != null) return false;
         for (NotifInfo n : live.values()) if (n.alarm) return false;
@@ -2255,7 +2295,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     /** Oznámení: krátce bliknout barvou aplikace, ale jen když telefon zrovna nepoužíváš. */
     private void hlNotification(NotifInfo n) {
-        if (prefs == null || !prefs.hilight || !prefs.hlNotif || n.test || n.system) return;
+        if (prefs == null || !prefs.enabled || !prefs.hilight || !prefs.hlNotif || n.test || n.system) return;
         if (prefs.noNotif.contains(n.packageName)) return;     // aplikace bez oznámení v ostrůvku nebliká ani vzadu
         if (screenOn && !isKeyguardLocked()) return;            // displej svítí a je odemčený: vidíš ho
         if (hlNight()) return;
@@ -2281,7 +2321,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     /** Připojená nabíječka: kolik diod z osmi svítí, tolik je nabito. */
     private final Runnable hlCharging = () -> {
-        if (prefs == null || !prefs.hilight || !prefs.hlCharging || hlNight()) return;
+        if (prefs == null || !prefs.enabled || !prefs.hilight || !prefs.hlCharging || hlNight()) return;
         int level = batteryLevel();
         HiLight.play(this, HiLight.battery(level), HiLight.LEVEL_CHARGING, 5000);
     };
@@ -2509,6 +2549,13 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 } else if (lv != null && AWAKE_KEY.equals(lv.key)) {
                     stopKeepAwake();
                     haptic(HapticFeedbackConstants.CONFIRM);
+                } else if (briefWhenLocked(lv)) {
+                    haptic(HapticFeedbackConstants.CONTEXT_CLICK);
+                    try {
+                        startActivity(UnlockActivity.forLive(this, lv.key));   // podrobnosti až po odemčení
+                    } catch (RuntimeException e) {
+                        Log.w(TAG, "Odemknutí nejde vyvolat", e);
+                    }
                 } else {
                     liveExpanded = true;
                     scheduleCollapse();
@@ -3067,11 +3114,22 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         return new ArrayList<>(missed.values());
     }
 
-    /** Klepnutí na oznámení ve spořiči: otevřít aplikaci, na zamčeném telefonu po odemčení. */
+    /**
+     * Klepnutí na oznámení ve spořiči: otevřít aplikaci, na zamčeném telefonu po odemčení. Z lišty se
+     * oznámení odebere, až když se opravdu otevřelo – kdo odemknutí zruší, o nepřečtené nepřijde.
+     */
     void openFromStandby(NotifInfo n) {
         if (n == null || n.test) return;
-        sendPending(n.contentIntent);
-        if (n.autoCancel) NotificationListener.cancel(n.key);
+        String cancelKey = n.autoCancel ? n.key : null;
+        if (isKeyguardLocked()) {
+            try {
+                startActivity(UnlockActivity.forNotification(this, n.contentIntent, cancelKey));
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Odemknutí nejde vyvolat", e);
+            }
+            return;
+        }
+        if (sendPendingDirect(n.contentIntent)) NotificationListener.cancel(cancelKey);
     }
 
     /** Ukázková oznámení pro spořič (zkouška přes adb): zpráva, e-mail, zprávy, kód, ostatní. */

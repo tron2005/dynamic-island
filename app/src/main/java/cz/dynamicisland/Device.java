@@ -106,6 +106,11 @@ final class Device {
 
     /** Údaje o telefonu pro doladění přednastavení – text ke zkopírování nebo poslání. */
     static String report(Context c) {
+        return report(c, false);
+    }
+
+    /** @param forPublic veřejné hlášení na GitHubu: bez názvů aplikací a bez záznamu, kdy byly otevřené */
+    private static String report(Context c, boolean forPublic) {
         Device d = detect();
         Cutout cut = Cutout.detect(c);
         Prefs p = Prefs.load(c);
@@ -141,10 +146,11 @@ final class Device {
                 .append(p.calendar ? "zapnuto" : "vypnuto").append(" (povolení ")
                 .append(Permissions.calendar(c) ? "ano" : "ne").append(", ").append(p.calendarLead).append(" min předem)\n");
         b.append(ShizukuSupport.report(c)).append('\n');
-        b.append("Schovat v aplikacích: ").append(p.hideIn.isEmpty() ? "–" : String.join(", ", p.hideIn))
+        b.append("Schovat v aplikacích: ").append(p.hideIn.isEmpty() ? "–"
+                        : forPublic ? String.valueOf(p.hideIn.size()) : String.join(", ", p.hideIn))
                 .append(", schovat v aplikaci obsahu: ").append(p.hideInApp ? "ano" : "ne").append('\n');
         IslandService s = IslandService.get();
-        if (s != null) {
+        if (s != null && !forPublic) {
             b.append("Aplikace v popředí podle ostrůvku: ").append(s.foregroundPackage()).append('\n');
             String log = s.windowLog();
             if (!log.isEmpty()) b.append("Poslední přepnutí oken:\n").append(log).append('\n');
@@ -163,7 +169,7 @@ final class Device {
     /** Nové hlášení na GitHubu s předvyplněným názvem a údaji o telefonu (uživatel jen popíše problém). */
     static Intent reportIssue(Context c) {
         String title = c.getString(R.string.issue_title, detect().name);
-        String body = c.getString(R.string.issue_body, report(c));
+        String body = c.getString(R.string.issue_body, report(c, true));
         Uri uri = Uri.parse(ISSUES_URL).buildUpon()
                 .appendQueryParameter("title", title)
                 .appendQueryParameter("body", body)

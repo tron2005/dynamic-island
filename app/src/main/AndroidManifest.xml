@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Spořič při nabíjení rozsvítí displej, když telefon na nabíječce zamkneš. -->
     <uses-permission android:name="android.permission.TURN_SCREEN_ON" />
-    <!-- Jen zjištění, zda je připojená Wi-Fi nebo VPN (systémové události). Bez přístupu k internetu. -->
+    <!-- Jen zjištění, zda je připojená Wi-Fi nebo VPN (systémové události). -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Dotaz „Povolit běh na pozadí?“ – Samsung a další jinak umí ostrůvek uspat. Ptáme se jen na jejich telefonech. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
@@ -44,6 +44,7 @@
 
     <application
         android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -159,6 +160,7 @@
         <!-- Odpověď na zprávu z ostrůvku: okno s polem na psaní. -->
         <activity
             android:name=".ReplyActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden"
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity=""
@@ -228,7 +230,6 @@
             </intent-filter>
         </service>
 
-        <!-- Oznámení, hovory a přístup k přehrávaným médiím. -->
         <!-- Ostrůvek jako spořič obrazovky Androidu (Displej → Spořič obrazovky). -->
         <service
             android:name=".StandbyDream"
@@ -244,6 +245,7 @@
                 android:resource="@xml/dream_info" />
         </service>
 
+        <!-- Oznámení, hovory a přístup k přehrávaným médiím. -->
         <service
             android:name=".NotificationListener"
             android:exported="true"

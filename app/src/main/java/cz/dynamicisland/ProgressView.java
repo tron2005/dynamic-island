@@ -153,7 +153,7 @@ public class ProgressView extends View {
         fill.setColor(line.getColor());
         c.drawRoundRect(r, tw / 2f, tw / 2f, fill);
 
-        if (playing || amp > 0f) postInvalidateOnAnimation();
+        if (playing || amp > 0f) FrameClock.invalidate(this);   // stačí 25 snímků za sekundu jako ostatní animace
         else lastFrame = 0;
     }
 

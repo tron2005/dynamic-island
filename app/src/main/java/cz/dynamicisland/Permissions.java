@@ -70,7 +70,6 @@ final class Permissions {
         }
     }
 
-    /** Kalendář: kvůli času, názvu a odkazu nejbližší události. */
     /** Vizualizér podle skutečné hudby. */
     static boolean mic(Context c) {
         return c.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)

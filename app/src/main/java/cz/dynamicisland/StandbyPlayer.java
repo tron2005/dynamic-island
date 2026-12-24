@@ -347,7 +347,7 @@ final class StandbyPlayer extends FrameLayout {
         accentNow = acc;
         if (skin == IslandView.SKIN_RETRO) {
             headerLeft.setText(String.valueOf(mi.appName).toUpperCase(Locale.ROOT));
-            headerRight.setText(mi.playing ? "\u25B6 PLAY" : "\u2016 PAUZA");
+            headerRight.setText(mi.playing ? "\u25B6 PLAY" : getContext().getString(R.string.lcd_pause));
             String line = (TextUtils.isEmpty(mi.artist) ? "" : mi.artist + " \u2014 ") + song;
             if (!line.contentEquals(lcdTitle.getText())) lcdTitle.setText(line);
         } else {

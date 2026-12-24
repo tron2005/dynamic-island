@@ -18,9 +18,21 @@ public class UnlockActivity extends Activity {
     private static final String TAG = "DynamicIsland";
     private static final String EXTRA_PENDING = "pending";
     private static final String EXTRA_TARGET = "target";
+    private static final String EXTRA_CANCEL = "cancel";
+    private static final String EXTRA_EXPAND = "expand";
 
     static Intent forPending(Context c, PendingIntent pi) {
         return base(c).putExtra(EXTRA_PENDING, pi);
+    }
+
+    /** Oznámení ze spořiče: po odemčení otevřít a teprve pak ho z lišty odebrat ({@code cancelKey}, může být null). */
+    static Intent forNotification(Context c, PendingIntent pi, String cancelKey) {
+        return forPending(c, pi).putExtra(EXTRA_CANCEL, cancelKey);
+    }
+
+    /** Živá aktivita na zamčeném telefonu: po odemčení ji v ostrůvku rozbalit. */
+    static Intent forLive(Context c, String key) {
+        return base(c).putExtra(EXTRA_EXPAND, key);
     }
 
     static Intent forIntent(Context c, Intent target) {
@@ -70,9 +82,13 @@ public class UnlockActivity extends Activity {
                 ActivityOptions o = ActivityOptions.makeBasic();
                 o.setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED);
                 pi.send(this, 0, null, null, null, null, o.toBundle());
+                NotificationListener.cancel(getIntent().getStringExtra(EXTRA_CANCEL));
             } else if (target != null) {
                 startActivity(target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             }
+            String live = getIntent().getStringExtra(EXTRA_EXPAND);
+            IslandService s = IslandService.get();
+            if (live != null && s != null) s.expandLive(live);
         } catch (PendingIntent.CanceledException | RuntimeException e) {
             Log.w(TAG, "Po odemknutí nejde aplikaci otevřít", e);
         }

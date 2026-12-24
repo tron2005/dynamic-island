@@ -177,7 +177,6 @@ public class IslandView extends ViewGroup {
     private static final int RETRO_GREEN = 0xFF46FF6E, CASSETTE_ORANGE = 0xFFF08A2C;
     /** Rozbalený přehrávač pro každý skin kromě výchozího (index = číslo skinu). */
     private final SkinPanel[] skinPanels = new SkinPanel[SKIN_COUNT];
-    /** Malý obal se u skinu Deska točí jako deska. */
     /** Točící se malá deska (skin Deska): pootočí se v každém společném snímku (FrameClock, 25× za sekundu), ne při každém obnovení displeje. */
     private boolean spinning;
     private float spinBase;
@@ -433,7 +432,8 @@ public class IslandView extends ViewGroup {
         View v = content.get(mode);
         return "ostrůvek " + curW + "x" + curH + " a=" + curA + " to=" + toW + "x" + toH + " a=" + toA
                 + " alfa=" + getAlpha() + " měřítko=" + getScaleX() + " obsah=" + (v == null ? "-" : v.getVisibility() + "/" + v.getAlpha())
-                + " dotyk=" + java.util.Arrays.toString(lastTouch) + " okno=" + getWidth() + "x" + getHeight();
+                + " dotyk=" + java.util.Arrays.toString(lastTouch) + " okno=" + getWidth() + "x" + getHeight()
+                + " text aktivity=" + (lcValue.getVisibility() == VISIBLE);
     }
 
     /** Při kalibraci je klidový/náhledový ostrůvek průhledný a obtažený, aby byla vidět kamera. */
@@ -1633,7 +1633,7 @@ public class IslandView extends ViewGroup {
             CharSequence song = !TextUtils.isEmpty(mi.title) ? mi.title : mi.appName;
             if (id == SKIN_RETRO) {
                 headerLeft.setText(String.valueOf(mi.appName).toUpperCase(java.util.Locale.ROOT));
-                headerRight.setText(mi.playing ? "\u25B6 PLAY" : "\u2016 PAUZA");
+                headerRight.setText(mi.playing ? "\u25B6 PLAY" : getContext().getString(R.string.lcd_pause));
                 String line = (TextUtils.isEmpty(mi.artist) ? "" : mi.artist + " \u2014 ") + song;
                 if (!line.contentEquals(title.getText())) title.setText(line);
             } else {
@@ -1965,7 +1965,8 @@ public class IslandView extends ViewGroup {
         return n.appIcon;
     }
 
-    public void bindLive(NotifInfo n) {
+    /** @param brief zamčený telefon: v malém ostrůvku jen ikona, čas a průběh, bez názvu a textu */
+    public void bindLive(NotifInfo n, boolean brief) {
         // Vlastní barva aplikace přebije výchozí barvy minutky, průběhu a ikony.
         int timerColor = n.appColor != 0 ? n.appColor : Palette.get(getContext(), R.color.island_orange);
         int progressColor = n.appColor != 0 ? n.appColor : Palette.get(getContext(), R.color.island_blue);
@@ -1999,7 +2000,8 @@ public class IslandView extends ViewGroup {
             lcRing.setProgress(n.progressFraction());
             lcRing.setVisibility(VISIBLE);
         } else {
-            CharSequence v = n.compactValue != null ? n.compactValue : !TextUtils.isEmpty(n.title) ? n.title : n.text;
+            CharSequence v = n.compactValue != null ? (brief && n.compactIsText ? null : n.compactValue) : brief ? null
+                    : !TextUtils.isEmpty(n.title) ? n.title : n.text;
             lcValue.setText(v);
             int c = n.system ? Palette.get(getContext(), R.color.island_yellow)
                     : n.isNavigation() ? Palette.get(getContext(), R.color.island_green) : Color.WHITE;

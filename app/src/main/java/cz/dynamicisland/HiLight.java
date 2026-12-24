@@ -75,8 +75,19 @@ final class HiLight {
         return "google".equalsIgnoreCase(Build.MANUFACTURER) && m.contains("pixel 11 pro");
     }
 
+    /** Android, na kterém jsou čísla metod systémové služby ověřená. */
+    private static final int TESTED_SDK = 37;
+
+    /**
+     * Rozhraní světel není veřejné a s novým Androidem se může změnit. Na neověřené verzi se proto světlo
+     * nepoužívá; volba uživatele zůstane uložená a po ověření v nové verzi aplikace zase platí.
+     */
+    static boolean tested() {
+        return Build.VERSION.SDK_INT == TESTED_SDK;
+    }
+
     static boolean usable() {
-        return supported() && ShizukuSupport.permitted();
+        return supported() && tested() && ShizukuSupport.permitted();
     }
 
     /** Jas 0 nízký, 1 střední, 2 vysoký. */
@@ -131,6 +142,7 @@ final class HiLight {
 
     static String debugState() {
         if (!supported()) return "zadní světlo: tenhle telefon ho nemá";
+        if (!tested()) return "zadní světlo: na Androidu " + Build.VERSION.SDK_INT + " zatím neověřené";
         return "zadní světlo: " + (effect != null ? "svítí (úroveň " + effectLevel + ")" : "zhasnuto")
                 + ", diod=" + (ids != null ? ids.length : "?")
                 + ", za 10 min svítilo " + litLastWindow() / 1000 + " s"
@@ -382,16 +394,6 @@ final class HiLight {
                 boolean on = i < count && t >= i * 90L;
                 out[i] = on ? scaled(rgb, fadeOut) : 0;
             }
-            return true;
-        };
-    }
-
-    /** Blikání (budík, minutka): {@code durMs} 0 = dokud se nezastaví. */
-    static Effect flash(int rgb, long durMs) {
-        return (t, out) -> {
-            if (durMs > 0 && t >= durMs) return false;
-            boolean on = (t / 300) % 2 == 0;
-            java.util.Arrays.fill(out, on ? scaled(rgb, 1f) : 0);
             return true;
         };
     }

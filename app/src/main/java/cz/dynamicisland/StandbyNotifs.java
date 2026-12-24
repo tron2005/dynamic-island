@@ -55,8 +55,8 @@ final class StandbyNotifs {
         if (mode == MODE_BRIEF) return SHOW_BRIEF;
         if (mode == MODE_FULL || !locked) return SHOW_FULL;
         if (!lockShows || n.lockVisibility == Notification.VISIBILITY_SECRET) return SHOW_NOTHING;
+        if (n.message || n.work) return SHOW_BRIEF;   // i zpravodajství z pracovního profilu
         if (n.news) return SHOW_FULL;
-        if (n.message || n.work) return SHOW_BRIEF;
         if (n.lockVisibility == Notification.VISIBILITY_PUBLIC || lockPrivate) return SHOW_FULL;
         return !TextUtils.isEmpty(n.publicTitle) || !TextUtils.isEmpty(n.publicText) ? SHOW_PUBLIC : SHOW_BRIEF;
     }

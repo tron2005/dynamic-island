@@ -8,7 +8,10 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Uživatelské nastavení. Služba ostrůvku poslouchá změny a projeví je okamžitě. */
+/**
+ * Uživatelské nastavení. Služba ostrůvku poslouchá změny a projeví je okamžitě.
+ * Nová volba uložená jako číslo nebo seznam patří i do {@link Backup} (INTS, SETS), jinak ji obnova ze zálohy vynechá.
+ */
 final class Prefs {
     static final String FILE = "island";
 
@@ -104,7 +107,6 @@ final class Prefs {
     static final String PLAYER_VIZ_REAL = "player_viz_real";
     /** Texty písní z LRCLIB pod rozbaleným přehrávačem (posílá název písničky na internet). */
     static final String PLAYER_LYRICS = "player_lyrics";
-    /** Zadní světlo HiLight (Pixel 11 Pro, přes Shizuku): hlavní vypínač a u čeho svítit. */
     /** Spořič při nabíjení: zapnutý, kdy se spustí (StandbyActivity.WHEN_*), v noci ztlumit. */
     static final String STANDBY = "standby";
     static final String STANDBY_WHEN = "standby_when";
@@ -113,6 +115,7 @@ final class Prefs {
     static final String STANDBY_CLOCK = "standby_clock";
     /** Oznámení na spořiči (nové nahoře, na hodinách ikony s počtem). */
     static final String STANDBY_NOTIFS = "standby_notifs";
+    /** Zadní světlo HiLight (Pixel 11 Pro, přes Shizuku): hlavní vypínač a u čeho svítit. */
     static final String HILIGHT = "hilight";
     static final String HILIGHT_NOTIF = "hilight_notif";
     static final String HILIGHT_CALLS = "hilight_calls";
@@ -454,7 +457,7 @@ final class Prefs {
         p.sbFull = appSet(s, APPS_SB_FULL);
         p.sbBrief = appSet(s, APPS_SB_BRIEF);
         p.sbNone = appSet(s, APPS_SB_NONE);
-        p.hilight = b(s, HILIGHT) && HiLight.supported();
+        p.hilight = b(s, HILIGHT) && HiLight.supported() && HiLight.tested();
         p.hlNotif = b(s, HILIGHT_NOTIF);
         p.hlCalls = b(s, HILIGHT_CALLS);
         p.hlCharging = b(s, HILIGHT_CHARGING);
@@ -504,10 +507,6 @@ final class Prefs {
     }
 
     /**
-     * Přepočítá uložený posun a okraj na aktuální rozlišení, aby jezdce ukazovaly skutečné pixely
-     * a další úprava navázala na to, co je vidět.
-     */
-    /**
      * Telefon s opravou polohy kamery (Device.cameraShiftY): kdo si ostrůvek už ručně posunul
      * nahoru o zhruba stejný kus, tomu se ruční posun jednou vynuluje – jinak by se oprava sečetla.
      */
@@ -521,6 +520,10 @@ final class Prefs {
         e.apply();
     }
 
+    /**
+     * Přepočítá uložený posun a okraj na aktuální rozlišení, aby jezdce ukazovaly skutečné pixely
+     * a další úprava navázala na to, co je vidět.
+     */
     static void normalizeCalibration(SharedPreferences sp, int shortSide) {
         int ref = sp.getInt(CAL_REF, 0);
         if (shortSide <= 0 || ref == shortSide) return;

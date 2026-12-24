@@ -24,6 +24,7 @@ public class ReplyActivity extends Activity {
     private static final String TAG = "DynamicIsland";
     private static final String EXTRA_PENDING = "pending", EXTRA_INPUT = "input", EXTRA_TITLE = "title",
             EXTRA_TEXT = "text";
+    private static final String STATE_DRAFT = "draft";
 
     /** @param pi null = zkouška z nastavení (nic se neodešle) */
     static Intent intent(Context c, PendingIntent pi, RemoteInput input, CharSequence title, CharSequence text) {
@@ -38,6 +39,8 @@ public class ReplyActivity extends Activity {
 
     private PendingIntent pending;
     private RemoteInput input;
+    private EditText field;
+    private AlertDialog dialog;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,7 +55,7 @@ public class ReplyActivity extends Activity {
         CharSequence title = in.getCharSequenceExtra(EXTRA_TITLE);
         CharSequence text = in.getCharSequenceExtra(EXTRA_TEXT);
 
-        EditText field = new EditText(this);
+        field = new EditText(this);
         field.setHint(R.string.reply_hint);
         field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
                 | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_AUTO_CORRECT);
@@ -61,6 +64,11 @@ public class ReplyActivity extends Activity {
         android.widget.FrameLayout box = new android.widget.FrameLayout(this);
         box.setPadding(pad, Ui.dp(this, 8), pad, 0);
         box.addView(field);
+        // Rozepsaná odpověď přežije otočení telefonu i to, když Android okno mezitím zavře.
+        if (savedInstanceState != null) {
+            field.setText(savedInstanceState.getCharSequence(STATE_DRAFT));
+            field.setSelection(field.length());
+        }
 
         AlertDialog d = new AlertDialog.Builder(this)
                 .setTitle(TextUtils.isEmpty(title) ? getString(R.string.reply) : getString(R.string.reply_to, title))
@@ -80,8 +88,24 @@ public class ReplyActivity extends Activity {
         if (d.getWindow() != null) {
             d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
         }
+        dialog = d;
         d.show();
         field.requestFocus();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        if (field != null) out.putCharSequence(STATE_DRAFT, field.getText().toString());
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (dialog != null && dialog.isShowing()) {
+            dialog.setOnDismissListener(null);   // okno se jen staví znovu, odpověď nekončí
+            dialog.dismiss();
+        }
+        super.onDestroy();
     }
 
     private void send(CharSequence text) {
