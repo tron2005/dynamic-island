@@ -2,6 +2,11 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.39.0 — 24 Dec 2026
+- Notifications on the charging screen: a new one shows at the top for a few seconds, and the clock then keeps a small pill with app icons and a count at the bottom. Tap it for the list, tap a notification to open the app after unlocking. → Features
+- Privacy on a locked phone: for messages, texts and emails the charging screen only says “New message” with the app name and count, news shows in full, and everything else follows what Android allows on the lock screen. Verification codes never show. If you unlock with your face and the charging screen stays, the full text appears.
+- For each app in Apps in the island, choose what the charging screen shows: by privacy, full text even when locked, only that something came, or nothing. Notifications on the charging screen can also be turned off. → Features
+
 ## 1.38.1 — 23 Dec 2026
 - New full-screen analog clock (replacing the oval): the dial follows the shape of the screen, ticks point to the centre, large 12, 3, 6 and 9, a red second hand and the day next to the centre (“WED 23”). Works upright and sideways and stays clear of the camera. On the charging screen it's called Hands – rectangle. → Features
 - Fixed: when battery protection holds the charge at, say, 80 %, the island and the charging screen no longer say “Full at” with the current time.

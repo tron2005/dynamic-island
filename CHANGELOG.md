@@ -2,6 +2,11 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.39.0 — 24. 12. 2026
+- Oznámení na spořiči při nabíjení: nové se na pár vteřin ukáže nahoře a na hodinách pak zůstane dole kulička s ikonami aplikací a počtem. Klepnutím na ni uvidíš seznam, klepnutím na oznámení se po odemčení otevře aplikace. → Funkce
+- Soukromí na zamčeném telefonu: u zpráv, SMS a e-mailů spořič ukáže jen „Nová zpráva“ s názvem aplikace a počtem, zpravodajství celé a ostatní podle toho, co Android dovolí na zamčené obrazovce. Ověřovací kódy neukáže nikdy. Když telefon odemkneš obličejem a spořič zůstane, ukáže se celý text.
+- U každé aplikace v Aplikacích v ostrůvku zvolíš, co o ní spořič ukáže: podle soukromí, celý text i na zamčeném telefonu, jen že něco přišlo, nebo nic. Celé oznámení na spořiči jde i vypnout. → Funkce
+
 ## 1.38.1 — 23. 12. 2026
 - Nové ručičkové hodiny přes celý displej (místo oválu): ciferník má tvar obrazovky, rysky míří ke středu, velká čísla 12, 3, 6 a 9, červená vteřinovka a vedle středu den („ST 23“). Fungují na výšku i na šířku a vyhnou se fotoaparátu. Ve spořiči se jmenují Ručičky – obdélník. → Funkce
 - Opraveno: když ochrana baterie drží nabití třeba na 80 %, ostrůvek ani spořič už nepíšou „Nabito v“ s právě aktuálním časem.

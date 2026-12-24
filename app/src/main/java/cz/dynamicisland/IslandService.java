@@ -1247,10 +1247,17 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                     StandbyActivity.checkPose(this, pose -> Log.d(TAG, "spořič: poloha=" + pose));
                 }
                 else if ("standby-close".equals(what)) StandbyActivity.close();
+                else if ("standby-notif-all".equals(what)) {
+                    for (int k = 0; k < 5; k++) testStandbyNotification(k);
+                } else if ("standby-notif-clear".equals(what)) {
+                    for (int k = 0; k < 5; k++) StandbyActivity.notificationRemoved("standby-test-" + k);
+                } else if (what.startsWith("standby-notif-")) {
+                    testStandbyNotification(Integer.parseInt(what.substring("standby-notif-".length())));
+                }
                 else if (what.startsWith("standby-land") || what.startsWith("standby-port")
                         || what.startsWith("standby-night")) {
                     // Zkouška rozložení: …-clock = bez hudby, …-skin-N = ukázková hudba ve skinu N.
-                    if (!what.endsWith("-clock")) testMedia();
+                    if (!what.contains("-clock")) testMedia();
                     int at = what.indexOf("-skin-");
                     int skin = at >= 0 ? Integer.parseInt(what.substring(at + "-skin-".length())) : -1;
                     Intent si = new Intent(this, StandbyActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -1258,6 +1265,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                     if (what.startsWith("standby-port")) si.putExtra(StandbyActivity.EXTRA_PORT, true);
                     else si.putExtra(StandbyActivity.EXTRA_LAND, true);
                     if (what.startsWith("standby-night")) si.putExtra(StandbyActivity.EXTRA_NIGHT, true);
+                    if (what.contains("-locked")) si.putExtra(StandbyActivity.EXTRA_LOCKED, true);
                     startActivity(si);
                 } else if (what.startsWith("standby-style-")) {  // zvolit vzhled hodin (číslo)
                     Prefs.sp(this).edit().putInt(Prefs.STANDBY_CLOCK,
@@ -1359,6 +1367,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     void onNotificationPosted(NotifInfo n) {
         if (!n.test) RecentApps.note(this, n.packageName);   // i když je aplikace vypnutá, ať jde najít
         hlNotification(n);
+        if (prefs != null && prefs.enabled && prefs.notifications && !prefs.noNotif.contains(n.packageName)) {
+            StandbyActivity.notification(n);
+        }
         if (!n.test && (!screenOn || isKeyguardLocked()) && prefs != null && prefs.enabled && prefs.notifications
                 && !prefs.noNotif.contains(n.packageName)) {
             missed.remove(n.key);                 // další zpráva ve stejném vlákně – na konec
@@ -1544,6 +1555,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     void onNotificationRemoved(String key) {
         missed.remove(key);                       // přečtené nebo zavřené na zamčené obrazovce se nepočítá
+        StandbyActivity.notificationRemoved(key);
         boolean changed = live.remove(key) != null;
         if (incomingCall != null && key.equals(incomingCall.key)) {
             incomingCall = null;
@@ -3022,6 +3034,61 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             }
         }
         return sendPendingDirect(pi);
+    }
+
+    /** Oznámení, která přišla od posledního odemčení (pro spořič), od nejstaršího. */
+    List<NotifInfo> standbyNotifications() {
+        return new ArrayList<>(missed.values());
+    }
+
+    /** Klepnutí na oznámení ve spořiči: otevřít aplikaci, na zamčeném telefonu po odemčení. */
+    void openFromStandby(NotifInfo n) {
+        if (n == null || n.test) return;
+        sendPending(n.contentIntent);
+        if (n.autoCancel) NotificationListener.cancel(n.key);
+    }
+
+    /** Ukázková oznámení pro spořič (zkouška přes adb): zpráva, e-mail, zprávy, kód, ostatní. */
+    void testStandbyNotification(int kind) {
+        NotifInfo n = new NotifInfo();
+        n.test = true;
+        n.key = "standby-test-" + kind;
+        n.packageName = getPackageName() + ".test" + kind;   // každá ukázka jako jiná aplikace
+        n.appIcon = getApplicationInfo().loadIcon(getPackageManager());
+        n.icon = n.appIcon;
+        n.when = System.currentTimeMillis();
+        switch (kind) {
+            case 0:
+                n.appName = getString(R.string.test_sb_app_chat);
+                n.title = getString(R.string.test_sb_chat_title);
+                n.text = getString(R.string.test_sb_chat_text);
+                n.message = true;
+                break;
+            case 1:
+                n.appName = getString(R.string.test_sb_app_mail);
+                n.title = getString(R.string.test_sb_mail_title);
+                n.text = getString(R.string.test_sb_mail_text);
+                n.message = n.email = true;
+                break;
+            case 2:
+                n.appName = getString(R.string.test_sb_app_news);
+                n.title = getString(R.string.test_sb_news_title);
+                n.text = getString(R.string.test_sb_news_text);
+                n.news = true;
+                break;
+            case 3:
+                n.appName = getString(R.string.test_sb_app_bank);
+                n.title = getString(R.string.test_sb_code_title);
+                n.text = getString(R.string.test_sb_code_text);
+                n.otp = "482913";
+                n.message = true;
+                break;
+            default:
+                n.appName = getString(R.string.test_sb_app_shop);
+                n.title = getString(R.string.test_sb_shop_title);
+                n.text = getString(R.string.test_sb_shop_text);
+        }
+        StandbyActivity.notification(n);
     }
 
     /** Bez odemykání – pro hovory, jejichž obrazovka se ukáže i přes zámek. */

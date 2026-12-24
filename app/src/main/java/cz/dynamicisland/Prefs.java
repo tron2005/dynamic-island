@@ -111,6 +111,8 @@ final class Prefs {
     static final String STANDBY_NIGHT = "standby_night";
     /** Vzhled hodin spořiče: StandbyClock.SIMPLE…OVAL. */
     static final String STANDBY_CLOCK = "standby_clock";
+    /** Oznámení na spořiči (nové nahoře, na hodinách ikony s počtem). */
+    static final String STANDBY_NOTIFS = "standby_notifs";
     static final String HILIGHT = "hilight";
     static final String HILIGHT_NOTIF = "hilight_notif";
     static final String HILIGHT_CALLS = "hilight_calls";
@@ -163,7 +165,10 @@ final class Prefs {
     static final String APPS_HIDE_IN = "apps_hide_in";
     /** Živé aktivity těchto aplikací se při spuštění hned rozbalí. */
     static final String APPS_EXPAND = "apps_expand";
-    static final String[] APP_RULE_KEYS = {APPS_NO_NOTIF, APPS_NO_ACTIVITY, APPS_HIDE_IN, APPS_EXPAND};
+    /** Spořič: oznámení těchto aplikací celé i na zamčeném telefonu / jen že přišlo / vůbec. */
+    static final String APPS_SB_FULL = "apps_sb_full", APPS_SB_BRIEF = "apps_sb_brief", APPS_SB_NONE = "apps_sb_none";
+    static final String[] APP_RULE_KEYS = {APPS_NO_NOTIF, APPS_NO_ACTIVITY, APPS_HIDE_IN, APPS_EXPAND,
+            APPS_SB_FULL, APPS_SB_BRIEF, APPS_SB_NONE};
     /** Vlastní barva aplikace: položky „balíček=pořadí barvy“ z {@link IslandGlow#SWATCHES}. */
     static final String APP_COLORS = "app_colors";
 
@@ -233,7 +238,8 @@ final class Prefs {
     boolean shizukuHideIcons, shizukuHideShade, playerVizReal, playerLyrics;
     boolean hilight, hlNotif, hlCalls, hlCharging, hlAlarms, hlNight;
     int hlFx, hlLevel;
-    boolean standby, standbyNight;
+    boolean standby, standbyNight, standbyNotifs;
+    Set<String> sbFull, sbBrief, sbNone;
     int standbyWhen, standbyClock;
     Set<String> hiddenIcons;
     int edgeColorMode, edgeColor;
@@ -321,6 +327,27 @@ final class Prefs {
     int appColorArgb(String pkg) {
         Integer i = pkg != null ? appColors.get(pkg) : null;
         return i != null ? 0xFF000000 | IslandGlow.SWATCHES[i] : 0;
+    }
+
+    /** Co spořič u aplikace ukáže: {@link StandbyNotifs#MODE_AUTO} a další. */
+    static int standbyMode(SharedPreferences s, String pkg) {
+        if (appRule(s, APPS_SB_FULL, pkg)) return StandbyNotifs.MODE_FULL;
+        if (appRule(s, APPS_SB_BRIEF, pkg)) return StandbyNotifs.MODE_BRIEF;
+        if (appRule(s, APPS_SB_NONE, pkg)) return StandbyNotifs.MODE_NONE;
+        return StandbyNotifs.MODE_AUTO;
+    }
+
+    int standbyMode(String pkg) {
+        if (sbFull.contains(pkg)) return StandbyNotifs.MODE_FULL;
+        if (sbBrief.contains(pkg)) return StandbyNotifs.MODE_BRIEF;
+        if (sbNone.contains(pkg)) return StandbyNotifs.MODE_NONE;
+        return StandbyNotifs.MODE_AUTO;
+    }
+
+    static void setStandbyMode(SharedPreferences s, String pkg, int mode) {
+        setAppRule(s, APPS_SB_FULL, pkg, mode == StandbyNotifs.MODE_FULL);
+        setAppRule(s, APPS_SB_BRIEF, pkg, mode == StandbyNotifs.MODE_BRIEF);
+        setAppRule(s, APPS_SB_NONE, pkg, mode == StandbyNotifs.MODE_NONE);
     }
 
     static void resetApp(SharedPreferences s, String pkg) {
@@ -423,6 +450,10 @@ final class Prefs {
         p.standbyWhen = s.getInt(STANDBY_WHEN, StandbyActivity.WHEN_ALWAYS);
         p.standbyClock = s.getInt(STANDBY_CLOCK, StandbyClock.SIMPLE);
         p.standbyNight = b(s, STANDBY_NIGHT);
+        p.standbyNotifs = b(s, STANDBY_NOTIFS);
+        p.sbFull = appSet(s, APPS_SB_FULL);
+        p.sbBrief = appSet(s, APPS_SB_BRIEF);
+        p.sbNone = appSet(s, APPS_SB_NONE);
         p.hilight = b(s, HILIGHT) && HiLight.supported();
         p.hlNotif = b(s, HILIGHT_NOTIF);
         p.hlCalls = b(s, HILIGHT_CALLS);

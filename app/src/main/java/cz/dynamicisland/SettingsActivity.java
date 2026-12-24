@@ -1272,6 +1272,8 @@ public class SettingsActivity extends Activity {
         body.addView(whenNote);
         switchRefreshers.add(Rows.addSwitch(this, sp, body, Prefs.STANDBY_NIGHT, R.string.standby_night,
                 R.string.standby_night_sub));
+        switchRefreshers.add(Rows.addSwitch(this, sp, body, Prefs.STANDBY_NOTIFS, R.string.standby_notifs,
+                R.string.standby_notifs_sub));
         TextView other = new TextView(this, null, 0, R.style.RowSubtitle);
         other.setText(R.string.standby_other);
         other.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 4));
@@ -1290,7 +1292,7 @@ public class SettingsActivity extends Activity {
         Button test = new Button(this, null, 0, R.style.TonalButton);
         test.setText(R.string.edge_test);
         test.setOnClickListener(v -> startActivity(new Intent(this, StandbyActivity.class)
-                .putExtra(StandbyActivity.EXTRA_TEST, true)));
+                .putExtra(StandbyActivity.EXTRA_TEST, true).putExtra(StandbyActivity.EXTRA_DEMO, true)));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = Ui.dp(this, 12);

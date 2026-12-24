@@ -59,6 +59,10 @@ public class StandbyActivity extends Activity {
     static final String EXTRA_SKIN = "skin";
     /** Jen pro zkoušku přes adb: na výšku, a noční ztlumení hned. */
     static final String EXTRA_PORT = "port", EXTRA_NIGHT = "night";
+    /** Vyzkoušet z nastavení: po chvíli přijde ukázkové oznámení. */
+    static final String EXTRA_DEMO = "demo";
+    /** Jen pro zkoušku přes adb: oznámení jako na zamčeném telefonu, i když je odemčený. */
+    static final String EXTRA_LOCKED = "locked";
     static final int WHEN_ALWAYS = 0, WHEN_STAND = 1;
     static final int POSE_UNKNOWN = 0, POSE_UPRIGHT = 1, POSE_FLAT = 2, POSE_FACE_DOWN = 3;
 
@@ -87,6 +91,17 @@ public class StandbyActivity extends Activity {
         if (a != null) a.bindMedia();
     }
 
+    /** Nové nebo změněné oznámení (volá služba). */
+    static void notification(NotifInfo n) {
+        StandbyActivity a = current.get();
+        if (a != null && a.notifs != null) a.notifs.posted(n);
+    }
+
+    static void notificationRemoved(String key) {
+        StandbyActivity a = current.get();
+        if (a != null && a.notifs != null) a.notifs.removed(key);
+    }
+
     private final Handler h = new Handler(Looper.getMainLooper());
     private final Random random = new Random();
     private boolean test, night, land, nightApplied;
@@ -95,6 +110,11 @@ public class StandbyActivity extends Activity {
     private StandbyClock face;
     private StandbyPlayer player;
     private View chip;
+    /** Dole na hodinách: kulička s oznámeními a štítek s písničkou. */
+    private LinearLayout bar;
+    private StandbyNotifs notifs;
+    /** Výřez kamery nahoře (na výšku): nové oznámení se ukáže pod ním. */
+    private int cutTop;
     private ImageView chipArt;
     private TextView chipText, hint;
     /** Ukazuje se přehrávač (hraje hudba a uživatel neodešel na hodiny). */
@@ -156,9 +176,25 @@ public class StandbyActivity extends Activity {
         root = new FrameLayout(this);
         root.setBackgroundColor(0xFF000000);
         root.setOnTouchListener(this::onTouch);   // přejetí = jiné hodiny / odchod; čtečka obrazovky má Zpět
+        root.setOnApplyWindowInsetsListener((v, in) -> {
+            android.view.DisplayCutout dc = in.getDisplayCutout();
+            cutTop = dc != null ? dc.getSafeInsetTop() : 0;
+            if (notifs != null) notifs.setTopInset(cutTop);
+            return in;
+        });
         setContentView(root);
         hideBars();
+        notifs = new StandbyNotifs(this, this::openNotification);
+        IslandService s = IslandService.get();
+        if (s != null) notifs.seed(s.standbyNotifications());
+        if (getIntent().getBooleanExtra(EXTRA_LOCKED, false)) notifs.setForceLocked(true);
         build();
+        if (getIntent().getBooleanExtra(EXTRA_DEMO, false)) {
+            h.postDelayed(() -> {
+                IslandService is = IslandService.get();
+                if (is != null) is.testStandbyNotification(0);
+            }, 2500);
+        }
     }
 
     @Override
@@ -176,6 +212,7 @@ public class StandbyActivity extends Activity {
         f.addAction(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED);
         registerReceiver(receiver, f);
         refreshAll();
+        notifs.resume();
         h.post(progressTick);
         notifyService();
         // Mezitím se mohla odpojit nabíječka (displej byl zhasnutý).
@@ -191,6 +228,7 @@ public class StandbyActivity extends Activity {
         } catch (IllegalArgumentException ignored) {
         }
         h.removeCallbacks(progressTick);
+        notifs.pause();
         notifyService();
     }
 
@@ -198,6 +236,7 @@ public class StandbyActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         h.removeCallbacksAndMessages(null);
+        notifs.destroy();
         if (current.get() == this) current.clear();
         resumed = false;
         notifyService();
@@ -251,10 +290,21 @@ public class StandbyActivity extends Activity {
         content.addView(face, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
         chip = buildChip();
+        notifs.build(size, land);
+        bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        GradientDrawable gap = new GradientDrawable();
+        gap.setSize(px(0.025f), 1);
+        bar.setDividerDrawable(gap);          // mezera jen mezi viditelnými
+        bar.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
+        bar.addView(notifs.pill());
+        bar.addView(chip);
         FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         clp.bottomMargin = px(0.05f);
-        content.addView(chip, clp);
+        content.addView(bar, clp);
+        face.post(this::placeBar);
 
         hint = new TextView(this);
         hint.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * 0.04f);
@@ -267,6 +317,11 @@ public class StandbyActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         hlp.topMargin = px(0.04f);
         root.addView(hint, hlp);
+        root.addView(notifs.banner(), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
+        notifs.setTopInset(land ? 0 : cutTop);
+        root.addView(notifs.panel(), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
         nightApplied = false;
         bindMedia();
         showHint(null);
@@ -312,10 +367,32 @@ public class StandbyActivity extends Activity {
         return Math.round(size * fraction);
     }
 
+    /** Lišta dole tam, kde ji zvolené hodiny nezakryjí (třeba nad šestkou ciferníku). */
+    private void placeBar() {
+        if (bar == null || face == null || face.getWidth() == 0) return;
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) bar.getLayoutParams();
+        int bottom = face.barBottom();
+        if (lp.bottomMargin != bottom) {
+            lp.bottomMargin = bottom;
+            bar.setLayoutParams(lp);
+        }
+        bar.setTranslationX(face.barCenterX() - face.getWidth() / 2f);
+    }
+
+    /** Klepnutí na oznámení: otevřít aplikaci (zamčený telefon se nejdřív odemkne). */
+    private void openNotification(NotifInfo n) {
+        IslandService s = IslandService.get();
+        if (s == null || n.test) return;
+        s.openFromStandby(n);
+        KeyguardManager km = getSystemService(KeyguardManager.class);
+        if (km == null || !km.isKeyguardLocked()) finish();
+    }
+
     // ------------------------------------------------------------------ obsah
 
     private void refreshAll() {
         applyNight();
+        notifs.setPrefs(Prefs.load(this));
         Date now = new Date();
         Locale loc = getResources().getConfiguration().getLocales().get(0);
         CharSequence date = DateFormat.format(DateFormat.getBestDateTimePattern(loc, "EEEEdMMMM"), now);
@@ -375,6 +452,7 @@ public class StandbyActivity extends Activity {
         if (player != null) player.setVisibility(wantPlayer ? View.VISIBLE : View.GONE);
         // Schované hodiny se nekreslí, a tak ani neanimují (šetří baterii).
         face.setVisibility(wantPlayer ? View.GONE : View.VISIBLE);
+        notifs.setClockPage(!wantPlayer);
         boolean showChip = music && !wantPlayer;
         chip.setVisibility(showChip ? View.VISIBLE : View.GONE);
         if (showChip) {
@@ -459,6 +537,7 @@ public class StandbyActivity extends Activity {
         }
         int next = (face.style() + dir + StandbyClock.COUNT) % StandbyClock.COUNT;
         face.setStyle(next);
+        placeBar();
         Prefs.sp(this).edit().putInt(Prefs.STANDBY_CLOCK, next).apply();
         showHint(getText(StandbyClock.NAMES[next]));
     }

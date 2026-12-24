@@ -12,13 +12,7 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 
 ### Větší
 
-- **Spořič při nabíjení – další části**: první část je hotová ve verzi 1.38.0 (hodiny, baterie, budík, hudba, spouštění naležato, noc), ověřená na Pixelu 11 Pro i Galaxy S26. Zbývá:
-  - *Oznámení s pravidly soukromí*:
-    - Zamčený telefon: u zpráv, SMS a e-mailů jen „Nová zpráva · WhatsApp (2)“, celý text až po odemčení obličejem nebo otiskem, spořič přitom zůstane.
-    - Zpravodajství (aplikace z kategorie zprávy) ukáže titulky i zamčené.
-    - Ostatní podle systémové volby citlivého obsahu na zamčené obrazovce.
-    - Ověřovací kódy nikdy.
-    - V Aplikacích v ostrůvku jde u každé aplikace zvolit: celý text, jen že přišlo, nic.
+- **Spořič při nabíjení – další části**: první část je hotová ve verzi 1.38.0 (hodiny, baterie, budík, hudba, spouštění naležato, noc), ověřená na Pixelu 11 Pro i Galaxy S26, oznámení s pravidly soukromí ve verzi 1.39.0. Zbývá:
   - *Další stránky přejetím*: živé aktivity (minutka, navigace, trénink, doručení), nejbližší událost z kalendáře, hudba ve skinu Deska nebo Kazeta, text písně.
   - *Systémový spořič*: nabídnout ostrůvek i jako běžný spořič obrazovky. Záloha přes Shizuku (`cmd dreams start-dreaming`), kdyby Android přestal dovolovat rozsvítit displej.
   - *Proč se StandBy spouští nespolehlivě*: Android systémový spořič spustí, jen když displej při nabíjení zhasne sám (`shouldRequestOnScreenTimeout=true`). Po tlačítku napájení ne a nejspíš ani při potlačeném Always-on (`restrictions=[ambient_display_not_suppressed]`).

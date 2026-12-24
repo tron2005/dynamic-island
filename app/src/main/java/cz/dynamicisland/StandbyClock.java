@@ -110,6 +110,37 @@ public class StandbyClock extends View {
         invalidate();
     }
 
+    /**
+     * Kde smí být dole lišta s oznámeními a písničkou: vzdálenost spodku lišty od spodního okraje (px).
+     * U obdélníkových ručiček nad šestkou, jinak kousek nad okrajem.
+     */
+    int barBottom() {
+        float w = getWidth(), h = getHeight(), u = u();
+        if (style == OVAL && w > 0) {
+            float m = u * 0.03f;
+            float hw = (w - 2 * m - cutout.left - cutout.right) / 2f, hh = (h - 2 * m - cutout.top - cutout.bottom) / 2f;
+            float d = 2f * Math.min(hw, hh);
+            return Math.round(m + cutout.bottom + d * (0.12f + 0.115f + 0.035f));
+        }
+        if (style == PANEL) return Math.round(u * 0.135f);   // nad spodním pruhem panelu
+        return Math.round(u * 0.05f);
+    }
+
+    /** Vodorovný střed lišty: u kulatých ručiček na šířku pod baterií vpravo vedle ciferníku. */
+    float barCenterX() {
+        float w = getWidth(), h = getHeight();
+        if (style == ROUND && land()) {
+            float side = (w - 2 * h * 0.42f) / 2f;
+            return w - side / 2f - u() * 0.02f;
+        }
+        if (style == OVAL) return (cutout.left + w - cutout.right) / 2f;
+        if (style == PANEL) {   // uprostřed obsahu vpravo od levého sloupce, jako čas
+            float u = u(), cx0 = u * 0.05f + u * (land() ? 0.2f : 0.17f) + u * 0.06f;
+            return (cx0 + w - u * 0.05f) / 2f;
+        }
+        return w / 2f;
+    }
+
     // ------------------------------------------------------------------ kreslení
 
     @Override
@@ -209,10 +240,14 @@ public class StandbyClock extends View {
     }
 
     /** Text zkrácený na šířku (tři tečky). */
+    /** Text do šířky maxW: nejdřív o trochu menší písmo (nejvýš o čtvrtinu), teprve pak zkrátit „…“. */
     private void drawText(Canvas c, CharSequence s, float x, float y, float maxW) {
         if (TextUtils.isEmpty(s)) return;
+        float size = t.getTextSize(), tw = t.measureText(s, 0, s.length());
+        if (tw > maxW) t.setTextSize(size * Math.max(0.75f, maxW / tw));
         CharSequence e = TextUtils.ellipsize(s, new android.text.TextPaint(t), maxW, TextUtils.TruncateAt.END);
         c.drawText(e, 0, e.length(), x, y, t);
+        t.setTextSize(size);
     }
 
     /** Řádek „⚡ 65 % · Nabito v 20:15    ⏰ 6:30“ se středem v cx (písmo a barvu nastaví volající). */

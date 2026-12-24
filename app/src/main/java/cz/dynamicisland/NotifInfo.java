@@ -74,6 +74,18 @@ final class NotifInfo {
     /** V textu oznámení nic dalšího není – v rozbaleném ostrůvku stačí řádek s údaji. */
     boolean sportTextRedundant;
 
+    // Soukromí na spořiči (doplní NotificationListener.privacy).
+    /** Zpráva, SMS nebo e-mail: na zamčeném telefonu jen „Nová zpráva“. */
+    boolean message, email;
+    /** Aplikace ze zpravodajství: titulky smí být vidět i zamčené. */
+    boolean news;
+    /** Z pracovního profilu: zamčené jen že přišlo. */
+    boolean work;
+    /** Viditelnost na zamčené obrazovce (Notification.VISIBILITY_*) včetně omezení z kanálu. */
+    int lockVisibility = android.app.Notification.VISIBILITY_PRIVATE;
+    /** Veřejná verze oznámení: co aplikace sama dovolí ukázat zamčené. */
+    CharSequence publicTitle, publicText;
+
     boolean hasProgress() {
         return progressMax > 0 && !indeterminate;
     }

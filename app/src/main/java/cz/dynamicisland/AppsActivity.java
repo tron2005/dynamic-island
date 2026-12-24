@@ -182,6 +182,7 @@ public class AppsActivity extends Activity {
         Rows.addToggle(this, box, R.string.app_opt_expand, R.string.app_opt_expand_sub,
                 Prefs.appRule(sp, Prefs.APPS_EXPAND, a.pkg),
                 on -> Prefs.setAppRule(sp, Prefs.APPS_EXPAND, a.pkg, on));
+        addStandbyChoice(box, a);
 
         // Vlastní barva: prázdné kolečko = výchozí barvy; výběr se hned ukáže na ukázkové minutce.
         TextView colorTitle = new TextView(this, null, 0, R.style.RowTitle);
@@ -218,6 +219,42 @@ public class AppsActivity extends Activity {
         b.show();
     }
 
+    private static final int[] STANDBY_MODES = {R.string.app_opt_standby_auto, R.string.app_opt_standby_full,
+            R.string.app_opt_standby_brief, R.string.app_opt_standby_none};
+
+    /** Řádek „Na spořiči při nabíjení“: klepnutím výběr ze čtyř možností, pod názvem ta zvolená. */
+    private void addStandbyChoice(LinearLayout box, App a) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 4));
+        row.setBackgroundResource(android.R.drawable.list_selector_background);
+        TextView title = new TextView(this, null, 0, R.style.RowTitle);
+        title.setText(R.string.app_opt_standby);
+        row.addView(title);
+        TextView sub = new TextView(this, null, 0, R.style.RowSubtitle);
+        row.addView(sub);
+        Runnable show = () -> {
+            int mode = Prefs.standbyMode(sp, a.pkg);
+            sub.setText(mode == StandbyNotifs.MODE_AUTO
+                    ? getString(R.string.app_opt_standby_auto) + " – " + getString(R.string.app_opt_standby_auto_sub)
+                    : getString(STANDBY_MODES[mode]));
+        };
+        show.run();
+        row.setOnClickListener(v -> {
+            CharSequence[] names = new CharSequence[STANDBY_MODES.length];
+            for (int i = 0; i < names.length; i++) names[i] = getText(STANDBY_MODES[i]);
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.app_opt_standby)
+                    .setSingleChoiceItems(names, Prefs.standbyMode(sp, a.pkg), (d, which) -> {
+                        Prefs.setStandbyMode(sp, a.pkg, which);
+                        show.run();
+                        d.dismiss();
+                    })
+                    .show();
+        });
+        box.addView(row);
+    }
+
     /** Ukázková minutka „od“ této aplikace: v její barvě, a když se má hned rozbalit, tak rozbalená. */
     private void preview(App a) {
         IslandService s = IslandService.get();
@@ -240,6 +277,11 @@ public class AppsActivity extends Activity {
         else if (noActivity) parts.add(getString(R.string.app_no_activity));
         if (hide) parts.add(getString(R.string.app_hides));
         if (Prefs.appRule(sp, Prefs.APPS_EXPAND, pkg)) parts.add(getString(R.string.app_expands));
+        int sb = Prefs.standbyMode(sp, pkg);
+        if (sb != StandbyNotifs.MODE_AUTO) {
+            parts.add(getString(sb == StandbyNotifs.MODE_FULL ? R.string.app_sb_full
+                    : sb == StandbyNotifs.MODE_BRIEF ? R.string.app_sb_brief : R.string.app_sb_none));
+        }
         if (Prefs.appColor(sp, pkg) >= 0) parts.add(getString(R.string.app_colored));
         if (parts.isEmpty()) return null;
         String s = String.join(" · ", parts);

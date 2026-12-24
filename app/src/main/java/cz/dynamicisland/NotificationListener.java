@@ -207,7 +207,68 @@ public class NotificationListener extends NotificationListenerService {
         boolean alertOnce = (n.flags & Notification.FLAG_ONLY_ALERT_ONCE) != 0;
         if (prev != null && (alertOnce || prev == hash)) return;
 
+        privacy(this, sbn, info, rankingMap);
         s.onNotificationPosted(info);
+    }
+
+    /** E-mailové aplikace, které kategorii e-mail nenastavují. */
+    private static final java.util.Set<String> EMAIL_APPS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "com.google.android.gm", "com.microsoft.office.outlook", "com.samsung.android.email.provider",
+            "ch.protonmail.android", "com.yahoo.mobile.client.android.mail", "cz.seznam.email"));
+    /** Komunikátory, které kategorii zpráva nenastavují vždy. */
+    private static final java.util.Set<String> MESSAGE_APPS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger", "org.thoughtcrime.securesms",
+            "com.facebook.orca", "com.instagram.android", "com.viber.voip", "com.discord", "com.Slack",
+            "com.microsoft.teams", "com.google.android.apps.messaging", "com.samsung.android.messaging",
+            "com.snapchat.android", "com.google.android.apps.dynamite"));
+    private static final Map<String, Boolean> newsApps = new HashMap<>();
+
+    /**
+     * Pro spořič při nabíjení: co je to za oznámení a co z něj smí být vidět na zamčeném telefonu
+     * (viditelnost z oznámení i z nastavení jeho kanálu, veřejná verze textu).
+     */
+    static void privacy(Context ctx, StatusBarNotification sbn, NotifInfo info, RankingMap rankingMap) {
+        Notification n = sbn.getNotification();
+        String pkg = sbn.getPackageName(), cat = n.category;
+        String tpl = n.extras.getString(Notification.EXTRA_TEMPLATE);
+        info.email = Notification.CATEGORY_EMAIL.equals(cat) || EMAIL_APPS.contains(pkg);
+        info.message = info.email || Notification.CATEGORY_MESSAGE.equals(cat)
+                || (tpl != null && tpl.contains("MessagingStyle")) || n.extras.containsKey(Notification.EXTRA_MESSAGES)
+                || MESSAGE_APPS.contains(pkg) || pkg.equals(android.provider.Telephony.Sms.getDefaultSmsPackage(ctx));
+        info.news = isNews(ctx, pkg);
+        info.work = !android.os.Process.myUserHandle().equals(sbn.getUser());
+        int vis = n.visibility;
+        if (rankingMap != null) {
+            Ranking r = new Ranking();
+            if (rankingMap.getRanking(sbn.getKey(), r)) {
+                // Nastavení uživatele a kanálu může viditelnost jen zpřísnit.
+                int o = r.getLockscreenVisibilityOverride();
+                if (o != Ranking.VISIBILITY_NO_OVERRIDE) vis = Math.min(vis, o);
+                android.app.NotificationChannel ch = r.getChannel();
+                int cv = ch != null ? ch.getLockscreenVisibility() : Ranking.VISIBILITY_NO_OVERRIDE;
+                if (cv != Ranking.VISIBILITY_NO_OVERRIDE) vis = Math.min(vis, cv);
+            }
+        }
+        info.lockVisibility = vis;
+        if (n.publicVersion != null) {
+            Bundle e = n.publicVersion.extras;
+            info.publicTitle = e.getCharSequence(Notification.EXTRA_TITLE);
+            info.publicText = e.getCharSequence(Notification.EXTRA_TEXT);
+        }
+    }
+
+    private static boolean isNews(Context ctx, String pkg) {
+        synchronized (newsApps) {
+            Boolean known = newsApps.get(pkg);
+            if (known != null) return known;
+            boolean news = false;
+            try {
+                news = ctx.getPackageManager().getApplicationInfo(pkg, 0).category == ApplicationInfo.CATEGORY_NEWS;
+            } catch (PackageManager.NameNotFoundException ignored) {
+            }
+            newsApps.put(pkg, news);
+            return news;
+        }
     }
 
     @Override
