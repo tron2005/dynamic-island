@@ -1274,10 +1274,9 @@ public class SettingsActivity extends Activity {
                 R.string.standby_night_sub));
         switchRefreshers.add(Rows.addSwitch(this, sp, body, Prefs.STANDBY_NOTIFS, R.string.standby_notifs,
                 R.string.standby_notifs_sub));
-        TextView other = new TextView(this, null, 0, R.style.RowSubtitle);
-        other.setText(R.string.standby_other);
-        other.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 4));
-        body.addView(other);
+        dreamNote = new TextView(this, null, 0, R.style.RowSubtitle);
+        dreamNote.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 4));
+        body.addView(dreamNote);
         Button dreams = new Button(this, null, 0, R.style.LinkButton);
         dreams.setText(R.string.standby_other_open);
         dreams.setOnClickListener(v -> {
@@ -1298,6 +1297,14 @@ public class SettingsActivity extends Activity {
         lp.topMargin = Ui.dp(this, 12);
         body.addView(test, lp);
         refreshStandby();
+    }
+
+    private TextView dreamNote;
+
+    /** Je spořič obrazovky Androidu náš? Podle toho buď potvrzení, nebo krátký návod. */
+    private void refreshDream() {
+        if (dreamNote != null) dreamNote.setText(StandbyDream.selected(this)
+                ? R.string.standby_dream_on : R.string.standby_dream_off);
     }
 
     private void refreshStandby() {
@@ -1592,6 +1599,7 @@ public class SettingsActivity extends Activity {
             sp.edit().putBoolean(Prefs.CALENDAR, false).apply();
         }
         for (Runnable r : switchRefreshers) r.run();   // mohlo se přepnout dlaždicí
+        refreshDream();                                   // spořič obrazovky šel vybrat v nastavení systému
         refreshShizuku();
         eventsSummary.setText(getString(R.string.opt_system_summary, Prefs.enabledEvents(this), Prefs.EVENT_KEYS.length));
         int customApps = Prefs.customizedApps(sp).size();
@@ -1626,6 +1634,25 @@ public class SettingsActivity extends Activity {
             navItems[i] = item;
         }
         selectTab(state != null ? state.getInt(STATE_TAB, TAB_HOME) : getIntent().getIntExtra(EXTRA_TAB, TAB_HOME));
+        if (state == null) showDreamSettings(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        showDreamSettings(intent);
+    }
+
+    /** Tlačítko Nastavení u spořiče obrazovky v systému: rovnou karta Spořič při nabíjení. */
+    private void showDreamSettings(Intent intent) {
+        if (intent == null || intent.getComponent() == null
+                || !intent.getComponent().getClassName().endsWith(".DreamSettings") || dreamNote == null) return;
+        selectTab(TAB_FEATURES);
+        dreamNote.post(() -> {
+            Groups.Group g = Groups.of(dreamNote, groups);
+            if (g != null) Groups.open(g);
+            SettingsSearch.reveal((ScrollView) pages[TAB_FEATURES], findViewById(R.id.card_standby), false);
+        });
     }
 
     private void selectTab(int index) {

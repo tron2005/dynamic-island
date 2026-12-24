@@ -12,10 +12,9 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 
 ### Větší
 
-- **Spořič při nabíjení – další části**: první část je hotová ve verzi 1.38.0 (hodiny, baterie, budík, hudba, spouštění naležato, noc), ověřená na Pixelu 11 Pro i Galaxy S26, oznámení s pravidly soukromí ve verzi 1.39.0. Zbývá:
+- **Spořič při nabíjení – další části**: první část je hotová ve verzi 1.38.0 (hodiny, baterie, budík, hudba, spouštění naležato, noc), ověřená na Pixelu 11 Pro i Galaxy S26, oznámení s pravidly soukromí ve verzi 1.39.0, vlastní spořič obrazovky Androidu ve verzi 1.40.0. Zbývá:
   - *Další stránky přejetím*: živé aktivity (minutka, navigace, trénink, doručení), nejbližší událost z kalendáře, hudba ve skinu Deska nebo Kazeta, text písně.
-  - *Systémový spořič*: nabídnout ostrůvek i jako běžný spořič obrazovky. Záloha přes Shizuku (`cmd dreams start-dreaming`), kdyby Android přestal dovolovat rozsvítit displej.
-  - *Proč se StandBy spouští nespolehlivě*: Android systémový spořič spustí, jen když displej při nabíjení zhasne sám (`shouldRequestOnScreenTimeout=true`). Po tlačítku napájení ne a nejspíš ani při potlačeném Always-on (`restrictions=[ambient_display_not_suppressed]`).
+  - *Spořič obrazovky na Samsungu*: ověřit na Galaxy S26, jestli jde vybrat a jestli se přes něj plný spořič ukáže (One UI má spořič obrazovky schovaný jinde).
 
 - **Poznámky z ostrůvku**: rychle napsat poznámku nebo nahrát hlas. Nejdřív rozmyslet, jestli to do ostrůvku patří.
 

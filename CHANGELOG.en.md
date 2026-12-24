@@ -2,6 +2,11 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.40.0 — 24 Dec 2026
+- The island as the Android screen saver: in Settings → Display → Screen saver you can now pick Dynamic Island. Android starts it by itself while charging, it shows the clock in your style and the full charging screen with player and notifications opens right away. Its Settings button goes straight to the charging screen card. → Features
+- The charging screen no longer hides under another screen saver. When the screen goes dark on the charger and Android starts its own screen saver (on a Pixel, for example the low-light clock), ours ends it and shows up – before, you only saw the system clock.
+- The Charging screen card tells you whether the screen saver is set to Dynamic Island, and if not, how to set it. → Features
+
 ## 1.39.0 — 24 Dec 2026
 - Notifications on the charging screen: a new one shows at the top for a few seconds, and the clock then keeps a small pill with app icons and a count at the bottom. Tap it for the list, tap a notification to open the app after unlocking. → Features
 - Privacy on a locked phone: for messages, texts and emails the charging screen only says “New message” with the app name and count, news shows in full, and everything else follows what Android allows on the lock screen. Verification codes never show. If you unlock with your face and the charging screen stays, the full text appears.

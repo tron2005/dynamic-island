@@ -871,7 +871,8 @@ Klepnutím ostrůvek rozbalíš, podržením otevřeš aplikaci a přejetím nah
     <string name="standby_when_note">Ve stojánku = telefon stojí, ne naplocho na stole. Naplocho na stole se spořič otočí na šířku. Displejem dolů se nespustí nikdy.</string>
     <string name="standby_night">V noci ztlumit</string>
     <string name="standby_night_sub">Tmavě červené a skoro zhasnuté, hodiny podle volby Jinak v noci.</string>
-    <string name="standby_other">Máš i jiný spořič, třeba aplikaci StandBy? Vypni ho v nastavení spořiče obrazovky, ať se nepřetahují.</string>
+    <string name="standby_dream_on">Spořič obrazovky Androidu je Dynamic Island: když displej při nabíjení zhasne, Android ho spustí sám a hned se otevře tenhle spořič. Jiné spořiče se s ním nepřetahují.</string>
+    <string name="standby_dream_off">Ať se spořič spouští spolehlivě: v nastavení spořiče obrazovky vyber Dynamic Island a nech ho spouštět při nabíjení. Jiný spořič (třeba StandBy) se pak s ním nebude přetahovat.</string>
     <string name="standby_other_open">Nastavení spořiče obrazovky</string>
     <string name="standby_hint">Do strany: jiné hodiny · Nahoru: odejít</string>
     <string name="standby_hint_player">Do strany: hodiny · Nahoru: odejít</string>

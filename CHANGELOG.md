@@ -2,6 +2,11 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.40.0 — 24. 12. 2026
+- Ostrůvek jako spořič obrazovky Androidu: v Nastavení → Displej → Spořič obrazovky teď můžeš vybrat Dynamic Island. Android ho při nabíjení spustí sám, ukáže hodiny ve tvém vzhledu a hned se otevře celý spořič s přehrávačem a oznámeními. Tlačítko Nastavení u něj otevře rovnou kartu spořiče. → Funkce
+- Spořič při nabíjení se už neschová pod jiný spořič obrazovky. Když displej na nabíječce zhasne sám a Android pustí svůj spořič (na Pixelu třeba hodiny při slabém světle), náš ho ukončí a ukáže se – dřív byly vidět jen systémové hodiny.
+- V kartě Spořič při nabíjení uvidíš, jestli je spořič obrazovky nastavený na Dynamic Island, a když ne, krátký návod. → Funkce
+
 ## 1.39.0 — 24. 12. 2026
 - Oznámení na spořiči při nabíjení: nové se na pár vteřin ukáže nahoře a na hodinách pak zůstane dole kulička s ikonami aplikací a počtem. Klepnutím na ni uvidíš seznam, klepnutím na oznámení se po odemčení otevře aplikace. → Funkce
 - Soukromí na zamčeném telefonu: u zpráv, SMS a e-mailů spořič ukáže jen „Nová zpráva“ s názvem aplikace a počtem, zpravodajství celé a ostatní podle toho, co Android dovolí na zamčené obrazovce. Ověřovací kódy neukáže nikdy. Když telefon odemkneš obličejem a spořič zůstane, ukáže se celý text.

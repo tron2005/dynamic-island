@@ -31,7 +31,7 @@ Texty jsou v `app/src/main/res/values/strings.xml` (angličtina, výchozí) a `v
 | **Animace lemu** | animovaný okraj kolem ostrůvku při novém oznámení, nabíjení nebo spuštění hudby a další skladbě: Thor (blesk), Neon (pulzující záře), Duha (obíhající barvy), Oheň (plamínky) a Polární záře; u Thora, Neonu a Ohně barva původní, podle tapety nebo jedna ze sedmi vlastních; volitelně i při zvonícím budíku a příchozím hovoru; výchozí je vypnuto | *Vzhled* → Animace lemu, tlačítko Vyzkoušet |
 | **Nastavení** | Funkce a Vzhled v menších skupinách (třeba Živé aktivity, Tvar a pohyb, Písmo), sbalená skupina ukáže, co v ní je; hledání nahoře na Přehledu, Funkcích a ve Vzhledu najde volbu podle názvu i popisu, i bez háčků a čárek | klepnutí na skupinu = rozbalit, klepnutí na výsledek hledání = dojet k volbě a zvýraznit ji |
 | **Pokročilé (Shizuku)** | volitelné, jen se [Shizuku](https://shizuku.rikka.app/): bez dvojitých oznámení (vypne systémová vyskakovací oznámení), hlídání služby ostrůvku, schování vybraných ikon stavového řádku, ověřovací kódy (Android 15+ je jinak ostrůvku skryje) a schování ostrůvku při stažené liště oznámení; Shizuku stačí jednou, pak to funguje i po restartu – jen schování při stažené liště potřebuje Shizuku spuštěnou | *Funkce* → úplně dole |
-| **Spořič při nabíjení** | telefon na nabíječce zamkneš nebo sám zhasne (i naplocho na stole, pak na šířku; volitelně jen ve stojánku) a ukáže se přes celou obrazovku: hodiny v sedmi vzhledech (jednoduché, digitální déšť, sci-fi panel, digitálky, překlápěcí, ručičky kruh a obdélník přes celý displej) s datem, baterií a dalším budíkem, při hudbě velký přehrávač ve vzhledu ostrůvku (ovládání i bez odemčení); nová oznámení nahoře a dole ikony s počtem, na zamčeném telefonu u zpráv jen „Nová zpráva“, ověřovací kódy nikdy (u každé aplikace jde zvolit celý text, jen že přišlo, nebo nic); v noci tmavě červené a ztlumené, obsah se každou minutu nepatrně posune; přejetí do strany = jiné hodiny, nahoru = odchod | *Funkce* → Spořič při nabíjení |
+| **Spořič při nabíjení** | telefon na nabíječce zamkneš nebo sám zhasne (i naplocho na stole, pak na šířku; volitelně jen ve stojánku) a ukáže se přes celou obrazovku: hodiny v sedmi vzhledech (jednoduché, digitální déšť, sci-fi panel, digitálky, překlápěcí, ručičky kruh a obdélník přes celý displej) s datem, baterií a dalším budíkem, při hudbě velký přehrávač ve vzhledu ostrůvku (ovládání i bez odemčení); nová oznámení nahoře a dole ikony s počtem, na zamčeném telefonu u zpráv jen „Nová zpráva“, ověřovací kódy nikdy (u každé aplikace jde zvolit celý text, jen že přišlo, nebo nic); v noci tmavě červené a ztlumené, obsah se každou minutu nepatrně posune; přejetí do strany = jiné hodiny, nahoru = odchod; jde vybrat i jako spořič obrazovky Androidu (Nastavení → Displej → Spořič obrazovky → Dynamic Island), pak ho Android při nabíjení spouští sám | *Funkce* → Spořič při nabíjení |
 | **Zadní světlo** | jen Pixel 11 Pro, Pro XL a Pro Fold, přes běžící Shizuku: osm diod na zádech bliká s ostrůvkem – oznámení barvou aplikace (jen když telefon nepoužíváš), příchozí hovor zeleně, budík a minutka oranžově, po připojení nabíječky stav baterie; efekt (pulz, kometa, duha), jas, v noci tma; diody svítí jen krátce, jinak je telefon sám zhasne | *Funkce* → Zadní světlo |
 | **Sluchátka a Bluetooth** | ikona sluchátek, reproduktoru nebo auta, název a baterie; upozornění na slabou baterii sluchátek (zapíná se v *Funkce*, zeptá se na povolení Bluetooth) | klepnutí / tah nahoru = zavřít |
 | **Svítilna** | žlutá ikona + „Zapnuto“, dokud svítí | klepnutí = vypnout |
@@ -156,7 +156,9 @@ bez ní už nepůjde vydat aktualizaci, kterou by telefon nainstaloval přes st�
   dostalo vstup („NotificationShade“), nic dalšího.
 - `Sport` – vzdálenost a tempo z textu oznámení sportovních aplikací při záznamu tréninku.
 - `StandbyActivity` – spořič při nabíjení: okno přes zamčenou obrazovku (`showWhenLocked`, `turnScreenOn`), které
-  otevře služba ostrůvku po zhasnutí, po připojení nabíječky nebo když se spustí systémový spořič (překryje ho);
+  otevře služba ostrůvku po zhasnutí, po připojení nabíječky nebo když se spustí spořič obrazovky. Android ale
+  spořič obrazovky drží navrch, proto ho okno při otevření ukončí rozsvícením displeje (`ACQUIRE_CAUSES_WAKEUP`,
+  jinak by po konci spořiče displej zhasl) – funguje i na hodiny Pixelu při slabém světle;
   služba přístupnosti smí otevřít okno i z pozadí, Shizuku není potřeba. Poloha (stojí / naplocho / displejem
   dolů) z krátkého čtení akcelerometru; naplocho se okno otočí na šířku. Hodiny kreslí `StandbyClock` (sedm
   vzhledů), hudbu `StandbyPlayer` ve skinu přehrávače ostrůvku; noc = jeden červený barevný filtr přes celé okno.
@@ -165,6 +167,11 @@ bez ní už nepůjde vydat aktualizaci, kterou by telefon nainstaloval přes st�
   s koncovkou `-locked` jako na zamčeném telefonu; ukázková oznámení `standby-notif-N` (0 zpráva, 1 e-mail,
   2 zpravodajství, 3 ověřovací kód, 4 ostatní), `standby-notif-all` a `standby-notif-clear`. Pravidla soukromí
   oznámení jsou v `StandbyNotifs`.
+- `StandbyDream` – ostrůvek jako spořič obrazovky Androidu (`DreamService`): hodiny `StandbyClock` ve zvoleném
+  vzhledu, v noci červené; při nabíjení přes něj služba hned otevře `StandbyActivity` a spořič obrazovky skončí.
+  Tlačítko Nastavení v systému vede přes alias `DreamSettings` rovnou na kartu spořiče. Náhled bez rootu
+  (stejně jako tlačítko Náhled v nastavení): `adb shell service call dreams 6 i32 0 i32 1 s16 cz.dynamicisland
+  s16 cz.dynamicisland.StandbyDream` (6 = `testDream` v Androidu 17), konec `service call dreams 2`.
 - `HiLight` – zadní světlo Pixelu 11 Pro: přes Shizuku otevře u systémové služby světel (`lights`) sezení jen na
   dobu efektu, posílá barvy osmi diod 25× za sekundu a pak sezení zase pustí; oznámení hlídají, aby světlo
   nesvítilo víc než 3 minuty z 10. Zkouška bez odemykání: `adb shell dumpsys activity service

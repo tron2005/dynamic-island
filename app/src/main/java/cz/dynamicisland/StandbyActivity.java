@@ -195,6 +195,9 @@ public class StandbyActivity extends Activity {
                 if (is != null) is.testStandbyNotification(0);
             }, 2500);
         }
+        // Otevřený pod spořičem obrazovky: ten skončí a tenhle se ukáže.
+        IslandService service = IslandService.get();
+        StandbyDream.leave(this, service != null && service.dreamingNow());
     }
 
     @Override
@@ -393,35 +396,64 @@ public class StandbyActivity extends Activity {
     private void refreshAll() {
         applyNight();
         notifs.setPrefs(Prefs.load(this));
+        CharSequence date = fillInfo(this, face, plugged());
         Date now = new Date();
-        Locale loc = getResources().getConfiguration().getLocales().get(0);
-        CharSequence date = DateFormat.format(DateFormat.getBestDateTimePattern(loc, "EEEEdMMMM"), now);
-        CharSequence weekday = DateFormat.format("EEEE", now);
-        CharSequence dayMonth = DateFormat.format(DateFormat.getBestDateTimePattern(loc, "dMMMM"), now);
-        BatteryManager bm = getSystemService(BatteryManager.class);
-        int level = bm != null ? bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) : -1;
-        boolean plugged = plugged();
-        CharSequence note = "";
-        // Když ochrana baterie drží nabití (třeba na 80 %), systém vrací skoro nulový zbytek: pak čas nepsat.
-        long ms = bm != null && bm.isCharging() ? bm.computeChargeTimeRemaining() : -1;
-        if (ms >= 60_000 && level < 100) {
-            note = getString(R.string.charging_full_at,
-                    DateFormat.getTimeFormat(this).format(new Date(System.currentTimeMillis() + ms)));
-        }
-        face.setInfo(weekday, dayMonth, date, level, plugged, note, nextAlarm());
         if (player != null) {
             player.setClock(DateFormat.format(DateFormat.is24HourFormat(this) ? "H:mm" : "h:mm", now), date);
         }
         bindMedia();
     }
 
+    /**
+     * Datum, baterie s časem nabití a další budík do hodin (i pro spořič obrazovky {@link StandbyDream}).
+     * @return celé datum („čtvrtek 24. prosince“)
+     */
+    static CharSequence fillInfo(Context c, StandbyClock face, boolean plugged) {
+        Date now = new Date();
+        Locale loc = c.getResources().getConfiguration().getLocales().get(0);
+        CharSequence date = DateFormat.format(DateFormat.getBestDateTimePattern(loc, "EEEEdMMMM"), now);
+        CharSequence weekday = DateFormat.format("EEEE", now);
+        CharSequence dayMonth = DateFormat.format(DateFormat.getBestDateTimePattern(loc, "dMMMM"), now);
+        BatteryManager bm = c.getSystemService(BatteryManager.class);
+        int level = bm != null ? bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) : -1;
+        CharSequence note = "";
+        // Když ochrana baterie drží nabití (třeba na 80 %), systém vrací skoro nulový zbytek: pak čas nepsat.
+        long ms = bm != null && bm.isCharging() ? bm.computeChargeTimeRemaining() : -1;
+        if (ms >= 60_000 && level < 100) {
+            note = c.getString(R.string.charging_full_at,
+                    DateFormat.getTimeFormat(c).format(new Date(System.currentTimeMillis() + ms)));
+        }
+        face.setInfo(weekday, dayMonth, date, level, plugged, note, nextAlarm(c));
+        return date;
+    }
+
+    /** Je teď noc podle hodin „Jinak v noci“ a má se spořič ztlumit? */
+    static boolean nightNow(Prefs p) {
+        int hour = java.time.LocalTime.now().getHour();
+        boolean inNight = p.nightFrom > p.nightTo ? hour >= p.nightFrom || hour < p.nightTo
+                : hour >= p.nightFrom && hour < p.nightTo;
+        return p.standbyNight && inNight;
+    }
+
+    /** Noční barevný filtr: všechno tmavě červené (jedna vrstva pro celé okno). */
+    static Paint nightPaint() {
+        ColorMatrix m = new ColorMatrix(new float[]{
+                0.25f, 0.5f, 0.1f, 0, 0,
+                0.02f, 0.04f, 0.01f, 0, 0,
+                0.015f, 0.03f, 0.005f, 0, 0,
+                0, 0, 0, 0.85f, 0});
+        Paint lp = new Paint();
+        lp.setColorFilter(new ColorMatrixColorFilter(m));
+        return lp;
+    }
+
     /** Čas dalšího budíku, jen když zvoní do 24 hodin. */
-    private CharSequence nextAlarm() {
-        AlarmManager am = getSystemService(AlarmManager.class);
+    static CharSequence nextAlarm(Context c) {
+        AlarmManager am = c.getSystemService(AlarmManager.class);
         AlarmManager.AlarmClockInfo next = am != null ? am.getNextAlarmClock() : null;
         long in = next != null ? next.getTriggerTime() - System.currentTimeMillis() : -1;
         if (in <= 0 || in > 24 * 3600_000L) return "";
-        return DateFormat.getTimeFormat(this).format(new Date(next.getTriggerTime()));
+        return DateFormat.getTimeFormat(c).format(new Date(next.getTriggerTime()));
     }
 
     /** Hraje hudba → přehrávač (pokud jsi z něj neodešel na hodiny), jinak hodiny a případně štítek s písničkou. */
@@ -465,23 +497,12 @@ public class StandbyActivity extends Activity {
 
     /** V noci všechno tmavě červené (jedním barevným filtrem pro všechny vzhledy) a jas skoro na nule. */
     private void applyNight() {
-        Prefs p = Prefs.load(this);
-        int hour = java.time.LocalTime.now().getHour();
-        boolean inNight = p.nightFrom > p.nightTo ? hour >= p.nightFrom || hour < p.nightTo
-                : hour >= p.nightFrom && hour < p.nightTo;
-        boolean want = p.standbyNight && inNight || getIntent().getBooleanExtra(EXTRA_NIGHT, false);
+        boolean want = nightNow(Prefs.load(this)) || getIntent().getBooleanExtra(EXTRA_NIGHT, false);
         if (want == night && nightApplied) return;
         night = want;
         nightApplied = true;
         if (night) {
-            ColorMatrix m = new ColorMatrix(new float[]{
-                    0.25f, 0.5f, 0.1f, 0, 0,
-                    0.02f, 0.04f, 0.01f, 0, 0,
-                    0.015f, 0.03f, 0.005f, 0, 0,
-                    0, 0, 0, 0.85f, 0});
-            Paint lp = new Paint();
-            lp.setColorFilter(new ColorMatrixColorFilter(m));
-            root.setLayerType(View.LAYER_TYPE_HARDWARE, lp);
+            root.setLayerType(View.LAYER_TYPE_HARDWARE, nightPaint());
         } else {
             root.setLayerType(View.LAYER_TYPE_NONE, null);
         }

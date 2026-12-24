@@ -873,7 +873,8 @@ Tap the island to expand it, hold to open the app and swipe up to close it.</str
     <string name="standby_when_note">On a stand = the phone stands upright, not flat on a table. Lying flat, the screen turns sideways. Face down it never starts.</string>
     <string name="standby_night">Dim at night</string>
     <string name="standby_night_sub">Dark red and almost off, hours as in Different at night.</string>
-    <string name="standby_other">Using another screen saver too, such as the StandBy app? Turn it off in the screen saver settings so they don\'t fight.</string>
+    <string name="standby_dream_on">The Android screen saver is Dynamic Island: when the screen goes dark while charging, Android starts it by itself and this screen saver opens right away. Other screen savers won’t fight over it.</string>
+    <string name="standby_dream_off">For a reliable start: in the screen saver settings pick Dynamic Island and let it start while charging. Another screen saver (like StandBy) then won’t fight over it.</string>
     <string name="standby_other_open">Screen saver settings</string>
     <string name="standby_hint">Sideways: other clocks · Up: leave</string>
     <string name="standby_hint_player">Sideways: clock · Up: leave</string>

@@ -177,6 +177,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private boolean screenOn = true;
     /** Běží systémový spořič obrazovky (displej při nabíjení zhasl sám, místo zhasnutí spořič). */
     private boolean dreaming;
+    /** Běží náš spořič obrazovky {@link StandbyDream} (i jako náhled z nastavení). */
+    private boolean ourDream;
     private String foregroundPkg, homePkg;
     private final Map<String, Boolean> activityCache = new HashMap<>();
 
@@ -1294,7 +1296,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             pw.println(HiLight.debugState() + " (volba=" + prefs.hilight + ")");
             pw.println("spořič: zapnutý=" + prefs.standby + " kdy=" + prefs.standbyWhen + " hodiny=" + prefs.standbyClock + " otevřený="
                     + StandbyActivity.open() + " vidět=" + StandbyActivity.visible() + " nabíječka=" + batteryPlugged
-                    + " systémový spořič=" + dreaming);
+                    + " systémový spořič=" + dreaming + " náš běží=" + ourDream
+                    + " náš vybraný=" + StandbyDream.selected(this));
         }
         pw.println("budík=" + prefs.alarms + " rozbalený=" + alarmOpen + " kalendář=" + prefs.calendar
                 + " předem=" + prefs.calendarLead + " min povolen=" + Permissions.calendar(this)
@@ -2188,9 +2191,32 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         });
     };
 
+    /**
+     * Náš spořič obrazovky se spustil (i jako náhled, kdy Android zprávu o spořiči nepošle):
+     * stejně jako u jiného spořiče přes něj otevřít plný spořič, když telefon nabíjíš.
+     */
+    void ourDreamStarted() {
+        ourDream = true;
+        handler.removeCallbacks(standbyCheck);
+        handler.postDelayed(standbyCheck, 800);
+    }
+
+    /**
+     * Náš spořič obrazovky skončil (náhled zprávu o konci také nepošle). Zvlášť od zpráv Androidu:
+     * když ho vystřídá jiný spořič (Pixel ve tmě pouští vlastní hodiny), ten pořád běží.
+     */
+    void ourDreamStopped() {
+        ourDream = false;
+    }
+
+    /** Běží teď nějaký spořič obrazovky (náš, Pixelu nebo hodiny při slabém světle)? */
+    boolean dreamingNow() {
+        return dreaming || ourDream;
+    }
+
     private boolean standbyAllowed() {
         if (prefs == null || !prefs.standby || !batteryPlugged || StandbyActivity.open()) return false;
-        if (screenOn && !dreaming && !isKeyguardLocked()) return false;   // telefon právě používáš
+        if (screenOn && !dreamingNow() && !isKeyguardLocked()) return false;   // telefon právě používáš
         if (incomingCall != null || ongoingCall != null) return false;
         for (NotifInfo n : live.values()) if (n.alarm) return false;
         return true;
