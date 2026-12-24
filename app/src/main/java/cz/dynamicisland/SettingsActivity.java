@@ -779,6 +779,7 @@ public class SettingsActivity extends Activity {
         // Název a tlačítka v jednom obalu: hledání v nastavení pak najde a zvýrazní celou volbu.
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
+        box.setTag(R.id.ends_with_buttons, Boolean.TRUE);
         Rows.addRow(parent, box);
         TextView title = new TextView(this, null, 0, R.style.RowSubtitle);
         title.setId(R.id.title);
@@ -786,19 +787,25 @@ public class SettingsActivity extends Activity {
         title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
         title.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 8));
         box.addView(title);
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        // Delší název se zalomí na dva řádky: bez tohohle by se tlačítko srovnalo podle textu a sjelo níž.
-        row.setBaselineAligned(false);
-        box.addView(row);
+        LinearLayout row = null;
+        int perRow = names.length > 4 ? 3 : names.length;   // pět vedle sebe už je na delší názvy těsné
         Button[] buttons = new Button[names.length];
         for (int i = 0; i < names.length; i++) {
             int value = i;
+            boolean first = i % perRow == 0;
+            if (first) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                // Delší název se zalomí na dva řádky: bez tohohle by se tlačítko srovnalo podle textu a sjelo níž.
+                row.setBaselineAligned(false);
+                if (i > 0) row.setPadding(0, Ui.dp(this, 8), 0, 0);
+                box.addView(row);
+            }
             Button b = new Button(this, null, 0, R.style.ChoiceButton);
             b.setText(names[i]);
             // Všechna tlačítka v řadě stejně vysoká, i když má jedno text na dva řádky.
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-            if (i > 0) lp.setMarginStart(Ui.dp(this, 8));
+            if (!first) lp.setMarginStart(Ui.dp(this, 8));
             row.addView(b, lp);
             buttons[i] = b;
             b.setOnClickListener(v -> {
@@ -987,6 +994,7 @@ public class SettingsActivity extends Activity {
 
     /** Řada barevných koleček uložená jako pořadí barvy pod {@code key}; viditelnost řídí volající. */
     private Runnable addSwatchRow(ViewGroup parent, LinearLayout row, String key, int count, Runnable onPick) {
+        row.setTag(R.id.ends_with_buttons, Boolean.TRUE);
         parent.addView(row);
         return Rows.addSwatches(this, row, count, false, () -> sp.getInt(key, 0), i -> {
             sp.edit().putInt(key, i).apply();
@@ -1300,8 +1308,10 @@ public class SettingsActivity extends Activity {
                 startActivity(new Intent(android.provider.Settings.ACTION_DISPLAY_SETTINGS));
             }
         });
-        body.addView(dreams, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        dlp.setMarginStart(-dreams.getPaddingStart());   // text odkazu v jedné linii s textem nad ním
+        body.addView(dreams, dlp);
         Button test = new Button(this, null, 0, R.style.TonalButton);
         test.setText(R.string.edge_test);
         test.setOnClickListener(v -> startActivity(new Intent(this, StandbyActivity.class)

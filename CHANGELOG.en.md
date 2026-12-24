@@ -2,6 +2,13 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.40.2 — 24 Dec 2026
+- Tidier settings: even spacing below buttons, the tests in Overview in a regular grid, the Try it button always on the left, and the small player options in two rows so longer names fit. → Overview
+- A finished timer stays at 00:00 instead of counting below zero. A ringing timer still shows how long it has been ringing.
+- Fixed: after many restarts, Island status miscounted how long it took the island to come back. → Overview
+- Fixed: after changing the theme or language, sliders (position and size, timing) showed the wrong value even though the saved one was right. → Look
+- Light mode: green text is darker and easier to read.
+
 ## 1.40.1 — 24 Dec 2026
 - Locked phone: for navigation, calendar events and other activities the island only shows the icon, time and progress. The name, place and text appear after unlocking, and tapping the island offers it. A ringing alarm still has its buttons right away. → Features
 - Fixed: a notification opened from the charging screen leaves the shade only once it really opens after unlocking. Before, it disappeared even if you cancelled the unlock.

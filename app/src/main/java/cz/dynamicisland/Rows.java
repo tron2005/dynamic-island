@@ -32,7 +32,15 @@ final class Rows {
     /** Přidat řádek a označit ho, aby ho našlo hledání v nastavení (SettingsSearch). */
     static void addRow(ViewGroup parent, View row) {
         row.setTag(R.id.search_row, Boolean.TRUE);
+        View above = parent.getChildAt(parent.getChildCount() - 1);
         parent.addView(row);
+        // Přepínač hned pod tlačítky by na nich byl nalepený (řada tlačítek nemá dole vlastní mezeru).
+        if (above != null && above.getTag(R.id.ends_with_buttons) != null
+                && row.getTag(R.id.ends_with_buttons) == null) {
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) row.getLayoutParams();
+            lp.topMargin = Ui.dp(parent.getContext(), 8);
+            row.setLayoutParams(lp);
+        }
     }
 
     /**

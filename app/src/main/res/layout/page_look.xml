@@ -59,6 +59,7 @@
                 <TextView
                     android:id="@+id/btn_cal_report"
                     style="@style/LinkButton"
+                    android:layout_marginStart="-8dp"
                     android:layout_marginTop="4dp"
                     android:text="@string/report_share" />
             </LinearLayout>

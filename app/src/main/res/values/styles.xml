@@ -190,6 +190,7 @@
     <style name="LinkButton">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
+        <item name="android:minWidth">0dp</item>   <!-- jinak má Button 88dp a krátký odkaz nesedí na okraj -->
         <item name="android:minHeight">40dp</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:paddingStart">8dp</item>
@@ -208,6 +209,15 @@
         <item name="android:layout_weight">1</item>
         <item name="android:paddingStart">4dp</item>
         <item name="android:paddingEnd">4dp</item>
+    </style>
+
+    <!-- Zkoušky na Přehledu: tři stejně široká tlačítka v řadě. -->
+    <style name="TestButton" parent="TonalButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
     </style>
 
     <!-- ===== Ostrůvek (vždy tmavý) ===== -->

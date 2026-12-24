@@ -1950,9 +1950,19 @@ public class IslandView extends ViewGroup {
 
     /** Chronometr notifikace: base je v obou směrech (odpočet i stopky) „when“ přepočtené na elapsedRealtime. */
     private static void setChrono(android.widget.Chronometer ch, NotifInfo n) {
+        // Doběhlý odpočet zůstane na 00:00. Jen zvonící minutka ukazuje dál (−00:05), jak dlouho už zvoní.
+        boolean stopAtZero = n.chronoCountDown && !n.alarm;
+        ch.setOnChronometerTickListener(stopAtZero ? IslandView::holdAtZero : null);
         ch.setBase(SystemClock.elapsedRealtime() + (n.when - System.currentTimeMillis()));
         ch.setCountDown(n.chronoCountDown);
         ch.start();
+        if (stopAtZero) holdAtZero(ch);
+    }
+
+    private static void holdAtZero(android.widget.Chronometer ch) {
+        if (ch.isCountDown() && ch.getBase() <= SystemClock.elapsedRealtime()) {
+            ch.setText(android.text.format.DateUtils.formatElapsedTime(0));
+        }
     }
 
     private Drawable liveIcon(NotifInfo n) {

@@ -2,6 +2,13 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.40.2 — 24. 12. 2026
+- Uhlazené nastavení: stejné mezery pod tlačítky, zkoušky na Přehledu v pravidelné mřížce, tlačítko Vyzkoušet všude vlevo a možnosti malého přehrávače ve dvou řadách, aby se vešly i delší názvy. → Přehled
+- Doběhlá minutka zůstane na 00:00, dřív odpočítávala do minusu. Zvonící minutka dál ukazuje, jak dlouho už zvoní.
+- Opraveno: Stav ostrůvku po mnoha restartech špatně počítal, za jak dlouho se ostrůvek vrátil. → Přehled
+- Opraveno: jezdce (poloha a velikost, časování) po změně vzhledu nebo jazyka ukazovaly cizí hodnotu, i když uložená byla správná. → Vzhled
+- Světlý režim: zelený text je tmavší a líp se čte.
+
 ## 1.40.1 — 24. 12. 2026
 - Zamčený telefon: u navigace, událostí z kalendáře a dalších aktivit ukáže ostrůvek jen ikonu, čas a průběh. Název, místo a text uvidíš po odemčení, klepnutí na ostrůvek ho nabídne. Zvonící budík má tlačítka dál hned. → Funkce
 - Opraveno: oznámení otevřené ze spořiče zmizí z lišty, až když se po odemčení opravdu otevře. Dřív zmizelo i po zrušeném odemčení.

@@ -28,7 +28,7 @@ final class ServiceLog {
     private static final long BOOT_WINDOW_MS = 5 * 60_000L;
     private static final String FILE = "service_log";
     private static final String KEY = "events";
-    private static final int KEEP = 40;
+    private static final int KEEP = 100;
 
     static final class Event {
         final long time;
@@ -148,14 +148,22 @@ final class ServiceLog {
         return null;
     }
 
-    /** První spuštění po dané události (historie je od nejnovějšího), nebo null. */
+    /**
+     * První spuštění po dané události (historie je od nejnovějšího), nebo null. Null i tehdy, když vlastní
+     * záznamy tak daleko nesahají: nejstarší zapsané spuštění pak nemusí být to první a čas návratu by nesouhlasil.
+     */
     static Event startAfter(List<Event> history, Event stop) {
         Event found = null;
+        boolean complete = false;
         for (Event e : history) {
-            if (e.time <= stop.time) break;
-            if (e.isStart()) found = e;
+            if (e.time > stop.time) {
+                if (e.isStart()) found = e;
+            } else if (e.reason < 0) {   // vlastní záznam starší než ukončení
+                complete = true;
+                break;
+            }
         }
-        return found;
+        return complete ? found : null;
     }
 
     /** Od kdy běží současná služba: poslední zapsané spuštění, jinak start procesu. */

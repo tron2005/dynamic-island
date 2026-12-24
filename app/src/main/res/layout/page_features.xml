@@ -204,20 +204,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:baselineAligned="false"
-                android:gravity="end|center_vertical"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/pin_unpin"
-                    style="@style/LinkButton"
-                    android:text="@string/pin_unpin" />
 
                 <Button
                     android:id="@+id/pin_try"
                     style="@style/TonalButton"
-                    android:layout_width="wrap_content"
-                    android:layout_marginStart="8dp"
                     android:text="@string/pin_try" />
+
+                <Button
+                    android:id="@+id/pin_unpin"
+                    style="@style/LinkButton"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/pin_unpin" />
             </LinearLayout>
         </LinearLayout>
 

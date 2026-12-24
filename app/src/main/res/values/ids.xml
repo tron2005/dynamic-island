@@ -6,4 +6,5 @@
     <!-- Podnadpis sbalitelné skupiny (<tag> u nadpisu sekce) a řádek, který najde hledání -->
     <item name="group_summary" type="id" />
     <item name="search_row" type="id" />
+    <item name="ends_with_buttons" type="id" />
 </resources>

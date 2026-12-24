@@ -24,8 +24,10 @@
             style="@style/RowSubtitle" />
     </LinearLayout>
 
+    <!-- Bez ukládání stavu: všechny řádky mají stejné id a Android by jim po otočení vrátil hodnotu posledního. -->
     <Switch
         android:id="@+id/toggle"
+        android:saveEnabled="false"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
