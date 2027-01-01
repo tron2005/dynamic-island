@@ -737,6 +737,7 @@ V nastavení zapni přepínač a potvrď Povolit.</string>
     <string name="charging">Nabíjení</string>
     <string name="incoming_call">Příchozí hovor</string>
     <string name="now">teď</string>
+    <string name="notif_ago">před %d min</string>
     <string name="test_notif_title">Ahoj z ostrůvku 👋</string>
     <string name="test_notif_text">Takhle vypadá nové oznámení. Klepnutím ho otevřeš, přejetím nahoru nebo do strany zavřeš, podržením připneš.</string>
     <string name="test_action">Super</string>

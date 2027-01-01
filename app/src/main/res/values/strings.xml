@@ -731,6 +731,7 @@ In settings turn on the switch and confirm with Allow.</string>
     <string name="charging">Charging</string>
     <string name="incoming_call">Incoming call</string>
     <string name="now">now</string>
+    <string name="notif_ago">%d min ago</string>
     <string name="test_notif_title">Hello from the island 👋</string>
     <string name="test_notif_text">This is how a new notification looks. Tap to open it, swipe up or sideways to close, hold to pin.</string>
     <string name="test_action">Great</string>

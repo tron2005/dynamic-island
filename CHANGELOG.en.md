@@ -2,6 +2,10 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.43.1 — 1 Jan 2027
+- A notification in the island shows when it arrived: instead of a constant “now” it changes to “5 min ago” after a while, and to a time such as 14:32 after an hour. Handy mostly for a notification you pin by holding it.
+- When several are waiting, the time also appears next to the position, for example “1 of 2 · 5 min ago”.
+
 ## 1.43.0 — 1 Jan 2027
 - Notifications by kind: for each app you choose what may appear in the island, for example messages yes but ads no. Go to Features → Apps, tap an app and open Kinds of notifications. → Features
 - Kinds appear in the list by themselves as the app sends them, and each one shows when it last arrived. The island only remembers the name of the kind and the day, never the text.

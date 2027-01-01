@@ -78,6 +78,8 @@ final class NotifInfo {
     /** V textu oznámení nic dalšího není – v rozbaleném ostrůvku stačí řádek s údaji. */
     boolean sportTextRedundant;
 
+    /** Kdy oznámení přišlo do telefonu (ms), 0 = právě teď. */
+    long posted;
     /** Druh oznámení (klíč z {@link NotifKinds}), null = neznámý. */
     String kind;
 

@@ -2,6 +2,10 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.43.1 — 1. 1. 2027
+- Oznámení v ostrůvku ukazuje, kdy přišlo: místo stálého „teď“ se po minutě přepíše na „před 5 min“ a po hodině na čas, třeba 14:32. Hodí se hlavně u oznámení, které si podržením připneš.
+- Když jich čeká víc, je čas i vedle pořadí, třeba „1 z 2 · před 5 min“.
+
 ## 1.43.0 — 1. 1. 2027
 - Oznámení podle druhu: u každé aplikace vybereš, co z ní smí do ostrůvku, třeba zprávy ano, ale reklamy ne. Najdeš to ve Funkcích → Aplikace, klepni na aplikaci a otevři Druhy oznámení. → Funkce
 - Druhy se v seznamu objevují samy podle toho, co aplikace posílá, a u každého vidíš, kdy přišel naposledy. Ostrůvek si pamatuje jen název druhu a den, text oznámení ne.

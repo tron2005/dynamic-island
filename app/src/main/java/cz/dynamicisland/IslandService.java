@@ -1473,6 +1473,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     private void showPopup(NotifInfo n) {
+        if (n.posted == 0) n.posted = System.currentTimeMillis();   // ukázka
         boolean replacing = popup != null && island.getMode() == Mode.NOTIFICATION;
         if (popup == null) {
             popups.clear();          // nové kolo oznámení

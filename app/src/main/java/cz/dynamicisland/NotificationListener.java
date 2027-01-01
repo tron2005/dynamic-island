@@ -476,6 +476,7 @@ public class NotificationListener extends NotificationListenerService {
         i.packageName = sbn.getPackageName();
         i.clearable = sbn.isClearable();
         i.when = n.when != 0 ? n.when : sbn.getPostTime();
+        i.posted = sbn.getPostTime();
         i.contentIntent = n.contentIntent;
         i.category = n.category;
         i.color = n.color;

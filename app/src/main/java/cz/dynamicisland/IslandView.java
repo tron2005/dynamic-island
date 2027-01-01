@@ -14,7 +14,11 @@ import android.graphics.Shader;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.format.DateFormat;
+import android.text.style.ForegroundColorSpan;
 import android.view.ContextThemeWrapper;
 import android.view.GestureDetector;
 import android.view.Gravity;
@@ -31,6 +35,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.Date;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -134,6 +139,12 @@ public class IslandView extends ViewGroup {
     /** Animovaný lem kolem ostrůvku (Thor, Neon, Duha). */
     private final IslandGlow glow;
     private Mode mode = Mode.HIDDEN;
+    /** Zobrazené oznámení: kdy přišlo a kolikáté je ve frontě. */
+    private long nPosted;
+    private int nPosition = 1, nTotal = 1;
+    private final Runnable nTimeTick = () -> {
+        if (getMode() == Mode.NOTIFICATION) showNotificationTime();
+    };
     private int lastRenderH = -1;
     private final int[] lastTouch = {Integer.MIN_VALUE, 0, 0, 0, -1};
 
@@ -463,7 +474,8 @@ public class IslandView extends ViewGroup {
         return "ostrůvek " + curW + "x" + curH + " a=" + curA + " to=" + toW + "x" + toH + " a=" + toA
                 + " alfa=" + getAlpha() + " měřítko=" + getScaleX() + " obsah=" + (v == null ? "-" : v.getVisibility() + "/" + v.getAlpha())
                 + " dotyk=" + java.util.Arrays.toString(lastTouch) + " okno=" + getWidth() + "x" + getHeight()
-                + " text aktivity=" + (lcValue.getVisibility() == VISIBLE);
+                + " text aktivity=" + (lcValue.getVisibility() == VISIBLE)
+                + (mode == Mode.NOTIFICATION ? " čas=" + nHeaderRight.getText() : "");
     }
 
     /** Při kalibraci je klidový/náhledový ostrůvek průhledný a obtažený, aby byla vidět kamera. */
@@ -1972,6 +1984,7 @@ public class IslandView extends ViewGroup {
         Drawable small = n.appIcon;
         nHeaderIcon.setImageDrawable(small);
         nHeaderLeft.setText(n.appName);
+        nPosted = n.posted;
         setNotificationCount(position, total);
         Drawable big = n.icon != null ? n.icon : n.appIcon;
         nIcon.setImageDrawable(big);
@@ -1989,15 +2002,37 @@ public class IslandView extends ViewGroup {
         fillActions(nActions, n, host::onNotificationAction);
     }
 
-    /** Hlavička oznámení: „teď“, nebo u víc oznámení za sebou „1 z 3“. */
+    /** Hlavička oznámení: kdy přišlo, a u víc oznámení za sebou ještě „1 z 3“. */
     public void setNotificationCount(int position, int total) {
-        if (total > 1) {
-            nHeaderRight.setText(getContext().getString(R.string.notif_count, position, total));
-            nHeaderRight.setTextColor(0xFFFFFFFF);
+        nPosition = position;
+        nTotal = total;
+        showNotificationTime();
+    }
+
+    /** „teď“ → „před 5 min“ → po hodině čas „14:32“. Dokud oznámení svítí, po minutě se samo přepíše. */
+    private void showNotificationTime() {
+        removeCallbacks(nTimeTick);
+        Context c = getContext();
+        long age = nPosted > 0 ? Math.max(0, System.currentTimeMillis() - nPosted) : 0;
+        int min = (int) Math.min(60, age / 60_000);
+        String at = min == 0 ? c.getString(R.string.now) : min < 60 ? c.getString(R.string.notif_ago, min)
+                : DateFormat.getTimeFormat(c).format(new Date(nPosted));
+        int grey = nHeaderLeft.getCurrentTextColor();
+        nHeaderRight.setTextColor(grey);
+        if (nTotal > 1) {
+            String count = c.getString(R.string.notif_count, nPosition, nTotal);
+            String full = min == 0 ? count : count + " · " + at;
+            // Úzký telefon nebo velké písmo: místo „1 z 3 · před 12…“ jen „1 z 3 · 12 min“.
+            if (min > 0 && min < 60 && nHeaderRight.getPaint().measureText(full) > nHeaderRight.getMaxWidth()) {
+                full = count + " · " + c.getString(R.string.cal_in_short, min);
+            }
+            SpannableString s = new SpannableString(full);
+            s.setSpan(new ForegroundColorSpan(Color.WHITE), 0, count.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            nHeaderRight.setText(s);
         } else {
-            nHeaderRight.setText(R.string.now);
-            nHeaderRight.setTextColor(nHeaderLeft.getCurrentTextColor());
+            nHeaderRight.setText(at);
         }
+        if (min < 60) postDelayed(nTimeTick, 60_000 - age % 60_000 + 50);
     }
 
     private void fillActions(LinearLayout container, NotifInfo n, java.util.function.IntConsumer onClick) {
