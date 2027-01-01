@@ -111,6 +111,11 @@ final class Rows {
     /** Přepínač, který si stav ukládá sám volající (např. volby jedné aplikace). */
     static void addToggle(Context c, ViewGroup parent, int title, int subtitle, boolean checked,
                           java.util.function.Consumer<Boolean> onChange) {
+        addToggle(c, parent, c.getText(title), c.getText(subtitle), checked, onChange);
+    }
+
+    static void addToggle(Context c, ViewGroup parent, CharSequence title, CharSequence subtitle, boolean checked,
+                          java.util.function.Consumer<Boolean> onChange) {
         View row = LayoutInflater.from(c).inflate(R.layout.row_switch, parent, false);
         ((TextView) row.findViewById(R.id.title)).setText(title);
         ((TextView) row.findViewById(R.id.subtitle)).setText(subtitle);

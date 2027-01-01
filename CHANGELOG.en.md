@@ -2,6 +2,11 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.43.0 — 1 Jan 2027
+- Notifications by kind: for each app you choose what may appear in the island, for example messages yes but ads no. Go to Features → Apps, tap an app and open Kinds of notifications. → Features
+- Kinds appear in the list by themselves as the app sends them, and each one shows when it last arrived. The island only remembers the name of the kind and the day, never the text.
+- A kind you turn off won't show on the charging screen or in the summary after unlocking either. It stays in the notification shade. If you don't want it there, Android settings opens the place where you can turn it off completely.
+
 ## 1.42.0 — 1 Jan 2027
 - New Day overview: hold your finger on the empty island and your day opens as a line with dots. Each dot is an event (a longer event is a longer dot), a ring is your alarm, and midnight carries the name of the next day. → Features
 - Below the line are the three nearest things and how soon they start; at the top the time, the battery and an estimate of how long it lasts. At the bottom you see how many notifications are waiting and from which apps. Everything can be tapped.

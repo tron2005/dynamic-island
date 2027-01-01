@@ -40,7 +40,7 @@
     <string name="opt_live_sub">Minutka, stopky, navigace, stahování, doručení a další probíhající činnosti</string>
     <string name="opt_system">Systémové události</string>
     <string name="opt_apps">Aplikace</string>
-    <string name="opt_apps_all">Všechny aplikace smí do ostrůvku. Klepni a vyber, které ne.</string>
+    <string name="opt_apps_all">Co smí která aplikace do ostrůvku, třeba zprávy ano, ale reklamy ne</string>
     <plurals name="opt_apps_custom">
         <item quantity="one">Upraveno u %d aplikace</item>
         <item quantity="few">Upraveno u %d aplikací</item>
@@ -62,6 +62,31 @@
     <string name="app_hides">ostrůvek se v ní schová</string>
     <string name="app_opt_notif">Oznámení</string>
     <string name="app_opt_notif_sub">Nové zprávy a upozornění z aplikace</string>
+    <string name="app_opt_kinds">Druhy oznámení</string>
+    <string name="app_kinds_none">Zatím nic nepřišlo. Druhy se tu objeví samy, jakmile aplikace něco pošle.</string>
+    <plurals name="app_kinds_all">
+        <item quantity="one">Smí všechny, zatím přišel %d druh</item>
+        <item quantity="few">Smí všechny, zatím přišly %d druhy</item>
+        <item quantity="many">Smí všechny, zatím přišlo %d druhu</item>
+        <item quantity="other">Smí všechny, zatím přišlo %d druhů</item>
+    </plurals>
+    <string name="app_kinds_without">Všechny kromě: %s</string>
+    <plurals name="app_kinds_off">
+        <item quantity="one">bez %d druhu oznámení</item>
+        <item quantity="few">bez %d druhů oznámení</item>
+        <item quantity="many">bez %d druhu oznámení</item>
+        <item quantity="other">bez %d druhů oznámení</item>
+    </plurals>
+    <string name="kinds_intro">Vyber, co smí do ostrůvku. Vypnutý druh se neukáže ani na spořiči a v přehledu po odemknutí, v liště oznámení ale zůstane. Nové druhy se sem přidají samy, až poprvé přijdou.</string>
+    <string name="kinds_empty">Aplikace si oznámení dělí na druhy, třeba zprávy a reklamy. Ostrůvek je pozná, až nějaké přijde. Pak je tu můžeš vypínat jednotlivě.</string>
+    <string name="kinds_system">Nastavení Androidu</string>
+    <string name="kinds_system_fail">Nastavení oznámení se nepodařilo otevřít</string>
+    <string name="kind_today">Naposledy dnes</string>
+    <string name="kind_yesterday">Naposledy včera</string>
+    <string name="kind_last">Naposledy %s</string>
+    <string name="kind_talks">Konverzace</string>
+    <string name="kind_unknown">Vypnutý druh ze zálohy</string>
+    <string name="kind_unknown_sub">Na tomhle telefonu ještě nepřišel</string>
     <string name="app_opt_activity">Hudba a živé aktivity</string>
     <string name="app_opt_activity_sub">Přehrávání, minutka, stopky, navigace a průběh stahování</string>
     <string name="app_opt_hide">Schovat ostrůvek v aplikaci</string>
@@ -471,6 +496,7 @@ V nastavení zapni přepínač a potvrď Povolit.</string>
     <string-array name="tips">
         <item>Chceš vidět, co tě dnes čeká? Zapni ve Funkcích Přehled dne a podrž prst na prázdném ostrůvku.</item>
         <item>Podrž oznámení v ostrůvku a zůstane, dokud ho sám nezavřeš.</item>
+        <item>Nechceš v ostrůvku reklamy, ale zprávy ano? Ve Funkcích otevři Aplikace, klepni na aplikaci a v Druzích oznámení vypni jen to, co nechceš.</item>
         <item>Oznámení zavřeš přejetím nahoru nebo do strany. Když jich přijde víc za sebou, do strany odhodíš jen to první a ukáže se další, nahoru zavřeš všechna. V liště zůstanou; když je chceš do strany rovnou mazat, zapni to ve Funkcích.</item>
         <item>Tahem dolů po malém ostrůvku s hudbou rozbalíš přehrávač. Švihem doleva nebo doprava přeskočíš skladbu.</item>
         <item>Podržením ostrůvku s hudbou otevřeš hudební aplikaci.</item>

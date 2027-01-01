@@ -68,6 +68,7 @@ final class Backup {
 
     static {
         SETS.add(Prefs.APP_COLORS);
+        SETS.add(Prefs.APPS_NO_KIND);
         SETS.add(Prefs.HIDDEN_ICONS);
     }
 

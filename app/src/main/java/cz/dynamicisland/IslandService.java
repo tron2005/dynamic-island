@@ -323,6 +323,11 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 case Intent.ACTION_PACKAGE_ADDED:
                     onPackageAdded(intent);
                     break;
+                case Intent.ACTION_PACKAGE_REMOVED:
+                    if (!intent.getBooleanExtra(Intent.EXTRA_REPLACING, false) && intent.getData() != null) {
+                        NotifKinds.forget(IslandService.this, intent.getData().getSchemeSpecificPart());
+                    }
+                    break;
                 default:
                     break;
             }
@@ -384,6 +389,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         f.addAction(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED);
         registerReceiver(receiver, f, Context.RECEIVER_NOT_EXPORTED);
         IntentFilter packages = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
+        packages.addAction(Intent.ACTION_PACKAGE_REMOVED);
         packages.addDataScheme("package");
         registerReceiver(receiver, packages, Context.RECEIVER_NOT_EXPORTED);
         receiverRegistered = true;
@@ -1289,6 +1295,19 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             pw.println("živá aktivita: na 20 s");
             return;
         }
+        // Volby jedné aplikace bez klepání: … IslandService app <balíček>; app-forget <balíček> zapomene její druhy oznámení
+        if (args != null && args.length > 1 && args[0].startsWith("app")) {
+            String pkg = args[1];
+            if ("app-forget".equals(args[0])) {
+                NotifKinds.forget(this, pkg);
+            } else {
+                startActivity(new Intent(this, AppsActivity.class).putExtra(AppsActivity.EXTRA_PKG, pkg)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            }
+            pw.println(args[0] + " " + pkg + ": druhů=" + NotifKinds.list(this, pkg).size()
+                    + " vypnutých=" + Prefs.kindsOff(Prefs.sp(this), pkg).size());
+            return;
+        }
         // Zkouška Přehledu dne bez klepání: … IslandService day (skutečný), day-sample (ukázkový), day-close
         if (args != null && args.length > 0 && args[0].startsWith("day")) {
             String what = args[0];
@@ -1352,6 +1371,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (prefs != null) {
             pw.println("schovat v=" + prefs.hideIn + " bez oznámení=" + prefs.noNotif
                     + " bez aktivit=" + prefs.noActivity);
+            pw.println(NotifKinds.debugState(this) + " vypnutých=" + prefs.noKind.size());
             pw.println("schovat v aplikaci obsahu=" + prefs.hideInApp + " celá obrazovka=" + fullscreen
                     + " kalibrace=" + calibrating + " displej=" + screenOn);
             if (shade != null) pw.println(shade.debugState());
@@ -1434,11 +1454,11 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         forgetTossed(n.key);
         if (!n.test) RecentApps.note(this, n.packageName);   // i když je aplikace vypnutá, ať jde najít
         hlNotification(n);
-        if (prefs != null && prefs.enabled && prefs.notifications && !prefs.noNotif.contains(n.packageName)) {
+        if (prefs != null && prefs.enabled && prefs.notifications && prefs.allows(n)) {
             StandbyActivity.notification(n);
         }
         if (!n.test && (!screenOn || isKeyguardLocked()) && prefs != null && prefs.enabled && prefs.notifications
-                && !prefs.noNotif.contains(n.packageName)) {
+                && prefs.allows(n)) {
             n.picture = null;                     // spořič ani přehled po odemčení obrázek neukazují
             missed.remove(n.key);                 // další zpráva ve stejném vlákně – na konec
             missed.put(n.key, n);
@@ -1446,7 +1466,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         }
         if (island == null || !prefs.enabled || !prefs.notifications || !screenOn) return;
         if (isKeyguardLocked()) return;               // obsah oznámení nepatří na zamčenou obrazovku
-        if (prefs.noNotif.contains(n.packageName) || hiddenInForegroundApp()) return;
+        if (!prefs.allows(n) || hiddenInForegroundApp()) return;
         if (prefs.hideInApp && n.packageName.equals(foregroundPkg)) return;
         if (fullscreen && prefs.hideFullscreen) return;
         showPopup(n);
@@ -2378,7 +2398,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     /** Oznámení: krátce bliknout barvou aplikace, ale jen když telefon zrovna nepoužíváš. */
     private void hlNotification(NotifInfo n) {
         if (prefs == null || !prefs.enabled || !prefs.hilight || !prefs.hlNotif || n.test || n.system) return;
-        if (prefs.noNotif.contains(n.packageName)) return;     // aplikace bez oznámení v ostrůvku nebliká ani vzadu
+        if (!prefs.allows(n)) return;     // co nesmí do ostrůvku, nebliká ani vzadu
         if (screenOn && !isKeyguardLocked()) return;            // displej svítí a je odemčený: vidíš ho
         if (hlNight()) return;
         int color = prefs.appColorArgb(n.packageName);

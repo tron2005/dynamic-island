@@ -1714,7 +1714,7 @@ public class SettingsActivity extends Activity {
         eventsSummary.setText(getString(R.string.opt_system_summary, Prefs.enabledEvents(this), Prefs.EVENT_KEYS.length));
         int customApps = Prefs.customizedApps(sp).size();
         appsSummary.setText(customApps == 0 ? getString(R.string.opt_apps_all)
-                : getResources().getQuantityString(R.plurals.opt_apps_custom, customApps, customApps));
+                : getString(R.string.opt_apps_all) + "\n" + getResources().getQuantityString(R.plurals.opt_apps_custom, customApps, customApps));
         resumed = true;
         updateCalibrating();
         handler.post(tick);

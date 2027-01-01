@@ -2,6 +2,11 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.43.0 — 1. 1. 2027
+- Oznámení podle druhu: u každé aplikace vybereš, co z ní smí do ostrůvku, třeba zprávy ano, ale reklamy ne. Najdeš to ve Funkcích → Aplikace, klepni na aplikaci a otevři Druhy oznámení. → Funkce
+- Druhy se v seznamu objevují samy podle toho, co aplikace posílá, a u každého vidíš, kdy přišel naposledy. Ostrůvek si pamatuje jen název druhu a den, text oznámení ne.
+- Vypnutý druh se neukáže ani na spořiči a v přehledu po odemknutí. V liště oznámení zůstane. Když ho nechceš ani tam, tlačítko Nastavení Androidu otevře místo, kde ho vypneš úplně.
+
 ## 1.42.0 — 1. 1. 2027
 - Nový Přehled dne: podrž prst na prázdném ostrůvku a otevře se tvůj den jako čára s puntíky. Každý puntík je událost (delší událost, delší puntík), kroužek je budík a půlnoc má jméno dalšího dne. → Funkce
 - Pod čárou jsou tři nejbližší věci a za jak dlouho začnou, nahoře velký čas, baterie a odhad, do kdy vydrží. Dole vidíš, kolik oznámení čeká a z jakých aplikací. Na všechno jde klepnout.

@@ -40,7 +40,7 @@
     <string name="opt_live_sub">Timer, stopwatch, navigation, downloads, deliveries and other ongoing activities</string>
     <string name="opt_system">System events</string>
     <string name="opt_apps">Apps</string>
-    <string name="opt_apps_all">All apps may use the island. Tap to choose which can’t.</string>
+    <string name="opt_apps_all">What each app may put in the island, for example messages yes but ads no</string>
     <plurals name="opt_apps_custom">
         <item quantity="one">Changed for %d app</item>
         <item quantity="other">Changed for %d apps</item>
@@ -60,6 +60,27 @@
     <string name="app_hides">the island hides in it</string>
     <string name="app_opt_notif">Notifications</string>
     <string name="app_opt_notif_sub">New messages and alerts from the app</string>
+    <string name="app_opt_kinds">Kinds of notifications</string>
+    <string name="app_kinds_none">Nothing has arrived yet. Kinds appear here by themselves once the app sends something.</string>
+    <plurals name="app_kinds_all">
+        <item quantity="one">All allowed, %d kind has arrived so far</item>
+        <item quantity="other">All allowed, %d kinds have arrived so far</item>
+    </plurals>
+    <string name="app_kinds_without">All except: %s</string>
+    <plurals name="app_kinds_off">
+        <item quantity="one">%d kind of notification off</item>
+        <item quantity="other">%d kinds of notifications off</item>
+    </plurals>
+    <string name="kinds_intro">Choose what may appear in the island. A kind you turn off won’t show on the charging screen or in the summary after unlocking either, but it stays in the notification shade. New kinds are added here by themselves when they first arrive.</string>
+    <string name="kinds_empty">Apps sort their notifications into kinds, such as messages and ads. The island learns them as they arrive. Then you can turn them off here one by one.</string>
+    <string name="kinds_system">Android settings</string>
+    <string name="kinds_system_fail">Couldn’t open the notification settings</string>
+    <string name="kind_today">Last one today</string>
+    <string name="kind_yesterday">Last one yesterday</string>
+    <string name="kind_last">Last one %s</string>
+    <string name="kind_talks">Conversations</string>
+    <string name="kind_unknown">Turned-off kind from a backup</string>
+    <string name="kind_unknown_sub">Hasn’t arrived on this phone yet</string>
     <string name="app_opt_activity">Music and live activities</string>
     <string name="app_opt_activity_sub">Playback, timer, stopwatch, navigation and download progress</string>
     <string name="app_opt_hide">Hide the island in this app</string>
@@ -467,6 +488,7 @@ In settings turn on the switch and confirm with Allow.</string>
     <string-array name="tips">
         <item>Want to see what is ahead today? Turn on Day overview in Features and hold your finger on the empty island.</item>
         <item>Hold a notification in the island and it stays until you close it yourself.</item>
+        <item>Want messages in the island but no ads? In Features open Apps, tap the app and turn off just what you don’t want under Kinds of notifications.</item>
         <item>Swipe a notification up or sideways to close it. When several arrive in a row, a sideways swipe throws away just the first one and shows the next, a swipe up closes them all. They stay in the notification shade; to delete them with the sideways swipe, turn that on in Features.</item>
         <item>Swipe down on the small music island to expand the player. Flick left or right to skip a song.</item>
         <item>Hold the music island to open the music app.</item>

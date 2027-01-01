@@ -2,6 +2,7 @@ package cz.dynamicisland;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
@@ -9,8 +10,10 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.text.format.DateFormat;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,11 +23,14 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import java.text.Collator;
 import java.text.Normalizer;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -34,7 +40,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Podstránka Aplikace v ostrůvku: u každé aplikace jde vypnout oznámení, hudbu a živé aktivity
+ * Podstránka Aplikace v ostrůvku: u každé aplikace jde vypnout oznámení (všechna nebo jen některé druhy), hudbu a živé aktivity
  * a zapnout, aby se v ní ostrůvek schoval. Nahoře upravené a nedávné aplikace, pak všechny.
  */
 public class AppsActivity extends Activity {
@@ -50,6 +56,9 @@ public class AppsActivity extends Activity {
             this.searchKey = norm(label);
         }
     }
+
+    /** Hned otevřít volby téhle aplikace. */
+    static final String EXTRA_PKG = "pkg";
 
     private SharedPreferences sp;
     private final List<App> apps = new ArrayList<>();
@@ -98,6 +107,7 @@ public class AppsActivity extends Activity {
         String own = getPackageName();
         Set<String> extra = new HashSet<>(RecentApps.list(this));
         extra.addAll(Prefs.customizedApps(sp));
+        if (getIntent().getStringExtra(EXTRA_PKG) != null) extra.add(getIntent().getStringExtra(EXTRA_PKG));
         new Thread(() -> {
             PackageManager pm = getPackageManager();
             Map<String, App> found = new HashMap<>();
@@ -128,6 +138,9 @@ public class AppsActivity extends Activity {
                 for (App a : sorted) byPkg.put(a.pkg, a);
                 loaded = true;
                 rebuild();
+                App open = byPkg.get(String.valueOf(getIntent().getStringExtra(EXTRA_PKG)));
+                getIntent().removeExtra(EXTRA_PKG);   // po otočení displeje už znovu ne
+                if (open != null) showApp(open);
             });
         }, "apps").start();
     }
@@ -170,9 +183,14 @@ public class AppsActivity extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = Math.round(24 * getResources().getDisplayMetrics().density);
         box.setPadding(pad, pad / 3, pad, 0);
+        View[] kinds = new View[1];
         Rows.addToggle(this, box, R.string.app_opt_notif, R.string.app_opt_notif_sub,
-                !Prefs.appRule(sp, Prefs.APPS_NO_NOTIF, a.pkg),
-                on -> Prefs.setAppRule(sp, Prefs.APPS_NO_NOTIF, a.pkg, !on));
+                !Prefs.appRule(sp, Prefs.APPS_NO_NOTIF, a.pkg), on -> {
+                    Prefs.setAppRule(sp, Prefs.APPS_NO_NOTIF, a.pkg, !on);
+                    kinds[0].setVisibility(on ? View.VISIBLE : View.GONE);
+                });
+        kinds[0] = addKindsChoice(box, a);
+        kinds[0].setVisibility(Prefs.appRule(sp, Prefs.APPS_NO_NOTIF, a.pkg) ? View.GONE : View.VISIBLE);
         Rows.addToggle(this, box, R.string.app_opt_activity, R.string.app_opt_activity_sub,
                 !Prefs.appRule(sp, Prefs.APPS_NO_ACTIVITY, a.pkg),
                 on -> Prefs.setAppRule(sp, Prefs.APPS_NO_ACTIVITY, a.pkg, !on));
@@ -210,7 +228,7 @@ public class AppsActivity extends Activity {
         tryIt.setOnClickListener(v -> preview(a));
         AlertDialog.Builder b = new AlertDialog.Builder(this)
                 .setTitle(a.label)
-                .setView(box)
+                .setView(scroll(box))
                 .setPositiveButton(R.string.app_done, null)
                 .setOnDismissListener(d -> rebuild());
         if (Prefs.customizedApps(sp).contains(a.pkg)) {
@@ -222,17 +240,106 @@ public class AppsActivity extends Activity {
     private static final int[] STANDBY_MODES = {R.string.app_opt_standby_auto, R.string.app_opt_standby_full,
             R.string.app_opt_standby_brief, R.string.app_opt_standby_none};
 
-    /** Řádek „Na spořiči při nabíjení“: klepnutím výběr ze čtyř možností, pod názvem ta zvolená. */
-    private void addStandbyChoice(LinearLayout box, App a) {
+    /** Na nižší obrazovce se volby aplikace do okna nevejdou celé. */
+    private ScrollView scroll(View content) {
+        ScrollView s = new ScrollView(this);
+        s.addView(content);
+        return s;
+    }
+
+    /** Řádek, který otevře výběr; pod názvem je ta zvolená možnost. @return podnadpis */
+    private TextView addChoice(LinearLayout box, int titleRes) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.VERTICAL);
         row.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 4));
         row.setBackgroundResource(android.R.drawable.list_selector_background);
         TextView title = new TextView(this, null, 0, R.style.RowTitle);
-        title.setText(R.string.app_opt_standby);
+        title.setText(titleRes);
         row.addView(title);
         TextView sub = new TextView(this, null, 0, R.style.RowSubtitle);
         row.addView(sub);
+        box.addView(row);
+        return sub;
+    }
+
+    /** Řádek „Druhy oznámení“: co z aplikace do ostrůvku nesmí. @return celý řádek */
+    private View addKindsChoice(LinearLayout box, App a) {
+        TextView sub = addChoice(box, R.string.app_opt_kinds);
+        Runnable show = () -> sub.setText(kindsSummary(a.pkg));
+        show.run();
+        View row = (View) sub.getParent();
+        row.setOnClickListener(v -> showKinds(a, show));
+        return row;
+    }
+
+    private String kindsSummary(String pkg) {
+        List<NotifKinds.Kind> known = NotifKinds.list(this, pkg);
+        Set<String> off = Prefs.kindsOff(sp, pkg);
+        List<String> names = new ArrayList<>();
+        for (NotifKinds.Kind k : known) if (off.remove(k.key)) names.add(kindName(k));
+        for (int i = 0; i < off.size(); i++) names.add(getString(R.string.kind_unknown));
+        if (!names.isEmpty()) return getString(R.string.app_kinds_without, String.join(", ", names));
+        if (known.isEmpty()) return getString(R.string.app_kinds_none);
+        return getResources().getQuantityString(R.plurals.app_kinds_all, known.size(), known.size());
+    }
+
+    private String kindName(NotifKinds.Kind k) {
+        return k.name.isEmpty() ? getString(R.string.kind_talks) : k.name;
+    }
+
+    /** Výběr druhů oznámení jedné aplikace; projeví se hned. */
+    private void showKinds(App a, Runnable onClose) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = Ui.dp(this, 24);
+        box.setPadding(pad, pad / 3, pad, 0);
+        List<NotifKinds.Kind> known = NotifKinds.list(this, a.pkg);
+        Set<String> off = Prefs.kindsOff(sp, a.pkg);
+        TextView intro = new TextView(this, null, 0, R.style.RowSubtitle);
+        intro.setText(known.isEmpty() && off.isEmpty() ? R.string.kinds_empty : R.string.kinds_intro);
+        intro.setPadding(0, 0, 0, Ui.dp(this, 8));
+        box.addView(intro);
+        for (NotifKinds.Kind k : known) addKind(box, a, k.key, kindName(k), lastSeen(k.day), !off.remove(k.key));
+        // Vypnuté druhy ze zálohy z jiného telefonu: tady ještě nepřišly, ale musí jít zase zapnout.
+        for (String key : off) {
+            addKind(box, a, key, getString(R.string.kind_unknown), getString(R.string.kind_unknown_sub), false);
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(a.label)
+                .setView(scroll(box))
+                .setPositiveButton(R.string.app_done, null)
+                .setNeutralButton(R.string.kinds_system, (d, w) -> openSystemKinds(a))
+                .setOnDismissListener(d -> onClose.run())
+                .show();
+    }
+
+    private void addKind(LinearLayout box, App a, String key, CharSequence name, CharSequence sub, boolean on) {
+        Rows.addToggle(this, box, name, sub, on, now -> Prefs.setKindOff(sp, a.pkg, key, !now));
+    }
+
+    private String lastSeen(long day) {
+        LocalDate date = LocalDate.ofEpochDay(day);
+        long ago = LocalDate.now().toEpochDay() - day;
+        if (ago <= 0) return getString(R.string.kind_today);
+        if (ago == 1) return getString(R.string.kind_yesterday);
+        Locale l = getResources().getConfiguration().getLocales().get(0);
+        return getString(R.string.kind_last, date.format(
+                DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(l, "dMMMM"), l)));
+    }
+
+    /** Nastavení oznámení aplikace v Androidu: tam jde druh vypnout úplně, i z lišty. */
+    private void openSystemKinds(App a) {
+        try {
+            startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, a.pkg));
+        } catch (ActivityNotFoundException | SecurityException e) {
+            Toast.makeText(this, R.string.kinds_system_fail, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** Řádek „Na spořiči při nabíjení“: klepnutím výběr ze čtyř možností. */
+    private void addStandbyChoice(LinearLayout box, App a) {
+        TextView sub = addChoice(box, R.string.app_opt_standby);
         Runnable show = () -> {
             int mode = Prefs.standbyMode(sp, a.pkg);
             sub.setText(mode == StandbyNotifs.MODE_AUTO
@@ -240,7 +347,7 @@ public class AppsActivity extends Activity {
                     : getString(STANDBY_MODES[mode]));
         };
         show.run();
-        row.setOnClickListener(v -> {
+        ((View) sub.getParent()).setOnClickListener(v -> {
             CharSequence[] names = new CharSequence[STANDBY_MODES.length];
             for (int i = 0; i < names.length; i++) names[i] = getText(STANDBY_MODES[i]);
             new AlertDialog.Builder(this)
@@ -252,7 +359,6 @@ public class AppsActivity extends Activity {
                     })
                     .show();
         });
-        box.addView(row);
     }
 
     /** Ukázková minutka „od“ této aplikace: v její barvě, a když se má hned rozbalit, tak rozbalená. */
@@ -275,6 +381,8 @@ public class AppsActivity extends Activity {
         if (noNotif && noActivity) parts.add(getString(R.string.app_nothing));
         else if (noNotif) parts.add(getString(R.string.app_no_notif));
         else if (noActivity) parts.add(getString(R.string.app_no_activity));
+        int kindsOff = noNotif ? 0 : Prefs.kindsOff(sp, pkg).size();
+        if (kindsOff > 0) parts.add(getResources().getQuantityString(R.plurals.app_kinds_off, kindsOff, kindsOff));
         if (hide) parts.add(getString(R.string.app_hides));
         if (Prefs.appRule(sp, Prefs.APPS_EXPAND, pkg)) parts.add(getString(R.string.app_expands));
         int sb = Prefs.standbyMode(sp, pkg);

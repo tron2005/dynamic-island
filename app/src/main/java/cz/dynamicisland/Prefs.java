@@ -176,6 +176,8 @@ final class Prefs {
     static final String APPS_SB_FULL = "apps_sb_full", APPS_SB_BRIEF = "apps_sb_brief", APPS_SB_NONE = "apps_sb_none";
     static final String[] APP_RULE_KEYS = {APPS_NO_NOTIF, APPS_NO_ACTIVITY, APPS_HIDE_IN, APPS_EXPAND,
             APPS_SB_FULL, APPS_SB_BRIEF, APPS_SB_NONE};
+    /** Druhy oznámení, které do ostrůvku nesmějí: položky „balíček|klíč druhu“ (viz {@link NotifKinds}). */
+    static final String APPS_NO_KIND = "apps_no_kind";
     /** Vlastní barva aplikace: položky „balíček=pořadí barvy“ z {@link IslandGlow#SWATCHES}. */
     static final String APP_COLORS = "app_colors";
 
@@ -256,7 +258,7 @@ final class Prefs {
     /** Vlastní gesta prázdného ostrůvku v pořadí {@link Gestures#KEYS}. */
     String[] gestures;
     boolean gesturesActive;
-    Set<String> noNotif, noActivity, hideIn, expandApps;
+    Set<String> noNotif, noKind, noActivity, hideIn, expandApps;
     /** Balíček → pořadí barvy z {@link IslandGlow#SWATCHES}. */
     java.util.Map<String, Integer> appColors;
     boolean evTorch, evRinger, evDnd, evAirplane, evBatteryLow, evBatteryFull, evUnplugged, evWifi, evVpn, evApps;
@@ -298,7 +300,30 @@ final class Prefs {
         Set<String> all = new HashSet<>();
         for (String k : APP_RULE_KEYS) all.addAll(s.getStringSet(k, Collections.emptySet()));
         all.addAll(appColors(s).keySet());
+        for (String e : s.getStringSet(APPS_NO_KIND, Collections.emptySet())) {
+            int bar = e.indexOf('|');
+            if (bar > 0) all.add(e.substring(0, bar));
+        }
         return all;
+    }
+
+    /** Klíče druhů oznámení, které má aplikace vypnuté. */
+    static Set<String> kindsOff(SharedPreferences s, String pkg) {
+        Set<String> off = new HashSet<>();
+        for (String e : s.getStringSet(APPS_NO_KIND, Collections.emptySet())) {
+            if (e.startsWith(pkg + "|")) off.add(e.substring(pkg.length() + 1));
+        }
+        return off;
+    }
+
+    static void setKindOff(SharedPreferences s, String pkg, String kind, boolean off) {
+        setAppRule(s, APPS_NO_KIND, pkg + "|" + kind, off);
+    }
+
+    /** Smí oznámení do ostrůvku podle voleb jeho aplikace? */
+    boolean allows(NotifInfo n) {
+        return !noNotif.contains(n.packageName)
+                && (n.kind == null || !noKind.contains(n.packageName + "|" + n.kind));
     }
 
     static java.util.Map<String, Integer> appColors(SharedPreferences s) {
@@ -363,6 +388,8 @@ final class Prefs {
             Set<String> set = appSet(s, k);
             if (set.remove(pkg)) e.putStringSet(k, set);
         }
+        Set<String> kinds = appSet(s, APPS_NO_KIND);
+        if (kinds.removeIf(k -> k.startsWith(pkg + "|"))) e.putStringSet(APPS_NO_KIND, kinds);
         e.apply();
         if (appColor(s, pkg) >= 0) setAppColor(s, pkg, -1);
     }
@@ -474,6 +501,7 @@ final class Prefs {
         p.hlLevel = s.getInt(HILIGHT_LEVEL, 1);
         p.hiddenIcons = new HashSet<>(s.getStringSet(HIDDEN_ICONS, ShizukuSupport.ICON_DEFAULTS));
         p.noNotif = appSet(s, APPS_NO_NOTIF);
+        p.noKind = appSet(s, APPS_NO_KIND);
         p.noActivity = appSet(s, APPS_NO_ACTIVITY);
         p.hideIn = appSet(s, APPS_HIDE_IN);
         p.expandApps = appSet(s, APPS_EXPAND);

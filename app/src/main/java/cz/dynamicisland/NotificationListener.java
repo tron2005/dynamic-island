@@ -98,12 +98,14 @@ public class NotificationListener extends NotificationListenerService {
             return;
         }
         if (all == null) return;
+        RankingMap ranking = getCurrentRanking();
         for (StatusBarNotification sbn : all) {
             if (getPackageName().equals(sbn.getPackageName())) continue;
             NotifInfo info = parse(this, sbn);
             if (info.callType != NotifInfo.CALL_NONE) s.onCallNotification(info);
             else if (markAlarm(this, sbn, info)) s.onLiveNotification(info);
             else if (isLive(sbn, info, null)) s.onLiveNotification(info);
+            else if (isPopup(sbn, info)) noteKind(sbn, info, rankingOf(ranking, sbn));   // ať je z čeho vybírat hned
         }
     }
 
@@ -182,25 +184,11 @@ public class NotificationListener extends NotificationListenerService {
             return;
         }
         s.onLiveEnded(sbn.getKey());   // např. dokončené stahování už není „živé“
-        if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
-        if (sbn.isOngoing() || (n.flags & Notification.FLAG_FOREGROUND_SERVICE) != 0) return;
-        if (n.extras.containsKey(Notification.EXTRA_MEDIA_SESSION)) return;
-        String cat = n.category;
-        if (Notification.CATEGORY_TRANSPORT.equals(cat) || Notification.CATEGORY_PROGRESS.equals(cat)
-                || Notification.CATEGORY_SERVICE.equals(cat) || Notification.CATEGORY_SYSTEM.equals(cat)
-                || Notification.CATEGORY_STATUS.equals(cat) || Notification.CATEGORY_NAVIGATION.equals(cat)) {
-            return;
-        }
-        if (rankingMap != null) {
-            Ranking r = new Ranking();
-            if (rankingMap.getRanking(sbn.getKey(), r)) {
-                // Tichá oznámení, režim Nerušit a pozastavené aplikace ostrůvek nevyruší.
-                if (r.getImportance() < NotificationManager.IMPORTANCE_DEFAULT) return;
-                if (!r.matchesInterruptionFilter()) return;
-                if (r.isSuspended()) return;
-            }
-        }
-        if (TextUtils.isEmpty(info.title) && TextUtils.isEmpty(info.text)) return;
+        if (!isPopup(sbn, info)) return;
+        Ranking r = rankingOf(rankingMap, sbn);
+        // Tichá oznámení, režim Nerušit a pozastavené aplikace ostrůvek nevyruší.
+        if (!noteKind(sbn, info, r)) return;
+        if (r != null && (!r.matchesInterruptionFilter() || r.isSuspended())) return;
 
         int hash = Objects.hash(String.valueOf(info.title), String.valueOf(info.text));
         Integer prev = shown.put(sbn.getKey(), hash);
@@ -209,6 +197,36 @@ public class NotificationListener extends NotificationListenerService {
 
         privacy(this, sbn, info, rankingMap);
         s.onNotificationPosted(info);
+    }
+
+    /** Jednorázové oznámení s textem, ne souhrn skupiny, trvalá služba, přehrávač nebo stav systému. */
+    private static boolean isPopup(StatusBarNotification sbn, NotifInfo info) {
+        Notification n = sbn.getNotification();
+        if ((n.flags & (Notification.FLAG_GROUP_SUMMARY | Notification.FLAG_FOREGROUND_SERVICE)) != 0) return false;
+        if (sbn.isOngoing() || n.extras.containsKey(Notification.EXTRA_MEDIA_SESSION)) return false;
+        String cat = n.category;
+        if (Notification.CATEGORY_TRANSPORT.equals(cat) || Notification.CATEGORY_PROGRESS.equals(cat)
+                || Notification.CATEGORY_SERVICE.equals(cat) || Notification.CATEGORY_SYSTEM.equals(cat)
+                || Notification.CATEGORY_STATUS.equals(cat) || Notification.CATEGORY_NAVIGATION.equals(cat)) {
+            return false;
+        }
+        return !TextUtils.isEmpty(info.title) || !TextUtils.isEmpty(info.text);
+    }
+
+    private static Ranking rankingOf(RankingMap map, StatusBarNotification sbn) {
+        Ranking r = new Ranking();
+        return map != null && map.getRanking(sbn.getKey(), r) ? r : null;
+    }
+
+    /**
+     * Zapamatuje si druh oznámení, aby ho šlo ve výběru aplikací vypnout.
+     * @return false = tiché oznámení; do ostrůvku nepřijde nikdy, takže ve výběru nemá co dělat
+     */
+    private boolean noteKind(StatusBarNotification sbn, NotifInfo info, Ranking r) {
+        if (r == null) return true;
+        if (r.getImportance() < NotificationManager.IMPORTANCE_DEFAULT) return false;
+        info.kind = NotifKinds.note(this, sbn.getPackageName(), r.getChannel());
+        return true;
     }
 
     /** E-mailové aplikace, které kategorii e-mail nenastavují. */

@@ -78,6 +78,9 @@ final class NotifInfo {
     /** V textu oznámení nic dalšího není – v rozbaleném ostrůvku stačí řádek s údaji. */
     boolean sportTextRedundant;
 
+    /** Druh oznámení (klíč z {@link NotifKinds}), null = neznámý. */
+    String kind;
+
     // Soukromí na spořiči (doplní NotificationListener.privacy).
     /** Zpráva, SMS nebo e-mail: na zamčeném telefonu jen „Nová zpráva“. */
     boolean message, email;

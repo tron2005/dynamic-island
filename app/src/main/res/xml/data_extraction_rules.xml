@@ -9,6 +9,7 @@
         <exclude domain="sharedpref" path="heads_up_state.xml" />
         <exclude domain="sharedpref" path="keep_awake.xml" />
         <exclude domain="sharedpref" path="recent_apps.xml" />
+        <exclude domain="sharedpref" path="notif_kinds.xml" />
         <exclude domain="sharedpref" path="service_log.xml" />
     </cloud-backup>
     <device-transfer>
