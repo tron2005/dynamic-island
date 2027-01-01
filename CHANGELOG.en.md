@@ -2,6 +2,13 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.40.4 — 1 Jan 2027
+- Close a notification in the island by swiping it up or sideways. A sideways swipe used to only flip through them, so it did nothing when there was just one. They all stay in the notification shade.
+- When several are waiting, a sideways swipe throws away only the one shown and brings up the next, a swipe up closes them all at once.
+- The notification now follows your finger and diagonal thumb swipes count too. Changed your mind? Let go where you started and it returns.
+- A sideways swipe also closes short messages such as charging or connected headphones.
+- Fixed: after closing a pinned notification, the next one stayed until you closed it too. Now it goes away by itself.
+
 ## 1.40.3 — 24 Dec 2026
 - The app is now called Puntik (formerly Dynamic Island). Your settings, permissions and updates stay as they are, there is nothing to do. Look for the new name in the app list, in accessibility and among the screen savers.
 - About: added the licences of the third-party code and icons the app uses (Shizuku API and Material Icons). Tap one to read it. → About

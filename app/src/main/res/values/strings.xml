@@ -461,7 +461,7 @@ In settings turn on the switch and confirm with Allow.</string>
     <string name="tip_hidden">Tips won’t be shown any more</string>
     <string-array name="tips">
         <item>Hold a notification in the island and it stays until you close it yourself.</item>
-        <item>Swipe up to close a notification. When several arrive in a row, swipe left and right to flip through them.</item>
+        <item>Swipe a notification up or sideways to close it. When several arrive in a row, a sideways swipe throws away just the first one and shows the next, a swipe up closes them all. They stay in the notification shade.</item>
         <item>Swipe down on the small music island to expand the player. Flick left or right to skip a song.</item>
         <item>Hold the music island to open the music app.</item>
         <item>In Look you can pick a player skin: Retro, Cassette or Vinyl.</item>
@@ -703,7 +703,7 @@ In settings turn on the switch and confirm with Allow.</string>
     <string name="incoming_call">Incoming call</string>
     <string name="now">now</string>
     <string name="test_notif_title">Hello from the island 👋</string>
-    <string name="test_notif_text">This is how a new notification looks. Tap to open it, swipe up to close, hold to pin.</string>
+    <string name="test_notif_text">This is how a new notification looks. Tap to open it, swipe up or sideways to close, hold to pin.</string>
     <string name="test_action">Great</string>
     <string name="test_caller">Test call</string>
     <string name="test_caller_sub">Mobile</string>

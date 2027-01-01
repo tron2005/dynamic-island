@@ -139,7 +139,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private final Runnable unlockSummary = () -> showUnlockSummary(false);
     /**
      * Oznámení, která přišla za sebou, dokud ostrůvek nějaké ukazuje (od nejstaršího po nejnovější).
-     * {@link #popup} je to, které je právě vidět. Přejetím do strany se mezi nimi listuje.
+     * {@link #popup} je to, které je právě vidět. Přejetím do strany ho uživatel odhodí a ukáže se další.
      */
     private final java.util.ArrayList<NotifInfo> popups = new java.util.ArrayList<>();
     private static final int MAX_POPUPS = 6;
@@ -1319,7 +1319,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         }
         pw.println("popředí=" + foregroundPkg + " plocha=" + homePackage());
         pw.println("režim=" + (island != null ? island.getMode() : null)
-                + " spočítaný=" + (island != null && prefs != null ? computeMode() : null));
+                + " spočítaný=" + (island != null && prefs != null ? computeMode() + " oznámení ve frontě=" + popups.size() : null));
         if (island != null) pw.println(island.debugState());
         AccessibilityServiceInfo si = getServiceInfo();
         AudioManager dumpAm = getSystemService(AudioManager.class);
@@ -1447,7 +1447,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private void displayPopup(NotifInfo n, boolean replacing) {
         popup = n;
         int index = popups.indexOf(n);
-        // Číslováno od nejnovějšího: „1 z 3“ = nejnovější, přejetím doleva jdou starší.
+        // Číslováno od nejnovějšího: „1 z 3“ = nejnovější; po zavření přijde na řadu starší.
         island.bindNotification(n, popups.size() - index, popups.size());
         handler.removeCallbacks(popupTimeout);
         if (!popupPinned) handler.postDelayed(popupTimeout, prefs.notifSeconds * 1000L);
@@ -1481,20 +1481,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             return;
         }
         popups.remove(index);
+        popupPinned = false;                      // připnuté bylo to zavřené, další se zase zavře samo
         NotifInfo next = popups.get(Math.max(0, index - 1));
         displayPopup(next, true);
-    }
-
-    /** Listování ve frontě oznámení: doleva = starší, doprava = novější. */
-    private void pagePopup(boolean toLeft) {
-        int index = popup == null ? -1 : popups.indexOf(popup);
-        int target = index + (toLeft ? -1 : 1);
-        if (index < 0 || target < 0 || target >= popups.size()) {
-            haptic(HapticFeedbackConstants.REJECT);   // dál už nic není
-            return;
-        }
-        haptic(HapticFeedbackConstants.GESTURE_END);
-        displayPopup(popups.get(target), true);
     }
 
     private int edgeStyle;
@@ -2630,7 +2619,10 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 if (up) collapseMedia();
                 break;
             case NOTIFICATION:
-                if (up) dismissShownPopup();
+                if (up) {                                // pryč se vším, v liště oznámení zůstanou
+                    haptic(HapticFeedbackConstants.GESTURE_END);
+                    dismissPopup();
+                }
                 break;
             case CHARGING:
                 if (up) {
@@ -2659,7 +2651,12 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     public void onIslandSwipeSide(Mode mode, boolean toLeft) {
         if (emptyGesture(mode, toLeft ? Gestures.LEFT : Gestures.RIGHT)) return;
         if (mode == Mode.NOTIFICATION) {
-            pagePopup(toLeft);
+            haptic(HapticFeedbackConstants.GESTURE_END);
+            dismissShownPopup();                         // jen tohle; když čekají další, ukáže se následující
+            return;
+        }
+        if (mode == Mode.STATUS || mode == Mode.CHARGING) {
+            onIslandSwipe(mode, true);                   // krátkou hlášku zavře přejetí kamkoli
             return;
         }
         if (mode != Mode.MEDIA_COMPACT && mode != Mode.MEDIA_EXPANDED) return;

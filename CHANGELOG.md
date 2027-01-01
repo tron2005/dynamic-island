@@ -2,6 +2,13 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.40.4 — 1. 1. 2027
+- Oznámení v ostrůvku zavřeš přejetím nahoru i do strany. Dřív přejetí do strany jen listovalo, takže s jediným oznámením neudělalo nic. V liště oznámení všechna zůstanou.
+- Když čeká víc oznámení, přejetí do strany odhodí jen to zobrazené a ukáže další, tah nahoru zavře všechna najednou.
+- Oznámení teď jde za prstem a počítá se i šikmý tah palcem. Když si to rozmyslíš, pusť ho na místě a vrátí se.
+- Přejetím do strany zavřeš i krátké hlášky, třeba nabíjení nebo připojená sluchátka.
+- Opraveno: po zavření připnutého oznámení zůstalo další viset, dokud jsi ho taky nezavřel. Teď zmizí samo.
+
 ## 1.40.3 — 24. 12. 2026
 - Aplikace se nově jmenuje Puntík (dřív Dynamic Island). Nastavení, oprávnění i aktualizace zůstávají, nic není potřeba dělat. Pod novým jménem ji najdeš v seznamu aplikací, v přístupnosti i mezi spořiči obrazovky.
 - O aplikaci: přibyly licence cizího kódu a ikon, které aplikace používá (Shizuku API a Material Icons). Klepnutím si je přečteš. → O aplikaci

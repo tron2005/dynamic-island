@@ -397,6 +397,12 @@ public class IslandView extends ViewGroup {
         flingDetector = new GestureDetector(context, new GestureDetector.SimpleOnGestureListener() {
             @Override
             public boolean onFling(MotionEvent e1, MotionEvent e2, float vx, float vy) {
+                if (mode == Mode.NOTIFICATION) {
+                    float dx = e2.getRawX() - downX, dy = e2.getRawY() - downY;
+                    if (pulled == null || Math.hypot(vx, vy) < minFling) return false;
+                    if (vx * dx + vy * dy <= 0) return true;    // švih zpátky = uživatel si to rozmyslel
+                    return throwAway(dx, dy, dp(12), dp(16));
+                }
                 if (Math.abs(vy) > Math.abs(vx) && Math.abs(vy) > minFling) {
                     host.onIslandSwipe(touchMode(downLocalX), vy < 0);
                     return true;
@@ -888,6 +894,9 @@ public class IslandView extends ViewGroup {
 
     private void showContent(View v, long delay) {
         cancelContentAnim(v);
+        if (v == pulled) pulled = null;      // tah skončil, obsah má vlastní animaci
+        v.setTranslationX(0);
+        v.setTranslationY(0);
         v.setVisibility(VISIBLE);
         v.setAlpha(0f);
         v.setScaleX(0.92f);
@@ -913,6 +922,7 @@ public class IslandView extends ViewGroup {
     private void hideContent(View v) {
         if (v == null || v.getVisibility() == GONE) return;
         cancelContentAnim(v);
+        if (v == pulled) pulled = null;      // tah skončil, obsah má vlastní animaci
         final float startA = v.getAlpha();
         ValueAnimator a = ValueAnimator.ofFloat(1f, 0f);
         a.setDuration(130);
@@ -946,6 +956,7 @@ public class IslandView extends ViewGroup {
         Object o = v.getTag(R.id.tag_anim);
         if (o instanceof ValueAnimator) ((ValueAnimator) o).cancel();
         v.setTag(R.id.tag_anim, null);
+        v.animate().cancel();                // návrat po nedotaženém tahu
     }
 
     // ------------------------------------------------------------------ layout & kreslení
@@ -1728,13 +1739,15 @@ public class IslandView extends ViewGroup {
             downY = ev.getRawY();
             downLocalX = ev.getX();
             dragging = false;
+            pulled = null;
             if (pressEffect && pressable(mode)) animatePress(true);
         }
         if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) animatePress(false);
         if (action == MotionEvent.ACTION_MOVE && !dragging && !seekGesture) {
             float dx = ev.getRawX() - downX, dy = ev.getRawY() - downY;
-            boolean vertical = Math.abs(dy) > dp(12) && Math.abs(dy) > Math.abs(dx) * 1.5f;
-            boolean sideways = Math.abs(dx) > dp(16) && Math.abs(dx) > Math.abs(dy) * 1.5f;
+            float slant = mode == Mode.NOTIFICATION ? 1f : 1.5f;   // u oznámení platí i šikmý tah palcem
+            boolean vertical = Math.abs(dy) > dp(12) && Math.abs(dy) >= Math.abs(dx) * slant;
+            boolean sideways = Math.abs(dx) > dp(16) && Math.abs(dx) > Math.abs(dy) * slant;
             if (vertical || sideways) {
                 dragging = true;
                 // Rozpracované klepnutí nebo dlouhý stisk zrušit – tohle je tah.
@@ -1742,18 +1755,71 @@ public class IslandView extends ViewGroup {
                 cancel.setAction(MotionEvent.ACTION_CANCEL);
                 tapDetector.onTouchEvent(cancel);
                 cancel.recycle();
+                if (mode == Mode.NOTIFICATION) {
+                    pulled = content.get(mode);
+                    pullSide = sideways;
+                    cancelContentAnim(pulled);
+                    pulled.setScaleX(1f);               // tah mohl začít ještě během odhalení
+                    pulled.setScaleY(1f);
+                    pulled.setRenderEffect(null);
+                }
             }
+        }
+        if (action == MotionEvent.ACTION_MOVE && pulled != null && mode == Mode.NOTIFICATION) {
+            pull(ev.getRawX() - downX, ev.getRawY() - downY);
         }
         boolean flung = !seekGesture && flingDetector.onTouchEvent(ev);
         Mode before = mode;
         boolean handled = super.dispatchTouchEvent(ev);
         // Pomalý tah: švih to není, ale prst ujel jasně nahoru nebo dolů – platí stejně jako švih.
-        if (action == MotionEvent.ACTION_UP && dragging && !flung && !seekGesture && mode == before) {
+        if (action == MotionEvent.ACTION_UP && dragging && !flung && !seekGesture && mode == before
+                && (mode != Mode.NOTIFICATION || pulled != null)) {
             float dx = ev.getRawX() - downX, dy = ev.getRawY() - downY;
-            if (Math.abs(dy) > dp(28) && Math.abs(dy) > Math.abs(dx) * 1.5f) host.onIslandSwipe(touchMode(downLocalX), dy < 0);
+            // Oznámení je nahoře u kraje displeje, tah nahoru tam nemá moc místa – stačí kratší.
+            if (mode == Mode.NOTIFICATION) throwAway(dx, dy, dp(18), dp(40));
+            else if (Math.abs(dy) > dp(28) && Math.abs(dy) > Math.abs(dx) * 1.5f) host.onIslandSwipe(touchMode(downLocalX), dy < 0);
             else if (Math.abs(dx) > dp(40) && Math.abs(dx) > Math.abs(dy) * 1.5f) host.onIslandSwipeSide(sideSwipeMode(), dx < 0);
         }
+        if (action == MotionEvent.ACTION_CANCEL && pulled != null && mode == Mode.NOTIFICATION) {
+            // Tah od horního okraje šikmo dolů si Android v půlce vezme pro stažení lišty. Když už prst
+            // mířil hlavně do strany, chtěl uživatel oznámení odhodit.
+            float dx = ev.getRawX() - downX, dy = ev.getRawY() - downY;
+            if (Math.abs(dx) > Math.abs(dy)) throwAway(dx, dy, Integer.MAX_VALUE, dp(16));
+        }
+        if ((action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) && pulled != null) {
+            // Nezavřelo se (málo tažené, dolů, gesto převzal systém): obsah se vrátí na místo.
+            pulled.animate().translationX(0).translationY(0).alpha(1f).setDuration(220).setInterpolator(decel);
+            pulled = null;
+        }
         return handled;
+    }
+
+    /** Obsah oznámení, který se právě táhne za prstem (jinak null), a směr tahu. */
+    private View pulled;
+    private boolean pullSide;
+
+    /**
+     * Tah po oznámení, rozhoduje, kde prst skončil: převážně nahoru = zavřít všechna, jinak do strany
+     * (i šikmo dolů) = odhodit jen tohle. Mezi směry není hluché místo. @return true = zavřelo se
+     */
+    private boolean throwAway(float dx, float dy, int upMin, int sideMin) {
+        if (-dy > upMin && -dy >= Math.abs(dx)) {
+            host.onIslandSwipe(Mode.NOTIFICATION, true);
+            return true;
+        }
+        if (Math.abs(dx) > sideMin && Math.abs(dx) > Math.abs(dy) * 0.6f) {
+            host.onIslandSwipeSide(Mode.NOTIFICATION, dx < 0);
+            return true;
+        }
+        return false;
+    }
+
+    /** Oznámení jde za prstem a mizí, ať je vidět, že ho tah zavře; dolů se jen trochu brání. */
+    private void pull(float dx, float dy) {
+        float x = pullSide ? dx : 0, y = pullSide ? 0 : dy > 0 ? dy * 0.12f : dy * 0.6f;
+        pulled.setTranslationX(x);
+        pulled.setTranslationY(y);
+        pulled.setAlpha(1f - Math.min(0.85f, pullSide ? Math.abs(x) / (toW * 0.6f) : Math.max(0, -y) / dp(60)));
     }
 
     private float downX, downY, downLocalX;
@@ -1897,7 +1963,7 @@ public class IslandView extends ViewGroup {
         fillActions(nActions, n, host::onNotificationAction);
     }
 
-    /** Hlavička oznámení: „teď“, nebo u víc oznámení za sebou „1 z 3“ (přejetím do strany další). */
+    /** Hlavička oznámení: „teď“, nebo u víc oznámení za sebou „1 z 3“. */
     public void setNotificationCount(int position, int total) {
         if (total > 1) {
             nHeaderRight.setText(getContext().getString(R.string.notif_count, position, total));
