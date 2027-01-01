@@ -2,6 +2,11 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.41.0 — 1 Jan 2027
+- New option “Swipe sideways to delete from the shade too”: a notification you throw sideways in the island also disappears from the notification shade. It is off; turn it on in Features. → Features
+- In case of a slip, the island offers Undo for 4 seconds. The notification is only deleted from the shade after that, so nothing gets lost. If you threw away several in a row, one tap brings them all back.
+- If another message arrives in the chat in the meantime, the notification stays in the shade. A swipe up still only closes it, and notifications that can't be deleted (such as a music player) stay too.
+
 ## 1.40.4 — 1 Jan 2027
 - Close a notification in the island by swiping it up or sideways. A sideways swipe used to only flip through them, so it did nothing when there was just one. They all stay in the notification shade.
 - When several are waiting, a sideways swipe throws away only the one shown and brings up the next, a swipe up closes them all at once.

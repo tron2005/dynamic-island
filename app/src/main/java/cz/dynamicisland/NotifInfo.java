@@ -35,6 +35,8 @@ final class NotifInfo {
     /** Fotka v oznámení (BigPicture nebo obrázek v poslední zprávě), zmenšená. */
     android.graphics.Bitmap picture;
     boolean iconIsPerson, autoCancel, test;
+    /** Jde z lišty smazat (aplikace to nezakázala). */
+    boolean clearable;
     PendingIntent contentIntent;
     final List<Action> actions = new ArrayList<>();
 

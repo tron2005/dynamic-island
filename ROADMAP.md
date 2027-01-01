@@ -18,9 +18,8 @@ Rozdělené podle toho, kolik dají práce. Část vznikla jako inspirace z apli
 
 - **Poznámky z ostrůvku**: rychle napsat poznámku nebo nahrát hlas. Nejdřív rozmyslet, jestli to do ostrůvku patří.
 
-### Nápady z Essentials 21 až 23.3 (leden 2027, zatím nevybrané)
+### Nápady z Essentials 21 až 23.3 (leden 2027; mazání z lišty je od 1.41.0 hotové, zbytek nevybraný)
 
-- **Smazat oznámení i z lišty**: volba, že přejetí do strany oznámení odstraní úplně, a krátké „Vrátit zpět“.
 - **Přehled po ruce**: podržením prázdného ostrůvku malá karta s časem, baterií, budíkem, nejbližší událostí a čekajícími oznámeními.
 - **Oznámení podle druhu**: u aplikace vybrat, které její kanály do ostrůvku smějí (třeba zprávy ano, reklamy ne).
 - **Kdy oznámení přišlo**: čas v hlavičce místo „teď“, hlavně u připnutých a čekajících.

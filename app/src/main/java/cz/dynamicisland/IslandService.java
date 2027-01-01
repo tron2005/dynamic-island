@@ -145,6 +145,14 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private static final int MAX_POPUPS = 6;
     /** Podržením připnuté oznámení – nezavře se samo, ani když přijde další. */
     private boolean popupPinned;
+    /**
+     * Oznámení odhozená do strany, která se za chvíli smažou i z lišty. Vrátit cizí oznámení Android neumí,
+     * proto se maže až po zmizení nabídky Vrátit zpět.
+     */
+    private final java.util.ArrayList<NotifInfo> tossed = new java.util.ArrayList<>();
+    /** Ostrůvek právě ukazuje „Smazáno – Vrátit zpět“. */
+    private boolean undoShowing;
+    private static final long UNDO_MS = 4000;
     private boolean charging, mediaExpanded, liveExpanded, statusShowing, fullscreen, calibrating;
     private int calibrationPreview = PREVIEW_NONE;
     /** Živé aktivity podle klíče oznámení, v pořadí, v jakém začaly. */
@@ -185,10 +193,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     // ------------------------------------------------------------------ časovače
 
-    private final Runnable popupTimeout = () -> {
-        clearPopups();
-        updateState();
-    };
+    private final Runnable popupTimeout = this::dismissPopup;
     private final Runnable chargingTimeout = () -> {
         charging = false;
         updateState();
@@ -198,10 +203,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         liveExpanded = false;
         updateState();
     };
-    private final Runnable statusTimeout = () -> {
-        statusShowing = false;
-        updateState();
-    };
+    private final Runnable statusTimeout = this::dismissStatus;
     private boolean volumeShowing;
     private final Runnable volumeTimeout = () -> {
         volumeShowing = false;
@@ -245,6 +247,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                     screenOn = false;
                     if (lockedAt == 0) lockedAt = SystemClock.elapsedRealtime();
                     clearPopups();
+                    commitTossed();
                     charging = false;
                     mediaExpanded = false;
                     liveExpanded = false;
@@ -1407,6 +1410,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     void onNotificationPosted(NotifInfo n) {
+        forgetTossed(n.key);
         if (!n.test) RecentApps.note(this, n.packageName);   // i když je aplikace vypnutá, ať jde najít
         hlNotification(n);
         if (prefs != null && prefs.enabled && prefs.notifications && !prefs.noNotif.contains(n.packageName)) {
@@ -1432,6 +1436,11 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (popup == null) {
             popups.clear();          // nové kolo oznámení
             popupPinned = false;
+        }
+        if (undoShowing) {           // nabídka Vrátit zpět počká, až oznámení zmizí
+            undoShowing = false;
+            statusShowing = false;
+            handler.removeCallbacks(statusTimeout);
         }
         // Aktualizace stejného oznámení (další zpráva v chatu) nahradí původní, jinak se přidá na konec.
         int same = indexOfPopup(n.key);
@@ -1484,6 +1493,63 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         popupPinned = false;                      // připnuté bylo to zavřené, další se zase zavře samo
         NotifInfo next = popups.get(Math.max(0, index - 1));
         displayPopup(next, true);
+    }
+
+    /** Přejetí do strany: podle volby jen zavřít, nebo za chvíli smazat i z lišty. */
+    private void tossShownPopup() {
+        NotifInfo n = popup;
+        if (n == null || !prefs.notifSwipeDelete || SUMMARY_KEY.equals(n.key) || !(n.clearable || n.test)) {
+            dismissShownPopup();
+            return;
+        }
+        tossed.add(n);
+        dismissShownPopup();         // po posledním z fronty se ukáže nabídka Vrátit zpět
+    }
+
+    /** „Smazáno – Vrátit zpět“: klepnutí oznámení vrátí, jinak se po chvíli smažou z lišty. */
+    private void offerUndo() {
+        if (island == null || !screenOn) {
+            commitTossed();
+            updateState();
+            return;
+        }
+        int count = tossed.size();
+        island.bindStatus(R.drawable.ic_delete, GREY,
+                count > 1 ? getString(R.string.notif_deleted_count, count) : getString(R.string.notif_deleted),
+                getString(R.string.undo), tone(R.color.island_blue));
+        showStatusFor(UNDO_MS);
+        undoShowing = true;
+    }
+
+    private void commitTossed() {
+        undoShowing = false;
+        if (tossed.isEmpty()) return;
+        List<NotifInfo> list = new ArrayList<>(tossed);
+        tossed.clear();
+        NotificationListener.delete(list);
+    }
+
+    private void undoToss() {
+        handler.removeCallbacks(statusTimeout);
+        undoShowing = false;
+        statusShowing = false;
+        List<NotifInfo> back = new ArrayList<>(tossed);
+        tossed.clear();
+        if (back.isEmpty()) {
+            updateState();
+            return;
+        }
+        haptic(HapticFeedbackConstants.CONFIRM);
+        java.util.Collections.reverse(back);      // odhazovalo se od nejnovějšího, fronta je od nejstaršího
+        clearPopups();
+        popups.addAll(back);
+        displayPopup(popups.get(popups.size() - 1), false);
+    }
+
+    /** Oznámení mezitím zmizelo, nebo v něm přibylo něco nového: už se nemaže ani nevrací. */
+    private void forgetTossed(String key) {
+        if (!tossed.removeIf(t -> t.key.equals(key))) return;
+        if (undoShowing && tossed.isEmpty()) dismissStatus();
     }
 
     private int edgeStyle;
@@ -1588,6 +1654,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     void onNotificationRemoved(String key) {
         missed.remove(key);                       // přečtené nebo zavřené na zamčené obrazovce se nepočítá
         StandbyActivity.notificationRemoved(key);
+        forgetTossed(key);
         boolean changed = live.remove(key) != null;
         if (incomingCall != null && key.equals(incomingCall.key)) {
             incomingCall = null;
@@ -1906,6 +1973,11 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     }
 
     private void presentStatus(long durationMs) {
+        if (undoShowing) commitTossed();          // jiná hláška nabídku Vrátit zpět nahradila
+        showStatusFor(durationMs);
+    }
+
+    private void showStatusFor(long durationMs) {
         boolean replacing = statusShowing && island.getMode() == Mode.STATUS;
         statusShowing = true;
         handler.removeCallbacks(statusTimeout);
@@ -2153,7 +2225,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         public void onBattery(BluetoothWatcher.Info d, int level, boolean low) {
             if (!prefs.bluetooth) return;
             // Baterie většinou přijde chvíli po připojení – doplní se do právě ukázané pilulky.
-            boolean showing = statusShowing && island != null && island.getMode() == Mode.STATUS
+            boolean showing = statusShowing && !undoShowing && island != null && island.getMode() == Mode.STATUS
                     && d.address.equals(btShowing);
             if (showing || low) presentBluetooth(d, true, low && !showing, low ? 3200 : STATUS_MS);
         }
@@ -2563,7 +2635,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 break;
             }
             case STATUS:
-                dismissStatus();
+                if (undoShowing) undoToss();
+                else dismissStatus();
                 break;
             case VOLUME: {
                 // Klepnutí otevře systémový panel hlasitosti (výstup zvuku, další hlasitosti).
@@ -2652,7 +2725,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (emptyGesture(mode, toLeft ? Gestures.LEFT : Gestures.RIGHT)) return;
         if (mode == Mode.NOTIFICATION) {
             haptic(HapticFeedbackConstants.GESTURE_END);
-            dismissShownPopup();                         // jen tohle; když čekají další, ukáže se následující
+            tossShownPopup();                            // jen tohle; když čekají další, ukáže se následující
             return;
         }
         if (mode == Mode.STATUS || mode == Mode.CHARGING) {
@@ -3041,12 +3114,14 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private void dismissStatus() {
         handler.removeCallbacks(statusTimeout);
         statusShowing = false;
+        if (undoShowing) commitTossed();
         updateState();
     }
 
     private void dismissPopup() {
         clearPopups();
-        updateState();
+        if (!tossed.isEmpty() && !undoShowing) offerUndo();
+        else updateState();
     }
 
     /** Druhy vibrací, které jdou v nastavení vypnout zvlášť (ALWAYS = ukázka síly v nastavení). */

@@ -251,6 +251,11 @@
     <string name="ambient_title">Hraje kolem tebe</string>
     <string name="ambient_sample_title">Ukázková skladba</string>
     <string name="ambient_sample_artist">Interpret</string>
+    <string name="opt_swipe_delete">Přejetím do strany smazat i z lišty</string>
+    <string name="opt_swipe_delete_sub">Oznámení, které v ostrůvku odhodíš do strany, zmizí i z lišty oznámení. Ještě 4 vteřiny ti ostrůvek nabízí Vrátit zpět. Tah nahoru ho dál jen zavře.</string>
+    <string name="notif_deleted">Smazáno</string>
+    <string name="notif_deleted_count">Smazáno: %1$d</string>
+    <string name="undo">Vrátit zpět</string>
     <string name="opt_notif_pictures">Fotky v oznámeních</string>
     <string name="opt_notif_pictures_sub">Když ti někdo pošle fotku, ostrůvek ukáže její náhled pod textem.</string>
     <string name="opt_notif_lines">Řádky textu oznámení</string>
@@ -465,7 +470,7 @@ V nastavení zapni přepínač a potvrď Povolit.</string>
     <string name="tip_hidden">Tipy už se ukazovat nebudou</string>
     <string-array name="tips">
         <item>Podrž oznámení v ostrůvku a zůstane, dokud ho sám nezavřeš.</item>
-        <item>Oznámení zavřeš přejetím nahoru nebo do strany. Když jich přijde víc za sebou, do strany odhodíš jen to první a ukáže se další, nahoru zavřeš všechna. V liště oznámení zůstanou.</item>
+        <item>Oznámení zavřeš přejetím nahoru nebo do strany. Když jich přijde víc za sebou, do strany odhodíš jen to první a ukáže se další, nahoru zavřeš všechna. V liště zůstanou; když je chceš do strany rovnou mazat, zapni to ve Funkcích.</item>
         <item>Tahem dolů po malém ostrůvku s hudbou rozbalíš přehrávač. Švihem doleva nebo doprava přeskočíš skladbu.</item>
         <item>Podržením ostrůvku s hudbou otevřeš hudební aplikaci.</item>
         <item>Ve Vzhledu si vybereš skin přehrávače: Retro, Kazetu nebo Desku.</item>

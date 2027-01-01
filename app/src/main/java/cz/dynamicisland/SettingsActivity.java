@@ -192,6 +192,11 @@ public class SettingsActivity extends Activity {
                     return true;
                 }));
         addSwitch(media, Prefs.NOTIFICATIONS, R.string.opt_notifications, R.string.opt_notifications_sub);
+        switchRefreshers.add(Rows.addSwitch(this, sp, media, Prefs.NOTIF_SWIPE_DELETE, R.string.opt_swipe_delete,
+                R.string.opt_swipe_delete_sub, on -> {
+                    if (on) withService(IslandService::previewNotification);   // ukázkové oznámení na vyzkoušení
+                    return true;
+                }));
         addSwitch(media, Prefs.NOTIF_PICTURES, R.string.opt_notif_pictures, R.string.opt_notif_pictures_sub);
         Runnable[] lines = new Runnable[1];
         lines[0] = addChoiceRow(media, R.string.opt_notif_lines, Prefs.NOTIF_LINES,

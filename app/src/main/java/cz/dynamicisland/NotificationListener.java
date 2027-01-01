@@ -287,6 +287,44 @@ public class NotificationListener extends NotificationListenerService {
         }
     }
 
+    /**
+     * Smaže oznámení z lišty. Nechá ta, ve kterých mezitím přibylo něco nového (další zpráva v chatu).
+     * S posledním oznámením skupiny zmizí i její souhrn, jinak by po chatu v liště zbyl prázdný řádek.
+     */
+    static void delete(java.util.List<NotifInfo> list) {
+        NotificationListener l = instance;
+        if (l == null) return;
+        try {
+            StatusBarNotification[] active = l.getActiveNotifications();
+            if (active == null) return;
+            java.util.Set<String> gone = new java.util.HashSet<>(), groups = new java.util.HashSet<>();
+            for (NotifInfo n : list) {
+                if (n.test) continue;
+                for (StatusBarNotification sbn : active) {
+                    if (!sbn.getKey().equals(n.key) || !sbn.isClearable()) continue;
+                    NotifInfo now = parse(l, sbn);
+                    if (!String.valueOf(now.title).equals(String.valueOf(n.title))
+                            || !String.valueOf(now.text).equals(String.valueOf(n.text))) continue;
+                    l.cancelNotification(n.key);
+                    gone.add(n.key);
+                    if (sbn.isGroup()) groups.add(sbn.getGroupKey());
+                }
+            }
+            for (String g : groups) {
+                StatusBarNotification summary = null;
+                boolean others = false;
+                for (StatusBarNotification sbn : active) {
+                    if (!g.equals(sbn.getGroupKey()) || gone.contains(sbn.getKey())) continue;
+                    if ((sbn.getNotification().flags & Notification.FLAG_GROUP_SUMMARY) != 0) summary = sbn;
+                    else others = true;
+                }
+                if (!others && summary != null && summary.isClearable()) l.cancelNotification(summary.getKey());
+            }
+        } catch (RuntimeException e) {
+            android.util.Log.w("DynamicIsland", "Oznámení nejde smazat", e);
+        }
+    }
+
     // ------------------------------------------------------------------ parsování
 
     /**
@@ -385,6 +423,7 @@ public class NotificationListener extends NotificationListenerService {
         NotifInfo i = new NotifInfo();
         i.key = sbn.getKey();
         i.packageName = sbn.getPackageName();
+        i.clearable = sbn.isClearable();
         i.when = n.when != 0 ? n.when : sbn.getPostTime();
         i.contentIntent = n.contentIntent;
         i.category = n.category;

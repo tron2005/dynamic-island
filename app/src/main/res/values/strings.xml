@@ -249,6 +249,11 @@
     <string name="ambient_title">Playing around you</string>
     <string name="ambient_sample_title">Sample song</string>
     <string name="ambient_sample_artist">Artist</string>
+    <string name="opt_swipe_delete">Swipe sideways to delete from the shade too</string>
+    <string name="opt_swipe_delete_sub">A notification you throw sideways in the island also disappears from the notification shade. For 4 seconds the island offers Undo. A swipe up still only closes it.</string>
+    <string name="notif_deleted">Deleted</string>
+    <string name="notif_deleted_count">Deleted: %1$d</string>
+    <string name="undo">Undo</string>
     <string name="opt_notif_pictures">Photos in notifications</string>
     <string name="opt_notif_pictures_sub">When someone sends you a photo, the island shows a preview below the text.</string>
     <string name="opt_notif_lines">Notification text lines</string>
@@ -461,7 +466,7 @@ In settings turn on the switch and confirm with Allow.</string>
     <string name="tip_hidden">Tips won’t be shown any more</string>
     <string-array name="tips">
         <item>Hold a notification in the island and it stays until you close it yourself.</item>
-        <item>Swipe a notification up or sideways to close it. When several arrive in a row, a sideways swipe throws away just the first one and shows the next, a swipe up closes them all. They stay in the notification shade.</item>
+        <item>Swipe a notification up or sideways to close it. When several arrive in a row, a sideways swipe throws away just the first one and shows the next, a swipe up closes them all. They stay in the notification shade; to delete them with the sideways swipe, turn that on in Features.</item>
         <item>Swipe down on the small music island to expand the player. Flick left or right to skip a song.</item>
         <item>Hold the music island to open the music app.</item>
         <item>In Look you can pick a player skin: Retro, Cassette or Vinyl.</item>

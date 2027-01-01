@@ -2,6 +2,11 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.41.0 — 1. 1. 2027
+- Nová volba „Přejetím do strany smazat i z lišty“: oznámení, které v ostrůvku odhodíš do strany, zmizí i z lišty oznámení. Je vypnutá, zapneš ji ve Funkcích. → Funkce
+- Kdyby ses spletl, ostrůvek ještě 4 vteřiny ukazuje Vrátit zpět. Z lišty se oznámení smaže až potom, takže o nic nepřijdeš. Když jich odhodíš víc za sebou, vrátíš je klepnutím všechna.
+- Když v chatu mezitím přibude další zpráva, oznámení v liště zůstane. Tah nahoru ho dál jen zavře a oznámení, která smazat nejdou (třeba přehrávač hudby), zůstanou taky.
+
 ## 1.40.4 — 1. 1. 2027
 - Oznámení v ostrůvku zavřeš přejetím nahoru i do strany. Dřív přejetí do strany jen listovalo, takže s jediným oznámením neudělalo nic. V liště oznámení všechna zůstanou.
 - Když čeká víc oznámení, přejetí do strany odhodí jen to zobrazené a ukáže další, tah nahoru zavře všechna najednou.
