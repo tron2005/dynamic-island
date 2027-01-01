@@ -469,6 +469,7 @@ V nastavení zapni přepínač a potvrď Povolit.</string>
     <string name="tip_hide">Už neukazovat</string>
     <string name="tip_hidden">Tipy už se ukazovat nebudou</string>
     <string-array name="tips">
+        <item>Chceš vidět, co tě dnes čeká? Zapni ve Funkcích Přehled dne a podrž prst na prázdném ostrůvku.</item>
         <item>Podrž oznámení v ostrůvku a zůstane, dokud ho sám nezavřeš.</item>
         <item>Oznámení zavřeš přejetím nahoru nebo do strany. Když jich přijde víc za sebou, do strany odhodíš jen to první a ukáže se další, nahoru zavřeš všechna. V liště zůstanou; když je chceš do strany rovnou mazat, zapni to ve Funkcích.</item>
         <item>Tahem dolů po malém ostrůvku s hudbou rozbalíš přehrávač. Švihem doleva nebo doprava přeskočíš skladbu.</item>
@@ -500,6 +501,7 @@ V nastavení zapni přepínač a potvrď Povolit.</string>
     <string name="g_left">Přejetí doleva</string>
     <string name="g_right">Přejetí doprava</string>
     <string name="ga_none">Nic</string>
+    <string name="ga_day">Přehled dne</string>
     <string name="ga_notifications">Stáhnout lištu oznámení</string>
     <string name="ga_quick">Rychlé nastavení</string>
     <string name="ga_torch">Svítilna (zapnout / vypnout)</string>
@@ -817,6 +819,39 @@ Klepnutím ostrůvek rozbalíš, podržením otevřeš aplikaci a přejetím nah
     <string name="group_live_sum">Minutka, navigace, trénink, dvě aktivity naráz, budík a kalendář</string>
     <string name="group_system">Telefon a systém</string>
     <string name="group_system_sum">Nabíjení, hlasitost, sluchátka, přehled po odemknutí a systémové události</string>
+    <string name="group_day_sum">Podržením ostrůvku uvidíš, co tě dnes čeká, budík, baterii a oznámení</string>
+    <string name="day_on">Ukázat podržením ostrůvku</string>
+    <string name="day_on_sub">Podrž prst na prázdném ostrůvku kolem kamery a otevře se tvůj den jako čára s puntíky: každý puntík je událost nebo budík.</string>
+    <string name="day_events">Události z kalendáře</string>
+    <string name="day_events_sub">Delší událost je delší puntík. Klepnutím na ni ji otevřeš.</string>
+    <string name="day_allow_calendar">Povolit kalendář</string>
+    <string name="day_notifs_opt">Čekající oznámení</string>
+    <string name="day_notifs_opt_sub">Kolik jich je a z jakých aplikací. Klepnutím stáhneš lištu.</string>
+    <string name="day_note">Otevře se, jen když ostrůvek zrovna nic neukazuje, a nikdy na zamčeném telefonu. Jiné gesto mu vybereš níž v Gestech na ostrůvku.</string>
+    <string name="day_try">Podrž prst na ostrůvku nahoře kolem kamery.</string>
+    <string name="day_replaced">Podržení teď otevře Přehled dne. Dřív tam bylo: %1$s.</string>
+    <string name="day_alarm">Budík</string>
+    <string name="day_until">do %1$s</string>
+    <string name="day_in_h">za %1$d h</string>
+    <string name="day_in_h_min">za %1$d h %2$d min</string>
+    <string name="day_battery_until">Vydrží asi do %1$s</string>
+    <string name="day_empty">V příštích 24 hodinách tě nic nečeká.</string>
+    <string name="day_empty_alarm">Budík do zítřka nemáš nastavený.</string>
+    <string name="day_sample_1">Schůzka</string>
+    <string name="day_sample_2">Trénink</string>
+    <string name="day_sample_3">Zavolat domů</string>
+    <plurals name="day_more">
+        <item quantity="one">a ještě %d další událost</item>
+        <item quantity="few">a ještě %d další události</item>
+        <item quantity="many">a ještě %d další události</item>
+        <item quantity="other">a ještě %d dalších událostí</item>
+    </plurals>
+    <plurals name="day_notifs">
+        <item quantity="one">%d oznámení čeká</item>
+        <item quantity="few">%d oznámení čekají</item>
+        <item quantity="many">%d oznámení čeká</item>
+        <item quantity="other">%d oznámení čeká</item>
+    </plurals>
     <string name="group_awake_sum">Displej zůstane rozsvícený, jak dlouho potřebuješ</string>
     <string name="group_pin_sum">Text, odkaz nebo fotka připnutá v ostrůvku</string>
     <string name="group_gestures_sum">Co udělá klepnutí, dvojité klepnutí, podržení a přejetí na prázdném ostrůvku</string>

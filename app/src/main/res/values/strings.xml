@@ -465,6 +465,7 @@ In settings turn on the switch and confirm with Allow.</string>
     <string name="tip_hide">Don’t show again</string>
     <string name="tip_hidden">Tips won’t be shown any more</string>
     <string-array name="tips">
+        <item>Want to see what is ahead today? Turn on Day overview in Features and hold your finger on the empty island.</item>
         <item>Hold a notification in the island and it stays until you close it yourself.</item>
         <item>Swipe a notification up or sideways to close it. When several arrive in a row, a sideways swipe throws away just the first one and shows the next, a swipe up closes them all. They stay in the notification shade; to delete them with the sideways swipe, turn that on in Features.</item>
         <item>Swipe down on the small music island to expand the player. Flick left or right to skip a song.</item>
@@ -496,6 +497,7 @@ In settings turn on the switch and confirm with Allow.</string>
     <string name="g_left">Swipe left</string>
     <string name="g_right">Swipe right</string>
     <string name="ga_none">Nothing</string>
+    <string name="ga_day">Day overview</string>
     <string name="ga_notifications">Pull down notifications</string>
     <string name="ga_quick">Quick Settings</string>
     <string name="ga_torch">Torch (on / off)</string>
@@ -821,6 +823,35 @@ Tap the island to expand it, hold to open the app and swipe up to close it.</str
     <string name="group_live_sum">Timer, navigation, workouts, two activities at once, alarm and calendar</string>
     <string name="group_system">Phone and system</string>
     <string name="group_system_sum">Charging, volume, headphones, summary after unlock and system events</string>
+    <string name="group_day_sum">Hold the island to see what is ahead today, your alarm, battery and notifications</string>
+    <string name="day_on">Show by holding the island</string>
+    <string name="day_on_sub">Hold your finger on the empty island around the camera and your day opens as a line with dots: each dot is an event or an alarm.</string>
+    <string name="day_events">Calendar events</string>
+    <string name="day_events_sub">A longer event is a longer dot. Tap an event to open it.</string>
+    <string name="day_allow_calendar">Allow calendar</string>
+    <string name="day_notifs_opt">Waiting notifications</string>
+    <string name="day_notifs_opt_sub">How many there are and from which apps. Tap to pull down the shade.</string>
+    <string name="day_note">It opens only when the island is not showing anything else, and never on a locked phone. You can pick another gesture for it below in Island gestures.</string>
+    <string name="day_try">Hold your finger on the island at the top, around the camera.</string>
+    <string name="day_replaced">Holding now opens the Day overview. Before it was: %1$s.</string>
+    <string name="day_alarm">Alarm</string>
+    <string name="day_until">until %1$s</string>
+    <string name="day_in_h">in %1$d h</string>
+    <string name="day_in_h_min">in %1$d h %2$d min</string>
+    <string name="day_battery_until">Lasts until about %1$s</string>
+    <string name="day_empty">Nothing is waiting for you in the next 24 hours.</string>
+    <string name="day_empty_alarm">No alarm set until tomorrow.</string>
+    <string name="day_sample_1">Meeting</string>
+    <string name="day_sample_2">Training</string>
+    <string name="day_sample_3">Call home</string>
+    <plurals name="day_more">
+        <item quantity="one">and %d more event</item>
+        <item quantity="other">and %d more events</item>
+    </plurals>
+    <plurals name="day_notifs">
+        <item quantity="one">%d notification waiting</item>
+        <item quantity="other">%d notifications waiting</item>
+    </plurals>
     <string name="group_awake_sum">Keep the screen on for as long as you need</string>
     <string name="group_pin_sum">Text, link or photo pinned to the island</string>
     <string name="group_gestures_sum">What a tap, double tap, long press and swipe on the empty island do</string>

@@ -45,10 +45,11 @@ public class IslandView extends ViewGroup {
 
     public enum Mode {
         HIDDEN, IDLE, CALIBRATE, MEDIA_COMPACT, CALL_COMPACT, LIVE_COMPACT, CHARGING, STATUS, VOLUME,
-        MEDIA_EXPANDED, LIVE_EXPANDED, NOTIFICATION, CALL_INCOMING;
+        MEDIA_EXPANDED, LIVE_EXPANDED, NOTIFICATION, CALL_INCOMING, DAY;
 
         boolean isExpanded() {
-            return this == MEDIA_EXPANDED || this == LIVE_EXPANDED || this == NOTIFICATION || this == CALL_INCOMING;
+            return this == MEDIA_EXPANDED || this == LIVE_EXPANDED || this == NOTIFICATION || this == CALL_INCOMING
+                    || this == DAY;
         }
 
         boolean isTouchable() {
@@ -81,6 +82,11 @@ public class IslandView extends ViewGroup {
         void onOutsideTouch(Mode mode);
 
         void onUserInteraction(Mode mode);
+
+        /** Přehled dne: klepnutí na událost nebo budík (null = „a další“, otevřít kalendář) a na čekající oznámení. */
+        void onDayItem(DayInfo.Item item);
+
+        void onDayNotifications();
 
         void onMediaCommand(int command);
 
@@ -206,6 +212,11 @@ public class IslandView extends ViewGroup {
     private android.graphics.Bitmap blurSource;
     private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final android.graphics.Matrix bgMatrix = new android.graphics.Matrix();
+    private final View day, dHeader;
+    private final TextView dDate, dLevel, dTime, dNote, dNotifText;
+    private final BatteryView dBattery;
+    private final DayLineView dLine;
+    private final LinearLayout dRows, dNotifs, dNotifIcons;
     private final View nHeader;
     private final ImageView nHeaderIcon, nIcon;
     private final TextView nHeaderLeft, nHeaderRight, nTitle, nText;
@@ -256,6 +267,19 @@ public class IslandView extends ViewGroup {
         liveExpanded = add(inf, R.layout.island_live_expanded, Mode.LIVE_EXPANDED);
         status = add(inf, R.layout.island_status, Mode.STATUS);
         volume = add(inf, R.layout.island_volume, Mode.VOLUME);
+        day = add(inf, R.layout.island_day, Mode.DAY);
+        dHeader = day.findViewById(R.id.header);
+        dDate = day.findViewById(R.id.date);
+        dLevel = day.findViewById(R.id.level);
+        dBattery = day.findViewById(R.id.battery);
+        dTime = day.findViewById(R.id.time);
+        dNote = day.findViewById(R.id.note);
+        dLine = day.findViewById(R.id.line);
+        dRows = day.findViewById(R.id.rows);
+        dNotifs = day.findViewById(R.id.notifs);
+        dNotifIcons = day.findViewById(R.id.notif_icons);
+        dNotifText = day.findViewById(R.id.notif_text);
+        dNotifs.setOnClickListener(v -> host.onDayNotifications());
 
         calArt = calibrate.findViewById(R.id.art);
         calEq = calibrate.findViewById(R.id.eq);
@@ -524,7 +548,7 @@ public class IslandView extends ViewGroup {
 
         // Horní pás rozbalených stavů je ve výšce kamery; texty se jí musí vyhnout.
         int side = expandedW / 2 - bh / 2 - dp(20) - dp(8);
-        for (View header : new View[]{meHeader, nHeader, ciHeader, leHeader}) {
+        for (View header : new View[]{meHeader, nHeader, ciHeader, leHeader, dHeader}) {
             Ui.size(header, ViewGroup.LayoutParams.MATCH_PARENT, bh);
         }
         int leftMax = Math.max(dp(40), side - dp(22));
@@ -536,6 +560,7 @@ public class IslandView extends ViewGroup {
             sp.headerRight.setMaxWidth(Math.max(dp(40), side));
         }
         nHeaderLeft.setMaxWidth(leftMax);
+        dDate.setMaxWidth(Math.max(dp(40), side));
         leHeaderLeft.setMaxWidth(leftMax);
         leHeaderRight.setMaxWidth(Math.max(dp(40), side));
         ciHeaderLeft.setMaxWidth(leftMax);
@@ -612,7 +637,8 @@ public class IslandView extends ViewGroup {
             case MEDIA_EXPANDED:
             case LIVE_EXPANDED:
             case NOTIFICATION:
-            case CALL_INCOMING: {
+            case CALL_INCOMING:
+            case DAY: {
                 View v = content.get(m);
                 v.measure(MeasureSpec.makeMeasureSpec(expandedW, MeasureSpec.EXACTLY),
                         MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
@@ -1995,6 +2021,101 @@ public class IslandView extends ViewGroup {
             container.addView(chip, lp);
         }
         container.setVisibility(n.actions.isEmpty() ? GONE : VISIBLE);
+    }
+
+    // ------------------------------------------------------------------ přehled dne
+
+    /** @param opening puntíky na ose naskáčou (ne při obnovení po minutě) */
+    void bindDay(DayInfo d, boolean opening) {
+        dDate.setText(d.date);
+        dLevel.setText(getContext().getString(R.string.battery_level, d.battery));
+        dBattery.setFillColor(d.battery <= 15 && !d.charging ? getContext().getColor(R.color.island_red)
+                : Palette.get(getContext(), R.color.island_green));
+        dBattery.setLevel(d.battery);
+        dTime.setText(d.time);
+        dNote.setText(d.batteryNote);
+        dLine.bind(d);
+        if (opening) dLine.play();
+
+        dRows.removeAllViews();
+        for (DayInfo.Item i : d.rows) dRows.addView(dayRow(i, d.now));
+        if (d.rows.isEmpty() || d.more > 0) {
+            TextView t = dayText(13, 0x99FFFFFF, "google-sans-text");
+            t.setGravity(Gravity.CENTER_VERTICAL);
+            t.setText(d.more > 0 ? getResources().getQuantityString(R.plurals.day_more, d.more, d.more)
+                    : getContext().getString(d.calendar ? R.string.day_empty : R.string.day_empty_alarm));
+            if (d.more > 0) {
+                t.setPadding(dp(18), 0, 0, 0);
+                t.setOnClickListener(v -> host.onDayItem(null));
+            }
+            dRows.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(32)));
+        }
+
+        dNotifs.setVisibility(d.notifCount > 0 ? VISIBLE : GONE);
+        dNotifIcons.removeAllViews();
+        for (Drawable icon : d.notifIcons) {
+            ImageView v = new ImageView(getContext());
+            v.setImageDrawable(icon);
+            Ui.circle(v);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(22), dp(22));
+            if (dNotifIcons.getChildCount() > 0) lp.setMarginStart(dp(4));
+            dNotifIcons.addView(v, lp);
+        }
+        dNotifText.setText(getResources().getQuantityString(R.plurals.day_notifs, d.notifCount, d.notifCount));
+        if (font != FONT_DEFAULT) applyFont(dRows);
+        if (textScale != 1f) scaleText(dRows);
+        sizes.remove(Mode.DAY);
+        if (mode == Mode.DAY) refreshSize();
+    }
+
+    /** Puntík v barvě z osy, čas, název a za jak dlouho. */
+    private View dayRow(DayInfo.Item i, long now) {
+        LinearLayout row = new LinearLayout(getContext());
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
+        dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        if (i.alarm) dot.setStroke(dp(2), i.color);
+        else dot.setColor(i.color);
+        View mark = new View(getContext());
+        mark.setBackground(dot);
+        row.addView(mark, new LinearLayout.LayoutParams(dp(9), dp(9)));
+
+        TextView time = dayText(14, 0xB3FFFFFF, "google-sans-text");
+        time.setFontFeatureSettings("tnum");
+        time.setMinWidth(dp(44));
+        time.setText(android.text.format.DateFormat.getTimeFormat(getContext()).format(new java.util.Date(i.begin)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMarginStart(dp(9));
+        row.addView(time, lp);
+
+        TextView title = dayText(15, Color.WHITE, "google-sans-medium");
+        title.setText(i.title);
+        lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lp.setMarginStart(dp(8));
+        row.addView(title, lp);
+
+        TextView when = dayText(13, i.begin <= now ? Palette.get(getContext(), R.color.island_green) : 0x99FFFFFF,
+                "google-sans-text");
+        when.setFontFeatureSettings("tnum");
+        when.setText(i.when(getContext(), now));
+        lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMarginStart(dp(10));
+        row.addView(when, lp);
+
+        row.setOnClickListener(v -> host.onDayItem(i));
+        row.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(36)));
+        return row;
+    }
+
+    private TextView dayText(int sp, int color, String family) {
+        TextView t = new TextView(getContext());
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        t.setTypeface(android.graphics.Typeface.create(family, android.graphics.Typeface.NORMAL));
+        t.setSingleLine(true);
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        return t;
     }
 
     public void bindIncomingCall(NotifInfo c) {

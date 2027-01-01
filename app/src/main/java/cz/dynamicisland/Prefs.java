@@ -35,6 +35,8 @@ final class Prefs {
     static final String NOTIF_PICTURES = "notif_pictures";
     /** Oznámení odhozené v ostrůvku do strany smazat i z lišty (s možností vrátit). */
     static final String NOTIF_SWIPE_DELETE = "notif_swipe_delete";
+    /** Přehled dne: události z kalendáře (když je povolený) a čekající oznámení. */
+    static final String DAY_EVENTS = "day_events", DAY_NOTIFS = "day_notifs";
     /** Co hraje kolem tebe: skladba, kterou Pixel sám rozpoznal (Co právě hraje). */
     static final String AMBIENT_MUSIC = "ambient_music";
     /** Vzhled ostrůvku: indexy voleb (výchozí 1 = Výchozí, u průhlednosti 0 = Plné). */
@@ -235,7 +237,7 @@ final class Prefs {
     boolean enabled, media, notifications, calls, charging, live, system, hideFullscreen, hideInApp, alwaysShow, haptics;
     boolean hapticTouch, hapticCharging, hapticEvents;
     int hapticStrength, notifLines, islandColors;
-    boolean notifPictures, notifSwipeDelete, ambientMusic, artGlow, twoActivities, mediaFirst, twoSplit;
+    boolean notifPictures, notifSwipeDelete, dayEvents, dayNotifs, ambientMusic, artGlow, twoActivities, mediaFirst, twoSplit;
     float lookCorners, lookSpeed, lookOpacity, lookText, lookOpacityNight;
     int islandFont, lookEdge, lookMotion, lookBg, lookBgNight, nightFrom, nightTo;
     boolean lookNight, lookPress;
@@ -396,6 +398,8 @@ final class Prefs {
         p.hapticStrength = s.getInt(HAPTIC_STRENGTH, 1);
         p.notifPictures = b(s, NOTIF_PICTURES);
         p.notifSwipeDelete = b(s, NOTIF_SWIPE_DELETE);
+        p.dayEvents = b(s, DAY_EVENTS);
+        p.dayNotifs = b(s, DAY_NOTIFS);
         p.ambientMusic = b(s, AMBIENT_MUSIC);
         p.artGlow = b(s, ART_GLOW);
         p.twoActivities = b(s, TWO_ACTIVITIES);

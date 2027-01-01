@@ -41,6 +41,7 @@ Texty jsou v `app/src/main/res/values/strings.xml` (angličtina, výchozí) a `v
 | **Co hraje kolem tebe** | skladba, kterou Pixel sám rozpoznal z okolí (funkce Co právě hraje); zapíná se v *Funkce* | klepnutí = historie rozpoznaných skladeb, tah nahoru = zavřít |
 | **Přehled po odemknutí** | „3 nová oznámení“, od koho, nejbližší schůzka a baterie; volitelně předtím otevírající se zámek | klepnutí = lišta oznámení, tah nahoru = zavřít |
 | **Nezhasínat displej** | ☕ s odpočtem; zapíná se dlaždicí v rychlém nastavení (5 min → 15 min → 30 min → 1 h → bez omezení) | klepnutí = vypnout |
+| **Přehled dne** | podržením prázdného ostrůvku: velký čas, baterie s odhadem výdrže, osa příštích hodin s puntíky (událost z kalendáře protažená podle délky, budík jako kroužek, půlnoc se jménem dne), tři nejbližší věci a kolik oznámení čeká | klepnutí na událost, budík nebo oznámení = otevřít, tah nahoru nebo klepnutí vedle = zavřít; *Funkce* → Přehled dne, ve výchozím stavu vypnutý |
 | **Prázdný ostrůvek** | nic (je neviditelný kolem kamery) | vlastní gesta: klepnutí, dvojité klepnutí, podržení a přejetí dolů, doleva a doprava; akce na výběr (lišta oznámení, rychlé nastavení, svítilna, hudba, snímek obrazovky, zamknout, nezhasínat, přepínání aplikací, fotoaparát, libovolná aplikace) – *Funkce* → Gesta na ostrůvku |
 
 Ostrůvek se sám schová v režimu celé obrazovky (videa, hry), na šířku, při vypnutém displeji

@@ -19,12 +19,12 @@ final class Gestures {
 
     static final String NONE = "none", NOTIFICATIONS = "notifications", QUICK = "quick_settings", TORCH = "torch",
             PLAY = "play_pause", NEXT = "next", PREV = "previous", SCREENSHOT = "screenshot", LOCK = "lock",
-            AWAKE = "keep_awake", RECENTS = "recents", CAMERA = "camera", APP = "app";
+            AWAKE = "keep_awake", RECENTS = "recents", CAMERA = "camera", DAY = "day", APP = "app";
     /** Předpona uložené hodnoty „otevřít aplikaci“: app:balíček. */
     static final String APP_PREFIX = "app:";
-    static final String[] ACTIONS = {NONE, NOTIFICATIONS, QUICK, TORCH, PLAY, NEXT, PREV, SCREENSHOT, LOCK, AWAKE,
+    static final String[] ACTIONS = {NONE, DAY, NOTIFICATIONS, QUICK, TORCH, PLAY, NEXT, PREV, SCREENSHOT, LOCK, AWAKE,
             RECENTS, CAMERA, APP};
-    static final int[] ACTION_NAMES = {R.string.ga_none, R.string.ga_notifications, R.string.ga_quick,
+    static final int[] ACTION_NAMES = {R.string.ga_none, R.string.ga_day, R.string.ga_notifications, R.string.ga_quick,
             R.string.ga_torch, R.string.ga_play, R.string.ga_next, R.string.ga_prev, R.string.ga_screenshot,
             R.string.ga_lock, R.string.ga_awake, R.string.ga_recents, R.string.ga_camera, R.string.ga_app};
 
@@ -43,6 +43,12 @@ final class Gestures {
         for (String k : KEYS) {
             if (!get(sp, k).equals(def(k))) return true;
         }
+        return false;
+    }
+
+    /** Má některé gesto otevřít Přehled dne? */
+    static boolean opensDay(SharedPreferences sp) {
+        for (String k : KEYS) if (DAY.equals(get(sp, k))) return true;
         return false;
     }
 

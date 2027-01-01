@@ -2,6 +2,11 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.42.0 — 1. 1. 2027
+- Nový Přehled dne: podrž prst na prázdném ostrůvku a otevře se tvůj den jako čára s puntíky. Každý puntík je událost (delší událost, delší puntík), kroužek je budík a půlnoc má jméno dalšího dne. → Funkce
+- Pod čárou jsou tři nejbližší věci a za jak dlouho začnou, nahoře velký čas, baterie a odhad, do kdy vydrží. Dole vidíš, kolik oznámení čeká a z jakých aplikací. Na všechno jde klepnout.
+- Zapneš ho ve Funkcích → Přehled dne, kde si vybereš, co má ukazovat, a hned ho vyzkoušíš. Jde nastavit i na jiné gesto než podržení. Na zamčeném telefonu se neotevře.
+
 ## 1.41.0 — 1. 1. 2027
 - Nová volba „Přejetím do strany smazat i z lišty“: oznámení, které v ostrůvku odhodíš do strany, zmizí i z lišty oznámení. Je vypnutá, zapneš ji ve Funkcích. → Funkce
 - Kdyby ses spletl, ostrůvek ještě 4 vteřiny ukazuje Vrátit zpět. Z lišty se oznámení smaže až potom, takže o nic nepřijdeš. Když jich odhodíš víc za sebou, vrátíš je klepnutím všechna.

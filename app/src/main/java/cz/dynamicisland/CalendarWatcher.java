@@ -59,6 +59,12 @@ final class CalendarWatcher {
             Instances.DESCRIPTION, Instances.DISPLAY_COLOR,
     };
 
+    /** Události k zobrazení: ze zapnutých kalendářů, ne celodenní, zrušené ani odmítnuté. */
+    static final String SHOWN_EVENTS = Instances.ALL_DAY + "=0 AND " + Instances.VISIBLE + "=1 AND "
+            + "(" + Instances.STATUS + " IS NULL OR " + Instances.STATUS + "!=" + Instances.STATUS_CANCELED + ") AND "
+            + "(" + Instances.SELF_ATTENDEE_STATUS + " IS NULL OR "
+            + Instances.SELF_ATTENDEE_STATUS + "!=" + CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED + ")";
+
     private final Context ctx;
     private final Handler handler;
     private final Listener listener;
@@ -146,11 +152,8 @@ final class CalendarWatcher {
         Uri.Builder b = Instances.CONTENT_URI.buildUpon();
         ContentUris.appendId(b, now - AFTER_START_MS);
         ContentUris.appendId(b, now + LOOKAHEAD_MS);
-        String sel = Instances.ALL_DAY + "=0 AND " + Instances.VISIBLE + "=1 AND "
-                + "(" + Instances.STATUS + " IS NULL OR " + Instances.STATUS + "!=" + Instances.STATUS_CANCELED + ") AND "
-                + "(" + Instances.SELF_ATTENDEE_STATUS + " IS NULL OR "
-                + Instances.SELF_ATTENDEE_STATUS + "!=" + CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED + ")";
-        try (Cursor c = ctx.getContentResolver().query(b.build(), PROJECTION, sel, null, Instances.BEGIN + " ASC")) {
+        try (Cursor c = ctx.getContentResolver().query(b.build(), PROJECTION, SHOWN_EVENTS, null,
+                Instances.BEGIN + " ASC")) {
             int found = 0;
             if (c != null) {
                 while (c.moveToNext()) {
@@ -195,10 +198,7 @@ final class CalendarWatcher {
         Uri.Builder b = Instances.CONTENT_URI.buildUpon();
         ContentUris.appendId(b, now);
         ContentUris.appendId(b, now + withinMs);
-        String sel = Instances.ALL_DAY + "=0 AND " + Instances.VISIBLE + "=1 AND " + Instances.BEGIN + ">" + now + " AND "
-                + "(" + Instances.STATUS + " IS NULL OR " + Instances.STATUS + "!=" + Instances.STATUS_CANCELED + ") AND "
-                + "(" + Instances.SELF_ATTENDEE_STATUS + " IS NULL OR "
-                + Instances.SELF_ATTENDEE_STATUS + "!=" + CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED + ")";
+        String sel = SHOWN_EVENTS + " AND " + Instances.BEGIN + ">" + now;
         try (Cursor c = ctx.getContentResolver().query(b.build(), PROJECTION, sel, null, Instances.BEGIN + " ASC")) {
             if (c == null || !c.moveToFirst()) return null;
             Next n = new Next();

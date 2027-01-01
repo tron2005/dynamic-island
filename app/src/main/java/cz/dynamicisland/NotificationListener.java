@@ -288,6 +288,39 @@ public class NotificationListener extends NotificationListenerService {
     }
 
     /**
+     * Kolik oznámení čeká v liště (bez trvalých, tichých na pozadí a souhrnů skupin) a ikony jejich aplikací
+     * od nejnovější, nejvýš pět.
+     */
+    static int waiting(Context c, java.util.List<android.graphics.drawable.Drawable> icons) {
+        NotificationListener l = instance;
+        if (l == null) return 0;
+        int count = 0;
+        try {
+            StatusBarNotification[] active = l.getActiveNotifications();
+            if (active == null) return 0;
+            java.util.Arrays.sort(active, (a, b) -> Long.compare(b.getPostTime(), a.getPostTime()));
+            RankingMap ranking = l.getCurrentRanking();
+            Ranking r = new Ranking();
+            java.util.Set<String> apps = new java.util.HashSet<>();
+            for (StatusBarNotification sbn : active) {
+                if (!sbn.isClearable() || c.getPackageName().equals(sbn.getPackageName())) continue;
+                if ((sbn.getNotification().flags & Notification.FLAG_GROUP_SUMMARY) != 0) continue;
+                if (ranking != null && ranking.getRanking(sbn.getKey(), r)
+                        && (r.getImportance() <= android.app.NotificationManager.IMPORTANCE_MIN || r.isSuspended())) continue;
+                count++;
+                if (apps.size() >= 5 || !apps.add(sbn.getPackageName())) continue;
+                try {
+                    icons.add(c.getPackageManager().getApplicationIcon(sbn.getPackageName()));
+                } catch (android.content.pm.PackageManager.NameNotFoundException ignored) {
+                }
+            }
+        } catch (RuntimeException e) {
+            android.util.Log.w("DynamicIsland", "Oznámení nejde spočítat", e);
+        }
+        return count;
+    }
+
+    /**
      * Smaže oznámení z lišty. Nechá ta, ve kterých mezitím přibylo něco nového (další zpráva v chatu).
      * S posledním oznámením skupiny zmizí i její souhrn, jinak by po chatu v liště zbyl prázdný řádek.
      */

@@ -2,6 +2,11 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.42.0 — 1 Jan 2027
+- New Day overview: hold your finger on the empty island and your day opens as a line with dots. Each dot is an event (a longer event is a longer dot), a ring is your alarm, and midnight carries the name of the next day. → Features
+- Below the line are the three nearest things and how soon they start; at the top the time, the battery and an estimate of how long it lasts. At the bottom you see how many notifications are waiting and from which apps. Everything can be tapped.
+- Turn it on in Features → Day overview, where you choose what it shows and try it right away. You can also put it on a different gesture. It never opens on a locked phone.
+
 ## 1.41.0 — 1 Jan 2027
 - New option “Swipe sideways to delete from the shade too”: a notification you throw sideways in the island also disappears from the notification shade. It is off; turn it on in Features. → Features
 - In case of a slip, the island offers Undo for 4 seconds. The notification is only deleted from the shade after that, so nothing gets lost. If you threw away several in a row, one tap brings them all back.

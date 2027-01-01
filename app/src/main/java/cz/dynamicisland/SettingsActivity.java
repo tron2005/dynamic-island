@@ -45,11 +45,12 @@ public class SettingsActivity extends Activity {
     static final String EXTRA_SHOW_ICON = "cz.dynamicisland.SHOW_ICON";
     private static final int REQ_BLUETOOTH = 1;
     private static final int REQ_MIC = 3;
-    private static final int REQ_CALENDAR = 2;
+    private static final int REQ_CALENDAR = 2, REQ_DAY_CALENDAR = 4;
     /** Volba „Ukázat předem“ je vidět jen se zapnutým kalendářem. */
     private View calendarLead;
     private final SharedPreferences.OnSharedPreferenceChangeListener prefListener = (p, key) -> {
         if (Prefs.CALENDAR.equals(key)) refreshCalendarLead();
+        if (Prefs.DAY_EVENTS.equals(key) || java.util.Arrays.asList(Gestures.KEYS).contains(key)) refreshDay();
         if (Pin.isPinKey(key)) refreshPin();
         if (Prefs.VOLUME.equals(key) && p.getBoolean(key, false)) withService(IslandService::testVolume);
         if (Prefs.ART_LOGO.equals(key) || Prefs.MEDIA_ACTIONS.equals(key)) {
@@ -264,6 +265,7 @@ public class SettingsActivity extends Activity {
 
         setupAwake();
         setupGestures();
+        setupDay();
         setupPlayer();
         setupShizuku();
         setupHiLight();
@@ -503,12 +505,15 @@ public class SettingsActivity extends Activity {
             onMicResult(results);
             return;
         }
-        boolean calendar = requestCode == REQ_CALENDAR;
+        if (requestCode == REQ_DAY_CALENDAR) refreshDay();
+        boolean calendar = requestCode == REQ_CALENDAR || requestCode == REQ_DAY_CALENDAR;
         if (requestCode != REQ_BLUETOOTH && !calendar) return;
         String permission = calendar ? Manifest.permission.READ_CALENDAR : Manifest.permission.BLUETOOTH_CONNECT;
         boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
         if (granted) {
-            sp.edit().putBoolean(calendar ? Prefs.CALENDAR : Prefs.BLUETOOTH, true).apply();
+            if (requestCode != REQ_DAY_CALENDAR) {
+                sp.edit().putBoolean(calendar ? Prefs.CALENDAR : Prefs.BLUETOOTH, true).apply();
+            }
             for (Runnable r : switchRefreshers) r.run();
         } else if (shouldShowRequestPermissionRationale(permission)) {
             Toast.makeText(this, calendar ? R.string.cal_denied : R.string.bt_denied, Toast.LENGTH_LONG).show();
@@ -1080,11 +1085,82 @@ public class SettingsActivity extends Activity {
             sub[0] = Rows.addNav(this, card, Gestures.TITLES[i], v -> chooseGesture(key, sub[0]));
             sub[0].setText(Gestures.label(this, Gestures.get(sp, key)));
             sub[0].setVisibility(View.VISIBLE);
+            switchRefreshers.add(() -> sub[0].setText(Gestures.label(this, Gestures.get(sp, key))));
         }
         TextView note = new TextView(this, null, 0, R.style.RowSubtitle);
         note.setText(R.string.gestures_note);
         note.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 12));
         card.addView(note);
+    }
+
+    // ------------------------------------------------------------------ přehled dne
+
+    private View dayBody, dayAllow;
+    private android.widget.Switch dayToggle;
+
+    /** Přehled dne: vypínač (je to gesto Podržení), co v něm má být, a Vyzkoušet. */
+    private void setupDay() {
+        ViewGroup card = findViewById(R.id.card_day);
+        Rows.addToggle(this, card, R.string.day_on, R.string.day_on_sub, Gestures.opensDay(sp), this::setDay);
+        dayToggle = card.getChildAt(card.getChildCount() - 1).findViewById(R.id.toggle);
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        card.addView(body);
+        dayBody = body;
+        switchRefreshers.add(Rows.addSwitch(this, sp, body, Prefs.DAY_EVENTS, R.string.day_events,
+                R.string.day_events_sub));
+        Button allow = new Button(this, null, 0, R.style.TonalButton);
+        allow.setText(R.string.day_allow_calendar);
+        allow.setOnClickListener(v -> requestPermissions(new String[]{Manifest.permission.READ_CALENDAR},
+                REQ_DAY_CALENDAR));
+        body.addView(allow, buttonParams(4, 8));
+        dayAllow = allow;
+        switchRefreshers.add(Rows.addSwitch(this, sp, body, Prefs.DAY_NOTIFS, R.string.day_notifs_opt,
+                R.string.day_notifs_opt_sub));
+        Button test = new Button(this, null, 0, R.style.TonalButton);
+        test.setText(R.string.edge_test);
+        test.setOnClickListener(v -> withService(IslandService::testDay));
+        body.addView(test, buttonParams(12, 0));
+        TextView note = new TextView(this, null, 0, R.style.RowSubtitle);
+        note.setText(R.string.day_note);
+        note.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 12));
+        body.addView(note);
+        switchRefreshers.add(this::refreshDay);
+        refreshDay();
+    }
+
+    private LinearLayout.LayoutParams buttonParams(int top, int bottom) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Ui.dp(this, top);
+        lp.bottomMargin = Ui.dp(this, bottom);
+        return lp;
+    }
+
+    /** Zapnout = Podržení otevře přehled (když tam byla jiná akce, říct to); vypnout = uvolnit gesta, která ho otvírají. */
+    private void setDay(boolean on) {
+        SharedPreferences.Editor e = sp.edit();
+        if (on) {
+            String before = Gestures.get(sp, Gestures.LONG);
+            e.putString(Gestures.LONG, Gestures.DAY);
+            Toast.makeText(this, Gestures.NONE.equals(before) ? getString(R.string.day_try)
+                    : getString(R.string.day_replaced, Gestures.label(this, before)), Toast.LENGTH_LONG).show();
+        } else {
+            for (String k : Gestures.KEYS) {
+                if (Gestures.DAY.equals(Gestures.get(sp, k))) e.putString(k, Gestures.NONE);
+            }
+        }
+        e.apply();
+        for (Runnable r : switchRefreshers) r.run();
+    }
+
+    private void refreshDay() {
+        if (dayBody == null) return;
+        boolean on = Gestures.opensDay(sp);
+        dayToggle.setChecked(on);
+        dayBody.setVisibility(on ? View.VISIBLE : View.GONE);
+        dayAllow.setVisibility(sp.getBoolean(Prefs.DAY_EVENTS, true) && !Permissions.calendar(this)
+                ? View.VISIBLE : View.GONE);
     }
 
     /** Výběr akce pro jedno gesto; „Otevřít aplikaci…“ pokračuje výběrem aplikace. */

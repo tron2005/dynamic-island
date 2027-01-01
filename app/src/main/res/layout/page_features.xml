@@ -54,6 +54,20 @@
             android:id="@+id/card_system"
             style="@style/Card" />
 
+        <!-- Přehled dne; řádky doplní SettingsActivity.setupDay(). -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/ga_day">
+
+            <tag
+                android:id="@id/group_summary"
+                android:value="@string/group_day_sum" />
+        </TextView>
+
+        <LinearLayout
+            android:id="@+id/card_day"
+            style="@style/Card" />
+
         <!-- Volby jednotlivých aplikací: jeden řádek s podstránkou, nadpis by jen opakoval jeho název. -->
         <LinearLayout
             android:id="@+id/card_apps"

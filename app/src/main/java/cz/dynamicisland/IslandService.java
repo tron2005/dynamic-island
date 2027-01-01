@@ -201,8 +201,14 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private final Runnable collapseTimeout = () -> {
         mediaExpanded = false;
         liveExpanded = false;
+        dayShown = false;
         updateState();
     };
+    /** Přehled dne je otevřený. */
+    private boolean dayShown;
+    private boolean daySample;
+    private static final long DAY_MIN_MS = 10_000;
+    private final Runnable dayTick = this::refreshDay;
     private final Runnable statusTimeout = this::dismissStatus;
     private boolean volumeShowing;
     private final Runnable volumeTimeout = () -> {
@@ -251,6 +257,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                     charging = false;
                     mediaExpanded = false;
                     liveExpanded = false;
+                    dayShown = false;
                     stopDemo();
                     // Zhasnutí tlačítkem je jasný povel „už nepotřebuju svítit“.
                     stopKeepAwake();
@@ -986,6 +993,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (popup != null) return Mode.NOTIFICATION;
         if (statusShowing) return Mode.STATUS;
         if (charging) return Mode.CHARGING;
+        if (dayShown && !isKeyguardLocked()) return Mode.DAY;      // události a oznámení na zámek nepatří
         if (liveExpanded && lv != null && !briefWhenLocked(lv)) return Mode.LIVE_EXPANDED;
         MediaInfo mi = currentMedia();
         if (mediaExpanded && mediaVisible(mi)) return Mode.MEDIA_EXPANDED;
@@ -1279,6 +1287,19 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 handler.postDelayed(() -> onLiveEnded(n.key), 20_000);
             });
             pw.println("živá aktivita: na 20 s");
+            return;
+        }
+        // Zkouška Přehledu dne bez klepání: … IslandService day (skutečný), day-sample (ukázkový), day-close
+        if (args != null && args.length > 0 && args[0].startsWith("day")) {
+            String what = args[0];
+            handler.post(() -> {
+                if ("day-close".equals(what)) collapseDay();
+                else showDay("day-sample".equals(what));
+            });
+            DayInfo d = DayInfo.load(this, prefs, false);
+            pw.println("přehled dne: " + what + ", věcí na ose=" + d.items.size() + " vypsaných=" + d.rows.size()
+                    + " osa=" + d.spanHours + " h kalendář=" + d.calendar + " oznámení=" + d.notifCount
+                    + " ikon=" + d.notifIcons.size() + " odhad baterie=" + (d.batteryNote.length() > 0));
             return;
         }
         // Zkouška spořiče: … IslandService standby (otevřít), standby-test (otevřít jako zkoušku, nezavře se
@@ -2591,6 +2612,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 }
                 dismissPopup();
                 break;
+            case DAY:
+                collapseDay();
+                break;
             case CHARGING:
                 charging = false;
                 handler.removeCallbacks(chargingTimeout);
@@ -2709,6 +2733,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             case LIVE_EXPANDED:
                 if (up) collapseLive();
                 break;
+            case DAY:
+                if (up) collapseDay();
+                break;
             case STATUS:
                 if (up) dismissStatus();
                 break;
@@ -2762,6 +2789,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             return;
         }
         switch (action) {
+            case Gestures.DAY:
+                showDay(false);
+                break;
             case Gestures.NOTIFICATIONS:
                 performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
                 break;
@@ -2799,6 +2829,71 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             default:
                 break;
         }
+    }
+
+    // ------------------------------------------------------------------ přehled dne
+
+    /** Otevře Přehled dne. @param sample ukázkové události, ať je v nastavení co vidět */
+    void showDay(boolean sample) {
+        if (island == null || !prefs.enabled || !screenOn || isKeyguardLocked()) return;
+        daySample = sample;
+        dayShown = true;
+        island.bindDay(DayInfo.load(this, prefs, sample), true);
+        scheduleDayCollapse();
+        scheduleDayTick();
+        updateState();
+    }
+
+    /** Tlačítko Vyzkoušet: skutečný den, a když na něm nic není, ukázkový. */
+    void testDay() {
+        showDay(DayInfo.load(this, prefs, false).items.isEmpty());
+    }
+
+    /** Je víc ke čtení než u přehrávače, proto zůstane otevřený nejméně 10 vteřin. */
+    private void scheduleDayCollapse() {
+        handler.removeCallbacks(collapseTimeout);
+        if (prefs.expandedSeconds >= Prefs.EXPANDED_NEVER) return;
+        handler.postDelayed(collapseTimeout, Math.max(DAY_MIN_MS, prefs.expandedSeconds * 1000L));
+    }
+
+    /** S každou novou minutou se posune čas, osa i „za 50 min“. */
+    private void scheduleDayTick() {
+        handler.removeCallbacks(dayTick);
+        handler.postDelayed(dayTick, 60_000 - System.currentTimeMillis() % 60_000 + 50);
+    }
+
+    private void refreshDay() {
+        if (!dayShown || island == null) return;
+        island.bindDay(DayInfo.load(this, prefs, daySample), false);
+        scheduleDayTick();
+    }
+
+    private void collapseDay() {
+        handler.removeCallbacks(collapseTimeout);
+        handler.removeCallbacks(dayTick);
+        dayShown = false;
+        updateState();
+    }
+
+    @Override
+    public void onDayItem(DayInfo.Item item) {
+        haptic(HapticFeedbackConstants.CONTEXT_CLICK);
+        collapseDay();
+        if (item == null) {
+            startFromIsland(new Intent(Intent.ACTION_VIEW, android.provider.CalendarContract.CONTENT_URI.buildUpon()
+                    .appendPath("time").appendPath(String.valueOf(System.currentTimeMillis())).build()));
+        } else if (item.pending != null) {
+            sendPending(item.pending);
+        } else if (item.view != null) {          // ukázková událost nikam nevede
+            startFromIsland(item.view);
+        }
+    }
+
+    @Override
+    public void onDayNotifications() {
+        haptic(HapticFeedbackConstants.CONTEXT_CLICK);
+        collapseDay();
+        performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
     }
 
     private void startFromIsland(Intent i) {
@@ -2845,11 +2940,13 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     public void onOutsideTouch(Mode mode) {
         if (mode == Mode.MEDIA_EXPANDED) collapseMedia();
         if (mode == Mode.LIVE_EXPANDED) collapseLive();
+        if (mode == Mode.DAY) collapseDay();
     }
 
     @Override
     public void onUserInteraction(Mode mode) {
         if (mode == Mode.MEDIA_EXPANDED || mode == Mode.LIVE_EXPANDED) scheduleCollapse();
+        if (mode == Mode.DAY) scheduleDayCollapse();
         if (mode == Mode.NOTIFICATION && handler.hasCallbacks(popupTimeout)) {
             handler.removeCallbacks(popupTimeout);
             handler.postDelayed(popupTimeout, prefs.notifSeconds * 1000L);
@@ -3293,6 +3390,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             case LIVE_EXPANDED: return getString(R.string.mode_live_expanded);
             case STATUS: return getString(R.string.mode_status);
             case VOLUME: return getString(R.string.mode_volume);
+            case DAY: return getString(R.string.ga_day);
             case CALIBRATE: return getString(R.string.mode_calibrate);
             default: return getString(R.string.mode_hidden);
         }
