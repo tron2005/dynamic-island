@@ -117,6 +117,8 @@
     <string name="bt_low">Slabá %1$d %%</string>
     <string name="test_bluetooth">Sluchátka</string>
     <string name="alarm_ringing">Zvoní</string>
+    <string name="opt_calls_still">Příchozí hovor ostrůvek ukáže i po vypnutí. Máš zapnuté Bez dvojitých oznámení, takže by se jinde neobjevil a telefon by jen zvonil.</string>
+    <string name="opt_alarms_still">Zvonící budík ostrůvek ukáže i po vypnutí. Máš zapnuté Bez dvojitých oznámení, takže by se jinde neobjevil a telefon by jen zvonil.</string>
     <string name="opt_alarms">Budík a minutka</string>
     <string name="opt_alarms_sub">Když zvoní budík nebo doběhne minutka, ostrůvek se rozbalí s tlačítky Odložit a Vypnout.</string>
     <string name="opt_calendar">Události z kalendáře</string>
@@ -884,7 +886,7 @@ Klepnutím ostrůvek rozbalíš, podržením otevřeš aplikaci a přejetím nah
     <string name="day_on">Ukázat podržením ostrůvku</string>
     <string name="day_on_sub">Podrž prst na prázdném ostrůvku kolem kamery a otevře se tvůj den jako čára s puntíky: každý puntík je událost nebo budík.</string>
     <string name="day_events">Události z kalendáře</string>
-    <string name="day_events_sub">Delší událost je delší puntík. Klepnutím na ni ji otevřeš.</string>
+    <string name="day_events_sub">Delší událost je delší puntík. Celodenní, třeba narozeniny, svátek nebo dovolená, jsou nahoře pod časem, i ty zítřejší. Klepnutím událost otevřeš.</string>
     <string name="day_allow_calendar">Povolit kalendář</string>
     <string name="day_notifs_opt">Čekající oznámení</string>
     <string name="day_notifs_opt_sub">Kolik jich je a z jakých aplikací. Klepnutím stáhneš lištu.</string>
@@ -898,6 +900,10 @@ Klepnutím ostrůvek rozbalíš, podržením otevřeš aplikaci a přejetím nah
     <string name="day_battery_until">Vydrží asi do %1$s</string>
     <string name="day_empty">V příštích 24 hodinách tě nic nečeká.</string>
     <string name="day_empty_alarm">Budík do zítřka nemáš nastavený.</string>
+    <string name="day_empty_else">Nic dalšího tě v příštích 24 hodinách nečeká.</string>
+    <string name="day_all_day">celý den</string>
+    <string name="day_tomorrow">zítra</string>
+    <string name="day_sample_all_day">Jana má narozeniny</string>
     <string name="day_sample_1">Schůzka</string>
     <string name="day_sample_2">Trénink</string>
     <string name="day_sample_3">Zavolat domů</string>

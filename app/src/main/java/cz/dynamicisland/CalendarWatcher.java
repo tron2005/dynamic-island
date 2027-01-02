@@ -59,11 +59,15 @@ final class CalendarWatcher {
             Instances.DESCRIPTION, Instances.DISPLAY_COLOR,
     };
 
-    /** Události k zobrazení: ze zapnutých kalendářů, ne celodenní, zrušené ani odmítnuté. */
-    static final String SHOWN_EVENTS = Instances.ALL_DAY + "=0 AND " + Instances.VISIBLE + "=1 AND "
+    /** Události k zobrazení: ze zapnutých kalendářů, ne zrušené ani odmítnuté. */
+    private static final String SHOWN = " AND " + Instances.VISIBLE + "=1 AND "
             + "(" + Instances.STATUS + " IS NULL OR " + Instances.STATUS + "!=" + Instances.STATUS_CANCELED + ") AND "
             + "(" + Instances.SELF_ATTENDEE_STATUS + " IS NULL OR "
             + Instances.SELF_ATTENDEE_STATUS + "!=" + CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED + ")";
+    /** Události s časem. */
+    static final String SHOWN_EVENTS = Instances.ALL_DAY + "=0" + SHOWN;
+    /** Celodenní: narozeniny, svátky, dovolená. */
+    static final String SHOWN_ALL_DAY = Instances.ALL_DAY + "=1" + SHOWN;
 
     private final Context ctx;
     private final Handler handler;

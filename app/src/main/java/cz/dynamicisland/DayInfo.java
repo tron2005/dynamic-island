@@ -18,10 +18,15 @@ import android.text.format.DateFormat;
 import android.text.format.DateUtils;
 
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.JulianFields;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Data pro Přehled dne: co tě čeká v příštích 24 hodinách (události z kalendáře a budík), baterie a čekající
@@ -38,6 +43,8 @@ final class DayInfo {
         CharSequence title;
         int color;
         boolean alarm;
+        /** Celodenní, která začíná až zítra. */
+        boolean tomorrow;
         /** Otevření: událost v kalendáři (view), nebo budík v Hodinách (pending, jinak view). */
         Intent view;
         PendingIntent pending;
@@ -59,6 +66,8 @@ final class DayInfo {
     /** Nejbližší věci vypsané pod osou a kolik se jich už nevešlo. */
     final List<Item> rows = new ArrayList<>();
     int more;
+    /** Celodenní události (narozeniny, svátky, dovolená): nejvýš řádek za dnešek a řádek za zítřek. */
+    final List<Item> allDay = new ArrayList<>();
     /** Délka osy v hodinách: aby se na ni vešlo všechno vypsané, ale nebyla zbytečně dlouhá. */
     int spanHours = 12;
     boolean calendar;
@@ -82,11 +91,69 @@ final class DayInfo {
             d.addSamples(c);
         } else {
             if (d.calendar) d.loadEvents(c);
+            if (d.calendar) d.loadAllDay(c, LocalDate.now());
             d.loadAlarm(c);
         }
         d.arrange();
         if (p.dayNotifs) d.notifCount = NotificationListener.waiting(c, d.notifIcons);
         return d;
+    }
+
+    /** Nečeká nic s časem ani nic celodenního. */
+    boolean isEmpty() {
+        return items.isEmpty() && allDay.isEmpty();
+    }
+
+    /** Jen pro zkoušku přes adb: celodenní události k vybranému dni. */
+    static DayInfo allDayOn(Context c, LocalDate day) {
+        DayInfo d = new DayInfo();
+        if (Permissions.calendar(c)) d.loadAllDay(c, day);
+        return d;
+    }
+
+    /** Dnešní celodenní události a pod nimi ty, které přibudou zítra. Co začíná dnes, je před delší dovolenou. */
+    private void loadAllDay(Context c, LocalDate today) {
+        long day = today.getLong(JulianFields.JULIAN_DAY);
+        Uri.Builder b = Instances.CONTENT_BY_DAY_URI.buildUpon();
+        ContentUris.appendId(b, day);
+        ContentUris.appendId(b, day + 1);
+        Item now = null, next = null;
+        Set<String> seen = new HashSet<>();                 // stejný svátek bývá ve více kalendářích
+        try (Cursor q = c.getContentResolver().query(b.build(),
+                new String[]{Instances.EVENT_ID, Instances.BEGIN, Instances.END, Instances.TITLE,
+                        Instances.DISPLAY_COLOR, Instances.START_DAY},
+                CalendarWatcher.SHOWN_ALL_DAY, null, "(" + Instances.START_DAY + ">" + day + "), "
+                        + Instances.START_DAY + " DESC, " + Instances.TITLE)) {
+            while (q != null && q.moveToNext()) {
+                String title = TextUtils.isEmpty(q.getString(3)) ? c.getString(R.string.cal_untitled) : q.getString(3).trim();
+                if (!seen.add(title.toLowerCase(Locale.ROOT))) continue;
+                boolean tomorrow = q.getInt(5) > day;
+                Item i = tomorrow ? next : now;
+                if (i != null) {                            // další téhož dne: připsat a otevírat celý den
+                    i.title = i.title + ", " + title;
+                    i.view = new Intent(Intent.ACTION_VIEW, CalendarContract.CONTENT_URI.buildUpon().appendPath("time")
+                            .appendPath(String.valueOf(today.plusDays(tomorrow ? 1 : 0).atTime(12, 0)
+                                    .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli())).build());
+                    continue;
+                }
+                i = new Item();
+                i.tomorrow = tomorrow;
+                i.title = title;
+                i.color = q.getInt(4) != 0 ? q.getInt(4) | 0xFF000000 : Palette.get(c, R.color.island_blue);
+                i.view = eventView(q.getLong(0), q.getLong(1), q.getLong(2));
+                if (tomorrow) next = i;
+                else now = i;
+                allDay.add(i);
+            }
+        } catch (RuntimeException e) {                      // chyba kalendáře: přehled bez celodenních událostí
+            allDay.clear();
+        }
+    }
+
+    private static Intent eventView(long id, long begin, long end) {
+        return new Intent(Intent.ACTION_VIEW, ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id))
+                .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
+                .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, end);
     }
 
     private void loadBattery(Context c, Locale loc) {
@@ -128,10 +195,7 @@ final class DayInfo {
                 if (i.end <= now && i.begin <= now) continue;
                 i.title = TextUtils.isEmpty(q.getString(3)) ? c.getString(R.string.cal_untitled) : q.getString(3);
                 i.color = q.getInt(4) != 0 ? q.getInt(4) | 0xFF000000 : Palette.get(c, R.color.island_blue);
-                i.view = new Intent(Intent.ACTION_VIEW,
-                        ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, q.getLong(0)))
-                        .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, i.begin)
-                        .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, q.getLong(2));
+                i.view = eventView(q.getLong(0), i.begin, q.getLong(2));
                 items.add(i);
             }
         } catch (RuntimeException e) {          // povolení mezitím odebrané nebo chyba kalendáře: přehled bez událostí
@@ -172,6 +236,10 @@ final class DayInfo {
             items.add(i);
         }
         items.add(alarm(c, base + 10 * HOUR));
+        Item day = new Item();
+        day.title = c.getString(R.string.day_sample_all_day);
+        day.color = Palette.get(c, R.color.island_orange);
+        allDay.add(day);
     }
 
     /** Seřadí, vybere nejbližší věci pod osu (budík mezi nimi vždycky) a podle nich určí délku osy. */

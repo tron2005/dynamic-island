@@ -2,6 +2,12 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.46.1 — 2 Jan 2027
+- The day overview now shows all-day events too: birthdays, holidays and time off. They are at the top under the time, today's and the ones that start tomorrow. → Features
+- Fixed: with Calls or Alarm turned off and No double notifications turned on, a call or an alarm didn't pop up anywhere on an unlocked phone, it just rang. Now the island shows it in that case, and the settings say so under the switch when it's off.
+- Fixed: the island now shows a ringing alarm even in an app where it otherwise hides, if the system wouldn't show it.
+- Fixed: after the island restarted, it could show progress that has the lowest importance in Android and should stay hidden.
+
 ## 1.46.0 — 2 Jan 2027
 - When the island loses a permission it used to have, it now says so itself. The most important one is notification access, without it the island shows no music, calls or messages. The Allow button opens the right place in the phone's settings.
 - It does the same for the calendar, Bluetooth and the microphone, but only when a feature that needs them is on. Once you allow it, the feature turns itself back on. If you don't want this, tap Don't remind me.

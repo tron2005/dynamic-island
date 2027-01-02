@@ -111,6 +111,8 @@
     <string name="bt_low">Low %1$d %%</string>
     <string name="test_bluetooth">Headphones</string>
     <string name="alarm_ringing">Ringing</string>
+    <string name="opt_calls_still">The island still shows an incoming call when this is off. You have No double notifications on, so the call wouldn’t appear anywhere else and the phone would just ring.</string>
+    <string name="opt_alarms_still">The island still shows a ringing alarm when this is off. You have No double notifications on, so the alarm wouldn’t appear anywhere else and the phone would just ring.</string>
     <string name="opt_alarms">Alarm and timer</string>
     <string name="opt_alarms_sub">When an alarm rings or a timer goes off, the island expands with Snooze and Stop buttons.</string>
     <string name="opt_calendar">Calendar events</string>
@@ -884,7 +886,7 @@ Tap the island to expand it, hold to open the app and swipe up to close it.</str
     <string name="day_on">Show by holding the island</string>
     <string name="day_on_sub">Hold your finger on the empty island around the camera and your day opens as a line with dots: each dot is an event or an alarm.</string>
     <string name="day_events">Calendar events</string>
-    <string name="day_events_sub">A longer event is a longer dot. Tap an event to open it.</string>
+    <string name="day_events_sub">A longer event is a longer dot. All-day ones, like birthdays, holidays or time off, are at the top under the time, including tomorrow’s. Tap an event to open it.</string>
     <string name="day_allow_calendar">Allow calendar</string>
     <string name="day_notifs_opt">Waiting notifications</string>
     <string name="day_notifs_opt_sub">How many there are and from which apps. Tap to pull down the shade.</string>
@@ -898,6 +900,10 @@ Tap the island to expand it, hold to open the app and swipe up to close it.</str
     <string name="day_battery_until">Lasts until about %1$s</string>
     <string name="day_empty">Nothing is waiting for you in the next 24 hours.</string>
     <string name="day_empty_alarm">No alarm set until tomorrow.</string>
+    <string name="day_empty_else">Nothing else is waiting for you in the next 24 hours.</string>
+    <string name="day_all_day">all day</string>
+    <string name="day_tomorrow">tomorrow</string>
+    <string name="day_sample_all_day">Jana’s birthday</string>
     <string name="day_sample_1">Meeting</string>
     <string name="day_sample_2">Training</string>
     <string name="day_sample_3">Call home</string>

@@ -2,6 +2,12 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.46.1 — 2. 1. 2027
+- Přehled dne ukazuje i celodenní události: narozeniny, svátky a dovolenou. Jsou nahoře pod časem, dnešní i ty, které přibudou zítra. → Funkce
+- Opraveno: kdo měl vypnuté Hovory nebo Budík a zapnuté Bez dvojitých oznámení, tomu na odemčeném telefonu hovor ani budík nikde nevyskočil a telefon jen zvonil. Teď ho ostrůvek v takovém případě ukáže a nastavení to u vypnutého přepínače napíše.
+- Opraveno: zvonící budík ostrůvek ukáže i v aplikaci, ve které se jinak schovává, pokud by ho neukázal systém.
+- Opraveno: po restartu ostrůvku se mohl ukázat průběh, který má v Androidu nejnižší důležitost a má zůstat skrytý.
+
 ## 1.46.0 — 2. 1. 2027
 - Když ostrůvku zmizí povolení, které měl, sám to řekne. Nejdůležitější je přístup k oznámením, bez něj neukáže hudbu, hovory ani zprávy. Tlačítko Povolit otevře rovnou správné místo v nastavení telefonu.
 - Stejně připomene kalendář, Bluetooth a mikrofon, ale jen když je zapnutá funkce, která je potřebuje. Po povolení se sama zase zapne. Kdo nechce, klepne na Už nepřipomínat.

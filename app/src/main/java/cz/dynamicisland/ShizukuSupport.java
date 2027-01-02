@@ -384,6 +384,11 @@ final class ShizukuSupport {
         return Settings.Global.getInt(c.getContentResolver(), HEADS_UP, 1) == 0;
     }
 
+    /** Vyskakovací oznámení teď neukazuje systém, protože je za něj převzal ostrůvek (Bez dvojitých oznámení). */
+    static boolean popupsTakenOver(Context c) {
+        return headsUpHidden(c) && c.getSharedPreferences(HEADS_UP_STORE, Context.MODE_PRIVATE).getBoolean("ours", false);
+    }
+
     /** Kde si pamatujeme, že systémová vyskakovací oznámení jsme vypnuli my (nezálohuje se). */
     private static final String HEADS_UP_STORE = "heads_up_state";
 

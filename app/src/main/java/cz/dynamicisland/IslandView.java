@@ -227,7 +227,7 @@ public class IslandView extends ViewGroup {
     private final TextView dDate, dLevel, dTime, dNote, dNotifText;
     private final BatteryView dBattery;
     private final DayLineView dLine;
-    private final LinearLayout dRows, dNotifs, dNotifIcons;
+    private final LinearLayout dAllDay, dRows, dNotifs, dNotifIcons;
     private final View nHeader;
     private final ImageView nHeaderIcon, nIcon;
     private final TextView nHeaderLeft, nHeaderRight, nTitle, nText;
@@ -286,6 +286,7 @@ public class IslandView extends ViewGroup {
         dTime = day.findViewById(R.id.time);
         dNote = day.findViewById(R.id.note);
         dLine = day.findViewById(R.id.line);
+        dAllDay = day.findViewById(R.id.all_day);
         dRows = day.findViewById(R.id.rows);
         dNotifs = day.findViewById(R.id.notifs);
         dNotifIcons = day.findViewById(R.id.notif_icons);
@@ -2072,13 +2073,18 @@ public class IslandView extends ViewGroup {
         dLine.bind(d);
         if (opening) dLine.play();
 
+        dAllDay.removeAllViews();
+        for (DayInfo.Item i : d.allDay) dAllDay.addView(allDayRow(i));
+        dAllDay.setVisibility(d.allDay.isEmpty() ? GONE : VISIBLE);
+
         dRows.removeAllViews();
         for (DayInfo.Item i : d.rows) dRows.addView(dayRow(i, d.now));
         if (d.rows.isEmpty() || d.more > 0) {
             TextView t = dayText(13, 0x99FFFFFF, "google-sans-text");
             t.setGravity(Gravity.CENTER_VERTICAL);
             t.setText(d.more > 0 ? getResources().getQuantityString(R.plurals.day_more, d.more, d.more)
-                    : getContext().getString(d.calendar ? R.string.day_empty : R.string.day_empty_alarm));
+                    : getContext().getString(!d.calendar ? R.string.day_empty_alarm
+                            : d.allDay.isEmpty() ? R.string.day_empty : R.string.day_empty_else));
             if (d.more > 0) {
                 t.setPadding(dp(18), 0, 0, 0);
                 t.setOnClickListener(v -> host.onDayItem(null));
@@ -2097,8 +2103,10 @@ public class IslandView extends ViewGroup {
             dNotifIcons.addView(v, lp);
         }
         dNotifText.setText(getResources().getQuantityString(R.plurals.day_notifs, d.notifCount, d.notifCount));
-        if (font != FONT_DEFAULT) applyFont(dRows);
-        if (textScale != 1f) scaleText(dRows);
+        for (LinearLayout rows : new LinearLayout[]{dAllDay, dRows}) {
+            if (font != FONT_DEFAULT) applyFont(rows);
+            if (textScale != 1f) scaleText(rows);
+        }
         sizes.remove(Mode.DAY);
         if (mode == Mode.DAY) refreshSize();
     }
@@ -2140,6 +2148,34 @@ public class IslandView extends ViewGroup {
 
         row.setOnClickListener(v -> host.onDayItem(i));
         row.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(36)));
+        return row;
+    }
+
+    /** Celodenní událost: protažený puntík (trvá celý den), název a vpravo „celý den“ nebo „zítra“. */
+    private View allDayRow(DayInfo.Item i) {
+        LinearLayout row = new LinearLayout(getContext());
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+        pill.setCornerRadius(dp(4));
+        pill.setColor(i.color);
+        View mark = new View(getContext());
+        mark.setBackground(pill);
+        row.addView(mark, new LinearLayout.LayoutParams(dp(22), dp(8)));
+
+        TextView title = dayText(15, Color.WHITE, "google-sans-medium");
+        title.setText(i.title);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lp.setMarginStart(dp(9));
+        row.addView(title, lp);
+
+        TextView when = dayText(13, 0x99FFFFFF, "google-sans-text");
+        when.setText(i.tomorrow ? R.string.day_tomorrow : R.string.day_all_day);
+        lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMarginStart(dp(10));
+        row.addView(when, lp);
+
+        row.setOnClickListener(v -> host.onDayItem(i));
+        row.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(32)));
         return row;
     }
 

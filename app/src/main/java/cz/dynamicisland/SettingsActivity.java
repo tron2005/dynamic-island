@@ -208,7 +208,7 @@ public class SettingsActivity extends Activity {
                     withService(IslandService::previewNotification);
                 });
         lines[0].run();
-        addSwitch(media, Prefs.CALLS, R.string.opt_calls, R.string.opt_calls_sub);
+        addRingSwitch(media, Prefs.CALLS, R.string.opt_calls, R.string.opt_calls_sub, R.string.opt_calls_still);
         addSwitch(live, Prefs.LIVE, R.string.opt_live, R.string.opt_live_sub);
         // Co má přednost a kde je druhá aktivita: vidět, jen když jsou dvě aktivity zapnuté.
         LinearLayout twoMore = new LinearLayout(this);
@@ -239,7 +239,7 @@ public class SettingsActivity extends Activity {
                     requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, REQ_BLUETOOTH);
                     return false;
                 }));
-        addSwitch(live, Prefs.ALARMS, R.string.opt_alarms, R.string.opt_alarms_sub);
+        addRingSwitch(live, Prefs.ALARMS, R.string.opt_alarms, R.string.opt_alarms_sub, R.string.opt_alarms_still);
         // Události z kalendáře: zapnout jde, až když uživatel povolí kalendář.
         switchRefreshers.add(Rows.addSwitch(this, sp, live, Prefs.CALENDAR, R.string.opt_calendar,
                 R.string.opt_calendar_sub, on -> {
@@ -1000,6 +1000,24 @@ public class SettingsActivity extends Activity {
                 })
                 .setNegativeButton(R.string.backup_cancel, null)
                 .show();
+    }
+
+    /**
+     * Hovory a budík: s volbou Bez dvojitých oznámení zvonění ukáže ostrůvek i po vypnutí, jinak by ho neukázal
+     * nikdo. Ať to nevypadá jako chyba, napíše to pod vypnutým přepínačem.
+     */
+    private void addRingSwitch(ViewGroup parent, String key, int title, int subtitle, int still) {
+        TextView[] note = new TextView[1];
+        Runnable show = () -> note[0].setVisibility(!sp.getBoolean(key, Prefs.defaultBool(key))
+                && ShizukuSupport.popupsTakenOver(this) ? View.VISIBLE : View.GONE);
+        switchRefreshers.add(Rows.addSwitch(this, sp, parent, key, title, subtitle, on -> {
+            parent.post(show);
+            return true;
+        }));
+        note[0] = addHint(parent);
+        note[0].setText(still);
+        switchRefreshers.add(show);
+        show.run();
     }
 
     /** Vysvětlivka pod řadou voleb. */

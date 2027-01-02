@@ -1083,7 +1083,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             } else if (n.calendar) {
                 if (!prefs.calendar && !n.test) continue;
             } else if (n.alarm) {
-                if (!n.test && (!prefs.alarms || prefs.noActivity.contains(n.packageName))) continue;
+                if (!n.test && (!prefs.alarms || prefs.noActivity.contains(n.packageName)) && !onlyIslandRings(n)) continue;
             } else if (!AWAKE_KEY.equals(n.key)) {    // Nezhasínat zapnul uživatel sám, ukazuje se vždy
                 if (n.system ? !prefs.system : !prefs.live) continue;
                 if (!n.system && !n.test && prefs.noActivity.contains(n.packageName)) continue;
@@ -1126,7 +1126,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (!prefs.showOnLock && !calibrating && isKeyguardLocked()) return Mode.HIDDEN;
         if (calibrating && calibrationPreview == PREVIEW_COMPACT) return Mode.CALIBRATE;
         if (calibrating && calibrationPreview == PREVIEW_CIRCLE) return Mode.IDLE;
-        if (incomingCall != null && prefs.calls) return Mode.CALL_INCOMING;
+        if (callRings()) return Mode.CALL_INCOMING;
         if (StandbyActivity.visible() && !calibrating) return Mode.HIDDEN;   // spořič ukazuje totéž v celé velikosti
         // Video a hru nic neruší, jen zvonící budík (ať jde vypnout) a zpráva při navigaci přes celou obrazovku.
         if (fullscreen && prefs.hideFullscreen && !calibrating && !alarmRings
@@ -1134,7 +1134,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             return Mode.HIDDEN;
         }
         if (shadeHides() && !calibrating) return Mode.HIDDEN;
-        if (hiddenInForegroundApp() && !calibrating) return Mode.HIDDEN;
+        if (hiddenInForegroundApp() && !calibrating && !(alarmRings && onlyIslandRings(lv))) return Mode.HIDDEN;
         if (volumeShowing && !calibrating) return Mode.VOLUME;
         if (alarmRings) return Mode.LIVE_EXPANDED;
         if (popup != null) return Mode.NOTIFICATION;
@@ -1163,6 +1163,20 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     private boolean alarmRings(NotifInfo lv) {
         return lv != null && lv.alarm && alarmOpen && (lv.test || !lv.packageName.equals(foregroundPkg));
+    }
+
+    private boolean callRings() {
+        return incomingCall != null && (prefs.calls || onlyIslandRings(incomingCall));
+    }
+
+    /**
+     * Hovor nebo budík by teď neukázal nikdo jiný: vyskakovací oznámení systému převzal ostrůvek (Bez dvojitých
+     * oznámení). Pak ho ukáže, i když má hovory nebo budík vypnuté, jinak by telefon jen zvonil. Na zamčeném
+     * telefonu a v otevřené aplikaci je vidět celý i bez ostrůvku.
+     */
+    private boolean onlyIslandRings(NotifInfo n) {
+        return !n.test && !n.packageName.equals(foregroundPkg) && !isKeyguardLocked()
+                && ShizukuSupport.popupsTakenOver(this);
     }
 
     // ------------------------------------------------------------------ celá obrazovka
@@ -1258,7 +1272,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     /** Hovor a budík zvoní i přes video na šířku. Když je umí ukázat systém, ostrůvek je nezdvojuje. */
     private boolean ringsSideways(boolean alarmRings) {
-        boolean call = incomingCall != null && prefs.calls
+        boolean call = callRings()
                 && (incomingCall.test || !incomingCall.packageName.equals(foregroundPkg));
         return (call || alarmRings) && !calibrating && ShizukuSupport.headsUpHidden(this);
     }
@@ -1606,12 +1620,19 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         // Zkouška Přehledu dne bez klepání: … IslandService day (skutečný), day-sample (ukázkový), day-close
         if (args != null && args.length > 0 && args[0].startsWith("day")) {
             String what = args[0];
+            if ("day-allday".equals(what) && args.length > 1) {      // jen počty: day-allday 2027-01-01
+                DayInfo d = DayInfo.allDayOn(this, java.time.LocalDate.parse(args[1]));
+                pw.println("celodenní " + args[1] + ": řádků=" + d.allDay.size());
+                for (DayInfo.Item i : d.allDay) pw.println("  zítra=" + i.tomorrow + " barva=" + Integer.toHexString(i.color));
+                return;
+            }
             handler.post(() -> {
                 if ("day-close".equals(what)) collapseDay();
                 else showDay("day-sample".equals(what));
             });
             DayInfo d = DayInfo.load(this, prefs, false);
             pw.println("přehled dne: " + what + ", věcí na ose=" + d.items.size() + " vypsaných=" + d.rows.size()
+                    + " celodenních řádků=" + d.allDay.size()
                     + " osa=" + d.spanHours + " h kalendář=" + d.calendar + " oznámení=" + d.notifCount
                     + " ikon=" + d.notifIcons.size() + " odhad baterie=" + (d.batteryNote.length() > 0));
             return;
@@ -3191,7 +3212,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     /** Tlačítko Vyzkoušet: skutečný den, a když na něm nic není, ukázkový. */
     void testDay() {
-        showDay(DayInfo.load(this, prefs, false).items.isEmpty());
+        showDay(DayInfo.load(this, prefs, false).isEmpty());
     }
 
     /** Je víc ke čtení než u přehrávače, proto zůstane otevřený nejméně 10 vteřin. */

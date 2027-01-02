@@ -115,7 +115,7 @@ public class NotificationListener extends NotificationListenerService {
             NotifInfo info = parse(this, sbn);
             if (info.callType != NotifInfo.CALL_NONE) s.onCallNotification(info);
             else if (markAlarm(this, sbn, info)) s.onLiveNotification(info);
-            else if (isLive(sbn, info, null)) s.onLiveNotification(info);
+            else if (isLive(sbn, info, ranking)) s.onLiveNotification(info);
             else if (isPopup(sbn, info)) noteKind(sbn, info, rankingOf(ranking, sbn));   // ať je z čeho vybírat hned
         }
     }
