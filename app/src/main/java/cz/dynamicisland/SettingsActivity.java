@@ -61,6 +61,7 @@ public class SettingsActivity extends Activity {
         if (Prefs.USE_SHIZUKU.equals(key) || Prefs.SHIZUKU_OTP.equals(key)) {
             ShizukuSupport.syncOtpAsync(this, this::refreshShizuku);
         }
+        if (Prefs.SHIZUKU_REMIND.equals(key)) for (Runnable r : this.switchRefreshers) r.run();   // i z ostrůvku
         if (Prefs.HIDDEN_ICONS.equals(key) && this.iconsSummary != null) refreshIconsSummary();
         if (Prefs.HILIGHT.equals(key)) refreshHiLight();
         if (Prefs.STANDBY.equals(key) || Prefs.STANDBY_CLOCK.equals(key)) refreshStandby();
@@ -84,7 +85,6 @@ public class SettingsActivity extends Activity {
     private Button shizukuAction;
     private final List<View> shizukuFeatureRows = new ArrayList<>();
     private int shizukuState = -1;
-    private boolean shizukuGranting;
     private final rikka.shizuku.Shizuku.OnBinderReceivedListener shizukuReceived =
             () -> runOnUiThread(this::refreshShizuku);
     private final rikka.shizuku.Shizuku.OnBinderDeadListener shizukuDead =
@@ -1034,6 +1034,12 @@ public class SettingsActivity extends Activity {
         ViewGroup card = findViewById(R.id.card_shizuku);
         switchRefreshers.add(Rows.addSwitch(this, sp, card, Prefs.USE_SHIZUKU, R.string.shizuku_use,
                 R.string.shizuku_use_sub));
+        Button what = new Button(this, null, 0, R.style.LinkButton);
+        what.setText(R.string.shizuku_what);
+        what.setOnClickListener(v -> ShizukuSupport.explain(this));
+        LinearLayout.LayoutParams whatParams = buttonParams(0, 4);
+        whatParams.setMarginStart(-Ui.dp(this, 8));   // text odkazu zarovnat s ostatními texty karty
+        card.addView(what, whatParams);
         shizukuBody = getLayoutInflater().inflate(R.layout.shizuku_body, card, false);
         card.addView(shizukuBody);
         shizukuStatus = shizukuBody.findViewById(R.id.shizuku_status);
@@ -1054,8 +1060,6 @@ public class SettingsActivity extends Activity {
                 iconsSub, v -> pickHiddenIcons(), ready));
         iconsSummary = iconsSub[0];
         refreshIconsSummary();
-        switchRefreshers.add(Rows.addSwitch(this, sp, features, Prefs.SHIZUKU_HIDE_SHADE, R.string.shizuku_shade,
-                R.string.shizuku_shade_sub, ready));
         switchRefreshers.add(Rows.addSwitch(this, sp, features, Prefs.SHIZUKU_KEEP_SERVICE, R.string.shizuku_keep,
                 R.string.shizuku_keep_sub, ready));
         if (ShizukuSupport.otpNeeded()) {
@@ -1065,6 +1069,17 @@ public class SettingsActivity extends Activity {
             shizukuOtpState.setPadding(0, 0, 0, Ui.dp(this, 8));
             features.addView(shizukuOtpState);
         }
+        // Druhá skupina: bez běžící Shizuku nefunguje, proto je u ní i připomenutí.
+        ViewGroup running = shizukuBody.findViewById(R.id.shizuku_features_running);
+        switchRefreshers.add(Rows.addSwitch(this, sp, running, Prefs.SHIZUKU_HIDE_SHADE, R.string.shizuku_shade,
+                R.string.shizuku_shade_sub, ready));
+        switchRefreshers.add(Rows.addSwitch(this, sp, running, Prefs.SHIZUKU_REMIND, R.string.shizuku_remind_opt,
+                R.string.shizuku_remind_sub, ready));
+        Button remindTest = new Button(this, null, 0, R.style.TonalButton);
+        remindTest.setText(R.string.edge_test);
+        remindTest.setOnClickListener(v -> withService(IslandService::showShizukuReminder));
+        running.addView(remindTest, buttonParams(4, 12));
+        for (int i = 0; i < running.getChildCount(); i++) shizukuFeatureRows.add(running.getChildAt(i));
         for (int i = 0; i < features.getChildCount(); i++) shizukuFeatureRows.add(features.getChildAt(i));
         try {
             rikka.shizuku.Shizuku.addBinderReceivedListenerSticky(shizukuReceived);
@@ -1233,7 +1248,10 @@ public class SettingsActivity extends Activity {
         if (shizukuBody == null) return;
         boolean on = sp.getBoolean(Prefs.USE_SHIZUKU, false);
         shizukuBody.setVisibility(on ? View.VISIBLE : View.GONE);
-        if (!on) return;
+        if (!on) {
+            refreshHiLight();
+            return;
+        }
         int st = ShizukuSupport.state(this);
         if (st == ShizukuSupport.PREPARING) startShizukuGrant();
         shizukuState = st;
@@ -1322,7 +1340,7 @@ public class SettingsActivity extends Activity {
         body.addView(hilightState);
         hilightOpen = new Button(this, null, 0, R.style.TonalButton);
         hilightOpen.setText(R.string.shizuku_open);
-        hilightOpen.setOnClickListener(v -> openShizuku());
+        hilightOpen.setOnClickListener(v -> ShizukuSupport.open(this));
         body.addView(hilightOpen, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         switchRefreshers.add(Rows.addSwitch(this, sp, body, Prefs.HILIGHT_NOTIF, R.string.hilight_notif,
@@ -1513,17 +1531,19 @@ public class SettingsActivity extends Activity {
         boolean on = sp.getBoolean(Prefs.HILIGHT, false);
         hilightBody.setVisibility(on ? View.VISIBLE : View.GONE);
         if (!on) return;
-        boolean running = ShizukuSupport.running(), ok = ShizukuSupport.permitted();
-        hilightState.setText(ok ? R.string.hilight_ready : running ? R.string.hilight_need_shizuku
+        boolean use = sp.getBoolean(Prefs.USE_SHIZUKU, false), running = ShizukuSupport.running();
+        boolean ok = use && ShizukuSupport.permitted();
+        hilightState.setText(ok ? R.string.hilight_ready : running || !use ? R.string.hilight_need_shizuku
                 : R.string.hilight_not_running);
         hilightState.setTextColor(getColor(ok ? R.color.ok : R.color.text_secondary));
-        hilightOpen.setVisibility(!running && ShizukuSupport.installed(this) ? View.VISIBLE : View.GONE);
+        hilightOpen.setVisibility(use && !running && ShizukuSupport.installed(this) ? View.VISIBLE : View.GONE);
     }
 
     /** Krátce přehraje efekt oznámení se zvoleným jasem (o kolo déle, ať je čas otočit telefon). */
     private void testHiLight() {
-        if (!HiLight.usable()) {
-            Toast.makeText(this, ShizukuSupport.running() ? R.string.hilight_need_shizuku : R.string.hilight_not_running,
+        boolean use = sp.getBoolean(Prefs.USE_SHIZUKU, false);
+        if (!use || !HiLight.usable()) {
+            Toast.makeText(this, ShizukuSupport.running() || !use ? R.string.hilight_need_shizuku : R.string.hilight_not_running,
                     Toast.LENGTH_LONG).show();
             return;
         }
@@ -1573,7 +1593,7 @@ public class SettingsActivity extends Activity {
                 new AlertDialog.Builder(this)
                         .setTitle(R.string.shizuku_get_title)
                         .setMessage(R.string.shizuku_get_text)
-                        .setPositiveButton(R.string.shizuku_store, (d, w) -> openShizukuInStore())
+                        .setPositiveButton(R.string.shizuku_store, (d, w) -> ShizukuSupport.openStore(this))
                         .setNegativeButton(android.R.string.cancel, null)
                         .show();
                 break;
@@ -1582,31 +1602,14 @@ public class SettingsActivity extends Activity {
                     ShizukuSupport.requestPermission();
                     break;
                 }
-                openShizuku();
+                ShizukuSupport.open(this);
                 break;
             case ShizukuSupport.GRANT_FAILED:
                 startShizukuGrant();
                 refreshShizuku();
                 break;
             default:
-                openShizuku();
-        }
-    }
-
-    private void openShizuku() {
-        Intent i = getPackageManager().getLaunchIntentForPackage(ShizukuSupport.PACKAGE);
-        if (i == null) {
-            openShizukuInStore();
-            return;
-        }
-        startActivity(i);
-    }
-
-    private void openShizukuInStore() {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + ShizukuSupport.PACKAGE)));
-        } catch (ActivityNotFoundException e) {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/")));
+                ShizukuSupport.open(this);
         }
     }
 
@@ -1648,20 +1651,11 @@ public class SettingsActivity extends Activity {
 
     /** Jednou přes Shizuku povolit změnu systémových nastavení; potom už Shizuku není potřeba. */
     private void startShizukuGrant() {
-        if (shizukuGranting) return;
-        shizukuGranting = true;
-        android.content.Context app = getApplicationContext();
-        new Thread(() -> {
-            boolean ok = ShizukuSupport.grantWriteSettings(app);
-            runOnUiThread(() -> {
-                shizukuGranting = false;
-                if (ok) {
-                    ShizukuSupport.apply(app, Prefs.load(app), IslandService.get() != null);
-                    for (Runnable r : switchRefreshers) r.run();
-                }
-                if (!isDestroyed()) refreshShizuku();
-            });
-        }, "shizuku-grant").start();
+        ShizukuSupport.grantAsync(this, () -> {
+            if (isDestroyed()) return;
+            for (Runnable r : switchRefreshers) r.run();
+            refreshShizuku();
+        });
     }
 
     private void refreshCalendarLead() {

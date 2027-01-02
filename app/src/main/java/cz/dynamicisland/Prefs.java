@@ -107,6 +107,8 @@ final class Prefs {
     static final String SHIZUKU_OTP = "shizuku_otp";
     /** Schovat ostrůvek při stažené liště oznámení (ShadeWatcher, potřebuje běžící Shizuku). */
     static final String SHIZUKU_HIDE_SHADE = "shizuku_hide_shade";
+    /** Říct, když Shizuku neběží a něco kvůli tomu nefunguje ({@link ShizukuReminder}). */
+    static final String SHIZUKU_REMIND = "shizuku_remind";
     /** Sloupce podle skutečné hudby (AudioViz, potřebuje povolení k mikrofonu). */
     static final String PLAYER_VIZ_REAL = "player_viz_real";
     /** Texty písní z LRCLIB pod rozbaleným přehrávačem (posílá název písničky na internet). */
@@ -244,7 +246,7 @@ final class Prefs {
     int islandFont, lookEdge, lookMotion, lookBg, lookBgNight, nightFrom, nightTo;
     boolean lookNight, lookPress;
     boolean showOnLock, unlockSummary, unlockAnim, bluetooth, alarms, calendar, useShizuku, shizukuNoHeadsUp, shizukuKeepService, shizukuOtp;
-    boolean shizukuHideIcons, shizukuHideShade, playerVizReal, playerLyrics;
+    boolean shizukuHideIcons, shizukuHideShade, shizukuRemind, playerVizReal, playerLyrics;
     boolean hilight, hlNotif, hlCalls, hlCharging, hlAlarms, hlNight;
     int hlFx, hlLevel;
     boolean standby, standbyNight, standbyNotifs;
@@ -481,6 +483,7 @@ final class Prefs {
         p.shizukuOtp = b(s, SHIZUKU_OTP);
         p.shizukuHideIcons = b(s, SHIZUKU_HIDE_ICONS);
         p.shizukuHideShade = b(s, SHIZUKU_HIDE_SHADE);
+        p.shizukuRemind = b(s, SHIZUKU_REMIND);
         p.playerVizReal = b(s, PLAYER_VIZ_REAL);
         p.playerLyrics = b(s, PLAYER_LYRICS);
         p.standby = b(s, STANDBY);
@@ -491,7 +494,7 @@ final class Prefs {
         p.sbFull = appSet(s, APPS_SB_FULL);
         p.sbBrief = appSet(s, APPS_SB_BRIEF);
         p.sbNone = appSet(s, APPS_SB_NONE);
-        p.hilight = b(s, HILIGHT) && HiLight.supported() && HiLight.tested();
+        p.hilight = b(s, HILIGHT) && p.useShizuku && HiLight.supported() && HiLight.tested();
         p.hlNotif = b(s, HILIGHT_NOTIF);
         p.hlCalls = b(s, HILIGHT_CALLS);
         p.hlCharging = b(s, HILIGHT_CHARGING);

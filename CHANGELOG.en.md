@@ -2,6 +2,14 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.45.0 — 2 Jan 2027
+- When Shizuku isn't running, for example after a phone restart, the island now says so itself, along with what doesn't work because of it. Tap to open Shizuku and start it. This is only for people who use Shizuku, and it reminds you once each time it stops. → Features
+- You can turn the reminder off right in the message with Don't remind me, or on the Features tab under Advanced. You can try the message there too.
+- Setup guide: if you have Shizuku, a new step lets you decide whether the island should use it, and sets it up right away. Everyone else finds a What is Shizuku link at the end.
+- Advanced now explains what Shizuku is, and the features are split into those that only need allowing once and those that need Shizuku to be running.
+- Fixed: turning off Use Shizuku under Advanced now also stops the HiLight rear light. It used to keep using Shizuku.
+- Fixed: after updating Puntik, an old notification could pop up in the island again when the same app got a new one.
+
 ## 1.44.0 — 2 Jan 2027
 - Notifications in landscape: with No double notifications turned on, messages didn't pop up at all when the phone was sideways, because the island is hidden there. Now the system shows them for that time, for example while navigating in the car. Turn the phone upright and they're back in the island.
 - Fixed: Hide in full screen didn't recognize a video or a game, so the island and messages showed over them. Now the island hides within a second.

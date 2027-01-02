@@ -45,11 +45,23 @@
     <TextView
         style="@style/RowSubtitle"
         android:layout_marginTop="12dp"
-        android:text="@string/shizuku_features"
+        android:text="@string/shizuku_group_once"
         android:textStyle="bold" />
 
     <LinearLayout
         android:id="@+id/shizuku_features"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <TextView
+        style="@style/RowSubtitle"
+        android:layout_marginTop="12dp"
+        android:text="@string/shizuku_group_running"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:id="@+id/shizuku_features_running"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical" />

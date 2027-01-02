@@ -2,6 +2,14 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.45.0 — 2. 1. 2027
+- Když Shizuku neběží, třeba po restartu telefonu, ostrůvek to sám řekne i s tím, co kvůli tomu nefunguje. Klepnutím ji otevřeš a spustíš. Týká se to jen těch, kdo Shizuku používají, a připomene to jednou za každý výpadek. → Funkce
+- Připomínání jde vypnout přímo v hlášce tlačítkem Už nepřipomínat, nebo ve Funkcích v části Pokročilé. Tam si hlášku i vyzkoušíš.
+- Průvodce: kdo má Shizuku, rozhodne se v novém kroku, jestli ji má ostrůvek používat, a hned ji i povolí. Ostatní najdou na konci odkaz Co je Shizuku.
+- Pokročilé nově vysvětluje, co Shizuku je, a funkce jsou rozdělené na ty, kterým stačí povolení jednou, a ty, které potřebují, aby Shizuku běžela.
+- Opraveno: když v Pokročilém vypneš Používat Shizuku, přestane svítit i zadní světlo HiLight. Dřív Shizuku používalo dál.
+- Opraveno: po aktualizaci Puntíku mohlo v ostrůvku znovu vyskočit staré oznámení, když stejné aplikaci přišlo další.
+
 ## 1.44.0 — 2. 1. 2027
 - Oznámení na šířku: kdo má zapnuté Bez dvojitých oznámení, tomu na šířku zprávy vůbec nevyskakovaly, protože ostrůvek je tam schovaný. Teď je po tu dobu ukazuje zase systém, třeba v navigaci v autě. Po otočení na výšku se vrátí do ostrůvku.
 - Opraveno: volba Skrýt na celé obrazovce video ani hru nepoznala, takže ostrůvek a zprávy byly vidět i přes ně. Teď se ostrůvek do vteřiny schová.

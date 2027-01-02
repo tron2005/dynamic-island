@@ -178,6 +178,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private final List<Runnable> demoSteps = new ArrayList<>();
     private BluetoothWatcher bluetooth;
     private CalendarWatcher calendarWatcher;
+    /** Hláška, že Shizuku neběží a něco kvůli tomu nefunguje. */
+    private ShizukuReminder shizukuReminder;
     /** Stažená lišta oznámení (Pokročilé, přes Shizuku). */
     private ShadeWatcher shade;
     /** Zvonící budík je rozbalený, dokud ho uživatel nezavře nebo nepřestane zvonit. */
@@ -423,6 +425,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             rikka.shizuku.Shizuku.addBinderReceivedListenerSticky(shizukuReady);
         } catch (Throwable ignored) {
         }
+        shizukuReminder = new ShizukuReminder(this, handler, reminderHost);
+        shizukuReminder.start();
         cameraManager = getSystemService(CameraManager.class);
         if (cameraManager != null) {
             try {
@@ -541,6 +545,10 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             rikka.shizuku.Shizuku.removeBinderReceivedListener(shizukuReady);
         } catch (Throwable ignored) {
         }
+        if (shizukuReminder != null) {
+            shizukuReminder.stop();
+            shizukuReminder = null;
+        }
         if (shade != null) {
             shade.setWanted(false);
             shade = null;
@@ -643,6 +651,75 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (Prefs.PLAYER_VIZ_REAL.equals(key)) AudioViz.resetRetry();
         relayout(true);
         updateState();
+    }
+
+    // ------------------------------------------------------------------ Shizuku neběží
+
+    private final ShizukuReminder.Host reminderHost = new ShizukuReminder.Host() {
+        @Override
+        public Prefs prefs() {
+            return prefs;
+        }
+
+        @Override
+        public boolean attentive() {
+            return screenOn && !isKeyguardLocked();
+        }
+
+        @Override
+        public boolean free() {
+            return island != null && attentive() && cutout != null && cutout.portrait && !calibrating
+                    && popup == null && !statusShowing && incomingCall == null && ongoingCall == null
+                    && !alarmRings(currentLive()) && !StandbyActivity.visible() && !shadeHides()
+                    && !hiddenInForegroundApp() && !ShizukuSupport.PACKAGE.equals(foregroundPkg)
+                    && !(prefs.hideFullscreen && askFullscreen());
+        }
+
+        @Override
+        public void show() {
+            showShizukuReminder();
+        }
+
+        @Override
+        public void hide() {
+            onNotificationRemoved(ShizukuReminder.KEY);
+        }
+    };
+
+    /** Shizuku neběží: co kvůli tomu nefunguje, otevřít ji, nebo už nepřipomínat. I jako ukázka z nastavení. */
+    void showShizukuReminder() {
+        if (island == null) return;
+        List<String> missing = ShizukuSupport.missing(this, prefs);
+        if (missing.isEmpty()) {
+            missing.add(getString(HiLight.supported() ? R.string.shizuku_miss_light : R.string.shizuku_miss_shade));
+        }
+        NotifInfo n = new NotifInfo();
+        n.key = ShizukuReminder.KEY;
+        n.system = true;
+        n.packageName = ShizukuSupport.PACKAGE;
+        n.appName = appLabel(ShizukuSupport.PACKAGE);
+        try {
+            n.appIcon = getPackageManager().getApplicationIcon(ShizukuSupport.PACKAGE);
+        } catch (PackageManager.NameNotFoundException e) {
+            n.appIcon = getApplicationInfo().loadIcon(getPackageManager());
+        }
+        n.icon = n.appIcon;
+        n.title = getString(R.string.shizuku_remind_title);
+        n.text = getString(R.string.shizuku_remind_text, TextUtils.join(", ", missing));
+        n.actions.add(new NotifInfo.Action(getString(R.string.shizuku_open), null, this::openShizuku));
+        n.actions.add(new NotifInfo.Action(getString(R.string.shizuku_remind_never), null, () -> {
+            Prefs.sp(this).edit().putBoolean(Prefs.SHIZUKU_REMIND, false).apply();
+            dismissShownPopup();
+            showStatus(R.drawable.ic_bell_off, GREY, getString(R.string.shizuku_remind_off),
+                    getString(R.string.shizuku_remind_off_value), WHITE, 2500);
+        }));
+        showPopup(n);
+    }
+
+    private void openShizuku() {
+        dismissShownPopup();
+        Intent i = getPackageManager().getLaunchIntentForPackage(ShizukuSupport.PACKAGE);
+        if (i != null) startFromIsland(i);
     }
 
     /**
@@ -1418,6 +1495,20 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             pw.println("živá aktivita: na 20 s");
             return;
         }
+        // Hláška o Shizuku: … IslandService shizuku-show (ukázka), shizuku-check (podle pravidel), shizuku-again,
+        // shizuku-stop / shizuku-start (jako by se zastavila a spustila)
+        if (args != null && args.length > 0 && args[0].startsWith("shizuku-")) {
+            String what = args[0];
+            handler.post(() -> {
+                if ("shizuku-show".equals(what)) showShizukuReminder();
+                else if (shizukuReminder == null) return;
+                else if ("shizuku-stop".equals(what) || "shizuku-start".equals(what)) {
+                    shizukuReminder.debugStopped("shizuku-stop".equals(what));
+                } else shizukuReminder.debugCheck("shizuku-again".equals(what));
+            });
+            pw.println(what + ": " + (shizukuReminder != null ? shizukuReminder.debugState() : null));
+            return;
+        }
         // Volby jedné aplikace bez klepání: … IslandService app <balíček>; app-forget <balíček> zapomene její druhy oznámení
         if (args != null && args.length > 1 && args[0].startsWith("app")) {
             String pkg = args[1];
@@ -1506,6 +1597,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             if (shade != null) pw.println(shade.debugState());
             pw.println(AudioViz.debugState() + " (volba=" + prefs.playerVizReal + " mikrofon=" + Permissions.mic(this) + ")");
             pw.println(HiLight.debugState() + " (volba=" + prefs.hilight + ")");
+            if (shizukuReminder != null) pw.println(shizukuReminder.debugState());
             pw.println("spořič: zapnutý=" + prefs.standby + " kdy=" + prefs.standbyWhen + " hodiny=" + prefs.standbyClock + " otevřený="
                     + StandbyActivity.open() + " vidět=" + StandbyActivity.visible() + " nabíječka=" + batteryPlugged
                     + " systémový spořič=" + dreaming + " náš běží=" + ourDream
@@ -1632,12 +1724,18 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         // Číslováno od nejnovějšího: „1 z 3“ = nejnovější; po zavření přijde na řadu starší.
         island.bindNotification(n, popups.size() - index, popups.size());
         handler.removeCallbacks(popupTimeout);
-        if (!popupPinned) handler.postDelayed(popupTimeout, prefs.notifSeconds * 1000L);
+        if (!popupPinned) handler.postDelayed(popupTimeout, popupMillis());
         updateState();
         if (replacing) {
             island.refreshSize();
             island.replayContent();
         }
+    }
+
+    /** Jak dlouho oznámení vydrží. Hláška o Shizuku přijde jen jednou, tak ať ji stihneš přečíst. */
+    private long popupMillis() {
+        boolean shizuku = popup != null && ShizukuReminder.KEY.equals(popup.key);
+        return Math.max(prefs.notifSeconds, shizuku ? 12 : 0) * 1000L;
     }
 
     private int indexOfPopup(String key) {
@@ -2000,6 +2098,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     /** Telefon je odemčený: po delší pauze nebo když mezitím něco přišlo, ukázat přehled. */
     private void onUnlocked() {
+        if (shizukuReminder != null) shizukuReminder.onUnlocked();
         long away = lockedAt == 0 ? 0 : SystemClock.elapsedRealtime() - lockedAt;
         boolean fresh = lockedAt != 0;
         lockedAt = 0;
@@ -2758,6 +2857,10 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                     if (!n.actions.isEmpty()) performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
                     break;
                 }
+                if (n != null && ShizukuReminder.KEY.equals(n.key)) {
+                    openShizuku();
+                    break;
+                }
                 if (n != null && !n.test) {
                     sendPending(n.contentIntent);
                     if (n.autoCancel) NotificationListener.cancel(n.key);
@@ -3101,7 +3204,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (mode == Mode.DAY) scheduleDayCollapse();
         if (mode == Mode.NOTIFICATION && handler.hasCallbacks(popupTimeout)) {
             handler.removeCallbacks(popupTimeout);
-            handler.postDelayed(popupTimeout, prefs.notifSeconds * 1000L);
+            handler.postDelayed(popupTimeout, popupMillis());
         }
     }
 

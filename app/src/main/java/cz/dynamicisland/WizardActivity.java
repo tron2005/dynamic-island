@@ -16,17 +16,24 @@ import android.window.OnBackInvokedDispatcher;
 
 import java.util.List;
 
+import rikka.shizuku.Shizuku;
+
 /**
- * Průvodce prvním spuštěním: přivítání, dvě povolení, usazení kolem kamery a krátké vyzkoušení.
+ * Průvodce prvním spuštěním: přivítání, dvě povolení, usazení kolem kamery, Shizuku (jen pro toho, kdo ji má)
+ * a krátké vyzkoušení.
  * Každý krok jde přeskočit; průvodce se dá spustit znovu v záložce O aplikaci.
  */
 public class WizardActivity extends Activity {
 
-    private static final int WELCOME = 0, ACCESSIBILITY = 1, NOTIFICATIONS = 2, CALIBRATION = 3, DONE = 4;
-    private static final int STEPS = 5;
+    private static final int WELCOME = 0, ACCESSIBILITY = 1, NOTIFICATIONS = 2, CALIBRATION = 3, DONE = 4,
+            SHIZUKU = 5;
+    private static final int[] BASIC = {WELCOME, ACCESSIBILITY, NOTIFICATIONS, CALIBRATION, DONE};
+    private static final int[] WITH_SHIZUKU = {WELCOME, ACCESSIBILITY, NOTIFICATIONS, CALIBRATION, SHIZUKU, DONE};
     private static final String STATE_STEP = "step", STATE_TRIED_ACC = "tried_acc", STATE_TRIED_NOTIF = "tried_notif";
 
     private SharedPreferences sp;
+    /** Kroky v pořadí; {@link #step} je jeden z nich, ne pořadí. */
+    private int[] steps = BASIC;
     private int step = -1;
     private boolean resumed, triedAccessibility, triedNotifications;
 
@@ -37,6 +44,10 @@ public class WizardActivity extends Activity {
     private TextView title, body, status;
     private Button primary, secondary;
     private final OnBackInvokedCallback back = this::goBack;
+    private final Shizuku.OnBinderReceivedListener shizukuReceived = () -> runOnUiThread(this::refreshShizuku);
+    private final Shizuku.OnBinderDeadListener shizukuDead = () -> runOnUiThread(this::refreshShizuku);
+    private final Shizuku.OnRequestPermissionResultListener shizukuPermission =
+            (code, result) -> runOnUiThread(this::refreshShizuku);
 
     @Override
     protected void onCreate(Bundle state) {
@@ -58,7 +69,6 @@ public class WizardActivity extends Activity {
         skip = findViewById(R.id.skip);
         skip.setOnClickListener(v -> finishWizard());
 
-        for (int i = 0; i < STEPS; i++) dots.addView(new View(this));
         getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, back);
 
         if (state != null) {
@@ -66,6 +76,23 @@ public class WizardActivity extends Activity {
             triedNotifications = state.getBoolean(STATE_TRIED_NOTIF);
         }
         showStep(state != null ? state.getInt(STATE_STEP, WELCOME) : WELCOME, false);
+        try {
+            Shizuku.addBinderReceivedListenerSticky(shizukuReceived);
+            Shizuku.addBinderDeadListener(shizukuDead);
+            Shizuku.addRequestPermissionResultListener(shizukuPermission);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        try {
+            Shizuku.removeBinderReceivedListener(shizukuReceived);
+            Shizuku.removeBinderDeadListener(shizukuDead);
+            Shizuku.removeRequestPermissionResultListener(shizukuPermission);
+        } catch (Throwable ignored) {
+        }
+        super.onDestroy();
     }
 
     @Override
@@ -94,19 +121,29 @@ public class WizardActivity extends Activity {
     // ------------------------------------------------------------------ kroky
 
     private void goBack() {
-        if (step > WELCOME) showStep(step - 1, true);
+        int i = position();
+        if (i > 0) showStep(steps[i - 1], true);
         else finishWizard();
     }
 
     private void next() {
-        if (step + 1 < STEPS) showStep(step + 1, true);
+        int i = position();
+        if (i + 1 < steps.length) showStep(steps[i + 1], true);
         else finishWizard();
     }
 
+    /** Kolikátý krok je vidět. Shizuku jde mezitím odinstalovat, pak se z jejího kroku jde na konec. */
+    private int position() {
+        for (int i = 0; i < steps.length; i++) if (steps[i] == step) return i;
+        return steps.length - 1;
+    }
+
     private void showStep(int s, boolean animate) {
-        boolean forward = s > step;
-        step = Math.max(WELCOME, Math.min(DONE, s));
+        int before = position();
+        boolean first = step < 0;
+        step = s;
         render();
+        boolean forward = first || position() > before;
         scroll.scrollTo(0, 0);
         if (animate) {
             content.setAlpha(0f);
@@ -117,6 +154,8 @@ public class WizardActivity extends Activity {
     }
 
     private void render() {
+        steps = ShizukuSupport.installed(this) ? WITH_SHIZUKU : BASIC;
+        step = steps[position()];
         renderDots();
         extra.removeAllViews();
         hero.setVisibility(step == WELCOME ? View.VISIBLE : View.GONE);
@@ -147,6 +186,9 @@ public class WizardActivity extends Activity {
                 break;
             case CALIBRATION:
                 calibrationStep();
+                break;
+            case SHIZUKU:
+                shizukuStep();
                 break;
             default:
                 doneStep();
@@ -209,6 +251,70 @@ public class WizardActivity extends Activity {
         }
     }
 
+    /** Kdo má Shizuku, rozhodne se tady, jestli ji ostrůvek smí používat. Zapnutí se hned i dokončí. */
+    private void shizukuStep() {
+        icon.setImageResource(R.drawable.ic_bolt);
+        title.setText(R.string.wizard_shizuku_title);
+        body.setText(R.string.wizard_shizuku_text);
+        LinearLayout card = card();
+        card.addView(text(ShizukuSupport.extras(this)));
+        extra.addView(card);
+        secondary.setVisibility(View.VISIBLE);
+        if (!sp.getBoolean(Prefs.USE_SHIZUKU, false)) {
+            setPrimary(R.string.wizard_shizuku_on, () -> useShizuku(true));
+            secondary.setText(R.string.wizard_not_now);
+            secondary.setOnClickListener(v -> next());
+            return;
+        }
+        secondary.setText(R.string.wizard_shizuku_later);
+        secondary.setOnClickListener(v -> next());
+        int state = ShizukuSupport.state(this), say;
+        switch (state) {
+            case ShizukuSupport.READY:
+                say = R.string.wizard_shizuku_enabled;
+                setPrimary(R.string.wizard_next, this::next);
+                secondary.setText(R.string.wizard_shizuku_off);
+                secondary.setOnClickListener(v -> useShizuku(false));
+                break;
+            case ShizukuSupport.NO_PERMISSION:
+                boolean denied = ShizukuSupport.deniedForever();
+                say = denied ? R.string.shizuku_denied : R.string.shizuku_no_permission;
+                if (denied) setPrimary(R.string.shizuku_open, () -> ShizukuSupport.open(this));
+                else setPrimary(R.string.shizuku_allow, ShizukuSupport::requestPermission);
+                break;
+            case ShizukuSupport.PREPARING:
+                say = R.string.shizuku_preparing;
+                setPrimary(R.string.wizard_next, this::next);
+                ShizukuSupport.grantAsync(this, this::refreshShizuku);
+                break;
+            case ShizukuSupport.GRANT_FAILED:
+                say = R.string.shizuku_failed;
+                setPrimary(R.string.shizuku_retry, () -> ShizukuSupport.grantAsync(this, this::refreshShizuku));
+                break;
+            default:
+                say = R.string.shizuku_not_running;
+                setPrimary(R.string.shizuku_open, () -> ShizukuSupport.open(this));
+        }
+        status.setVisibility(View.VISIBLE);
+        status.setGravity(Gravity.CENTER_HORIZONTAL);
+        status.setText(say);
+        status.setTextColor(getColor(state == ShizukuSupport.READY ? R.color.ok
+                : state == ShizukuSupport.GRANT_FAILED ? R.color.error : R.color.text_secondary));
+    }
+
+    private void useShizuku(boolean on) {
+        sp.edit().putBoolean(Prefs.USE_SHIZUKU, on).apply();
+        // Služba to udělá taky; tady pro případ, že zrovna neběží (vypnutí musí vrátit systém).
+        ShizukuSupport.apply(this, Prefs.load(this), IslandService.get() != null);
+        if (on) ShizukuSupport.ensureAccessibility(this);
+        ShizukuSupport.syncOtpAsync(this, this::refreshShizuku);
+        render();
+    }
+
+    private void refreshShizuku() {
+        if (!isDestroyed() && step == SHIZUKU) render();
+    }
+
     private void doneStep() {
         icon.setImageResource(R.drawable.ic_check);
         title.setText(R.string.wizard_done_title);
@@ -223,8 +329,18 @@ public class WizardActivity extends Activity {
             extra.addView(card, topMargin(0));
         }
         IslandService s = IslandService.get();
-        if (s == null || !sp.getBoolean(Prefs.ENABLED, true)) return;
+        if (s != null && sp.getBoolean(Prefs.ENABLED, true)) addTryButtons();
+        if (!ShizukuSupport.installed(this)) {
+            Button what = new Button(this, null, 0, R.style.LinkButton);
+            what.setText(R.string.wizard_shizuku_link);
+            what.setGravity(Gravity.CENTER);
+            what.setMinHeight(dp(48));
+            what.setOnClickListener(v -> ShizukuSupport.explain(this));
+            extra.addView(what, topMargin(extra.getChildCount() > 0 ? 16 : 0));
+        }
+    }
 
+    private void addTryButtons() {
         TextView label = text(R.string.wizard_try);
         label.setGravity(Gravity.CENTER_HORIZONTAL);
         extra.addView(label, topMargin(extra.getChildCount() > 0 ? 20 : 0));
@@ -260,16 +376,19 @@ public class WizardActivity extends Activity {
     // ------------------------------------------------------------------ pomocné
 
     private void renderDots() {
-        for (int i = 0; i < STEPS; i++) {
+        int at = position();
+        while (dots.getChildCount() < steps.length) dots.addView(new View(this));
+        while (dots.getChildCount() > steps.length) dots.removeViewAt(0);
+        for (int i = 0; i < steps.length; i++) {
             View dot = dots.getChildAt(i);
-            boolean on = i == step;
+            boolean on = i == at;
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(on ? 24 : 8), dp(8));
             lp.setMarginEnd(dp(6));
             dot.setLayoutParams(lp);
-            dot.setBackgroundResource(on || i < step ? R.drawable.bg_step_dot_active : R.drawable.bg_step_dot);
-            dot.setAlpha(i < step ? 0.5f : 1f);
+            dot.setBackgroundResource(on || i < at ? R.drawable.bg_step_dot_active : R.drawable.bg_step_dot);
+            dot.setAlpha(i < at ? 0.5f : 1f);
         }
-        dots.setContentDescription(getString(R.string.wizard_step, step + 1, STEPS));
+        dots.setContentDescription(getString(R.string.wizard_step, at + 1, steps.length));
     }
 
     private void setPrimary(int text, Runnable action) {

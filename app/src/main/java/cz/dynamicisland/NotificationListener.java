@@ -39,6 +39,7 @@ public class NotificationListener extends NotificationListenerService {
     @Override
     public void onListenerConnected() {
         instance = this;
+        rememberWaiting();
         IslandService s = IslandService.get();
         if (s != null) s.onNotificationAccessReady();
         checkIslandService();
@@ -184,7 +185,7 @@ public class NotificationListener extends NotificationListenerService {
             return;
         }
         s.onLiveEnded(sbn.getKey());   // např. dokončené stahování už není „živé“
-        if (!isPopup(sbn, info)) return;
+        if (!isPopup(sbn, info) || isReplay(sbn)) return;
         Ranking r = rankingOf(rankingMap, sbn);
         // Tichá oznámení, režim Nerušit a pozastavené aplikace ostrůvek nevyruší.
         if (!noteKind(sbn, info, r)) return;
@@ -197,6 +198,31 @@ public class NotificationListener extends NotificationListenerService {
 
         privacy(this, sbn, info, rankingMap);
         s.onNotificationPosted(info);
+    }
+
+    /** Klíč → čas oznámení, která ležela v liště už při startu (třeba před aktualizací aplikace). */
+    private final Map<String, Long> waiting = new HashMap<>();
+
+    private void rememberWaiting() {
+        waiting.clear();
+        long fresh = System.currentTimeMillis() - 2000;   // co přišlo právě teď, smí vyskočit
+        try {
+            StatusBarNotification[] active = getActiveNotifications();
+            if (active == null) return;
+            for (StatusBarNotification sbn : active) {
+                if (sbn.getPostTime() < fresh) waiting.put(sbn.getKey(), sbn.getPostTime());
+            }
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    /**
+     * Když aplikaci přijde další oznámení, systém je seskupí a to starší pošle znovu, jako by právě přišlo.
+     * {@link #shown} ho pozná, jen pokud ho ostrůvek už ukázal; po startu by vyskočilo i hodiny staré.
+     */
+    private boolean isReplay(StatusBarNotification sbn) {
+        Long time = waiting.get(sbn.getKey());
+        return time != null && time == sbn.getPostTime();
     }
 
     /** Jednorázové oznámení s textem, ne souhrn skupiny, trvalá služba, přehrávač nebo stav systému. */
@@ -292,6 +318,7 @@ public class NotificationListener extends NotificationListenerService {
     @Override
     public void onNotificationRemoved(StatusBarNotification sbn, RankingMap rankingMap) {
         shown.remove(sbn.getKey());
+        waiting.remove(sbn.getKey());
         IslandService s = IslandService.get();
         if (s != null) s.onNotificationRemoved(sbn.getKey());
     }

@@ -8,45 +8,37 @@ Podle prohlídky celé aplikace 1. 1. 2027 (verze 1.43.1). Aplikace je v pořád
 
 ### 1. Nejdřív
 
-1. **Vyzkoušet verze 1.41.0 až 1.44.0 i jinde**: na Galaxy S26, v angličtině, oznámení na šířku ve skutečné navigaci v autě a klid u skutečného videa a hry (zatím jen se zkušební aplikací), klepnutí na skutečnou událost a budík v Přehledu dne, vypnutý druh oznámení na spořiči a u skutečných chatů, čas oznámení po hodině.
+1. **Vyzkoušet verze 1.41.0 až 1.45.0 i jinde**: na Galaxy S26, v angličtině, oznámení na šířku ve skutečné navigaci v autě a klid u skutečného videa a hry (zatím jen se zkušební aplikací), klepnutí na skutečnou událost a budík v Přehledu dne, vypnutý druh oznámení na spořiči a u skutečných chatů, čas oznámení po hodině, hláška o Shizuku po skutečném restartu telefonu a konec průvodce na telefonu bez Shizuku.
 2. **Ověření vývojáře u Googlu**: během roku 2027 se má týkat i aplikací stažených mimo obchod, a to i aktualizací. Podrobně v části [Instalace mimo Google Play](#instalace-mimo-google-play).
 
 ### 2. Brzy
 
-3. **Shizuku neběží: ostrůvek to řekne sám.** Po restartu telefonu, nebo když Shizuku přestane běžet, dnes potichu zhasne zadní světlo a přestane schovávání při stažené liště. Dozvíš se to jen v nastavení.
-    - Ostrůvek na chvíli ukáže „Shizuku neběží“ a co kvůli tomu nefunguje. Klepnutím se Shizuku otevře.
-    - Jen u toho, kdo ji má nainstalovanou, v Puntíku zapnutou a používá něco, co ji potřebuje běžící. Ostatní funkce (bez dvojitých oznámení, schované ikony, hlídání ostrůvku) jedou i bez ní a zpráva by jen mátla.
-    - Po restartu počkat pár minut, Shizuku se umí spustit sama. Připomenout jednou po každém restartu nebo výpadku, s možností „Už nepřipomínat“.
-4. **Shizuku v průvodci**: průvodce o ní zatím nemluví a v nastavení chybí, co to vlastně je.
-    - Kdo ji v telefonu má, dostane v průvodci krok navíc: co Shizuku je, co s ní Puntík umí navíc, že bez ní funguje všechno ostatní, a dvě tlačítka, Zapnout a Teď ne.
-    - Kdo ji nemá, uvidí jen řádek na konci průvodce s odkazem „Co je Shizuku“, ať to nováčka nezdržuje.
-    - Stejné vysvětlení přidat do Pokročilého a u každé funkce napsat, jestli stačí Shizuku jednou, nebo musí běžet pořád.
-5. **Chybějící povolení: ostrůvek to řekne sám.** Když Android vezme Puntíku přístup k oznámením, zmizí hudba, hovory i zprávy a dozvíš se to jen v nastavení. Použít stejnou zprávu jako u Shizuku, klepnutí otevře správné místo v nastavení telefonu.
-6. **Celodenní události v Přehledu dne**: narozeniny, svátky a dovolená v něm chybí a klidně napíše, že nic nečeká. Přidat je jako řádek pod datum.
-7. **Skrytá aktivita po restartu služby**: průběh, který má v Androidu nastavenou nejnižší důležitost, se v ostrůvku běžně neukáže, ale po restartu služby ano. Malá oprava (při novém načtení se důležitost nekontroluje).
-8. **Vypnuté Hovory nebo Budík spolu s Bez dvojitých oznámení**: hovor ani budík pak na odemčeném telefonu neukáže ostrůvek ani systém, telefon jen zvoní. Buď je ostrůvek v tom případě ukáže i tak, nebo na to volba upozorní.
-9. **Automatické zkoušky**: zatím se všechno zkouší ručně na telefonu. Začít tím, co se snadno rozbije: druhy oznámení, fronta oznámení, přednost aktivit, záloha. Pak je spouštět na GitHubu při každé změně.
+3. **Chybějící povolení: ostrůvek to řekne sám.** Když Android vezme Puntíku přístup k oznámením, zmizí hudba, hovory i zprávy a dozvíš se to jen v nastavení. Použít stejnou zprávu jako u Shizuku, klepnutí otevře správné místo v nastavení telefonu.
+4. **Celodenní události v Přehledu dne**: narozeniny, svátky a dovolená v něm chybí a klidně napíše, že nic nečeká. Přidat je jako řádek pod datum.
+5. **Skrytá aktivita po restartu služby**: průběh, který má v Androidu nastavenou nejnižší důležitost, se v ostrůvku běžně neukáže, ale po restartu služby ano. Malá oprava (při novém načtení se důležitost nekontroluje).
+6. **Vypnuté Hovory nebo Budík spolu s Bez dvojitých oznámení**: hovor ani budík pak na odemčeném telefonu neukáže ostrůvek ani systém, telefon jen zvoní. Buď je ostrůvek v tom případě ukáže i tak, nebo na to volba upozorní.
+7. **Automatické zkoušky**: zatím se všechno zkouší ručně na telefonu. Začít tím, co se snadno rozbije: druhy oznámení, fronta oznámení, přednost aktivit, záloha. Pak je spouštět na GitHubu při každé změně.
 
 ### 3. Nové funkce (navržené pořadí)
 
 Část vznikla jako inspirace z aplikací Shima, dynamicSpot, Essentials a Material Capsule. Bereme od nich jen nápady na funkce, vzhled a ovládání děláme po svém.
 
-10. **Výběr výstupu zvuku** – první z nových funkcí: tlačítko v rozbaleném přehrávači, které přepne mezi reproduktorem, sluchátky a dalšími zařízeními. Android má na přepínání vlastní okno a Pixel ho umí otevřít na povel; nejdřív vyzkoušet, jestli to dovolí i ostrůvku. Pak ověřit na Samsungu, a kde to nepůjde, tlačítko neukazovat.
-11. **Vypnout druh oznámení přímo z ostrůvku**: u podrženého oznámení nabídnout „Tenhle druh už neukazovat“. Teď je to v nastavení na čtyři klepnutí.
-12. **Několik minutek najednou** z Hodin od Googlu.
-13. **Nahrávání obrazovky** jako živá aktivita.
-14. **Spořič při nabíjení – další stránky přejetím**: živé aktivity (minutka, navigace, trénink, doručení), nejbližší událost z kalendáře, hudba ve skinu Deska nebo Kazeta, text písně. Na Galaxy S26 ještě ověřit, jestli jde vybrat jako spořič obrazovky (One UI ho má schovaný jinde).
-15. **Pixel 8 až 10 a Samsung Galaxy S22 až S26**: přednastavení pro jednotlivé modely a návody pro Samsung, podrobně v části [Rozšíření na další telefony](#rozšíření-na-další-telefony). Čeká na to, až bude některý po ruce.
-16. **AirSync s Macem**: připojení k Macu jako malá bublina. Záleží na tom, co AirSync ukazuje ve svém oznámení.
-17. **Poznámky z ostrůvku**: rychle napsat poznámku nebo nahrát hlas. Nejdřív rozmyslet, jestli to do ostrůvku patří.
+8. **Výběr výstupu zvuku** – první z nových funkcí: tlačítko v rozbaleném přehrávači, které přepne mezi reproduktorem, sluchátky a dalšími zařízeními. Android má na přepínání vlastní okno a Pixel ho umí otevřít na povel; nejdřív vyzkoušet, jestli to dovolí i ostrůvku. Pak ověřit na Samsungu, a kde to nepůjde, tlačítko neukazovat.
+9. **Vypnout druh oznámení přímo z ostrůvku**: u podrženého oznámení nabídnout „Tenhle druh už neukazovat“. Teď je to v nastavení na čtyři klepnutí.
+10. **Několik minutek najednou** z Hodin od Googlu.
+11. **Nahrávání obrazovky** jako živá aktivita.
+12. **Spořič při nabíjení – další stránky přejetím**: živé aktivity (minutka, navigace, trénink, doručení), nejbližší událost z kalendáře, hudba ve skinu Deska nebo Kazeta, text písně. Na Galaxy S26 ještě ověřit, jestli jde vybrat jako spořič obrazovky (One UI ho má schovaný jinde).
+13. **Pixel 8 až 10 a Samsung Galaxy S22 až S26**: přednastavení pro jednotlivé modely a návody pro Samsung, podrobně v části [Rozšíření na další telefony](#rozšíření-na-další-telefony). Čeká na to, až bude některý po ruce.
+14. **AirSync s Macem**: připojení k Macu jako malá bublina. Záleží na tom, co AirSync ukazuje ve svém oznámení.
+15. **Poznámky z ostrůvku**: rychle napsat poznámku nebo nahrát hlas. Nejdřív rozmyslet, jestli to do ostrůvku patří.
 
 ### 4. Drobnosti, až bude čas
 
-18. **Čtečka obrazovky a největší písmo**: vyzkoušet ostrůvek s TalkBackem a s největším písmem, zatím neověřeno.
-19. **Rozšířená ochrana v Androidu 17**: kdo ji zapne, tomu Android podle dostupných zpráv zablokuje aplikace, které používají službu přístupnosti k něčemu jinému, tedy i Puntík. Ověřit a napsat to do návodu a do Stavu ostrůvku.
-20. **Zadní světlo a Android 18**: na neověřené verzi Androidu se samo vypne. Před přechodem Pixelu na Android 18 ho vyzkoušet a povolit.
-21. **Načítání Přehledu dne na pozadí**: teď zabere odhadem pár desítek milisekund v hlavním vlákně, okem to vidět není. S plným kalendářem by mohlo být.
-22. **Rozdělit službu ostrůvku v kódu**: jeden soubor má přes 3 700 řádků. Uživatel nic nepozná, ale další změny budou bezpečnější. Až po automatických zkouškách.
+16. **Čtečka obrazovky a největší písmo**: vyzkoušet ostrůvek s TalkBackem a s největším písmem, zatím neověřeno.
+17. **Rozšířená ochrana v Androidu 17**: kdo ji zapne, tomu Android podle dostupných zpráv zablokuje aplikace, které používají službu přístupnosti k něčemu jinému, tedy i Puntík. Ověřit a napsat to do návodu a do Stavu ostrůvku.
+18. **Zadní světlo a Android 18**: na neověřené verzi Androidu se samo vypne. Před přechodem Pixelu na Android 18 ho vyzkoušet a povolit.
+19. **Načítání Přehledu dne na pozadí**: teď zabere odhadem pár desítek milisekund v hlavním vlákně, okem to vidět není. S plným kalendářem by mohlo být.
+20. **Rozdělit službu ostrůvku v kódu**: jeden soubor má přes 3 700 řádků. Uživatel nic nepozná, ale další změny budou bezpečnější. Až po automatických zkouškách.
 
 ## Co nepůjde nebo se nevyplatí
 

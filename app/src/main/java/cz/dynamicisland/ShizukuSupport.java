@@ -1,12 +1,17 @@
 package cz.dynamicisland;
 
 import android.Manifest;
+import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.AppOpsManager;
+import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -60,9 +65,12 @@ final class ShizukuSupport {
         }
     }
 
+    /** Jen pro zkoušku přes adb: tvářit se, že Shizuku neběží, aniž by se musela doopravdy zastavit. */
+    static volatile boolean debugStopped;
+
     static boolean running() {
         try {
-            return Shizuku.pingBinder();
+            return !debugStopped && Shizuku.pingBinder();
         } catch (Throwable e) {
             return false;
         }
@@ -111,6 +119,70 @@ final class ShizukuSupport {
         exec("pm", "grant", c.getPackageName(), Manifest.permission.WRITE_SECURE_SETTINGS);
         grantFailed = !canWriteSettings(c);
         return !grantFailed;
+    }
+
+    private static final AtomicBoolean granting = new AtomicBoolean();
+
+    /** {@link #grantWriteSettings} na pozadí, pak srovná funkce. {@code done} se zavolá na hlavním vlákně. */
+    static void grantAsync(Context c, Runnable done) {
+        if (!granting.compareAndSet(false, true)) return;
+        Context app = c.getApplicationContext();
+        new Thread(() -> {
+            boolean ok;
+            try {
+                ok = grantWriteSettings(app);
+            } finally {
+                granting.set(false);
+            }
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (ok) apply(app, Prefs.load(app), IslandService.get() != null);
+                done.run();
+            });
+        }, "shizuku-grant").start();
+    }
+
+    // ------------------------------------------------------------------ pro uživatele
+
+    /** Zapnuté funkce, které právě teď nefungují, protože Shizuku neběží (názvy do věty „Nefunguje teď: …“). */
+    static List<String> missing(Context c, Prefs p) {
+        List<String> out = new ArrayList<>();
+        if (!p.useShizuku || running()) return out;
+        if (p.hilight) out.add(c.getString(R.string.shizuku_miss_light));
+        if (p.shizukuHideShade) out.add(c.getString(R.string.shizuku_miss_shade));
+        if (otpWanted(p) && !otpAllowed(c)) out.add(c.getString(R.string.shizuku_miss_otp));
+        return out;
+    }
+
+    /** Otevře Shizuku; kdo ji nemá, tomu Obchod Play. */
+    static void open(Activity a) {
+        Intent i = a.getPackageManager().getLaunchIntentForPackage(PACKAGE);
+        if (i != null) a.startActivity(i);
+        else openStore(a);
+    }
+
+    static void openStore(Activity a) {
+        try {
+            a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + PACKAGE)));
+        } catch (ActivityNotFoundException e) {
+            a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/")));
+        }
+    }
+
+    /** Co je Shizuku a co s ní Puntík umí navíc. Stejné v průvodci i v Pokročilém. */
+    static void explain(Activity a) {
+        AlertDialog.Builder b = new AlertDialog.Builder(a)
+                .setTitle(R.string.shizuku_what)
+                .setMessage(a.getString(R.string.shizuku_what_text) + "\n\n" + extras(a) + "\n\n"
+                        + a.getString(R.string.shizuku_what_rest))
+                .setNegativeButton(R.string.shizuku_what_close, null);
+        if (!installed(a)) b.setPositiveButton(R.string.shizuku_store, (d, w) -> openStore(a));
+        b.show();
+    }
+
+    /** Dvě odrážky: čemu stačí Shizuku jednou a co ji potřebuje pořád (zadní světlo jen na telefonu, který ho má). */
+    static String extras(Context c) {
+        return c.getString(R.string.shizuku_extras_once) + "\n\n"
+                + c.getString(HiLight.supported() ? R.string.shizuku_extras_light : R.string.shizuku_extras_running);
     }
 
     /** Spustí povel s právy Shizuku (jako adb shell) a počká na něj. Volat mimo hlavní vlákno. */
