@@ -59,12 +59,18 @@ final class Permissions {
         }
     }
 
-    static void openNotifications(Activity a) {
+    /** Přístup k oznámením přímo pro ostrůvek; kde tahle stránka není, seznam všech aplikací s přístupem. */
+    static Intent notificationSettings(Context c) {
         Intent detail = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                 .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
-                        new ComponentName(a, NotificationListener.class).flattenToString());
+                        new ComponentName(c, NotificationListener.class).flattenToString());
+        return detail.resolveActivity(c.getPackageManager()) != null ? detail
+                : new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
+    }
+
+    static void openNotifications(Activity a) {
         try {
-            a.startActivity(detail);
+            a.startActivity(notificationSettings(a));
         } catch (RuntimeException e) {
             a.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
         }

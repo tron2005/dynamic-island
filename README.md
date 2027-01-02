@@ -173,8 +173,9 @@ Oba texty jsou i v aplikaci: *O aplikaci* → Licence použitého kódu.
   kreslí v jednom snímku a při zhasnutém displeji se zastaví.
 - `ShadeWatcher` – stažená lišta oznámení (Pokročilé): přes Shizuku čte ze systémového deníku jen záznam, které okno
   dostalo vstup („NotificationShade“), nic dalšího.
-- `ShizukuReminder` – hláška, že Shizuku neběží: chvíli po startu telefonu nebo po jejím zastavení, jednou za výpadek,
-  jen když je zapnuté něco, co ji potřebuje běžící, a jen na odemčeném telefonu mimo video a hovor.
+- `Reminder` – hláška v ostrůvku, že něco přestalo fungovat: řekne to jednou a jen na odemčeném telefonu mimo video
+  a hovor. `ShizukuReminder` hlídá, jestli běží Shizuku, když ji něco zapnutého potřebuje; `PermissionReminder`
+  povolení, která ostrůvek měl a přišel o ně.
 - `Sport` – vzdálenost a tempo z textu oznámení sportovních aplikací při záznamu tréninku.
 - `StandbyActivity` – spořič při nabíjení: okno přes zamčenou obrazovku (`showWhenLocked`, `turnScreenOn`), které
   otevře služba ostrůvku po zhasnutí, po připojení nabíječky nebo když se spustí spořič obrazovky. Android ale

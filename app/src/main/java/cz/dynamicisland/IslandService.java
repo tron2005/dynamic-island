@@ -180,6 +180,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private CalendarWatcher calendarWatcher;
     /** Hláška, že Shizuku neběží a něco kvůli tomu nefunguje. */
     private ShizukuReminder shizukuReminder;
+    /** Hláška, že ostrůvku zmizelo povolení. */
+    private PermissionReminder permissionReminder;
     /** Stažená lišta oznámení (Pokročilé, přes Shizuku). */
     private ShadeWatcher shade;
     /** Zvonící budík je rozbalený, dokud ho uživatel nezavře nebo nepřestane zvonit. */
@@ -425,8 +427,10 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             rikka.shizuku.Shizuku.addBinderReceivedListenerSticky(shizukuReady);
         } catch (Throwable ignored) {
         }
-        shizukuReminder = new ShizukuReminder(this, handler, reminderHost);
+        shizukuReminder = new ShizukuReminder(this, handler, reminderHost, this::showShizukuReminder);
         shizukuReminder.start();
+        permissionReminder = new PermissionReminder(this, handler, reminderHost, this::showPermissionReminder);
+        permissionReminder.start();
         cameraManager = getSystemService(CameraManager.class);
         if (cameraManager != null) {
             try {
@@ -549,6 +553,10 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             shizukuReminder.stop();
             shizukuReminder = null;
         }
+        if (permissionReminder != null) {
+            permissionReminder.stop();
+            permissionReminder = null;
+        }
         if (shade != null) {
             shade.setWanted(false);
             shade = null;
@@ -653,9 +661,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         updateState();
     }
 
-    // ------------------------------------------------------------------ Shizuku neběží
+    // ------------------------------------------------------------------ Shizuku neběží, chybí povolení
 
-    private final ShizukuReminder.Host reminderHost = new ShizukuReminder.Host() {
+    private final Reminder.Host reminderHost = new Reminder.Host() {
         @Override
         public Prefs prefs() {
             return prefs;
@@ -671,18 +679,18 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             return island != null && attentive() && cutout != null && cutout.portrait && !calibrating
                     && popup == null && !statusShowing && incomingCall == null && ongoingCall == null
                     && !alarmRings(currentLive()) && !StandbyActivity.visible() && !shadeHides()
-                    && !hiddenInForegroundApp() && !ShizukuSupport.PACKAGE.equals(foregroundPkg)
+                    && !hiddenInForegroundApp()
                     && !(prefs.hideFullscreen && askFullscreen());
         }
 
         @Override
-        public void show() {
-            showShizukuReminder();
+        public String foreground() {
+            return foregroundPkg;
         }
 
         @Override
-        public void hide() {
-            onNotificationRemoved(ShizukuReminder.KEY);
+        public void hide(String key) {
+            onNotificationRemoved(key);
         }
     };
 
@@ -709,11 +717,70 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         n.actions.add(new NotifInfo.Action(getString(R.string.shizuku_open), null, this::openShizuku));
         n.actions.add(new NotifInfo.Action(getString(R.string.shizuku_remind_never), null, () -> {
             Prefs.sp(this).edit().putBoolean(Prefs.SHIZUKU_REMIND, false).apply();
-            dismissShownPopup();
-            showStatus(R.drawable.ic_bell_off, GREY, getString(R.string.shizuku_remind_off),
-                    getString(R.string.shizuku_remind_off_value), WHITE, 2500);
+            reminderOff(R.string.shizuku_remind_off);
         }));
         showPopup(n);
+    }
+
+    /** Hláška „Už nepřipomínat“ se zavře a ostrůvek krátce potvrdí, co se vypnulo. */
+    private void reminderOff(int what) {
+        dismissShownPopup();
+        showStatus(R.drawable.ic_bell_off, GREY, getString(what), getString(R.string.shizuku_remind_off_value),
+                WHITE, 2500);
+    }
+
+    /** Ostrůvku zmizelo povolení: co kvůli tomu nefunguje a tlačítko, které ho vrátí. */
+    void showPermissionReminder(List<String> kinds) {
+        if (island == null || kinds.isEmpty()) return;
+        boolean access = kinds.contains(PermissionReminder.ACCESS);
+        NotifInfo n = new NotifInfo();
+        n.key = PermissionReminder.KEY;
+        n.system = true;
+        n.packageName = getPackageName();
+        n.appName = getString(R.string.app_name);
+        n.appIcon = getApplicationInfo().loadIcon(getPackageManager());
+        n.icon = n.appIcon;
+        n.title = getString(access ? R.string.perm_access_title : R.string.perm_title);
+        if (access) {
+            n.text = getString(R.string.perm_access_text);
+        } else {
+            List<String> features = new ArrayList<>();
+            if (kinds.contains(PermissionReminder.CALENDAR)) features.add(getString(R.string.perm_miss_calendar));
+            if (kinds.contains(PermissionReminder.BLUETOOTH)) features.add(getString(R.string.perm_miss_bluetooth));
+            if (kinds.contains(PermissionReminder.MIC)) features.add(getString(R.string.perm_miss_mic));
+            n.text = getString(R.string.perm_text, TextUtils.join(", ", features));
+        }
+        permissionFix = () -> {
+            dismissShownPopup();
+            startFromIsland(access ? Permissions.notificationSettings(this)
+                    : SettingsActivity.askFor(this, new ArrayList<>(kinds)));
+        };
+        n.actions.add(new NotifInfo.Action(getString(R.string.allow), null, permissionFix));
+        n.actions.add(new NotifInfo.Action(getString(R.string.shizuku_remind_never), null, () -> {
+            if (permissionReminder != null) permissionReminder.never(kinds);
+            reminderOff(R.string.perm_remind_off);
+        }));
+        showPopup(n);
+    }
+
+    /** Co udělá klepnutí na hlášku o chybějícím povolení. */
+    private Runnable permissionFix;
+
+    /**
+     * Android ostrůvku vzal přístup k oznámením (při pouhém přepojení zůstává). Co z nich ostrůvek ukazoval,
+     * by zamrzlo, a s volbou Bez dvojitých oznámení by zprávy nevyskočily nikde – proto je vrátí systému.
+     */
+    void onNotificationAccessLost() {
+        if (Permissions.notifications(this)) return;
+        if (mediaTracker != null) mediaTracker.stop();
+        onMediaChanged(null);
+        List<String> keys = new ArrayList<>();
+        for (NotifInfo n : live.values()) if (!n.system && !n.test) keys.add(n.key);
+        if (incomingCall != null && !incomingCall.test) keys.add(incomingCall.key);
+        if (ongoingCall != null && !ongoingCall.test) keys.add(ongoingCall.key);
+        for (String k : keys) onNotificationRemoved(k);
+        ShizukuSupport.apply(this, prefs, true);
+        if (permissionReminder != null) permissionReminder.onAccessChanged();
     }
 
     private void openShizuku() {
@@ -1504,9 +1571,23 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 else if (shizukuReminder == null) return;
                 else if ("shizuku-stop".equals(what) || "shizuku-start".equals(what)) {
                     shizukuReminder.debugStopped("shizuku-stop".equals(what));
-                } else shizukuReminder.debugCheck("shizuku-again".equals(what));
+                } else {
+                    if ("shizuku-again".equals(what)) shizukuReminder.debugForget();
+                    shizukuReminder.debugCheck();
+                }
             });
             pw.println(what + ": " + (shizukuReminder != null ? shizukuReminder.debugState() : null));
+            return;
+        }
+        // Hláška o povolení: … IslandService perm-check (podle pravidel), perm-show [access calendar…] (ukázka)
+        if (args != null && args.length > 0 && args[0].startsWith("perm-")) {
+            List<String> kinds = new ArrayList<>(java.util.Arrays.asList(args).subList(1, args.length));
+            boolean show = "perm-show".equals(args[0]);
+            handler.post(() -> {
+                if (show) showPermissionReminder(kinds);
+                else if (permissionReminder != null) permissionReminder.debugCheck();
+            });
+            pw.println(permissionReminder != null ? permissionReminder.debugState() : null);
             return;
         }
         // Volby jedné aplikace bez klepání: … IslandService app <balíček>; app-forget <balíček> zapomene její druhy oznámení
@@ -1598,6 +1679,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             pw.println(AudioViz.debugState() + " (volba=" + prefs.playerVizReal + " mikrofon=" + Permissions.mic(this) + ")");
             pw.println(HiLight.debugState() + " (volba=" + prefs.hilight + ")");
             if (shizukuReminder != null) pw.println(shizukuReminder.debugState());
+            if (permissionReminder != null) pw.println(permissionReminder.debugState());
             pw.println("spořič: zapnutý=" + prefs.standby + " kdy=" + prefs.standbyWhen + " hodiny=" + prefs.standbyClock + " otevřený="
                     + StandbyActivity.open() + " vidět=" + StandbyActivity.visible() + " nabíječka=" + batteryPlugged
                     + " systémový spořič=" + dreaming + " náš běží=" + ourDream
@@ -1647,6 +1729,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (mediaTracker != null) mediaTracker.start();
         NotificationListener l = NotificationListener.get();
         if (l != null) l.rescanOngoing();
+        if (prefs != null) ShizukuSupport.apply(this, prefs, true);   // vyskakovací oznámení zase převezme ostrůvek
+        if (permissionReminder != null) permissionReminder.onAccessChanged();
     }
 
     @Override
@@ -1732,10 +1816,11 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         }
     }
 
-    /** Jak dlouho oznámení vydrží. Hláška o Shizuku přijde jen jednou, tak ať ji stihneš přečíst. */
+    /** Jak dlouho oznámení vydrží. Hláška, že něco nefunguje, přijde jen jednou, tak ať ji stihneš přečíst. */
     private long popupMillis() {
-        boolean shizuku = popup != null && ShizukuReminder.KEY.equals(popup.key);
-        return Math.max(prefs.notifSeconds, shizuku ? 12 : 0) * 1000L;
+        boolean reminder = popup != null
+                && (ShizukuReminder.KEY.equals(popup.key) || PermissionReminder.KEY.equals(popup.key));
+        return Math.max(prefs.notifSeconds, reminder ? 12 : 0) * 1000L;
     }
 
     private int indexOfPopup(String key) {
@@ -2099,6 +2184,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     /** Telefon je odemčený: po delší pauze nebo když mezitím něco přišlo, ukázat přehled. */
     private void onUnlocked() {
         if (shizukuReminder != null) shizukuReminder.onUnlocked();
+        if (permissionReminder != null) permissionReminder.onUnlocked();
         long away = lockedAt == 0 ? 0 : SystemClock.elapsedRealtime() - lockedAt;
         boolean fresh = lockedAt != 0;
         lockedAt = 0;
@@ -2859,6 +2945,10 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
                 }
                 if (n != null && ShizukuReminder.KEY.equals(n.key)) {
                     openShizuku();
+                    break;
+                }
+                if (n != null && PermissionReminder.KEY.equals(n.key) && permissionFix != null) {
+                    permissionFix.run();
                     break;
                 }
                 if (n != null && !n.test) {

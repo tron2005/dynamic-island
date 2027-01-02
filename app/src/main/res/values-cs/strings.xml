@@ -190,6 +190,15 @@
     <string name="shizuku_failed">Shizuku nepovolila změnu nastavení. Zkus ji restartovat.</string>
     <string name="shizuku_retry">Zkusit znovu</string>
     <string name="shizuku_ready">Připraveno ✓ Funguje i bez běžící Shizuku a po restartu telefonu.</string>
+    <string name="perm_access_title">Ostrůvek nemá přístup k oznámením</string>
+    <string name="perm_access_text">Neukáže hudbu, hovory ani zprávy. Povol mu ho znovu v nastavení telefonu.</string>
+    <string name="perm_title">Ostrůvku chybí povolení</string>
+    <string name="perm_text">Kvůli tomu teď nefunguje: %1$s.</string>
+    <string name="perm_miss_calendar">události z kalendáře</string>
+    <string name="perm_miss_bluetooth">sluchátka a Bluetooth</string>
+    <string name="perm_miss_mic">animace podle skutečné hudby</string>
+    <string name="perm_remind_off">Připomínání povolení</string>
+    <string name="perm_denied_forever">Android se už znovu nezeptá. Povolení zapneš v Informacích o aplikaci → Oprávnění. Pak funkci znovu zapni tady v nastavení.</string>
     <string name="shizuku_group_once">Stačí povolit jednou</string>
     <string name="shizuku_group_running">Potřebuje, aby Shizuku běžela</string>
     <string name="shizuku_what">Co je Shizuku?</string>

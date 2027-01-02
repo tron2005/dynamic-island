@@ -2,6 +2,11 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.46.0 — 2. 1. 2027
+- Když ostrůvku zmizí povolení, které měl, sám to řekne. Nejdůležitější je přístup k oznámením, bez něj neukáže hudbu, hovory ani zprávy. Tlačítko Povolit otevře rovnou správné místo v nastavení telefonu.
+- Stejně připomene kalendář, Bluetooth a mikrofon, ale jen když je zapnutá funkce, která je potřebuje. Po povolení se sama zase zapne. Kdo nechce, klepne na Už nepřipomínat.
+- Opraveno: kdo má zapnuté Bez dvojitých oznámení a Puntík přišel o přístup k oznámením, tomu zprávy nevyskakovaly vůbec nikde. Teď je v tu chvíli zase ukazuje systém.
+
 ## 1.45.0 — 2. 1. 2027
 - Když Shizuku neběží, třeba po restartu telefonu, ostrůvek to sám řekne i s tím, co kvůli tomu nefunguje. Klepnutím ji otevřeš a spustíš. Týká se to jen těch, kdo Shizuku používají, a připomene to jednou za každý výpadek. → Funkce
 - Připomínání jde vypnout přímo v hlášce tlačítkem Už nepřipomínat, nebo ve Funkcích v části Pokročilé. Tam si hlášku i vyzkoušíš.

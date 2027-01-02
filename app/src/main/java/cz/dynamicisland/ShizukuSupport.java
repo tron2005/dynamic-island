@@ -288,7 +288,7 @@ final class ShizukuSupport {
 
     /**
      * Systémová vyskakovací oznámení vypne jen tehdy, když je nahradí ostrůvek (služba běží, oznámení
-     * v ostrůvku jsou zapnutá a telefon není na šířku). Jinak je vrátí, aby žádné oznámení nezapadlo.
+     * v ostrůvku jsou zapnutá a povolená a telefon není na šířku). Jinak je vrátí, aby žádné oznámení nezapadlo.
      */
     static void apply(Context c, Prefs p, boolean serviceRunning) {
         SharedPreferences st = c.getSharedPreferences(HEADS_UP_STORE, Context.MODE_PRIVATE);
@@ -298,7 +298,8 @@ final class ShizukuSupport {
         }
         if (!canWriteSettings(c)) return;
         boolean active = p.useShizuku && p.enabled && serviceRunning;
-        setHeadsUp(c, !(active && p.shizukuNoHeadsUp && p.notifications) || IslandService.systemPopupsNow());
+        boolean island = active && p.shizukuNoHeadsUp && p.notifications && Permissions.notifications(c);
+        setHeadsUp(c, !island || IslandService.systemPopupsNow());
         setHiddenIcons(c, active && p.shizukuHideIcons ? slots(p.hiddenIcons) : Collections.emptySet());
     }
 

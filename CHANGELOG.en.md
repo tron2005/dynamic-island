@@ -2,6 +2,11 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.46.0 — 2 Jan 2027
+- When the island loses a permission it used to have, it now says so itself. The most important one is notification access, without it the island shows no music, calls or messages. The Allow button opens the right place in the phone's settings.
+- It does the same for the calendar, Bluetooth and the microphone, but only when a feature that needs them is on. Once you allow it, the feature turns itself back on. If you don't want this, tap Don't remind me.
+- Fixed: with No double notifications turned on, if Puntik lost notification access, messages didn't pop up anywhere at all. Now the system shows them again for that time.
+
 ## 1.45.0 — 2 Jan 2027
 - When Shizuku isn't running, for example after a phone restart, the island now says so itself, along with what doesn't work because of it. Tap to open Shizuku and start it. This is only for people who use Shizuku, and it reminds you once each time it stops. → Features
 - You can turn the reminder off right in the message with Don't remind me, or on the Features tab under Advanced. You can try the message there too.

@@ -41,11 +41,13 @@ public class SettingsActivity extends Activity {
     private static final String STATE_TAB = "tab";
     /** Otevřít rovnou tuhle záložku (po změně ikony se nastavení spustí znovu). */
     static final String EXTRA_TAB = "cz.dynamicisland.TAB";
+    /** Druhy povolení ({@link PermissionReminder}), o které má nastavení hned požádat. */
+    private static final String EXTRA_ASK = "cz.dynamicisland.ASK", STATE_RESTORE = "restore";
     /** Po spuštění posunout Vzhled k výběru ikony. */
     static final String EXTRA_SHOW_ICON = "cz.dynamicisland.SHOW_ICON";
     private static final int REQ_BLUETOOTH = 1;
     private static final int REQ_MIC = 3;
-    private static final int REQ_CALENDAR = 2, REQ_DAY_CALENDAR = 4;
+    private static final int REQ_CALENDAR = 2, REQ_DAY_CALENDAR = 4, REQ_MISSING = 5;
     /** Volba „Ukázat předem“ je vidět jen se zapnutým kalendářem. */
     private View calendarLead;
     private final SharedPreferences.OnSharedPreferenceChangeListener prefListener = (p, key) -> {
@@ -505,6 +507,10 @@ public class SettingsActivity extends Activity {
             onMicResult(results);
             return;
         }
+        if (requestCode == REQ_MISSING) {
+            onMissingResult(permissions, results);
+            return;
+        }
         if (requestCode == REQ_DAY_CALENDAR) refreshDay();
         boolean calendar = requestCode == REQ_CALENDAR || requestCode == REQ_DAY_CALENDAR;
         if (requestCode != REQ_BLUETOOTH && !calendar) return;
@@ -526,6 +532,57 @@ public class SettingsActivity extends Activity {
                     .setNegativeButton(android.R.string.cancel, null)
                     .show();
         }
+    }
+
+    // ---- Zmizelé povolení (tlačítko Povolit v hlášce ostrůvku) ----
+
+    /** Povolení a volby, které ho potřebují; podle {@link PermissionReminder}. */
+    private static final String[][] ASK = {
+            {PermissionReminder.CALENDAR, Manifest.permission.READ_CALENDAR, Prefs.CALENDAR},
+            {PermissionReminder.BLUETOOTH, Manifest.permission.BLUETOOTH_CONNECT, Prefs.BLUETOOTH},
+            {PermissionReminder.MIC, Manifest.permission.RECORD_AUDIO, Prefs.PLAYER_VIZ_REAL}};
+    /** Volby, které byly zapnuté, než povolení zmizelo; po povolení se zase zapnou. */
+    private ArrayList<String> restore = new ArrayList<>();
+
+    static Intent askFor(android.content.Context c, ArrayList<String> kinds) {
+        return new Intent(c, SettingsActivity.class).putStringArrayListExtra(EXTRA_ASK, kinds)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+    }
+
+    private void askMissing(Intent intent) {
+        List<String> kinds = intent != null ? intent.getStringArrayListExtra(EXTRA_ASK) : null;
+        if (kinds == null) return;
+        List<String> ask = new ArrayList<>();
+        restore.clear();
+        for (String[] a : ASK) {
+            if (!kinds.contains(a[0]) || checkSelfPermission(a[1]) == PackageManager.PERMISSION_GRANTED) continue;
+            ask.add(a[1]);
+            if (sp.getBoolean(a[2], false)) restore.add(a[2]);   // onResume ji bez povolení hned vypne
+        }
+        if (!ask.isEmpty()) requestPermissions(ask.toArray(new String[0]), REQ_MISSING);
+    }
+
+    private void onMissingResult(String[] permissions, int[] results) {
+        SharedPreferences.Editor e = sp.edit();
+        boolean forever = false;
+        for (int i = 0; i < results.length; i++) {
+            if (results[i] != PackageManager.PERMISSION_GRANTED) {
+                forever |= !shouldShowRequestPermissionRationale(permissions[i]);
+                continue;
+            }
+            for (String[] a : ASK) if (a[1].equals(permissions[i]) && restore.contains(a[2])) e.putBoolean(a[2], true);
+        }
+        e.apply();
+        restore.clear();
+        for (Runnable r : switchRefreshers) r.run();
+        if (!forever) return;
+        // Systém se už znovu nezeptá – poradíme, kde povolení najít.
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.perm_title)
+                .setMessage(R.string.perm_denied_forever)
+                .setPositiveButton(R.string.bt_open_settings, (d, w) -> Permissions.openAppInfo(this))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void onMicResult(int[] results) {
@@ -1685,6 +1742,7 @@ public class SettingsActivity extends Activity {
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putInt(STATE_TAB, tab);
+        out.putStringArrayList(STATE_RESTORE, restore);
     }
 
     @Override
@@ -1738,13 +1796,19 @@ public class SettingsActivity extends Activity {
             navItems[i] = item;
         }
         selectTab(state != null ? state.getInt(STATE_TAB, TAB_HOME) : getIntent().getIntExtra(EXTRA_TAB, TAB_HOME));
-        if (state == null) showDreamSettings(getIntent());
+        if (state == null) {
+            showDreamSettings(getIntent());
+            askMissing(getIntent());
+        } else if (state.getStringArrayList(STATE_RESTORE) != null) {
+            restore = state.getStringArrayList(STATE_RESTORE);
+        }
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         showDreamSettings(intent);
+        askMissing(intent);
     }
 
     /** Tlačítko Nastavení u spořiče obrazovky v systému: rovnou karta Spořič při nabíjení. */

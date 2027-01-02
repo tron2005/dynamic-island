@@ -75,11 +75,21 @@ public class NotificationListener extends NotificationListenerService {
     @Override
     public void onListenerDisconnected() {
         if (instance == this) instance = null;
+        tellDisconnected();
+    }
+
+    /** Ostrůvek si ověří, jestli přišel i o povolení, nebo se systém jen přepojuje. */
+    private static void tellDisconnected() {
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            IslandService s = IslandService.get();
+            if (s != null && instance == null) s.onNotificationAccessLost();
+        }, 1000);
     }
 
     @Override
     public void onDestroy() {
         if (instance == this) instance = null;
+        tellDisconnected();
         handler.removeCallbacksAndMessages(null);
         if (accessibilityObserver != null) {
             getContentResolver().unregisterContentObserver(accessibilityObserver);

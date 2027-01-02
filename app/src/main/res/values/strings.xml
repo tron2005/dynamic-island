@@ -184,6 +184,15 @@
     <string name="shizuku_failed">Shizuku didn’t allow the settings change. Try restarting it.</string>
     <string name="shizuku_retry">Try again</string>
     <string name="shizuku_ready">Ready ✓ Works even without Shizuku running and after a phone restart.</string>
+    <string name="perm_access_title">The island can’t see notifications</string>
+    <string name="perm_access_text">It won’t show music, calls or messages. Allow access again in the phone’s settings.</string>
+    <string name="perm_title">The island is missing a permission</string>
+    <string name="perm_text">Not working because of that: %1$s.</string>
+    <string name="perm_miss_calendar">calendar events</string>
+    <string name="perm_miss_bluetooth">headphones and Bluetooth</string>
+    <string name="perm_miss_mic">animation that follows the real music</string>
+    <string name="perm_remind_off">Permission reminder</string>
+    <string name="perm_denied_forever">Android won’t ask again. You can turn the permission on in App info → Permissions. Then turn the feature on again here in the settings.</string>
     <string name="shizuku_group_once">Only needs allowing once</string>
     <string name="shizuku_group_running">Needs Shizuku to be running</string>
     <string name="shizuku_what">What is Shizuku?</string>
