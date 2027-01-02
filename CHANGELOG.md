@@ -2,6 +2,12 @@
 
 <!-- Odrážka může končit „→ Funkce“ (název záložky): okno novinek pod ní ukáže odkaz, který záložku otevře. -->
 
+## 1.44.0 — 2. 1. 2027
+- Oznámení na šířku: kdo má zapnuté Bez dvojitých oznámení, tomu na šířku zprávy vůbec nevyskakovaly, protože ostrůvek je tam schovaný. Teď je po tu dobu ukazuje zase systém, třeba v navigaci v autě. Po otočení na výšku se vrátí do ostrůvku.
+- Opraveno: volba Skrýt na celé obrazovce video ani hru nepoznala, takže ostrůvek a zprávy byly vidět i přes ně. Teď se ostrůvek do vteřiny schová.
+- U videa a hry přes celou obrazovku je klid, oznámení počkají v liště. Navigace přes celou obrazovku se za video nepočítá, tam zprávy chodí dál i na výšku.
+- Příchozí hovor a zvonící budík se ukážou i přes video a hru, na výšku i na šířku, takže je hned přijmeš nebo vypneš.
+
 ## 1.43.1 — 1. 1. 2027
 - Oznámení v ostrůvku ukazuje, kdy přišlo: místo stálého „teď“ se po minutě přepíše na „před 5 min“ a po hodině na čas, třeba 14:32. Hodí se hlavně u oznámení, které si podržením připneš.
 - Když jich čeká víc, je čas i vedle pořadí, třeba „1 z 2 · před 5 min“.

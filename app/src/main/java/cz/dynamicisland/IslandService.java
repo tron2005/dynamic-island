@@ -12,6 +12,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
@@ -485,16 +486,6 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         };
         touchLp = overlayParams(1, TOUCH_FLAGS | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, "DynamicIslandTouch");
 
-        // Celá obrazovka (video, hra): stavový řádek existuje, ale je skrytý.
-        island.setOnApplyWindowInsetsListener((v, insets) -> {
-            boolean present = insets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top > 0;
-            boolean fs = present && !insets.isVisible(WindowInsets.Type.statusBars());
-            if (fs != fullscreen) {
-                fullscreen = fs;
-                handler.post(this::updateState);
-            }
-            return insets;
-        });
         try {
             wm.addView(island, lp);
             attached = true;
@@ -542,6 +533,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             bluetooth.stop();
             bluetooth = null;
         }
+        systemPopups = false;
         // Bez běžícího ostrůvku musí vyskakovací oznámení zase ukazovat systém.
         if (prefs != null) ShizukuSupport.apply(this, prefs, false);
         HiLight.stopAll();   // bez služby by nikdo nezhasl světlo po přijatém hovoru
@@ -873,8 +865,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         // Kalibrace v px platí pro rozlišení, ve kterém vznikla – po přepnutí rozlišení se přepočítá.
         float k = prefs.calScale(c.shortSide());
         float baseH = Math.max(16 * d, 2 * c.radius + 2 * Math.round(5.5f * d) + prefs.sizeAdjust * k);
-        float topY = c.cy - baseH / 2f + prefs.offsetY * k;
-        float centerX = c.cx + prefs.offsetX * k;
+        // Kalibrace sedí na kameru. Na šířku je kamera stranou: hovor a budík jsou uprostřed, kousek od horní hrany.
+        float topY = c.portrait ? c.cy - baseH / 2f + prefs.offsetY * k : 8 * d;
+        float centerX = c.portrait ? c.cx + prefs.offsetX * k : c.screenW / 2f;
         int expandedW = Math.min(c.screenW - Math.round(20 * d), Math.round(440 * d));
         island.setGeometry(centerX, topY, baseH, expandedW, Math.round(prefs.compactWidthDp * d),
                 Math.round(88 * d), 36 * d);
@@ -981,21 +974,25 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
 
     private Mode computeMode() {
         nothingToShow = false;
-        if (!prefs.enabled || !screenOn || cutout == null || !cutout.portrait) return Mode.HIDDEN;
+        if (!prefs.enabled || !screenOn || cutout == null) return Mode.HIDDEN;
+        NotifInfo lv = currentLive();
+        // Zvonící budík má přednost; v otevřených Hodinách je vidět i bez ostrůvku.
+        boolean alarmRings = alarmRings(lv);
+        if (!cutout.portrait && !ringsSideways(alarmRings)) return Mode.HIDDEN;
         if (!prefs.showOnLock && !calibrating && isKeyguardLocked()) return Mode.HIDDEN;
         if (calibrating && calibrationPreview == PREVIEW_COMPACT) return Mode.CALIBRATE;
         if (calibrating && calibrationPreview == PREVIEW_CIRCLE) return Mode.IDLE;
         if (incomingCall != null && prefs.calls) return Mode.CALL_INCOMING;
         if (StandbyActivity.visible() && !calibrating) return Mode.HIDDEN;   // spořič ukazuje totéž v celé velikosti
-        if (fullscreen && prefs.hideFullscreen && !calibrating) return Mode.HIDDEN;
+        // Video a hru nic neruší, jen zvonící budík (ať jde vypnout) a zpráva při navigaci přes celou obrazovku.
+        if (fullscreen && prefs.hideFullscreen && !calibrating && !alarmRings
+                && !(popup != null && navigationInFront())) {
+            return Mode.HIDDEN;
+        }
         if (shadeHides() && !calibrating) return Mode.HIDDEN;
         if (hiddenInForegroundApp() && !calibrating) return Mode.HIDDEN;
         if (volumeShowing && !calibrating) return Mode.VOLUME;
-        NotifInfo lv = currentLive();
-        // Zvonící budík má přednost; v otevřených Hodinách je vidět i bez ostrůvku.
-        if (lv != null && lv.alarm && alarmOpen && (lv.test || !lv.packageName.equals(foregroundPkg))) {
-            return Mode.LIVE_EXPANDED;
-        }
+        if (alarmRings) return Mode.LIVE_EXPANDED;
         if (popup != null) return Mode.NOTIFICATION;
         if (statusShowing) return Mode.STATUS;
         if (charging) return Mode.CHARGING;
@@ -1020,6 +1017,129 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     /** Poslední výpočet režimu skončil u prázdného ostrůvku (ne kvůli zámku, hře nebo skryté aplikaci). */
     private boolean nothingToShow;
 
+    private boolean alarmRings(NotifInfo lv) {
+        return lv != null && lv.alarm && alarmOpen && (lv.test || !lv.packageName.equals(foregroundPkg));
+    }
+
+    // ------------------------------------------------------------------ celá obrazovka
+
+    /** Jak často se ptát, když je v aplikaci vidět ostrůvek nebo je telefon na šířku. */
+    private static final long FULLSCREEN_TICK = 1000;
+    private long fullscreenReadAt;
+    private final Runnable fullscreenChanged = this::updateState;
+    private final Runnable fullscreenTick = () -> {
+        if (island == null) return;
+        readFullscreen(0);
+        watchFullscreen(island.getMode());
+    };
+
+    /** Zjistí celou obrazovku znovu, když je poslední odpověď starší než {@code maxAge}. Při změně ostrůvek srovná. */
+    private void readFullscreen(long maxAge) {
+        long now = SystemClock.elapsedRealtime();
+        if (maxAge > 0 && now - fullscreenReadAt < maxAge) return;
+        fullscreenReadAt = now;
+        boolean fs = askFullscreen();
+        if (fs == fullscreen) return;
+        Log.d(TAG, "celá obrazovka " + fs + " (popředí " + foregroundPkg + ")");
+        fullscreen = fs;
+        handler.removeCallbacks(fullscreenChanged);
+        handler.post(fullscreenChanged);
+    }
+
+    /**
+     * Celá obrazovka (video, hra): stavový řádek existuje, ale je schovaný. Okno ostrůvku leží nad stavovým
+     * řádkem a systém mu jeho schování nehlásí, proto se na něj ostrůvek ptá sám (trvá to pod milisekundu).
+     */
+    private boolean askFullscreen() {
+        if (!screenOn || wm == null || homePackage().equals(foregroundPkg)) return false;
+        try {
+            WindowInsets in = wm.getCurrentWindowMetrics().getWindowInsets();
+            int bar = WindowInsets.Type.statusBars();
+            return in.getInsetsIgnoringVisibility(bar).top > 0 && !in.isVisible(bar);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Nelze zjistit celou obrazovku", e);
+            return false;
+        }
+    }
+
+    /** Ptát se dál jen tehdy, když na odpovědi záleží: ostrůvek je vidět nebo bere gesta. Na ploše ne (šetří baterii). */
+    private void watchFullscreen(Mode m) {
+        boolean sideways = cutout != null && !cutout.portrait;
+        boolean want = prefs.enabled && prefs.hideFullscreen && screenOn
+                && !homePackage().equals(foregroundPkg) && !StandbyActivity.visible()
+                && (sideways || fullscreen || m != Mode.HIDDEN || prefs.gesturesActive && nothingToShow);
+        if (!want) handler.removeCallbacks(fullscreenTick);
+        else if (!handler.hasCallbacks(fullscreenTick)) handler.postDelayed(fullscreenTick, FULLSCREEN_TICK);
+    }
+
+    // ------------------------------------------------------------------ telefon na šířku
+
+    /**
+     * Na šířku je ostrůvek schovaný. Když vypnul vyskakovací oznámení systému (Bez dvojitých oznámení),
+     * neukázal by se na šířku nikde ani hovor. Proto je po tu dobu systému vrátí; u videa a hry zůstane klid.
+     */
+    private boolean systemPopups;
+    private final Runnable systemPopupsOn = () -> {
+        readFullscreen(0);
+        if (wantSystemPopups()) setSystemPopups(true);
+    };
+
+    /** Vyskakovací oznámení má teď ukazovat systém, i když je zapnuté Bez dvojitých oznámení. */
+    static boolean systemPopupsNow() {
+        IslandService s = instance;
+        return s != null && s.systemPopups;
+    }
+
+    private boolean wantSystemPopups() {
+        if (prefs == null || !prefs.enabled || !screenOn || cutout == null || cutout.portrait) return false;
+        if (StandbyActivity.visible() || hiddenInForegroundApp()) return false;   // spořič má oznámení vlastní
+        if (fullscreen && prefs.hideFullscreen && !navigationInFront()) return false;
+        // Co už zvoní v ostrůvku, tam i zůstane: systém by to podruhé neukázal.
+        return systemPopups || (incomingCall == null && !alarmRings(currentLive()));
+    }
+
+    private void syncSystemPopups() {
+        boolean want = wantSystemPopups();
+        if (!want) handler.removeCallbacks(systemPopupsOn);
+        if (want == systemPopups) return;
+        // S vrácením chvíli počkat: video se po otočení na šířku teprve roztahuje přes celou obrazovku.
+        if (!want) setSystemPopups(false);
+        else if (!handler.hasCallbacks(systemPopupsOn)) handler.postDelayed(systemPopupsOn, 600);
+    }
+
+    private void setSystemPopups(boolean on) {
+        systemPopups = on;
+        ShizukuSupport.apply(this, prefs, true);
+    }
+
+    /** Hovor a budík zvoní i přes video na šířku. Když je umí ukázat systém, ostrůvek je nezdvojuje. */
+    private boolean ringsSideways(boolean alarmRings) {
+        boolean call = incomingCall != null && prefs.calls
+                && (incomingCall.test || !incomingCall.packageName.equals(foregroundPkg));
+        return (call || alarmRings) && !calibrating && ShizukuSupport.headsUpHidden(this);
+    }
+
+    /** Navigace přes celou obrazovku není video: kdo jede, chce o zprávách vědět. */
+    private boolean navigationInFront() {
+        if (foregroundPkg == null) return false;
+        for (NotifInfo n : live.values()) {
+            if (n.isNavigation() && foregroundPkg.equals(n.packageName)) return true;
+        }
+        if (!foregroundPkg.equals(mapsCheckedPkg)) {
+            mapsCheckedPkg = foregroundPkg;
+            try {
+                mapsChecked = getPackageManager().getApplicationInfo(foregroundPkg,
+                        PackageManager.ApplicationInfoFlags.of(0)).category == ApplicationInfo.CATEGORY_MAPS;
+            } catch (PackageManager.NameNotFoundException e) {
+                mapsChecked = false;
+            }
+        }
+        return mapsChecked;
+    }
+
+    private String mapsCheckedPkg;
+    private boolean mapsChecked;
+
     /** Uživatel chce, aby se ostrůvek v otevřené aplikaci schoval (Výběr aplikací). */
     private boolean hiddenInForegroundApp() {
         return foregroundPkg != null && prefs.hideIn.contains(foregroundPkg);
@@ -1028,6 +1148,8 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
     private void updateState() {
         hlSync();
         if (island == null) return;
+        if (prefs.hideFullscreen) readFullscreen(FULLSCREEN_TICK / 2);
+        syncSystemPopups();
         island.setPlayerStyle(prefs.playerSkin, prefs.artShape, prefs.playerBg, prefs.artLogo);
         island.setPlayerExtras(prefs.playerViz, prefs.playerTimeline == 1, prefs.playerColor, prefs.playerCustomColor);
         island.setNotificationStyle(prefs.notifLines, prefs.notifPictures);
@@ -1064,6 +1186,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         handler.removeCallbacks(progressTick);
         if (m == Mode.MEDIA_EXPANDED) handler.post(progressTick);
         updateBubble(m);
+        watchFullscreen(m);
     }
 
     // ------------------------------------------------------------------ dvě aktivity naráz
@@ -1374,6 +1497,12 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
             pw.println(NotifKinds.debugState(this) + " vypnutých=" + prefs.noKind.size());
             pw.println("schovat v aplikaci obsahu=" + prefs.hideInApp + " celá obrazovka=" + fullscreen
                     + " kalibrace=" + calibrating + " displej=" + screenOn);
+            long asked = System.nanoTime();
+            boolean asks = askFullscreen();
+            pw.println("dotaz na celou obrazovku: " + asks + " za " + (System.nanoTime() - asked) / 1000
+                    + " µs, hlídá se=" + handler.hasCallbacks(fullscreenTick));
+            pw.println("na šířku=" + (cutout != null && !cutout.portrait) + " mapy=" + navigationInFront()
+                    + " vyskakovací systému: vrácená=" + systemPopups + " vypnutá=" + ShizukuSupport.headsUpHidden(this));
             if (shade != null) pw.println(shade.debugState());
             pw.println(AudioViz.debugState() + " (volba=" + prefs.playerVizReal + " mikrofon=" + Permissions.mic(this) + ")");
             pw.println(HiLight.debugState() + " (volba=" + prefs.hilight + ")");
@@ -1468,7 +1597,9 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         if (isKeyguardLocked()) return;               // obsah oznámení nepatří na zamčenou obrazovku
         if (!prefs.allows(n) || hiddenInForegroundApp()) return;
         if (prefs.hideInApp && n.packageName.equals(foregroundPkg)) return;
-        if (fullscreen && prefs.hideFullscreen) return;
+        if (cutout != null && !cutout.portrait) return;   // na šířku je ukazuje systém, po otočení by přišlo podruhé
+        if (prefs.hideFullscreen) readFullscreen(0);
+        if (fullscreen && prefs.hideFullscreen && !navigationInFront()) return;
         showPopup(n);
     }
 
@@ -3011,6 +3142,7 @@ public class IslandService extends AccessibilityService implements IslandView.Ho
         int audioMode = am.getMode();
         if (audioMode == AudioManager.MODE_IN_CALL || audioMode == AudioManager.MODE_IN_COMMUNICATION
                 || audioMode == AudioManager.MODE_RINGTONE) return "zvuk hovoru (" + audioMode + ")";
+        if (prefs.hideFullscreen) readFullscreen(FULLSCREEN_TICK / 2);
         if (fullscreen && prefs.hideFullscreen) return "celá obrazovka";
         if (shadeHides()) return "stažená lišta";
         if (hiddenInForegroundApp()) return "schovaný v aplikaci";

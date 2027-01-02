@@ -2,6 +2,12 @@
 
 <!-- English version of CHANGELOG.md, shown in the app when it runs in English. A bullet may end with „→ Features“ (a tab name): the What's new window then shows a link that opens that tab. -->
 
+## 1.44.0 — 2 Jan 2027
+- Notifications in landscape: with No double notifications turned on, messages didn't pop up at all when the phone was sideways, because the island is hidden there. Now the system shows them for that time, for example while navigating in the car. Turn the phone upright and they're back in the island.
+- Fixed: Hide in full screen didn't recognize a video or a game, so the island and messages showed over them. Now the island hides within a second.
+- Full-screen videos and games stay quiet, notifications wait in the shade. Full-screen navigation doesn't count as a video, so messages keep coming there, upright too.
+- An incoming call and a ringing alarm show up even over a video or a game, upright or sideways, so you can answer or stop them right away.
+
 ## 1.43.1 — 1 Jan 2027
 - A notification in the island shows when it arrived: instead of a constant “now” it changes to “5 min ago” after a while, and to a time such as 14:32 after an hour. Handy mostly for a notification you pin by holding it.
 - When several are waiting, the time also appears next to the position, for example “1 of 2 · 5 min ago”.

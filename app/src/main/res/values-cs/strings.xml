@@ -195,7 +195,7 @@
     <string name="shizuku_features_locked">Zapnout půjdou, až bude nahoře „Připraveno ✓“.</string>
     <string name="shizuku_finish_first">Nejdřív dokonči nastavení Shizuku nahoře.</string>
     <string name="shizuku_no_headsup">Bez dvojitých oznámení</string>
-    <string name="shizuku_no_headsup_sub">Vypne vyskakovací oznámení systému, takže každé oznámení uvidíš jen jednou, v ostrůvku. Ostatní zůstanou v liště. Když ostrůvek vypneš, systémová se vrátí.</string>
+    <string name="shizuku_no_headsup_sub">Vypne vyskakovací oznámení systému, takže každé oznámení uvidíš jen jednou, v ostrůvku. Ostatní zůstanou v liště. Když telefon otočíš na šířku, třeba s navigací, ukazuje je zase systém, protože ostrůvek je tam schovaný. Když ostrůvek vypneš, systémová se vrátí.</string>
     <string name="shizuku_keep">Hlídat ostrůvek</string>
     <string name="shizuku_keep_sub">Když systém ostrůvek sám vypne (třeba po aktualizaci), zase ho zapne. Vypnout ho jde vždy hlavním vypínačem v aplikaci.</string>
     <string name="shizuku_icons">Schovat ikony stavového řádku</string>
@@ -348,7 +348,7 @@
     <string name="opt_charging_sub">Stav baterie po připojení nabíječky a kdy bude nabito</string>
 
     <string name="opt_hide_fullscreen">Skrýt na celé obrazovce</string>
-    <string name="opt_hide_fullscreen_sub">Nebude rušit videa a hry (kromě příchozího hovoru)</string>
+    <string name="opt_hide_fullscreen_sub">Videa a hry nebude rušit, oznámení počkají v liště. Ukáže jen příchozí hovor a zvonící budík. Při navigaci chodí zprávy dál.</string>
     <string name="opt_hide_in_app">Skrýt ve zdrojové aplikaci</string>
     <string name="opt_hide_in_app_sub">Třeba v otevřeném Spotify se hudební ostrůvek neukáže</string>
     <string name="opt_always_show">Vždy ukazovat kroužek kolem kamery</string>

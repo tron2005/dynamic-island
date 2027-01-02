@@ -189,7 +189,7 @@
     <string name="shizuku_features_locked">You can turn them on once it says “Ready ✓” above.</string>
     <string name="shizuku_finish_first">Finish setting up Shizuku above first.</string>
     <string name="shizuku_no_headsup">No double notifications</string>
-    <string name="shizuku_no_headsup_sub">Turns off the system’s pop-up notifications, so you see each notification only once, in the island. The rest stay in the shade. When you turn the island off, the system ones come back.</string>
+    <string name="shizuku_no_headsup_sub">Turns off the system’s pop-up notifications, so you see each notification only once, in the island. The rest stay in the shade. When you turn the phone sideways, for example to navigate, the system shows them again, because the island is hidden there. When you turn the island off, the system ones come back.</string>
     <string name="shizuku_keep">Keep the island running</string>
     <string name="shizuku_keep_sub">If the system turns the island off by itself (for example after an update), it turns it back on. You can always turn it off with the main switch in the app.</string>
     <string name="shizuku_icons">Hide status bar icons</string>
@@ -340,7 +340,7 @@
     <string name="opt_charging_sub">Battery level after plugging in the charger and when it will be full</string>
 
     <string name="opt_hide_fullscreen">Hide in full screen</string>
-    <string name="opt_hide_fullscreen_sub">Won’t disturb videos and games (except incoming calls)</string>
+    <string name="opt_hide_fullscreen_sub">Won’t disturb videos and games, notifications wait in the shade. Only an incoming call or a ringing alarm shows up. Messages still come while you navigate.</string>
     <string name="opt_hide_in_app">Hide in the source app</string>
     <string name="opt_hide_in_app_sub">For example, the music island won’t show while Spotify is open</string>
     <string name="opt_always_show">Always show the ring around the camera</string>
